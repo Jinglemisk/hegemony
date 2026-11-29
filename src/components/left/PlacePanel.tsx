@@ -683,7 +683,7 @@ function Act({
         disabled={why !== null}
         onClick={onClick}
       >
-        <Ico path={icon} size="ui" />
+        <Ico path={icon} size="ui" symbol />
         {/* One line at every Text size: cut to fit, the tooltip says it whole. */}
         <span className="pp-act-n" data-truncates="summary">
           {label}

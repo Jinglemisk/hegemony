@@ -219,7 +219,7 @@ export function AssemblyDock({ sitting }: { sitting: Sitting }) {
       title={`Assembly: ${where}`}
       type="button"
     >
-      <Ico path="assembly/agora" size="ui" />
+      <Ico path="assembly/agora" size="ui" symbol />
       <span className="sit-dock-words">
         <b className="name">Assembly</b>
         <span>{where}</span>
@@ -355,7 +355,7 @@ function Proposal({ G, session }: { G: HegemonyState; session: AssemblySession }
                 onClick={() => setRepealing((on) => !on)}
                 triggerClassName="sit-tip"
               >
-                <Ico path="assembly/repeal" size="ui" />
+                <Ico path="assembly/repeal" size="ui" symbol />
                 {repealing ? "Choose a Law" : "Repeal a Law"}
                 <Chips amounts={repeal.cost} short={influence < repeal.price} />
               </ActionButton>
@@ -364,7 +364,7 @@ function Proposal({ G, session }: { G: HegemonyState; session: AssemblySession }
                 onClick={() => moves.assemblyPass(viewerId)}
                 type="button"
               >
-                <Ico path="assembly/pass" size="ui" />
+                <Ico path="assembly/pass" size="ui" symbol />
                 Hold your peace
               </button>
               <span className="sit-note">
@@ -435,7 +435,7 @@ function KeptLaw({
               onClick={() => moves.assemblyPropose(viewerId)}
               triggerClassName="sit-tip"
             >
-              <Ico path="assembly/propose" size="ui" />
+              <Ico path="assembly/propose" size="ui" symbol />
               Propose it
             </ActionButton>
             <button
@@ -444,7 +444,7 @@ function KeptLaw({
               onClick={onDraw}
               type="button"
             >
-              <Ico path="assembly/politician" size="ui" />
+              <Ico path="assembly/politician" size="ui" symbol />
               Draw a new card
             </button>
           </div>
@@ -699,7 +699,7 @@ function Drawn({ G, session }: { G: HegemonyState; session: AssemblySession }) {
               onClick={() => moves.assemblyPropose(viewerId, target ?? undefined)}
               triggerClassName="sit-tip"
             >
-              <Ico path="assembly/propose" size="ui" />
+              <Ico path="assembly/propose" size="ui" symbol />
               {card.kind === "law"
                 ? "Seal this Law"
                 : target
@@ -1034,7 +1034,7 @@ function Vote({ G, session }: { G: HegemonyState; session: AssemblySession }) {
                       }
                       triggerClassName="sit-tip"
                     >
-                      <Ico path="assembly/bribe" size="ui" />
+                      <Ico path="assembly/bribe" size="ui" symbol />
                       +1 vote <Chips amounts={status.cost as Partial<Resources>} />
                     </ActionButton>
                   );
@@ -1055,7 +1055,7 @@ function Vote({ G, session }: { G: HegemonyState; session: AssemblySession }) {
                 onClick={() => moves.assemblyVote(viewerId, true)}
                 type="button"
               >
-                <Ico path="assembly/vote" size="ui" />
+                <Ico path="assembly/vote" size="ui" symbol />
                 Yea
               </button>
               <button
@@ -1063,7 +1063,7 @@ function Vote({ G, session }: { G: HegemonyState; session: AssemblySession }) {
                 onClick={() => moves.assemblyVote(viewerId, false)}
                 type="button"
               >
-                <Ico path="assembly/vote" size="ui" />
+                <Ico path="assembly/vote" size="ui" symbol />
                 Nay
               </button>
             </span>

@@ -219,7 +219,7 @@ export function RealmOverview({ onPick, actions }: DrawerProps) {
       <div className="lw-center">
         {held ? (
           <Plaque onClick={actions.onOpenHand}>
-            <Ico path="events/venture" size="ui" />
+            <Ico path="events/venture" size="ui" symbol />
             View the hand · {held}
           </Plaque>
         ) : (

@@ -8,7 +8,7 @@
   filter: none;
 }
 
-/* ---- the alarms: bronze-rimmed parchment discs beside the seal, dropping in --- */
+/* ---- the alarms: bronze-rimmed marble discs beside the seal, dropping in --- */
 .alarms {
   position: fixed;
   top: calc(var(--u) * 14); /* 56 */
@@ -99,7 +99,7 @@ button.alarm-disc {
   box-shadow: var(--alarm-rim);
 }
 
-/* ---- an alarm's card: parchment in the bronze rule, a glaze head --------------- */
+/* ---- an alarm's card: marble in the bronze rule, a glaze head --------------- */
 /* Every alarm's card (the threat, a deal, an offer) opens in one slot under the
    alarms row, wherever its disc stands, so it never covers the row or lands
    where a disc was mid-drop. */
@@ -121,7 +121,7 @@ button.alarm-disc {
 .threat-panel {
   width: var(--sh-card-w);
   border-radius: var(--r-panel);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--rule-frame), var(--shadow-panel);
 }
 .threat-seat:first-of-type .threat-head {

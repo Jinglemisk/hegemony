@@ -14,7 +14,7 @@ import {
   yearCardFace,
 } from "./cardFace";
 import type { CardFace, EqRow } from "./cardFace";
-import { rasterIcon } from "./icons/placeholders";
+import { rasterIcon } from "./icons/art";
 
 const content = getAuthoredGameContent();
 

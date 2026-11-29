@@ -13,7 +13,7 @@ import type { HegemonyState, PlayerId } from "../../../game/types";
 import type { LeanSide } from "../../../game/trade";
 import { RESOURCE_LABELS, formatSignedNumber } from "../../../ui/formatters";
 import { BUILDING_RASTERS, LUXURY_GOOD_RASTERS, RESOURCE_RASTERS } from "../../../ui/iconRegistry";
-import { rasterIcon } from "../../../ui/icons/placeholders";
+import { rasterIcon } from "../../../ui/icons/art";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { RESOURCE_ORDER } from "../../../ui/resourceVisuals";
 import { settlementNames } from "../../../ui/settlementNames";

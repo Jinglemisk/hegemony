@@ -33,7 +33,7 @@
 
 /* ---- the focus ring: one rule for every control in the frame ----------------
    An ink ring in a pale gilt halo, 2px clear of the control: the ink reads on
-   parchment, the halo on glaze and the sea. It replaces the control's own shadow
+   marble, the halo on glaze and the sea. It replaces the control's own shadow
    while the keyboard is on it, and it always wins: the overlay layer's id in the
    selector outranks any class rule that paints a control (a moment's plaque rim, a
    card's button), so no sheet can take the ring away by coming later. A surface
@@ -72,14 +72,14 @@
   --focus-gap: 7px; /* clear of its .deal-ring, drawn 4px outside it */
 }
 
-/* ---- panel: parchment or glaze in a cast bronze rule ----------------------- */
+/* ---- panel: marble or glaze in a cast bronze rule ----------------------- */
 :where(.ch-panel) {
   position: relative;
 }
 .ch-panel {
   border-radius: var(--r-panel);
   color: var(--ink);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--shadow-panel);
 }
 .ch-panel[data-tone="glaze"] {
@@ -407,7 +407,7 @@ button.ch-socket[data-state="open"]:hover {
   padding: var(--s-2) var(--s-8);
   border-radius: var(--rule-2);
   color: var(--bz-dk);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--rule-frame), var(--shadow-banner);
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%);
   font-family: var(--f-name);

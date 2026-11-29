@@ -84,7 +84,7 @@ export function Dock({
                 onClick={() => onMode(m.id)}
                 type="button"
               >
-                <Ico path={m.icon} size="tile" />
+                <Ico path={m.icon} size="tile" symbol />
               </button>
             </Tooltip>
           ))}
@@ -288,7 +288,7 @@ function DockAct({
         }}
         type="button"
       >
-        <Ico path={icon} size="ui" />
+        <Ico path={icon} size="ui" symbol />
         <b className="rd-act-name">{label}</b>
         {sub}
       </button>

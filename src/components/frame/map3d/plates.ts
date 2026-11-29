@@ -6,7 +6,7 @@
 export type Plates = {
   /** A dark chip, the old ivory plate, or the slots as dots. */
   look: "dark" | "ivory" | "dots";
-  /** The numeral 0.3 of the hex's width up to 24px, or 0.55 up to 32px. */
+  /** The numeral 0.3 of the hex's width up to 24 design px, or 0.55 up to 32. */
   size: "small" | "large";
   /** Close in the badges fade (but in Economy), or stay. */
   close: "fade" | "keep";

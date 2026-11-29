@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { CardFace, CardMark, CardSize, EqRow, EqToken } from "../../ui/cardFace";
-import { rasterIcon } from "../../ui/icons/placeholders";
+import { rasterIcon } from "../../ui/icons/art";
 import { Ico } from "../frame/parts";
 
 /**

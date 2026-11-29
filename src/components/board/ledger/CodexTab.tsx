@@ -312,7 +312,7 @@ export function CodexTab({
                 title={candidate.blurb}
                 type="button"
               >
-                <Ico path={candidate.icon} size="tile" />
+                <Ico path={candidate.icon} size="tile" symbol />
                 <span className="codexShelfWords">
                   <span className="caps codexShelfNum">{toRoman(index + 1)}</span>
                   <b>{candidate.title}</b>

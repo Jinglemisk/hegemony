@@ -1,5 +1,5 @@
 /* ============================================================================
-   Top bar: parchment, 50 high across the screen, with a bronze foot and the
+   Top bar: marble, 50 high across the screen, with a bronze foot and the
    meander under it. The seal stands over its left end; the year, the purse and
    the mood run from there, gilt dividers between their groups; the menu's
    bronze plaque sits at its right end.
@@ -14,7 +14,7 @@
   height: var(--sh-top-h);
   padding-left: calc(var(--u) * 24); /* 96: clear of the seal */
   color: var(--ink);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--bar-foot);
 }
 .topbar::after {

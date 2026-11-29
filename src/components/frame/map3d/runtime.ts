@@ -1,4 +1,5 @@
 import { isTyping } from "../../../ui/keys";
+import { fitScale } from "../../chrome/canvas";
 import {
   H_TILE,
   R_TOP,
@@ -304,7 +305,7 @@ export function createRuntime({
       const at = L.ship === undefined ? null : scene.decks()[L.ship];
       const q = at ? project(v, at.x, at.z, L.h) : project(v, L.x, L.y, L.h);
       // A building's badge, stem and all, stays above its tile's resource badge.
-      if (L.chip) q.y = Math.min(q.y, project(v, L.chip.x, L.chip.y, H_TILE).y - 34);
+      if (L.chip) q.y = Math.min(q.y, project(v, L.chip.x, L.chip.y, H_TILE).y - 34 * hud);
       const on =
         alpha >= 0.01 &&
         inFront(v, q.k) &&
@@ -322,9 +323,9 @@ export function createRuntime({
         if (!on) continue;
       }
       if (L.far) {
-        // A tile's resource badge: its numeral 0.3 of the hex's drawn width up to 24px,
-        // small enough that the tile's paint reads first (large: 0.55, up to 32px), and
-        // the badge never wider than 0.92 of it, so neighbours' badges never meet.
+        // A tile's resource badge: its numeral 0.3 of the hex's drawn width up to 24
+        // design px, small enough that the tile's paint reads first (large: 0.55, up to
+        // 32), and the badge never wider than 0.92 of it, so neighbours' badges never meet.
         const hex = SIDES.map(
           (a) => project(v, L.x + Math.cos(a) * R_TOP, L.y + Math.sin(a) * R_TOP, H_TILE).x,
         );
@@ -333,8 +334,8 @@ export function createRuntime({
           L.el.style.fontSize = "20px";
           L.w20 = L.el.offsetWidth || 1;
         }
-        const [k, lo, hi] = plateSize === "large" ? [0.55, 15.4, 32] : [0.3, 13, 24];
-        const size = Math.min(clamp(k * w, lo, hi), (0.92 * w * 20) / L.w20);
+        const [share, lo, hi] = plateSize === "large" ? [0.55, 15.4, 32] : [0.3, 13, 24];
+        const size = Math.min(clamp(share * w, lo * hud, hi * hud), (0.92 * w * 20) / L.w20);
         L.el.style.fontSize = `${size.toFixed(1)}px`;
       }
       L.el.style.translate = `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`;
@@ -573,15 +574,20 @@ export function createRuntime({
 
   /** The bands at this view and mode: the zoom's, thinned where the hexes are drawn
    *  small. */
+  /** The HUD canvas's scale (`fitScale`), which the board's design px sizes take too. */
+  let hud = 1;
+
   const bands = (v: View) => bandAlphas(v.t, HEX_W * v.z, mode);
 
   /** Everything over the canvas that follows the camera: the labels and the tiles. */
   function placeHtml(v: View) {
     const B = bands(v);
     for (const [k, a] of Object.entries(B.html)) stage.style.setProperty(`--a-${k}`, a.toFixed(3));
-    // Board text grows a little as the map comes closer: 13.6px at the opening view,
-    // 17px closest in, never under the 12px floor.
-    stage.style.setProperty("--lab", `${Math.max(12, 12.5 + 4.5 * v.t).toFixed(2)}px`);
+    // Board text grows a little as the map comes closer: 13.6 design px at the opening
+    // view, 17 closest in. The map is drawn at screen px, so the size takes the HUD's
+    // scale and the board's labels grow with the panels'; never under the 12px floor.
+    hud = fitScale(window.innerWidth, window.innerHeight);
+    stage.style.setProperty("--lab", `${Math.max(12, (12.5 + 4.5 * v.t) * hud).toFixed(2)}px`);
     // A hex's drawn width at the target: the zoom, said (the browser test reads it).
     stage.style.setProperty("--hex", `${(HEX_W * v.z).toFixed(1)}px`);
     stage.classList.toggle("pips-on", B.html.pips > 0.01);

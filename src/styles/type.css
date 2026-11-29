@@ -244,7 +244,7 @@
 }
 
 /* --neg is the fired value the ceremonies spend; --neg-ink the same oxblood as
-   text, at AA on parchment's darkest grain and on the footer bands. */
+   text, at AA on marble's darkest grain and on the footer bands. */
 .neg {
   color: var(--neg-ink);
 }

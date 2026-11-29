@@ -285,7 +285,7 @@ export function RiotModal({
               disabled={!canAct || (declared.length > 0 && !declaredState)}
               onClick={roll}
             >
-              <Ico path="events/die" size="ui" />
+              <Ico path="events/die" size="ui" symbol />
               Roll the die
             </Lacquer>
           </Tooltip>
@@ -734,7 +734,7 @@ function RiotChoice({
           preferredPlacement="above"
         >
           <Plaque disabled={!canAct || !cardStatus.can} onClick={() => onAnswer("card")}>
-            <Ico path="events/convoy" size="ui" />
+            <Ico path="events/convoy" size="ui" symbol />
             Give up a card
           </Plaque>
         </Tooltip>

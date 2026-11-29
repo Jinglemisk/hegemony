@@ -8,7 +8,7 @@ import { SeatCoin } from "./SeatCoin";
 type Corner = "tl" | "tr" | "bl" | "br";
 
 /**
- * A panel: parchment (or black glaze) in a cast bronze rule, with a bronze meander
+ * A panel: marble (or black glaze) in a cast bronze rule, with a bronze meander
  * corner on each corner listed in `corners` (a free corner, not one against the
  * screen's edge), standing 9px proud. The caller fixes its size and place; a
  * panel never resizes with its contents, so a scrolling body goes inside it.

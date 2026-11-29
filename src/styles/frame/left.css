@@ -67,6 +67,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-8);
+  color: var(--ink); /* its symbol's ink */
   background: var(--col-btn);
   box-shadow: var(--col-btn-rim);
   cursor: pointer;

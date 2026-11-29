@@ -102,6 +102,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-panel);
+  color: var(--ink); /* its symbol's ink */
   background: var(--plaque);
   box-shadow: var(--plaque-rim);
   cursor: pointer;
@@ -111,6 +112,7 @@
   filter: var(--hover-glow);
 }
 .rd-mode[aria-pressed="true"] {
+  color: var(--glaze-ink);
   background: var(--glaze);
   box-shadow: var(--pressed-rim);
 }
@@ -393,9 +395,6 @@
 }
 .rd-knob-tip {
   display: inline-flex;
-}
-.rd-outl-head .ch-knob .ico {
-  filter: brightness(0.5);
 }
 .rd-outl-body {
   flex: 1;

@@ -48,7 +48,7 @@ import { RESOURCE_ORDER } from "./resourceVisuals";
 export type CardDeck = "year" | "fate" | "law" | "directive" | "idea" | "dev" | "riot";
 export type CardSize = "ceremony" | "hand" | "mini";
 
-/** A corner: its bronze icon (or a short text where the vocabulary has none), and its
+/** A corner: its icon (or a short text where the vocabulary has none), and its
  *  word, which is its accessible name. */
 export type CardMark = { label: string; icon?: string; text?: string };
 

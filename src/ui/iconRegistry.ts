@@ -208,8 +208,8 @@ export const EFFECT_REGISTRY_FAMILIES = [
 ] as const satisfies readonly (keyof typeof ICON_REGISTRY_FAMILIES)[];
 
 /* ── The frame's rasters ─────────────────────────────────────────────────────
-   The v2 frame names its icons by `family/name` raster path (`rasterIcon`, the
-   mock's vocabulary) rather than by glyph. Its per-ID families live here, total
+   The v2 frame names its icons by `family/name` path (`rasterIcon` in icons/art.ts)
+   rather than by glyph. Its per-ID families live here, total
    over the same unions, so a building or an Idea without a picture fails to
    compile instead of falling back to a stand-in. `iconRegistry.test.ts` holds
    them to the glyph families' rules: one picture per member, and a file behind
@@ -227,8 +227,7 @@ export const RESOURCE_RASTERS = {
 /** Luxury goods as a kind wear the one picture. */
 export const LUXURY_RASTER = "resources/luxury";
 
-/** Each good's own picture, on the map's Trade mode and its key. Hand-drawn placeholder
- *  glyphs until the bronze set draws them at these paths. */
+/** Each good's own picture, on the map's Trade mode and its key. */
 export const LUXURY_GOOD_RASTERS = {
   "tyrian-dye": "resources/luxury/tyrian-dye",
   pearls: "resources/luxury/pearls",

@@ -1,5 +1,5 @@
 import { GLYPHS, type GlyphId, type GlyphShape } from "./glyphs";
-import { glyphPlaceholder } from "./placeholders";
+import { glyphRaster } from "./art";
 
 /**
  * The one component that draws a glyph. Everything else in the UI asks for an
@@ -28,8 +28,8 @@ export type IconProps = {
   label?: string;
   /**
    * A raster to draw instead of the glyph. Callers pass one only where the glyph
-   * set folds two ideas into one picture and a placeholder tells them apart
-   * (`placeholders.ts`); the glyph stays the fallback and the meaning.
+   * set folds two ideas into one picture and a painting tells them apart
+   * (`art.ts`); the glyph stays the fallback and the meaning.
    */
   src?: string;
 };
@@ -49,7 +49,7 @@ function renderShape(shape: GlyphShape, index: number) {
 
 export function Icon({ glyph, size = "inline", className, label, src }: IconProps) {
   const classes = ["icon", SIZE_CLASS[size], className].filter(Boolean).join(" ");
-  const raster = src ?? glyphPlaceholder(glyph);
+  const raster = src ?? glyphRaster(glyph);
 
   if (raster) {
     return (

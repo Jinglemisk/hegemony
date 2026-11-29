@@ -126,7 +126,7 @@ export function Outliner({
             onClick={() => setCfgOpen((value) => !value)}
             ref={gear}
           >
-            <Ico path="chrome/settings" size="ui" />
+            <Ico path="chrome/settings" size="ui" symbol />
           </Knob>
         </Tooltip>
         {/* One knob, tucking and showing: it stays put, so the focus stays on it. */}

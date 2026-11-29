@@ -116,7 +116,7 @@ function MenuCard({
                   onClick={() => onWindow(id)}
                   type="button"
                 >
-                  <Ico path={face.icon} size="tile" />
+                  <Ico path={face.icon} size="tile" symbol />
                   <span className="menu-row-words">
                     <b className="menu-row-name">{face.title}</b>
                     <span className="menu-row-sub">{face.sub}</span>

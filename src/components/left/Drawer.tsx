@@ -194,7 +194,7 @@ function RealmTabs({ id, onTab }: { id: DrawerId; onTab: (id: DrawerId) => void 
           tabIndex={tab.id === id ? 0 : -1}
           type="button"
         >
-          <Ico path={tab.icon} size="ui" />
+          <Ico path={tab.icon} size="ui" symbol />
           {tab.label}
         </button>
       ))}

@@ -21,7 +21,7 @@
   stroke-linejoin: round;
 }
 
-/* A placeholder raster (assets/icons/placeholder) rides the same sizes. */
+/* A painting (assets/icons/painted) rides the same sizes. */
 img.icon {
   object-fit: contain;
 }
@@ -56,4 +56,18 @@ img.icon {
 .ico-tile {
   width: var(--ic-32);
   height: var(--ic-32);
+}
+
+/* A button's own icon (`Ico symbol`): the concept's one-colour shape, cut as a mask
+   and filled with the button's ink, so it follows the surface it sits on and a
+   disabled or pressed button recolours it for free. It is drawn on ::before, which
+   leaves the box itself free to carry a medallion. */
+.ico-sym::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  -webkit-mask: var(--sym) center / contain no-repeat;
+  mask: var(--sym) center / contain no-repeat;
 }
