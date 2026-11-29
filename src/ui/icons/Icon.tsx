@@ -1,19 +1,18 @@
 import { GLYPHS, type GlyphId, type GlyphShape } from "./glyphs";
-import { glyphPlaceholder } from "./placeholders";
+import { glyphRaster } from "./art";
 
 /**
  * The one component that draws a glyph. Everything else in the UI asks for an
  * icon by name and gets a consistent line at a consistent weight.
  *
- * Three sizes, and they are the only three: inline beside text, on a verb, and
- * on a rail. A fourth size always turns out to be someone eyeballing a layout,
- * and it is how a set stops looking drawn by one hand.
+ * Two sizes off the app's icon standard (icons.css): inline, in text, and rail,
+ * standing alone on a row or a tab. A size eyeballed for one layout is how a set
+ * stops looking drawn by one hand.
  */
-export type IconSize = "inline" | "verb" | "rail";
+export type IconSize = "inline" | "rail";
 
 const SIZE_CLASS: Record<IconSize, string> = {
   inline: "icon-inline",
-  verb: "icon-verb",
   rail: "icon-rail",
 };
 
@@ -29,8 +28,8 @@ export type IconProps = {
   label?: string;
   /**
    * A raster to draw instead of the glyph. Callers pass one only where the glyph
-   * set folds two ideas into one picture and a placeholder tells them apart
-   * (`placeholders.ts`); the glyph stays the fallback and the meaning.
+   * set folds two ideas into one picture and a painting tells them apart
+   * (`art.ts`); the glyph stays the fallback and the meaning.
    */
   src?: string;
 };
@@ -50,7 +49,7 @@ function renderShape(shape: GlyphShape, index: number) {
 
 export function Icon({ glyph, size = "inline", className, label, src }: IconProps) {
   const classes = ["icon", SIZE_CLASS[size], className].filter(Boolean).join(" ");
-  const raster = src ?? glyphPlaceholder(glyph);
+  const raster = src ?? glyphRaster(glyph);
 
   if (raster) {
     return (

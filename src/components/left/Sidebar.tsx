@@ -57,7 +57,7 @@ export function Sidebar({
                 onClick={() => onOpen(id)}
                 type="button"
               >
-                <Ico path={icon} size="tile" />
+                <Ico path={icon} size="tile" symbol />
               </button>
             </Tooltip>
           </Fragment>

@@ -6,6 +6,10 @@
    ========================================================================== */
 
 .living-map {
+  /* The icon standard on the board (icons.css): the map is drawn at screen px, so its
+     design sizes take the HUD's scale. An icon in a label's words is 1.25em of them
+     and never under 20; a tile's resource icon alone follows its numeral. */
+  --ic-map-text: max(calc(20px * var(--k)), 1.25em);
   position: fixed;
   inset: 0;
   z-index: var(--z-sea);
@@ -283,8 +287,8 @@
   color: var(--ink-66);
 }
 .lm-plate .pl-pops img {
-  width: 1.25em;
-  height: 1.25em;
+  width: var(--ic-map-text);
+  height: var(--ic-map-text);
 }
 .lm-plate .pips i {
   display: block;
@@ -360,16 +364,16 @@
   color: var(--pos-ink);
 }
 .lm-hint img {
-  width: 1.25em;
-  height: 1.25em;
+  width: var(--ic-map-text);
+  height: var(--ic-map-text);
 }
 
-/* A selected tile's buildings: each a bronze icon on a stem over its building. */
+/* A selected tile's buildings: each an icon on a stem over its building. */
 .lm-badge {
   display: grid;
   place-items: center;
-  width: 23px;
-  height: 25px;
+  width: calc(23px * var(--k));
+  height: calc(25px * var(--k));
   background: var(--map-badge);
   border: var(--rule) solid var(--ink-63);
   border-radius: 3px;
@@ -385,8 +389,8 @@
   background: var(--ink-63);
 }
 .lm-badge img {
-  width: 21px;
-  height: 21px;
+  width: calc(20px * var(--k));
+  height: calc(20px * var(--k));
 }
 /* Every town's, close in on Economy; a selected tile's always. */
 .lm-badge[data-alpha="building"] {
@@ -609,8 +613,8 @@
   border-radius: 2px;
 }
 .lm-tokens img {
-  width: 1.4em;
-  height: 1.4em;
+  width: var(--ic-map-text);
+  height: var(--ic-map-text);
 }
 
 /* Economy: a settled tile's card, compact in the overview and full close in, and an
@@ -647,8 +651,8 @@
   opacity: calc(var(--a-ecoE, 0) * var(--dimmed));
 }
 .lm-eco img {
-  width: 1.4em;
-  height: 1.4em;
+  width: var(--ic-map-text);
+  height: var(--ic-map-text);
 }
 .lm-eco hr {
   width: 100%;
@@ -690,8 +694,8 @@
   transform: translate(-50%, -100%);
 }
 .lm-chip img {
-  width: 22px;
-  height: 22px;
+  width: calc(var(--ic-24) * var(--k));
+  height: calc(var(--ic-24) * var(--k));
 }
 .lm-chip small {
   font-weight: 500;

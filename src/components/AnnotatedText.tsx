@@ -13,7 +13,7 @@ import {
   POP_RASTERS,
   RESOURCE_RASTERS,
 } from "../ui/iconRegistry";
-import { rasterIcon } from "../ui/icons/placeholders";
+import { rasterIcon } from "../ui/icons/art";
 
 /**
  * Renders free text with the icon of every game term it names leading the word —

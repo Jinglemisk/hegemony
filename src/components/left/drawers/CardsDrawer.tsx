@@ -62,7 +62,7 @@ export function CardsDrawer({ actions }: DrawerProps) {
       {hand.length ? (
         <div className="lw-center">
           <Plaque onClick={actions.onOpenHand}>
-            <Ico path="events/venture" size="ui" />
+            <Ico path="events/venture" size="ui" symbol />
             View the hand
           </Plaque>
         </div>
@@ -90,7 +90,7 @@ export function CardsDrawer({ actions }: DrawerProps) {
               })
             }
           >
-            <Ico path="events/convoy" size="ui" />
+            <Ico path="events/convoy" size="ui" symbol />
             Buy a card
             <Chips amounts={cost} short={why !== null} />
           </Lacquer>

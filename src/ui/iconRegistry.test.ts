@@ -7,13 +7,17 @@ import {
   LAW_EFFECT_PARITY,
   TABLE_EFFECT_PARITY,
 } from "../parity/featureParity";
+import { VICTORY_CARDS } from "../game/victory";
 import {
   EFFECT_REGISTRY_FAMILIES,
   ICON_REGISTRY_FAMILIES,
+  POP_GLYPHS,
   RASTER_REGISTRY_FAMILIES,
+  SETTLEMENT_GLYPHS,
+  TERRAIN_GLYPHS,
 } from "./iconRegistry";
 import { GLYPHS, type GlyphId } from "./icons/glyphs";
-import { rasterIcon } from "./icons/placeholders";
+import { SYMBOL_PATHS, rasterIcon } from "./icons/art";
 
 /**
  * The icon system's own parity suite, in the same spirit as
@@ -90,6 +94,26 @@ describe("the frame's raster families", () => {
       }
     });
   }
+});
+
+/** Some call sites build a path from an id (`victory/${card.id}`); no registry names
+ *  those, so a new title, terrain or settlement kind is checked here. */
+describe("paths built from an id", () => {
+  it("have a painting behind every member", () => {
+    const paths = [
+      ...VICTORY_CARDS.map((card) => `victory/${card.id}`),
+      ...Object.keys(TERRAIN_GLYPHS).map((terrain) => `terrain/${terrain}`),
+      ...Object.keys(SETTLEMENT_GLYPHS).map((kind) => `settlements/${kind}`),
+      ...Object.keys(POP_GLYPHS).map((pop) => `pops/${pop}`),
+    ];
+    for (const path of paths) expect(rasterIcon(path), path).toBeDefined();
+  });
+});
+
+describe("the button symbols", () => {
+  it("gives a symbol only to a concept that has a painting", () => {
+    for (const path of SYMBOL_PATHS) expect(rasterIcon(path), path).toBeDefined();
+  });
 });
 
 describe("every registry entry names a glyph that exists", () => {

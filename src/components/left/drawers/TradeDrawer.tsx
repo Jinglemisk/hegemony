@@ -93,7 +93,7 @@ export function TradeDrawer({ onPick, actions }: DrawerProps) {
             disabled={closed !== null}
             onClick={() => actions.onCompose(null, composeAnchor())}
           >
-            <Ico path="market/handshake" size="ui" />
+            <Ico path="market/handshake" size="ui" symbol />
             Offer a trade
           </Plaque>
         </Tooltip>

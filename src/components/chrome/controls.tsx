@@ -45,7 +45,7 @@ export function Lacquer(props: ControlProps) {
   return <Control {...props} kind="ch-lacquer" />;
 }
 
-/** The secondary: a parchment plaque in bronze (Cancel, a tile, a toggle with aria-pressed). */
+/** The secondary: a marble plaque in bronze (Cancel, a tile, a toggle with aria-pressed). */
 export function Plaque(props: ControlProps) {
   return <Control {...props} kind="ch-plaque" />;
 }

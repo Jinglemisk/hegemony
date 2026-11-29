@@ -32,7 +32,7 @@ type ModalShellProps = {
    */
   ceremony?: "gift" | "wound" | "rite";
   /**
-   * The Imperator frame: parchment in the cast bronze rule, a bronze corner on each
+   * The Imperator frame: marble in the cast bronze rule, a bronze corner on each
    * corner, settling into place (moments.css). Off for a surface that is not a box —
    * a drawn card standing on the table, a takeover that fills the screen.
    */

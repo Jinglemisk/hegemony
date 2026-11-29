@@ -4,35 +4,48 @@ import { tone } from "../../ui/frameFormat";
 import { RESOURCE_RASTERS } from "../../ui/iconRegistry";
 import { RESOURCE_LABELS, formatNumber, formatSignedNumber } from "../../ui/formatters";
 import { RESOURCE_ORDER } from "../../ui/resourceVisuals";
-import { rasterIcon } from "../../ui/icons/placeholders";
+import { rasterIcon, symbolIcon } from "../../ui/icons/art";
 import { PLAYER_GLAZES } from "../../ui/playerGlazes";
 import { Prose } from "../AnnotatedText";
 import { SeatCoin } from "../chrome/SeatCoin";
 
 /**
- * The frame's atoms, after the Hybrid arc mock: a raster icon at one of the four
- * declared sizes, a signed number, a price as number-and-icon pairs, a countdown, a
+ * The frame's atoms, after the Hybrid arc mock: an icon at one of the icon
+ * standard's sizes (icons.css: chip in text, ui 24, tile 32), a signed number, a price as number-and-icon pairs, a countdown, a
  * change, and the tooltip body (title, paragraphs, ledger rows).
  */
 
-export type IcoSize = "chip" | "ui" | "tile" | "disc";
+export type IcoSize = "chip" | "ui" | "tile";
 
+/**
+ * The icon for a `family/concept` path. A thing is its painting, at every size. Pass
+ * `symbol` where the icon is a button's own — the verb the button does, or the place
+ * it opens — and it draws the concept's one-colour shape in the button's ink instead.
+ * An icon inside the button's words (a price, a count, a named term) stays a painting.
+ */
 export function Ico({
   path,
   size,
   className,
+  symbol = false,
 }: {
   path: string;
   size: IcoSize;
   className?: string;
+  symbol?: boolean;
 }) {
-  return (
-    <img
-      alt=""
-      className={`ico ico-${size}${className ? ` ${className}` : ""}`}
-      src={rasterIcon(path)}
-    />
-  );
+  const classes = `ico ico-${size}${className ? ` ${className}` : ""}`;
+  const shape = symbol ? symbolIcon(path) : undefined;
+  if (shape) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`${classes} ico-sym`}
+        style={{ "--sym": `url("${shape}")` } as CSSProperties}
+      />
+    );
+  }
+  return <img alt="" className={classes} src={rasterIcon(path)} />;
 }
 
 /** A seat's coin in its glaze, sized by where it sits. A bought Idea's mark carries the year. */

@@ -3,7 +3,7 @@
    dialog ModalShell draws — the fate, year and drawn cards, the riot, revolt and
    hunger cards, the game's end, the turn notice, the Idea draft and purchase, the
    Assembly sitting — and the trade cards, the map's popovers and the Assembly's
-   pill, re-skinned in parchment, black glaze and bronze. Content and copy are
+   pill, re-skinned in marble, black glaze and bronze. Content and copy are
    theirs; this sheet only changes the material, the controls and the motion.
    ========================================================================== */
 
@@ -14,13 +14,13 @@
   align-items: safe center;
 }
 
-/* ---- the frame: parchment in the cast bronze rule, a corner on each corner -- */
+/* ---- the frame: marble in the cast bronze rule, a corner on each corner -- */
 .ch-moment {
   position: relative;
   overflow: visible;
   border-radius: var(--r-panel);
   color: var(--ink);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--shadow-panel);
   filter: none;
   clip-path: none;
@@ -142,7 +142,7 @@
 }
 
 /* A drawn card on the table: the card, its deck line, the slip and the commit in one
-   parchment panel, as wide as an alarm's card (the year's card opens from its alarm). */
+   marble panel, as wide as an alarm's card (the year's card opens from its alarm). */
 .ch-moment.drawnReveal {
   width: min(var(--sh-card-w), calc(var(--vw) - var(--s-8))); /* 480 */
   padding: var(--s-6);
@@ -169,7 +169,7 @@
 
 /* The turn notice and a card pick's handover. */
 .ch-moment.turn-notice {
-  background: var(--parch);
+  background: var(--marble);
 }
 
 /* The Assembly sitting: the glaze head with the stage rail; the body under it. */
@@ -202,10 +202,10 @@
 .ch-moment.ideas-modal {
   overflow: visible;
   max-height: none;
-  background: var(--parch);
+  background: var(--marble);
 }
 .modalBackdrop.ideas-setup {
-  background: var(--parch);
+  background: var(--marble);
 }
 
 /* ---- the controls: lacquer for the verb, plaques for the rest ---------------- */
@@ -288,12 +288,12 @@
 }
 
 /* ---- the floating cards: the trade composer, an offer, a standing deal, three
-   titles, End turn's riot warning. Parchment in the frame with a bronze corner on
+   titles, End turn's riot warning. Marble in the frame with a bronze corner on
    each corner, settling into place; their heads are glaze, their chips plaques. */
 :is(.trade-pop .trade-card, .threat-panel, .endturn-confirm) {
   border-radius: var(--r-panel);
   color: var(--ink);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--shadow-panel);
   animation: ch-settle var(--dur-settle) var(--ease-out) both;
 }
@@ -403,7 +403,7 @@
 }
 .trade-card .trade-picker {
   border-radius: var(--r-panel);
-  background: var(--parch);
+  background: var(--marble);
   box-shadow: var(--rule-frame), var(--shadow-panel);
 }
 .trade-card :is(.trade-foot, .trade-answer, .trade-answers) {
@@ -428,7 +428,7 @@
   translate: -50% -50%;
 }
 
-/* ---- the map's popovers: parchment in the rule, a glaze head ---------------- */
+/* ---- the map's popovers: marble in the rule, a glaze head ---------------- */
 .sharedPopover .placementPickerChip {
   border: 0;
   border-radius: var(--r-panel);
@@ -477,6 +477,7 @@
 }
 .sit-dock .ico {
   border-radius: var(--r-round);
+  color: var(--ink); /* the symbol's ink, on the medallion */
   background: var(--medallion);
   box-shadow: var(--medallion-rim);
 }

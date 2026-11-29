@@ -76,7 +76,7 @@
 .threat-panel .threat-gap,
 .ch-confirm-d .delta,
 .lossLines .delta,
-.riotTileFoot .delta,
+.riotTileLine .delta,
 .deck-line .num,
 .mood-line-n,
 .mood-line b,
@@ -244,7 +244,7 @@
 }
 
 /* --neg is the fired value the ceremonies spend; --neg-ink the same oxblood as
-   text, at AA on parchment's darkest grain and on the footer bands. */
+   text, at AA on marble's darkest grain and on the footer bands. */
 .neg {
   color: var(--neg-ink);
 }
@@ -316,6 +316,8 @@
 }
 .rd-act-name,
 .rd-act-sub,
+.rd-act .price,
+.rd-exchange,
 .rd-legend-title,
 .rd-outl-title,
 .rd-sec-head,
