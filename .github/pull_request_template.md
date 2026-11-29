@@ -41,11 +41,10 @@ Classify applicable items in the PR summary; use `N/A` with a reason where they 
 ## Validation
 
 - [ ] `npm run check`
-- [ ] `npm run docs:check`
-- [ ] `npm run test:parity`
 - [ ] `npm run lint`
-- [ ] `npm run test:run`
-- [ ] `npm run build`
+- [ ] `npm run test:affected` (or axis suite: `test:ui`, `test:engine`, `test:sim`; `test:run` when touching shared/engine paths)
+- [ ] `npm run test:browser` (when frontend or engine UI flows changed)
+- [ ] `npm run build` (when build/frontend bundle paths changed)
 
 <!-- List any check that was not run and explain why. -->
 

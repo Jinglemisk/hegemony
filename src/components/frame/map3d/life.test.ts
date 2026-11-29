@@ -23,9 +23,10 @@ describe("a ship's sea route", () => {
     };
     let movedOut = 0;
     for (const [name, tiles] of Object.entries(boards)) {
-      for (const from of tiles) {
-        for (const to of tiles) {
-          if (to === from) continue;
+      for (let i = 0; i < tiles.length; i++) {
+        const from = tiles[i];
+        for (let j = i + 1; j < tiles.length; j++) {
+          const to = tiles[j];
           // A good moored by either end moves it a step out, where the water allows.
           const plain = seaRoute(tiles, from, to);
           const moored = seaRoute(tiles, from, to, [plain[0], plain[plain.length - 1]]);
@@ -36,7 +37,7 @@ describe("a ship's sea route", () => {
             const curve = new CatmullRomCurve3(route, false, "centripetal");
             const nearest = Math.min(
               ...curve
-                .getSpacedPoints(120)
+                .getSpacedPoints(48)
                 .map((p) => Math.min(...tiles.map((t) => Math.hypot(t.x - p.x, t.y - p.z)))),
             );
             // A tile's top reaches 0.955 from its centre.

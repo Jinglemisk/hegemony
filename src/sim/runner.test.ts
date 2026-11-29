@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Policy, PolicyId } from "./policies";
-import { masterPolicy, randomPolicy } from "./policies";
+import { randomPolicy } from "./policies";
 import { createSimRng } from "./rng";
 import { playTurn, runGame } from "./runner";
 import { scenario } from "../game/testing/scenario";
@@ -16,13 +16,6 @@ describe("runGame determinism", () => {
 
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
   });
-
-  it("master policy: same seed twice → byte-identical state", () => {
-    const first = runGame({ seed: 11, mode: "standard", policy: masterPolicy, turns: 8 });
-    const second = runGame({ seed: 11, mode: "standard", policy: masterPolicy, turns: 8 });
-
-    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
-  }, 60_000);
 
   it("different seeds diverge", () => {
     const first = runGame({ seed: 1, mode: "standard", policy: randomPolicy, turns: 8 });

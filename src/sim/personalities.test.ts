@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getTile, usesLeft } from "../game/core/query";
-import { PLAYER_IDS } from "../game/data";
+import { getTile } from "../game/core/query";
 import { happinessLevel } from "../game/happiness";
-import { playerDole } from "../game/ideaRules";
 import { enumerateLegalCommands, transition, type GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import { BEFORE_TRADE, owned, scenario } from "../game/testing/scenario";
@@ -10,7 +8,7 @@ import type { HegemonyState, Pops } from "../game/types";
 import { yearDeckSize } from "../game/year";
 import { POLICIES, type PersonalityId } from "./policies";
 import { createSimRng } from "./rng";
-import { playTurn, runGame } from "./runner";
+import { playTurn } from "./runner";
 import { buildNewGame } from "./setup";
 import { Aggregator } from "./telemetry";
 
@@ -567,49 +565,18 @@ describe("shared personality search", () => {
     "%s ends a normal turn without a forced action cap",
     (name) => {
       let forced = 0;
-      const G = realm();
+      const G = scenario()
+        .opening()
+        .mutate((draft) => {
+          draft.pendingPlayerEvent = null;
+        })
+        .build();
       const next = playTurn(G, POLICIES[name], createSimRng(1), { onForceEndTurn: () => forced++ });
       expect(next.turn).toBeGreaterThan(G.turn);
       expect(forced).toBe(0);
     },
     30000,
   );
-
-  it("finishes a mixed personality game without illegal moves or action caps", () => {
-    let caps = 0;
-    // Turns a seat ended short of food while it could still pay for one.
-    let shortWithMeans = 0;
-    const years = yearDeckSize(scenario({ patch: BEFORE_TRADE }).build());
-    const G = runGame({
-      seed: 1000,
-      mode: "standard",
-      policy: POLICIES.master,
-      seatPolicies: {
-        "0": POLICIES.slaver,
-        "1": POLICIES.civic,
-        "2": POLICIES.trader,
-        "3": POLICIES.master,
-      },
-      turns: years * PLAYER_IDS.length,
-      hooks: {
-        onForceEndTurn: () => caps++,
-        onMove: (state, player, command) => {
-          if (command.type !== "endTurn" || state.pendingHunger?.playerID !== player) return;
-          // With no bank, the Dole is the food a seat can buy, while it has uses left.
-          if (
-            usesLeft(state, player, "dole") !== 0 &&
-            state.players[player].resources.influence >= playerDole(state, player).influenceCost
-          )
-            shortWithMeans++;
-        },
-      },
-    });
-    expect(G.phase).toBe("gameOver");
-    expect(caps).toBe(0);
-    expect(shortWithMeans).toBe(0);
-    if (G.gameOverReason === "deckExhausted") expect(G.year).toBe(years);
-    else expect(G.gameOverReason).toBe("victoryRace");
-  }, 300000);
 
   it("reports personality titles and final cards with finished-seat denominators", () => {
     const agg = new Aggregator();

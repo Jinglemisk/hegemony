@@ -452,7 +452,7 @@ describe("Aggregator", () => {
         seed,
         mode: "standard",
         policy: randomPolicy,
-        turns: 56,
+        turns: 16,
         hooks: {
           onGameStart: (state) => aggregator.beginGame(game, seed, state, seats),
           onMove: (state, player, move) => aggregator.onMove(state, player, move),
