@@ -11,7 +11,7 @@ import { standingHappiness } from "./happiness";
  * cards at the start of your own turn wins immediately.
  *
  * The game's length in years is the clock: if its last year passes before anyone
- * wins the race, most cards held takes the game (tiebreak: happiness, then pops,
+ * wins the race, most cards held takes the game (tiebreak: the realm count, then pops,
  * then seat order).
  *
  * Minimums live in `ruleset.victory` so game length is a data dial, not code.
@@ -158,30 +158,50 @@ export function checkVictoryAtTurnStart(G: HegemonyState) {
   }
 }
 
+/** What a seat's realm counts when victory cards tie: its cities (the capital is one),
+ *  colonies, buildings and the luxury goods it owns, lent out or not, each at its
+ *  weight in `ruleset.victory.tiebreak`. */
+export function realmCount(G: HegemonyState, seat: PlayerId): number {
+  const weights = G.ruleset.victory.tiebreak;
+  const settlements = G.players[seat].settlements.flatMap(
+    (tileId) => getOwnedSettlement(G, tileId, seat) ?? [],
+  );
+  return (
+    settlements.reduce(
+      (sum, settlement) =>
+        sum +
+        (settlement.kind === "colony" ? weights.colony : weights.city) +
+        settlement.buildings.length * weights.building,
+      0,
+    ) +
+    G.board.luxuries.filter((asset) => asset.owner === seat).length * weights.good
+  );
+}
+
 /** One seat in the age-end tally, with the three numbers its rank is read off. */
 export interface TallyRow {
   seat: PlayerId;
   titles: number;
-  happiness: number;
+  realm: number;
   pops: number;
 }
 
 /**
- * The age-end tally: most victory cards held, then happiness without calm, then total
- * pops, then seat order. `decidedBy` names the first of those that separates the
- * leader from the next seat.
+ * The age-end tally: most victory cards held, then the realm count, then total pops,
+ * then seat order. `decidedBy` names the first of those that separates the leader from
+ * the next seat.
  */
 export function ageEndRanking(G: HegemonyState): {
   rows: TallyRow[];
-  decidedBy: "titles" | "happiness" | "pops" | "seat";
+  decidedBy: "titles" | "realm" | "pops" | "seat";
 } {
   const rows = PLAYER_IDS.map((seat) => ({
     seat,
     titles: victoryCardsHeld(G, seat),
-    happiness: standingHappiness(G, seat),
+    realm: realmCount(G, seat),
     pops: victoryMetricValue(G, seat, "pops"),
   }));
-  const keys = ["titles", "happiness", "pops"] as const;
+  const keys = ["titles", "realm", "pops"] as const;
   rows.sort((a, b) => {
     for (const key of keys) if (a[key] !== b[key]) return b[key] - a[key];
     return PLAYER_IDS.indexOf(a.seat) - PLAYER_IDS.indexOf(b.seat);
@@ -192,7 +212,7 @@ export function ageEndRanking(G: HegemonyState): {
 
 /**
  * The failsafe ending: the game's last year is played. Most victory cards held wins;
- * ties break on happiness, then total pops, then seat order. The reason keeps its
+ * ties break on the realm count, then total pops, then seat order. The reason keeps its
  * older name, `deckExhausted`, so reports stay comparable.
  */
 export function resolveAgeEnd(G: HegemonyState) {

@@ -328,7 +328,7 @@ spending from the stock change.
   counted once as it played, and where it stood at the end (final cards and titles, pops
   lost, luxuries, gold, Ideas). `leaderAtCap` is the first seat of the engine's own
   age-end tally, so pops on the move count in its tiebreak. `decidedBy` is `race` (the
-  title race), or at the deck's end `titles`, `happiness`, `pops` or `seat`, the first
+  title race), or at the deck's end `titles`, `realm`, `pops` or `seat`, the first
   key that separated the top two seats; null for a capped game
 - `terminations` — how games ended (the win rate's denominator context)
 - `results` (cut) — finished and capped seat-games, wins and `winRate` (finished games
@@ -622,7 +622,7 @@ Replays are byte-identical to the original run.
 The save is a _recipe_: replaying `history` from its pinned definition and seed
 reproduces `state` byte-for-byte. Saves double as shareable bug reports and
 balance scenarios. Loading re-hashes the definition and rejects tampering, unsupported
-schema versions, or a recipe/state mismatch. The state schema is 31 and the command
+schema versions, or a recipe/state mismatch. The state schema is 32 and the command
 schema 12 (`src/game/version.ts`); older recipes are rejected. The save container
 format remains v2.
 

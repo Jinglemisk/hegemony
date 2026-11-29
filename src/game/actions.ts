@@ -1,6 +1,14 @@
 import { getBuildings, getLuxuryGood } from "./content";
 import { claimableLuxuriesAt, releaseLuxuriesAfterPortLoss, transferLuxury } from "./luxury";
-import type { BuildingId, HegemonyState, HexTile, PlayerId, PopType, Pops } from "./types";
+import type {
+  BuildingId,
+  HegemonyState,
+  HexTile,
+  PlayerId,
+  PopType,
+  Pops,
+  PopulationTransfer,
+} from "./types";
 import { formatPopName, formatPops, formatRuleResourceDelta, formatTileLabel } from "./core/format";
 import {
   EMPTY_POPS,
@@ -10,6 +18,7 @@ import {
   isSetupPopSelection,
   isPositivePopSelection,
   subtractPops,
+  totalPops,
 } from "./core/pops";
 import {
   addLog,
@@ -459,14 +468,24 @@ export function movePops(
   return moved;
 }
 
+/** Traded pops that have worked this year, bound for a seat whose income this year is
+ *  still to come: they land after it, so they make nothing and eat nothing twice. */
+export function landsAfterIncome(G: HegemonyState, transfer: PopulationTransfer): boolean {
+  return transfer.workedYear === G.year && !G.players[transfer.owner].collectedThisTurn;
+}
+
+/** Land the seat's pops on the move. A turn opens with two calls: before its income,
+ *  which leaves the pops that land after it, and once the income is collected. */
 export function resolveArrivingPops(G: HegemonyState, playerID: PlayerId) {
-  const arrivals = G.transfers.filter((transfer) => transfer.owner === playerID);
+  const arrivals = G.transfers.filter(
+    (transfer) => transfer.owner === playerID && !landsAfterIncome(G, transfer),
+  );
 
   if (arrivals.length === 0) {
     return;
   }
 
-  G.transfers = G.transfers.filter((transfer) => transfer.owner !== playerID);
+  G.transfers = G.transfers.filter((transfer) => !arrivals.includes(transfer));
 
   for (const transfer of arrivals) {
     const target = getSettlementById(G, transfer.toSettlementId);
@@ -475,7 +494,10 @@ export function resolveArrivingPops(G: HegemonyState, playerID: PlayerId) {
       addPops(target.pops, transfer.pops);
       addLog(
         G,
-        `${getPlayerName(G, playerID)}'s ${formatPops(transfer.pops)} arrived at ${formatTileLabel(G, transfer.toTileId)}.`,
+        `${getPlayerName(G, playerID)}'s ${formatPops(transfer.pops)} arrived at ${formatTileLabel(G, transfer.toTileId)}` +
+          (transfer.workedYear === G.year
+            ? `, after the income: ${totalPops(transfer.pops) === 1 ? "it" : "they"} worked this year for ${getPlayerName(G, transfer.giver!)}.`
+            : "."),
         playerID,
       );
       continue;

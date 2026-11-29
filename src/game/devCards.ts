@@ -9,6 +9,7 @@ import { MOVE_OK, invalid } from "./core/results";
 import type { ActionStatus, MoveResult } from "./core/results";
 import { mulberry32, shuffleWithSeed } from "./core/rng";
 import { applyUnrestTokenChange, standingHappiness } from "./happiness";
+import { activeClaims, luxuryCardHappiness } from "./luxury";
 import { settlementRoom } from "./settlement";
 import { pendingDecisionReasons } from "./status";
 import type { DevCard, DevCardEffect, HegemonyState, PlayerId, Resource } from "./types";
@@ -106,9 +107,15 @@ export function buyDevCard(G: HegemonyState, playerID: PlayerId): MoveResult {
   return MOVE_OK;
 }
 
-/** Whether the seat's standing level, calm left out, is at the free card's line. */
+/** The level the free card reads: the standing level, calm left out, less every good
+ *  that already counted toward a free card this year. */
+export function freeCardStanding(G: HegemonyState, playerID: PlayerId): number {
+  return standingHappiness(G, playerID) - luxuryCardHappiness(G, playerID).counted;
+}
+
+/** Whether the seat's level for the free card is at its line. */
 export function atFreeCardLevel(G: HegemonyState, playerID: PlayerId): boolean {
-  return standingHappiness(G, playerID) >= G.ruleset.devCards.freeCardLevel;
+  return freeCardStanding(G, playerID) >= G.ruleset.devCards.freeCardLevel;
 }
 
 /** Whether ending the turn now draws the free card: the rule is on, a card is left to
@@ -125,7 +132,12 @@ export function freeCardDue(G: HegemonyState, playerID: PlayerId): boolean {
 /** The free card at the end of the seat's own turn, already found due: a yield lands at
  *  once, a held card goes to the hand and is playable from the seat's next turn. */
 export function drawFreeCard(G: HegemonyState, playerID: PlayerId) {
-  const level = standingHappiness(G, playerID);
+  const level = freeCardStanding(G, playerID);
+  // Goods the level needed to reach the line have counted for this year. A realm at
+  // the line without them keeps them fresh.
+  if (level - luxuryCardHappiness(G, playerID).fresh < G.ruleset.devCards.freeCardLevel) {
+    for (const asset of activeClaims(G, playerID)) asset.cardYear = G.year;
+  }
   const { card, outcome } = drawFor(G, playerID);
   const content = `${getPlayerName(G, playerID)}'s realm is content at ${formatRuleNumber(level, true)}: a free development card`;
   if (outcome === null) {

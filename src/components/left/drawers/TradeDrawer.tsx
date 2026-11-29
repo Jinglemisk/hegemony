@@ -118,9 +118,13 @@ export function TradeDrawer({ onPick, actions }: DrawerProps) {
               tip={{
                 key: `g-${asset.id}`,
                 title: name,
-                line: asset.owner
-                  ? `${PLAYER_GLAZES[asset.owner].name}'s, moored${where}.`
-                  : `Free: a Port beside it claims it${where ? `, moored${where}` : ""}.`,
+                line:
+                  (asset.owner
+                    ? `${PLAYER_GLAZES[asset.owner].name}'s, moored${where}.`
+                    : `Free: a Port beside it claims it${where ? `, moored${where}` : ""}.`) +
+                  (asset.cardYear === G.year
+                    ? " It has counted toward a free card this year."
+                    : ""),
               }}
             >
               {asset.owner ? (

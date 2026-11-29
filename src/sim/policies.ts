@@ -311,6 +311,7 @@ function searchPositionKey(state: HegemonyState) {
       good.owner,
       good.suppressedTurns,
       good.claimedAtSettlementId,
+      good.cardYear,
     ]),
     state.players,
     state.transfers,
@@ -667,6 +668,20 @@ export function projectPolicyHorizon(
     projectedState.activeYearCard = null;
     player.calmUsesThisTurn = 0;
     player.collectedThisTurn = false;
+    // The forecast's year does not advance, so what was marked for this year is cleared:
+    // goods count toward a card again and pops that worked this year work the next.
+    // The forecast shares these objects with the real state, so they are replaced.
+    if (projectedState.board.luxuries.some((good) => good.cardYear !== null)) {
+      projectedState.board = {
+        ...projectedState.board,
+        luxuries: projectedState.board.luxuries.map((good) => ({ ...good, cardYear: null })),
+      };
+    }
+    if (projectedState.transfers.some((transfer) => transfer.workedYear !== undefined)) {
+      projectedState.transfers = projectedState.transfers.map(
+        ({ workedYear: _worked, ...transfer }) => transfer,
+      );
+    }
   };
 
   if (player.collectedThisTurn) {

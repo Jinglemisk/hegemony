@@ -49,6 +49,7 @@ export function createLuxuryAssets(
     owner: null,
     claimedAtSettlementId: null,
     suppressedTurns: 0,
+    cardYear: null,
   }));
 }
 
@@ -74,6 +75,23 @@ export function luxuryHappinessBonus(G: HegemonyState, playerID: PlayerId): numb
   }
 
   return activeClaims(G, playerID).length * G.ruleset.economy.luxury.happinessPerGood;
+}
+
+/** The player's active goods that already counted toward a free card this year, in
+ *  this realm or another. They count against a riot as ever, not toward a second card. */
+export function goodsCountedForCard(G: HegemonyState, playerID: PlayerId): LuxuryAsset[] {
+  return activeClaims(G, playerID).filter((asset) => asset.cardYear === G.year);
+}
+
+/** The luxury term split for the free card: `counted` is the part from goods that
+ *  already counted toward a card this year, `fresh` the rest. */
+export function luxuryCardHappiness(G: HegemonyState, playerID: PlayerId) {
+  const bonus = luxuryHappinessBonus(G, playerID);
+  const counted =
+    bonus === 0
+      ? 0
+      : goodsCountedForCard(G, playerID).length * G.ruleset.economy.luxury.happinessPerGood;
+  return { counted, fresh: bonus - counted };
 }
 
 /** Every good beside `tileId`, claimed or not: those a Port there stands beside. */

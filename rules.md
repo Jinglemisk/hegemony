@@ -339,6 +339,10 @@ the table. Every seat sees every offer.
   belong
   to their new owner: their slaves count against its happiness, its titles and votes
   count them, and it feeds them. They arrive at the start of its next turn.
+- **A thing pays once a year.** Pops traded after their giver's income this year have
+  worked. If their new owner's turn comes later in the same year, they land after its
+  income: they make nothing and eat nothing there until next year. Passing a pop round
+  the table earns nothing extra.
 
 A settled trade writes a line in the Chronicle and is toasted to every seat.
 
@@ -434,6 +438,12 @@ goes to your hand and is never played on the turn you received it.
 read after hunger, and there is no food condition. A yield lands at once; a held card
 goes to your hand and you can play it from your next turn. If the pile and the discards
 are both empty, nothing is drawn. The other seats see a note under the compass.
+
+**A good counts toward one free card a year.** If your luxury goods lifted you to +3, they
+have counted for this year: lent or traded on, they still hold off a riot, but they count
+nothing toward another seat's free card until the year turns. A realm at +3 without its
+goods keeps them fresh. The hand, the trade drawer and the outliner say when a good has
+counted.
 
 **A riot's card.** When a riot's roll takes pops and you hold development cards, you
 answer each pop in turn: **lose the pop**, or **discard a held card drawn at random**.
@@ -763,8 +773,10 @@ far short of a tie they are, since a tie takes a card from everyone. A quieter l
 disc names any rival one card short of that.
 
 The **year deck is the game's clock**. After the fourteenth year's last turn,
-**most victory cards held** wins. Ties break on happiness without calm, then total
-pops, then seat order, and the final tablet names the tiebreak that decided it. The
+**most victory cards held** wins. Ties break on the **realm count**: 3 for each city
+(the capital included), 2 for each colony, 1 for each building and 1 for each luxury
+good you own, lent out or not. Then total pops, then seat order. The final tablet names
+the tiebreak that decided it. The
 final year card still counts. Track the race in the **Victory** consult; the top bar
 shows the year and cards remaining.
 

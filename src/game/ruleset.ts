@@ -195,6 +195,9 @@ export interface VictoryRules {
    *  year the tally decides; a game longer than the year deck reshuffles its spent
    *  cards. Null is an open game: only the race ends it, or the safety stop. */
   years: number | null;
+  /** What each thing a seat holds counts in the realm tally, which breaks a tie on
+   *  victory cards after the last year. A good counts for its owner, lent out or not. */
+  tiebreak: { city: number; colony: number; building: number; good: number };
 }
 
 export interface PlacementRules {
@@ -312,6 +315,9 @@ export const DEFAULT_RULESET: Ruleset = {
     cardsToWin: 3,
     minimums: { cities: 3, pops: 14, citizens: 5, gold: 30, happiness: 4, voice: 2 },
     years: 14,
+    // Owner, 2026-11-28: a tie on cards counts the realm, not happiness, which the
+    // Beloved card already counts.
+    tiebreak: { city: 3, colony: 2, building: 1, good: 1 },
   },
   actionCosts: ACTION_COSTS,
   growPopCosts: GROW_POP_COSTS,

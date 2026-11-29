@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { standingHappiness } from "../../../game/happiness";
 import { capitalize } from "../../../game/core/format";
 import { getOwnedSettlement } from "../../../game/core/query";
 import {
@@ -7,10 +6,12 @@ import {
   devCardGain,
   devCardOf,
   devCardPlays,
+  freeCardStanding,
   getBuyDevCardStatus,
   raidAmount,
 } from "../../../game/devCards";
 import type { DevCardPlay } from "../../../game/devCards";
+import { goodsCountedForCard } from "../../../game/luxury";
 import { settlementRoom } from "../../../game/settlement";
 import type { DevCard, HegemonyState, LogMoment, PlayerId, Resource } from "../../../game/types";
 import { deckLine, devCardFace } from "../../../ui/cardFace";
@@ -164,7 +165,8 @@ export function HandModal({ onClose, onBuy }: { onClose: () => void; onBuy: () =
   const buy = getBuyDevCardStatus(G, viewerId);
   const cost = buy.cost ?? {};
   const rules = G.ruleset.devCards;
-  const standing = standingHappiness(G, viewerId);
+  const standing = freeCardStanding(G, viewerId);
+  const counted = goodsCountedForCard(G, viewerId).length;
 
   return (
     <ModalShell
@@ -277,7 +279,11 @@ export function HandModal({ onClose, onBuy }: { onClose: () => void; onBuy: () =
                 <h3 className="hand-view-fact">A free card</h3>
                 <p>
                   When your turn ends at {formatSignedNumber(rules.freeCardLevel)} happiness or
-                  higher. You stand at {formatSignedNumber(standing)}.
+                  higher. You stand at {formatSignedNumber(standing)}
+                  {counted
+                    ? `, without ${counted === 1 ? "a good that has" : `${counted} goods that have`} already counted toward a card this year`
+                    : ""}
+                  .
                 </p>
               </div>
             ) : null}

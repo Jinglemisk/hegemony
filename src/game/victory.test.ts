@@ -2,12 +2,14 @@ import { defaultHungerLeave, resolveHunger } from "./hunger";
 import { describe, expect, it } from "vitest";
 
 import { createInitialState, startNewYear } from "./rules";
-import { scenario } from "./testing/scenario";
+import { PLAYER_IDS } from "./data";
+import { owned, scenario } from "./testing/scenario";
 import { createGame, endTurn, seatsBefore } from "./turn";
 import { DEFAULT_RULESET, deriveRuleset } from "./ruleset";
 import {
   ageEndRanking,
   checkVictoryAtTurnStart,
+  realmCount,
   titleChanges,
   titleHolders,
   victoryCardsHeld,
@@ -172,17 +174,20 @@ describe("the year deck is a finite clock", () => {
     expect(G.yearDiscardPile.length).toBeGreaterThan(0);
   });
 
-  it("resolves the age-end tally after the last year: cards tie at zero, happiness decides", () => {
-    // Nobody reaches a minimum from the opening, so cards tie at 0 and the tally
-    // falls through to the happiness tiebreak.
+  it("resolves the age-end tally after the last year: cards tie at zero, the realm count decides", () => {
+    // Nobody reaches a minimum from the opening, so cards tie at 0 and the tally falls
+    // through to the realm count: a city and a colony each, and seat 3's one building.
+    // Happiness no longer breaks the tie, so seat 0's lead in it changes nothing.
     const G = scenario()
       .opening()
       .mutate((draft) => {
-        for (const rival of ["0", "1", "2"] as const) {
+        for (const rival of ["1", "2", "3"] as const) {
           draft.players[rival].unrestTokens = 5;
         }
+        owned(draft, draft.players["3"].settlements[0], "3").buildings.push("granary");
       })
       .build();
+    expect(PLAYER_IDS.map((seat) => realmCount(G, seat))).toEqual([5, 5, 5, 6]);
     G.year = G.ruleset.victory.years ?? 0;
     const yearBefore = G.year;
 
@@ -191,7 +196,7 @@ describe("the year deck is a finite clock", () => {
     expect(G.phase).toBe("gameOver");
     expect(G.gameOverReason).toBe("deckExhausted");
     expect(G.winner).toBe("3");
-    expect(ageEndRanking(G)).toMatchObject({ decidedBy: "happiness" });
+    expect(ageEndRanking(G)).toMatchObject({ decidedBy: "realm" });
     expect(ageEndRanking(G).rows[0].seat).toBe("3");
     // The clock stops on the last year actually played — no phantom increment,
     // which is what kept the sim's turn and year telemetry off by one.

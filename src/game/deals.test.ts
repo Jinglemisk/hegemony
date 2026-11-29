@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { DEAL_RESOURCES, closeDealsAtYearEnd, dealIncomeLines, settleDealsAtIncome } from "./deals";
+import { freeCardStanding } from "./devCards";
 import { calculateIncomeBreakdown } from "./economy/income";
+import { standingHappiness } from "./happiness";
 import { collectInvariantViolations } from "./invariants";
 import { transition } from "./legalMoves";
 import type { GameCommand } from "./legalMoves";
 import { luxuryHappinessBonus, releaseLuxuriesAfterPortLoss } from "./luxury";
-import { portBeside, scenario } from "./testing/scenario";
+import { owned, portBeside, scenario } from "./testing/scenario";
 import { endTurn } from "./turn";
 import type { HegemonyState, PlayerId, Pops, Resource, TradeBundle, TradeTerms } from "./types";
 
@@ -383,5 +385,63 @@ describe("lent goods", () => {
     expect(endTurn(G).ok).toBe(true);
     expect(G.deals).toEqual([]);
     expect(luxuryHappinessBonus(G, "0")).toBe(0);
+  });
+
+  /** A realm with no slaves and `temples` Temples: a standing level of that many, plus
+   *  2 for each good it holds. */
+  function templesOnly(G: HegemonyState, seat: PlayerId, temples: number) {
+    for (const tileId of G.players[seat].settlements) owned(G, tileId, seat).pops.slaves = 0;
+    const capital = owned(G, G.players[seat].settlements[0], seat);
+    capital.buildings = [
+      ...capital.buildings.filter((id) => id !== "temple"),
+      ...Array.from({ length: temples }, () => "temple" as const),
+    ];
+  }
+  const freeCards = (G: HegemonyState, seat: PlayerId) =>
+    G.log.filter((entry) => entry.about === seat && entry.moment?.kind === "freeCard").length;
+
+  it("counts a good toward one free card a year, whoever holds it", () => {
+    const { G, good } = withGood();
+    templesOnly(G, "0", 1);
+    templesOnly(G, "1", 1);
+    G.players["1"].resources.food = 20;
+    expect(standingHappiness(G, "0")).toBe(3);
+
+    // Damon ends his turn at +3 with the good: a free card, and the good has counted.
+    expect(endTurn(G).ok).toBe(true);
+    expect(freeCards(G, "0")).toBe(1);
+    expect(G.board.luxuries.find((asset) => asset.id === good)?.cardYear).toBe(G.year);
+
+    // Nikos borrows it for his own turn. It lifts him to +3 against a riot, and draws
+    // him nothing: the same good has paid its card this year.
+    G.pendingPlayerEvent = null;
+    const offered = act(G, "1", {
+      type: "tradeOffer",
+      to: ["0"],
+      terms: { give: side({ gold: 1 }), get: side({}, { lent: [good] }), lease: "turn" },
+      places: {},
+    });
+    const lent = act(offered, "0", {
+      type: "tradeAnswer",
+      offerId: offered.offers.at(-1)!.id,
+      answer: { kind: "accept", places: {} },
+    });
+    expect(standingHappiness(lent, "1")).toBe(3);
+    expect(freeCardStanding(lent, "1")).toBe(1);
+    expect(endTurn(lent).ok).toBe(true);
+    expect(freeCards(lent, "1")).toBe(0);
+
+    // The year turns and it counts again.
+    lent.year += 1;
+    expect(freeCardStanding(lent, "0")).toBe(3);
+  });
+
+  it("keeps a good fresh when its holder is at the line without it", () => {
+    const { G, good } = withGood();
+    templesOnly(G, "0", 3);
+    expect(standingHappiness(G, "0")).toBe(5);
+    expect(endTurn(G).ok).toBe(true);
+    expect(freeCards(G, "0")).toBe(1);
+    expect(G.board.luxuries.find((asset) => asset.id === good)?.cardYear).toBeNull();
   });
 });
