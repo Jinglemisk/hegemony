@@ -383,8 +383,8 @@ export function renderBatchReport(report: BatchReport, years: number): string {
       `${name}: ${stats.wins}/${stats.finishedSeatGames} seat wins (${(100 * stats.winRate).toFixed(1)}%); ` +
         `final cards mean ${formatNumber(stats.finalCards.mean)}; capped seats ${stats.cappedSeatGames}`,
       `  Wins by: the title race ${by.race} · titles after the last year ${by.titles} · ` +
-        `the tiebreak ${by.happiness + by.pops + by.seat} ` +
-        `(happiness ${by.happiness}, pops ${by.pops}, seat ${by.seat})`,
+        `the tiebreak ${by.realm + by.pops + by.seat} ` +
+        `(realm count ${by.realm}, pops ${by.pops}, seat ${by.seat})`,
       `  Final titles: ${Object.entries(stats.finalTitles)
         .map(([title, count]) => `${title} ${count}`)
         .join(" · ")}`,

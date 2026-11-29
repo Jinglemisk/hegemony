@@ -1,7 +1,7 @@
 import { PLAYER_IDS } from "../../../game/data";
 import { ageEndRanking, victoryCardsHeld, victoryStandings } from "../../../game/victory";
 import type { HegemonyState, PlayerId } from "../../../game/types";
-import { numberWord, formatSignedNumber } from "../../../ui/formatters";
+import { numberWord } from "../../../ui/formatters";
 import { TIEBREAK_RASTERS } from "../../../ui/iconRegistry";
 import { Prose } from "../../AnnotatedText";
 import { Ico } from "../../frame/parts";
@@ -123,7 +123,7 @@ export function GameOverModal({
   );
 }
 
-/** "Tied on two titles. You win on happiness: +4 to Damon's +1." */
+/** "Tied on two titles. You win on the realm count: 14 to Damon's 11." */
 function tiebreakLine(
   tally: ReturnType<typeof ageEndRanking>,
   viewerId: PlayerId,
@@ -136,11 +136,11 @@ function tiebreakLine(
     ? `Tied on ${numberWord(first.titles)} ${first.titles === 1 ? "title" : "titles"}`
     : "Tied with no titles";
   switch (tally.decidedBy) {
-    case "happiness":
-      return `${tied}. ${winner} on happiness: ${formatSignedNumber(first.happiness)} to ${rival} ${formatSignedNumber(second.happiness)}.`;
+    case "realm":
+      return `${tied}. ${winner} on the realm count: ${first.realm} to ${rival} ${second.realm}.`;
     case "pops":
-      return `${tied}, and on happiness. ${winner} on pops: ${first.pops} to ${rival} ${second.pops}.`;
+      return `${tied}, and on the realm count. ${winner} on pops: ${first.pops} to ${rival} ${second.pops}.`;
     default:
-      return `${tied}, and on happiness and pops. ${winner} on seat order.`;
+      return `${tied}, and on the realm count and pops. ${winner} on seat order.`;
   }
 }

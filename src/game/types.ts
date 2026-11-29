@@ -78,6 +78,9 @@ export interface LuxuryAsset {
   claimedAtSettlementId: string | null;
   /** Turns of denial remaining (future Directives mutate this; 0 = untouched). */
   suppressedTurns: number;
+  /** The year this good last counted toward a free card. A good counts toward one a
+   *  year, whoever holds it, so lending it round the table draws no second card. */
+  cardYear: number | null;
 }
 
 export type Resources = Record<Resource, number>;
@@ -444,6 +447,9 @@ export interface PopulationTransfer {
   /** The seat that traded these pops away: it still owns the settlement they left.
    *  Absent on a move, where the owner holds both ends. */
   giver?: PlayerId;
+  /** Set on traded pops whose giver had already collected this year's income: they
+   *  have worked this year, so in this year they land after their new owner's income. */
+  workedYear?: number;
   fromSettlementId: string;
   toSettlementId: string;
   fromTileId: string;

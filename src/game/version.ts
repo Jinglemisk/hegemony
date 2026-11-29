@@ -105,7 +105,11 @@ export const ENGINE_VERSION = "0.1.0";
  *  nowhere. A payment now waits on the deal until its receiver's income, and a deal
  *  carries what waits and each seat's latest settlement. Commands are unchanged. Older
  *  saves are rejected, not migrated. */
-export const STATE_SCHEMA_VERSION = 31;
+/** v32 (a thing pays once a year): a luxury good carries the year it last counted toward
+ *  a free card, and traded pops on the move carry the year they worked for their giver.
+ *  The ruleset carries the realm count's weights, which break a tie on victory cards in
+ *  place of happiness. Commands are unchanged. Older saves are rejected, not migrated. */
+export const STATE_SCHEMA_VERSION = 32;
 export const COMMAND_SCHEMA_VERSION = 12;
 
 export const SAVE_FORMAT_VERSION = 2;

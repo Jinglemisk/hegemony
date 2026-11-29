@@ -498,12 +498,11 @@ describe("the Step 11 report fields", () => {
     return G;
   };
 
-  /** The scripted opening with every seat level on titles and happiness, and two of
+  /** The scripted opening with every seat level on titles and the realm count, and two of
    *  seat 0's freemen on the road: six pops standing and eight in its realm, against
    *  seat 3's seven. */
-  function tiedOnHappiness() {
+  function tiedOnRealm() {
     const G = opened();
-    G.players["3"].unrestTokens += 1;
     const [from, to] = G.players["0"].settlements;
     G.transfers.push({
       id: "transfer-test",
@@ -519,10 +518,10 @@ describe("the Step 11 report fields", () => {
 
   it("names what decided a game, and leads a cut-off one by the engine's tally", () => {
     const aggregator = new Aggregator();
-    const capped = tiedOnHappiness();
+    const capped = tiedOnRealm();
     aggregator.beginGame(0, 42, capped, { ...SEATS });
     aggregator.endGame(capped);
-    const ended = tiedOnHappiness();
+    const ended = tiedOnRealm();
     ended.phase = "gameOver";
     ended.gameOverReason = "deckExhausted";
     ended.winner = "0";
@@ -536,7 +535,7 @@ describe("the Step 11 report fields", () => {
     expect(report.results.perPolicy.civic.winsDecidedBy).toEqual({
       race: 0,
       titles: 0,
-      happiness: 0,
+      realm: 0,
       pops: 1,
       seat: 0,
     });

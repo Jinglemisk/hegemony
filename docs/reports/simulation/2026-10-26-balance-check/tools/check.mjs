@@ -142,7 +142,7 @@ function load(arg) {
       policy: (seat) => (uniform ? rep.meta.policy : g.seatPolicies[seat]),
       termination: g.termination,
       turnsPlayed: g.turnsPlayed,
-      tiebreak: ['happiness', 'pops', 'seat'].includes(g.decidedBy),
+      tiebreak: ['realm', 'happiness', 'pops', 'seat'].includes(g.decidedBy),
       riots: SEATS.map((s) => g.seats[s].riotYears.length),
       revolts: SEATS.map((s) => g.seats[s].revoltYears.length),
       lateRiots: SEATS.map((s) => late(g.seats[s].riotYears)),

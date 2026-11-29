@@ -307,6 +307,42 @@ describe("player trade", () => {
     ).toEqual([{ type: "tradeAnswer", offerId: made.id, answer: { kind: "decline" } }]);
   });
 
+  it("lands pops that worked this year after their new owner's income", () => {
+    const start = turn();
+    start.activeYearCard = null;
+    owned(start, capital("0"), "0").pops = { citizens: 0, freemen: 2, slaves: 0 };
+    const home = () => ({ ...NONE, freemen: 1 });
+    owned(start, colony("1"), "1").pops = home();
+    expect(start.players["0"].collectedThisTurn).toBe(true);
+    const freeman = { ...NONE, freemen: 1 };
+
+    // Without the trade: what Nikos holds once his income is in.
+    const control = act(start, "0", { type: "endTurn" });
+
+    // Damon's freeman earned at Damon's income. Sold to Nikos, who plays next, it lands
+    // after Nikos's income: no second gold from it this year, and no second meal.
+    const made = offer(start, "0", terms(side({}, { pops: freeman }), side({ gold: 1 })), ["1"], {
+      from: capital("0"),
+    });
+    let G = act(made.G, "1", accept(made.id, { to: colony("1") }));
+    expect(G.transfers.at(-1)).toMatchObject({ owner: "1", giver: "0", workedYear: G.year });
+    G = act(G, "0", { type: "endTurn" });
+    expect(G.currentPlayer).toBe("1");
+    expect(G.transfers).toEqual([]);
+    expect(owned(G, colony("1"), "1").pops.freemen).toBe(2);
+    expect(G.players["1"].resources).toEqual({
+      ...control.players["1"].resources,
+      gold: control.players["1"].resources.gold - 1,
+    });
+
+    // A pop whose giver has not had this year's income has not worked: no mark.
+    const asked = offer(start, "0", terms(side({ gold: 1 }), side({}, { pops: freeman })), ["1"], {
+      to: capital("0"),
+    });
+    const bought = act(asked.G, "1", accept(asked.id, { from: colony("1") }));
+    expect(bought.transfers.at(-1)?.workedYear).toBeUndefined();
+  });
+
   it("sends a slave's unrest and a citizen's vote with them at once", () => {
     let G = turn();
     const giver = owned(G, capital("0"), "0");

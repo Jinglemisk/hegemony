@@ -219,8 +219,11 @@ const victory: RuleChapter = {
           </Note>
           <Note>
             The game runs <strong>{lastYear(G)}</strong> years (see Years). If the last one passes
-            before anyone holds {victory.cardsToWin}, the player holding the most titles wins.
-            Happiness without calm, then population, then seat order break a tie.
+            before anyone holds {victory.cardsToWin}, the player holding the most titles wins. A tie
+            is broken by the realm count: {victory.tiebreak.city} for each city, the capital
+            included, {victory.tiebreak.colony} for each colony, {victory.tiebreak.building} for
+            each building and {victory.tiebreak.good} for each luxury good you own, lent out or not.
+            Then population, then seat order.
           </Note>
         </Entry>
         <Entry id={anchor("victory", "cards")} title="The titles & their minimums">
@@ -954,6 +957,11 @@ const trade: RuleChapter = {
           map, and arrive at the start of their new owner&rsquo;s next turn; from the trade on they
           are its pops.
         </Note>
+        <Note>
+          A thing pays once a year. Pops traded after your income this year have worked: if their
+          new owner&rsquo;s turn comes later this year, they land after its income, so they make
+          nothing and eat nothing there until next year.
+        </Note>
       </Entry>
       <Entry id={anchor("trade", "deals")} title="Standing deals">
         <Note>
@@ -1065,6 +1073,14 @@ const deck: RuleChapter = {
               count, the level is read after hunger, and there is no food condition. A yield lands
               at once; a held card is playable from your next turn. With the pile and the discards
               empty, nothing is drawn.
+            </Note>
+          ) : null}
+          {rules.freeCard ? (
+            <Note>
+              A luxury good counts toward one free card a year. If your goods lifted you to the
+              line, they have counted: lent or traded on in the same year, they still hold off a
+              riot but count nothing toward another seat&rsquo;s free card. A realm at the line
+              without its goods keeps them fresh.
             </Note>
           ) : null}
           {rules.riotCard ? (

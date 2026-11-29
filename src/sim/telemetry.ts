@@ -684,8 +684,8 @@ export type YearRow = {
 
 /** What decided a finished game: the title race, or at the deck's end the titles
  *  held or the first tiebreak that separated the top two seats. */
-export type GameDecision = "race" | "titles" | "happiness" | "pops" | "seat";
-const GAME_DECISIONS: GameDecision[] = ["race", "titles", "happiness", "pops", "seat"];
+export type GameDecision = "race" | "titles" | "realm" | "pops" | "seat";
+const GAME_DECISIONS: GameDecision[] = ["race", "titles", "realm", "pops", "seat"];
 
 /** How a game ended. A real result (victoryRace/deckExhausted) names a winner; a
  *  game stopped at the turn cap has no winner — only a leaderAtCap heuristic. */

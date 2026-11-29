@@ -287,7 +287,7 @@ export const YEAR_TERM_RASTERS = {
 
 /** What broke an age-end tie; a win on titles needs no tiebreak line. */
 export const TIEBREAK_RASTERS = {
-  happiness: "resources/happiness",
+  realm: "settlements/city",
   pops: "pops/crowd",
   seat: "victory/laurel",
 } as const satisfies Record<

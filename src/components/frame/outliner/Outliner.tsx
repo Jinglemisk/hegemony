@@ -404,9 +404,9 @@ function useSections(
         figureWords: loan
           ? `${G.players[asset.owner!].name}'s, lent to ${borrower}`
           : `held by ${G.players[asset.owner!].name}`,
-        detail: loan
-          ? `${holderOf(asset, "owns")} ${loanWords(G, loan, viewerId)}.`
-          : holderOf(asset),
+        detail:
+          (loan ? `${holderOf(asset, "owns")} ${loanWords(G, loan, viewerId)}.` : holderOf(asset)) +
+          (asset.cardYear === G.year ? " It has counted toward a free card this year." : ""),
         onPress: () => on.onPickMooring(asset.vertexId),
       };
     });

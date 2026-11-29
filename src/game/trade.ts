@@ -480,6 +480,8 @@ function handOver(
     id: allocateEntityId(G, "transfer"),
     owner: receiver,
     giver,
+    // A thing pays once a year: pops traded after their giver's income have worked.
+    ...(G.players[giver].collectedThisTurn ? { workedYear: G.year } : {}),
     fromSettlementId: source.id,
     toSettlementId: target.id,
     fromTileId: from,

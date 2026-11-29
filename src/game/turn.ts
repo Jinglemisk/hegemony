@@ -248,6 +248,8 @@ export function beginTurnFor(G: HegemonyState, playerID: PlayerId) {
   tickLuxurySuppression(G, playerID);
   startLoanTurns(G, playerID);
   collectIncome(G, playerID, "automatic");
+  // Pops traded after their giver's income this year land now: they have worked.
+  resolveArrivingPops(G, playerID);
 }
 
 /**
