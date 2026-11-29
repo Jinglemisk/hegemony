@@ -31,6 +31,7 @@ import type { Plates } from "./plates";
 import { createRuntime } from "./runtime";
 import type { Runtime } from "./runtime";
 import { ARROWS, tileTip } from "./tileTip";
+import { useHudScale } from "../../chrome/canvas";
 import { SeatCoin } from "../../chrome/SeatCoin";
 import "../../../styles/frame/map3d.css";
 
@@ -539,6 +540,7 @@ function LivingMap({
 }: BoardProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const runtime = useRef<Runtime | null>(null);
+  const hud = useHudScale();
   const names = useMemo(() => settlementNames(G.board.tiles), [G.board.tiles]);
   // The scene is built once per board shape, not each time a piece moves.
   const key = shapeKey(G.board.tiles);
@@ -630,6 +632,11 @@ function LivingMap({
   useLayoutEffect(() => {
     runtime.current?.setPlateSize(plates.size);
   }, [shape, plates.size]);
+
+  // After the frame has taken the new scale, so the chrome is measured where it now is.
+  useLayoutEffect(() => {
+    runtime.current?.setHud(hud);
+  }, [shape, hud]);
 
   useLayoutEffect(() => {
     runtime.current?.setMarks({ selected: selectedTileId, focus: focusRing, candidates, framed });

@@ -170,7 +170,7 @@ button.alarm-disc {
   display: flex;
   flex-direction: column;
   width: var(--sh-outliner-w);
-  height: calc(var(--u) * 93); /* 372 */
+  height: calc(var(--u) * 112); /* 448 */
   overflow: visible;
   border-radius: var(--r-panel) 0 0 var(--r-panel);
 }
@@ -294,6 +294,54 @@ button.alarm-disc {
 .menu-sizes .ch-plaque {
   flex: 1;
   padding-inline: var(--s-1);
+}
+/* The UI scale: its number at the label's right end, a bronze knob on an ink groove. */
+.menu-scale-head {
+  display: flex;
+  justify-content: space-between;
+}
+.menu-scale-n {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.menu-scale {
+  display: block;
+  width: 100%;
+  height: var(--hit);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.menu-scale::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ink-30);
+  box-shadow: var(--meter-well);
+}
+.menu-scale::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ink-30);
+  box-shadow: var(--meter-well);
+}
+.menu-scale::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: var(--r-round);
+  background: var(--back);
+  box-shadow: var(--back-rim);
+  appearance: none;
+}
+.menu-scale::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--r-round);
+  background: var(--back);
+  box-shadow: var(--back-rim);
 }
 
 /* ---- the menu's windows: movable panels, the head their handle ---------------- */

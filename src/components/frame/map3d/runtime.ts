@@ -1,5 +1,5 @@
 import { isTyping } from "../../../ui/keys";
-import { fitScale } from "../../chrome/canvas";
+import { hudScale } from "../../chrome/canvas";
 import {
   H_TILE,
   R_TOP,
@@ -574,8 +574,8 @@ export function createRuntime({
 
   /** The bands at this view and mode: the zoom's, thinned where the hexes are drawn
    *  small. */
-  /** The HUD canvas's scale (`fitScale`), which the board's design px sizes take too. */
-  let hud = 1;
+  /** The HUD canvas's scale, which the board's design px sizes take too. */
+  let hud = hudScale();
 
   const bands = (v: View) => bandAlphas(v.t, HEX_W * v.z, mode);
 
@@ -586,7 +586,6 @@ export function createRuntime({
     // Board text grows a little as the map comes closer: 13.6 design px at the opening
     // view, 17 closest in. The map is drawn at screen px, so the size takes the HUD's
     // scale and the board's labels grow with the panels'; never under the 12px floor.
-    hud = fitScale(window.innerWidth, window.innerHeight);
     stage.style.setProperty("--lab", `${Math.max(12, (12.5 + 4.5 * v.t) * hud).toFixed(2)}px`);
     // A hex's drawn width at the target: the zoom, said (the browser test reads it).
     stage.style.setProperty("--hex", `${(HEX_W * v.z).toFixed(1)}px`);
@@ -910,6 +909,15 @@ export function createRuntime({
       if (next === mode) return;
       mode = next;
       coloursDirty = camDirty = true;
+      kick();
+    },
+    /** Take the HUD's scale: the labels and badges redraw, and the opening view is
+     *  fitted again to the chrome's new edges. */
+    setHud(next: number) {
+      if (next === hud) return;
+      hud = next;
+      if (started && fit()) onViewChange();
+      camDirty = true;
       kick();
     },
     /** Size the resource badges: the player's choice. */

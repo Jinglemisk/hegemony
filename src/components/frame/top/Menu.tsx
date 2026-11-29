@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLAYER_IDS } from "../../../game/data";
 import type { PlayerId } from "../../../game/types";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { useGameUi } from "../../board/GameUiContext";
 import { Panel } from "../../chrome/Panel";
+import { UI_SCALE, useUiScale } from "../../chrome/canvas";
 import { Plaque } from "../../chrome/controls";
 import { SeatCoin } from "../../chrome/SeatCoin";
 import { useTextScale } from "../../chrome/textScale";
@@ -22,8 +23,49 @@ const TEXT_SIZES: Array<{ scale: TextScale; label: string }> = [
 ];
 
 /**
+ * The UI scale: a slider from 80 to 130 % that sizes the whole HUD and the map's labels
+ * with it. It shows the number while it is dragged and takes effect on release, so the
+ * slider does not move under the pointer.
+ */
+function UiScaleSlider() {
+  const [percent, setPercent] = useUiScale();
+  const [draft, setDraft] = useState(percent);
+  const input = useRef<HTMLInputElement>(null);
+
+  // The browser's own "change" fires on release (React's onChange is every step).
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    const commit = () => setPercent(Number(el.value));
+    el.addEventListener("change", commit);
+    return () => el.removeEventListener("change", commit);
+  }, [setPercent]);
+
+  return (
+    <section aria-label="UI scale" className="menu-sec">
+      <h3 className="menu-sec-label menu-scale-head">
+        UI scale <b className="menu-scale-n">{draft}%</b>
+      </h3>
+      <input
+        aria-label="UI scale"
+        aria-valuetext={`${draft} percent`}
+        className="menu-scale"
+        data-c="ui-scale"
+        max={UI_SCALE.max}
+        min={UI_SCALE.min}
+        onChange={(event) => setDraft(Number(event.target.value))}
+        ref={input}
+        step={UI_SCALE.step}
+        type="range"
+        value={draft}
+      />
+    </section>
+  );
+}
+
+/**
  * The menu at the bar's right end: a bronze plaque that drops a card with the
- * windows (Codex, Costs, Plates), the hotseat's View as, and the Text size.
+ * windows (Codex, Costs, Plates), the hotseat's View as, the UI scale and the Text size.
  */
 export function Menu({
   windows,
@@ -41,7 +83,9 @@ export function Menu({
       <Tooltip
         content={
           <Tip title="Menu">
-            <TipBody>Codex, Costs and Plates as windows you can move, View as, Text size.</TipBody>
+            <TipBody>
+              Codex, Costs and Plates as windows you can move, View as, UI scale, Text size.
+            </TipBody>
           </Tip>
         }
         triggerClassName="menu-tip"
@@ -49,6 +93,7 @@ export function Menu({
         <button
           aria-expanded={open}
           aria-haspopup="dialog"
+          aria-label="Menu"
           className="menu-btn"
           data-c="menu-btn"
           onClick={() => setOpen((value) => !value)}
@@ -56,7 +101,7 @@ export function Menu({
           type="button"
         >
           <i aria-hidden="true" className="menu-bars" />
-          Menu
+          <span className="menu-word">Menu</span>
         </button>
       </Tooltip>
       {open ? (
@@ -158,6 +203,7 @@ function MenuCard({
             })}
           </div>
         </section>
+        <UiScaleSlider />
         <section aria-label="Text size" className="menu-sec">
           <h3 className="menu-sec-label">Text size</h3>
           <div className="menu-sizes" role="group" aria-label="Text size">

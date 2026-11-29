@@ -5,7 +5,7 @@
    so anything portalled out of the frame (overlays, the dev tune panel) keeps it.
 
    Lengths are DESIGN px: the HUD is drawn on a 1440×900 canvas and scaled
-   uniformly to the screen (--k, set on .frame by useFitScale; see chrome.css), so
+   uniformly to the screen (--k, set on .frame by useHudScale; see chrome.css), so
    no token steps up or down with the viewport. Region sizes are multiples of the
    4px grid unit; gaps and insets use the one spacing scale, in one rhythm: 4
    inside an item (icon to number), 8 between items of a group, 16 between groups.
@@ -339,7 +339,7 @@
      src/styles/frame/chrome.css and the primitives in src/components/chrome/. */
 
   /* ---- the canvas: the HUD's logical box, in design px ----------------------
-     --k is the canvas's scale (useFitScale writes it on .frame); inside
+     --k is the canvas's scale (useHudScale writes it on .frame); inside
      .hud-canvas, --vw and --vh are the logical viewport, so chrome sized by the
      viewport writes var(--vw) where it once wrote 100vw. */
   --k: 1;
