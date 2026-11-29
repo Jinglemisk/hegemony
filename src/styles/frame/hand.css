@@ -22,6 +22,18 @@
   width: var(--sh-hand-w);
   height: var(--sh-hand-h);
 }
+/* On a canvas narrower than the design's 1440 (a UI scale over 100 %) the tray stands
+   against the dock and takes the room left of it: up to the drawer's edge, or the
+   place panel's while one is open. Its plates share what is left. */
+.frame.is-narrow .hand-tray {
+  --hand-from: calc(var(--sh-side-w) + var(--sh-drawer-w) + var(--s-4));
+  --sh-hand-w: min(480px, calc(var(--vw) - var(--sh-dock-w) - var(--s-4) - var(--hand-from)));
+  right: calc(var(--sh-dock-w) + var(--s-4));
+  left: auto;
+}
+.frame.is-narrow:has(.pp) .hand-tray {
+  --hand-from: var(--sh-hand-x);
+}
 
 /* The tab, inside the tray at its left: how many, and the way into the hand view. */
 .hand-tab {

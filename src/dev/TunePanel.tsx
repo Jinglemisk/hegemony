@@ -4,7 +4,7 @@ import { getBuildings, getTerrainDeck } from "../game/content";
 import { PLAYER_IDS } from "../game/data";
 import type { HegemonyState, PlayerId } from "../game/types";
 import { isTyping } from "../ui/keys";
-import { useFitScale } from "../components/chrome/canvas";
+import { useHudScale } from "../components/chrome/canvas";
 import { buildingSummary, describeBuildingEffect, terrainStats } from "./aggregates";
 import {
   defaultValueAt,
@@ -77,7 +77,7 @@ export function TunePanel({ game, resetGame }: { game: HegemonyState; resetGame:
   );
   const [presetId, setPresetId] = useState<TuningPresetId | null>(() => loadTuningPresetId());
   const [fabSpot, setFabSpot] = useState<FabSpot | null>(() => loadFabSpot());
-  const scale = useFitScale();
+  const scale = useHudScale();
   // A press that moves more than a few pixels is a drag, and its click must not open.
   const drag = useRef<{ dx: number; dy: number; x0: number; y0: number; moved: boolean } | null>(
     null,

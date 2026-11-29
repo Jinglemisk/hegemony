@@ -55,7 +55,7 @@ import { MenuWindows } from "./frame/top/MenuWindows";
 import { useMenuWindows } from "./frame/top/windowState";
 import { Seal } from "./frame/top/Seal";
 import { HudCanvas } from "./chrome/HudCanvas";
-import { useFitScale } from "./chrome/canvas";
+import { isNarrow, useHudScale } from "./chrome/canvas";
 import { ConfirmHost, ConfirmProvider } from "./chrome/Confirm";
 import { ToastLane } from "./frame/Toasts";
 import { useMomentToasts, useOwnMoment } from "./frame/moments";
@@ -185,8 +185,9 @@ export function HegemonyBoard({
   humans = PLAYER_IDS,
   dev = {},
 }: BoardProps) {
-  // The HUD canvas's scale: the 1440×900 design drawn to fit the screen.
-  const fitScale = useFitScale();
+  // The HUD canvas's scale: the 1440×900 design drawn to fit the screen, times the
+  // player's UI scale.
+  const hudScale = useHudScale();
   // What the map shows: the shell's view state, never the game's.
   const [mapMode, setMapMode] = useState<MapMode>("terrain");
   // How the map draws the resource badges: the player's choice, kept in the browser.
@@ -622,8 +623,8 @@ export function HegemonyBoard({
         <CodexLinkProvider value={codexLink}>
           <ConfirmProvider>
             <main
-              className={`frame${moment?.kind === "assembly" ? " is-sitting" : ""}`}
-              style={{ "--k": fitScale } as CSSProperties}
+              className={`frame${moment?.kind === "assembly" ? " is-sitting" : ""}${isNarrow(hudScale) ? " is-narrow" : ""}`}
+              style={{ "--k": hudScale } as CSSProperties}
             >
               {/* Two HUD canvases with the map between, so the DOM (and Tab) reads as the
                 screen does: top bar, seal, alarms, sidebar, drawer or place panel, then

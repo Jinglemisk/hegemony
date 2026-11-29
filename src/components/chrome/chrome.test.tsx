@@ -4,7 +4,7 @@ import { act, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useReturnFocus } from "../overlays/focus";
-import { fitScale } from "./canvas";
+import { fitScale, hudScale, isNarrow, useUiScale } from "./canvas";
 import { ConfirmHost, ConfirmProvider } from "./Confirm";
 import { useConfirm, type ConfirmAsk } from "./confirmContext";
 import { CloseDisc, Knob, Lacquer, Plaque } from "./controls";
@@ -53,6 +53,40 @@ describe("the HUD canvas", () => {
   it("gives overlays a layer inside the canvas", () => {
     render(<HudCanvas>hud</HudCanvas>);
     expect(document.querySelector(".hud-canvas > #hud-overlays")).not.toBeNull();
+  });
+});
+
+describe("the UI scale setting", () => {
+  function Scale() {
+    const [percent, setPercent] = useUiScale();
+    return (
+      <button onClick={() => setPercent(percent === 100 ? 120 : 100)} type="button">
+        {percent}
+      </button>
+    );
+  }
+
+  it("multiplies the fit, is kept, and narrows the canvas above 100 %", () => {
+    // The design's own screen: jsdom's 1024×768 is under the fit's floor, narrow already.
+    const { innerWidth, innerHeight } = window;
+    Object.assign(window, { innerWidth: 1440, innerHeight: 900 });
+    render(<Scale />);
+    const button = container.querySelector("button")!;
+    const fit = fitScale(window.innerWidth, window.innerHeight);
+    expect(button.textContent).toBe("100");
+    expect(hudScale()).toBe(fit);
+    expect(isNarrow(hudScale())).toBe(false);
+
+    act(() => button.click());
+    expect(button.textContent).toBe("120");
+    expect(hudScale()).toBeCloseTo(fit * 1.2);
+    expect(isNarrow(hudScale())).toBe(true);
+    expect(store.get("hegemony.uiScale")).toBe("120");
+
+    // Back to 100: the setting outlives the test's storage, as a module's state.
+    act(() => button.click());
+    expect(hudScale()).toBe(fit);
+    Object.assign(window, { innerWidth, innerHeight });
   });
 });
 

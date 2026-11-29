@@ -217,6 +217,18 @@ drawn on a 1440×900 canvas and scaled uniformly (1.2 at 1920×1080). At design 
   - The top bar is the one exception: it keeps one size at every Text size, because its
     44 px cells are already full. Its labels stay whole at every size, and each cell's
     tooltip, which does scale, carries the full words.
+- **UI scale** (owner, 2026-11-29). A slider in the menu, 80 to 130 % in steps of 10,
+  kept per browser. It multiplies the canvas's scale (`hudScale` = the fit × the setting),
+  so panels, text, icons and the map's labels and badges move together; it takes effect
+  when the slider is let go, so the slider never moves under the pointer. The fit already
+  grows the HUD with the screen (1.6 at 2560×1440), so 100 % is the same share of any
+  screen; the setting is the player's taste on top.
+  - Under 100 % the canvas is larger than 1440×900 and the chrome keeps to its edges.
+  - Over 100 % the canvas is smaller: 1309×818 at 110 % and 1108×692 at 130 % on a
+    16:10 screen. A canvas under 1440 wide (`.frame.is-narrow`) draws the top bar
+    compact (the year alone, a class of people as icon and count, the menu as its
+    bars) and stands the hand's tray against the dock. Panels keep their size and
+    scroll inside; a place panel then covers the sidebar's lower buttons until closed.
 - **Icon sizes** (owner, 2026-11-28). Four, set in one sheet (`icons.css`) and nowhere
   else. An icon in text (a term in a sentence, a chip, a price, a card's equation) is
   1.25em of its words and never under 20, so it grows with the Text size; detailed
@@ -288,7 +300,7 @@ anchored entities.
   good's name on a dark chip, which reads where a raft off the coast puts the name over a
   tile.
 - **The panels' scale.** The map is drawn at screen px, outside the HUD canvas, so its
-  design sizes take the canvas's scale `k` themselves: the board's text (`--lab`), the tile
+  design sizes take the canvas's scale `k` (the UI scale included) themselves: the board's text (`--lab`), the tile
   badge's size limits and the fixed icon sizes on chips and building badges. A label's
   in-text icon follows the icon standard (`--ic-map-text`: 1.25em, never under 20 × k). At
   1920×1080 the board's labels grow with the panels' instead of staying at their 1440 size.

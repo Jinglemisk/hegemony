@@ -250,6 +250,43 @@
     0 6px 0 var(--bz-hi);
 }
 
+/* ---- the compact bar ------------------------------------------------------------
+   A canvas narrower than the design's 1440 (a UI scale over 100 % on a screen no
+   wider than 16:10) has no room for the bar's words: the year stands alone, a class
+   of people is its icon and its count, the menu is its three bars, and every cell
+   draws closer. Each tooltip still says the whole. Fits 1108, the canvas at 130 %,
+   with Year XIII, two-figure stores and two-figure classes whole. */
+.frame.is-narrow .clock {
+  width: calc(var(--u) * 33); /* 132 */
+}
+.frame.is-narrow .year-left,
+.frame.is-narrow .bar-cell.pop:not(.room) .bar-cell-d,
+.frame.is-narrow .menu-word {
+  display: none;
+}
+.frame.is-narrow .bar-grp {
+  padding: 0 var(--s-1);
+}
+.frame.is-narrow .bar-cell {
+  width: calc(var(--u) * 17.5); /* 70 */
+}
+.frame.is-narrow .bar-cell.pop {
+  width: calc(var(--u) * 15.5); /* 62 */
+}
+.frame.is-narrow .bar-cell.room {
+  width: calc(var(--u) * 24);
+}
+.frame.is-narrow .bar-cell.mood {
+  width: calc(var(--u) * 35); /* 140 */
+}
+.frame.is-narrow .mood-meter {
+  width: calc(var(--u) * 8);
+}
+.frame.is-narrow .menu-btn {
+  width: calc(var(--u) * 11); /* 44 */
+  padding: 0;
+}
+
 /* ---- the seal: the viewer's coin over the bar's left end ------------------------ */
 .top-seal {
   position: fixed;
