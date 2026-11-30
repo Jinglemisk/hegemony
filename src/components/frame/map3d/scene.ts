@@ -12,6 +12,7 @@ import {
   Float32BufferAttribute,
   Group,
   HemisphereLight,
+  InstancedBufferAttribute,
   InstancedMesh,
   LineBasicMaterial,
   LineSegments,
@@ -37,6 +38,7 @@ import type { Material } from "three";
 import { FOV, H_TILE, R_TOP, clamp } from "./camera";
 import type { View } from "./camera";
 import type { Circling, Figure, FigureModel, Floating, Layout, ModelName, Place } from "./layout";
+import { groundMaterial, terrainIndex } from "./ground";
 import { walkAt } from "./life";
 import type { BoardShape } from "./mapModel";
 import { createTemplates, disposeTemplate, groundGeometry, laneGeometry } from "./models";
@@ -46,7 +48,8 @@ import {
   FRAME,
   GLOW,
   INK,
-  LIGHT,
+  LIGHTS,
+  LIT_TOP,
   MATERIAL,
   OCHRE,
   ROUTE,
@@ -57,6 +60,7 @@ import {
   VASE_BLACK,
 } from "./palette";
 import type { MaterialName } from "./palette";
+import { createNoise } from "./noise";
 import { createSea } from "./sea";
 
 /**
@@ -97,12 +101,12 @@ const LAYER: Partial<Record<ModelName, string>> = {
   looseRock: "terrain",
   boulder: "terrain",
   scrub: "terrain",
-  field0: "terrain",
-  field1: "terrain",
-  field2: "terrain",
-  field3: "terrain",
-  field4: "terrain",
-  field5: "terrain",
+  field0: "fields",
+  field1: "fields",
+  field2: "fields",
+  field3: "fields",
+  field4: "fields",
+  field5: "fields",
   oracleDetail: "landmark",
   oraclePythia: "pops",
   oraclePriest: "pops",
@@ -143,7 +147,9 @@ const LIVING = new Set<ModelName>([...RIDERS, "oraclePilgrim", "oracleOffering",
 const SHIP_SCALE = { moves: 1.6, lifeShips: 1.25 } as Record<string, number>;
 /** The layers whose models stand on a tile: on a settled tile, Political tints them
  *  toward the owner's glaze, per instance (`Place.tint`). */
-const TINTED = new Set(["towns", "detail", "ports", "terrain"]);
+const TINTED = new Set(["towns", "detail", "ports", "terrain", "fields"]);
+/** The layers whose new models arrive rather than appear: what players found and build. */
+const ARRIVING = new Set(["towns", "detail", "ports"]);
 /** What bobs on the swell. */
 const AFLOAT = new Set<ModelName>(["good", "goodFlag", "boat"]);
 const FIELDS = new Set<ModelName>(["field0", "field1", "field2", "field3", "field4", "field5"]);
@@ -160,10 +166,25 @@ type Model = {
   afloat: (Floating & { color?: number })[];
   figures: Figure[];
   circling: Circling[];
+  /** The places new since the last layout, while they arrive. */
+  arriving: Set<number>;
 };
 
-export type Ring = { x: number; y: number; inner: boolean; colour: number };
-export type Border = { x: number; y: number; side: number; colour: number };
+/** The keyline's width in CSS px, and the px per world unit at which it grows to it. */
+const LINE = { far: 0.6, near: 1.25 };
+const LINE_SHARE = 1.25 / 120;
+
+/** The light's preset. A dev build takes another by name (`?light=`), to compare stills. */
+function lightPreset() {
+  const asked = import.meta.env.DEV
+    ? new URLSearchParams(window.location.search).get("light")
+    : null;
+  return LIGHTS[asked as keyof typeof LIGHTS] ?? LIGHTS.cool;
+}
+
+/** An owner's ring, and a realm's border; one that `arrives` draws on with the reaction. */
+export type Ring = { x: number; y: number; inner: boolean; colour: number; arrives?: boolean };
+export type Border = { x: number; y: number; side: number; colour: number; arrives?: boolean };
 
 export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   // The look is the prototype's, drawn with three.js r128 defaults: colours as given,
@@ -187,9 +208,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV / DEG, 1, 0.05, 300);
-  scene.add(new HemisphereLight(LIGHT.sky, LIGHT.ground, 0.44 * Math.PI));
+  const light = lightPreset();
+  const tone = (c: readonly number[]) => new Color(c[0], c[1], c[2]);
+  scene.add(new HemisphereLight(tone(light.sky), tone(light.ground), Math.PI));
   // The icons are lit from the upper left; on the map that is the north-west, above.
-  const sun = new DirectionalLight(LIGHT.sun, 0.52 * Math.PI);
+  const sun = new DirectionalLight(tone(LIT_TOP).sub(tone(light.sky)), Math.PI);
   sun.position.set(-6, 10, -5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -204,7 +227,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.015;
+  sun.shadow.normalBias = 0.04;
   scene.add(sun);
 
   const disposables: { dispose(): void }[] = [];
@@ -214,7 +237,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   };
 
   // Three tone steps, like the icons' three-stop gradients.
-  const ramp = own(new DataTexture(new Uint8Array([100, 178, 255]), 3, 1, RedFormat));
+  const ramp = own(new DataTexture(new Uint8Array(light.ramp), 3, 1, RedFormat));
   ramp.minFilter = ramp.magFilter = NearestFilter;
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;
@@ -223,13 +246,24 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     ...Object.entries(MATERIAL).map(([name, color]) => [name, toon(color)]),
     ...Object.entries(GLOW).map(([name, color]) => [name, own(new MeshBasicMaterial({ color }))]),
   ]) as Record<MaterialName, Material>;
-  // The vase-black keyline: back faces pushed out along smoothed normals.
+  // The vase-black keyline: back faces pushed out along smoothed normals, by as much as
+  // the line is wide on screen at that depth, so it is as wide at every zoom and under
+  // every instance's scale.
   const keyline = own(new MeshBasicMaterial({ color: VASE_BLACK, side: BackSide }));
+  const line = { value: 0 };
   keyline.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <begin_vertex>",
-      "vec3 transformed = position + normal * 0.0065;",
-    );
+    shader.uniforms.uLine = line;
+    shader.vertexShader = `uniform float uLine;
+      ${shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vec3 outward = normal;
+        #ifdef USE_INSTANCING
+          outward = mat3(instanceMatrix) * outward;
+        #endif
+        mvPosition.xyz += normalize(mat3(modelViewMatrix) * outward) * uLine * -mvPosition.z;
+        gl_Position = projectionMatrix * mvPosition;`,
+      )}`;
   };
 
   // A layer that fades owns clones of its materials, so one opacity fades the layer.
@@ -251,7 +285,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     return clone;
   };
 
-  const sea = createSea(shape);
+  const noise = own(createNoise());
+  const sea = createSea(shape, noise);
   disposables.push(sea);
   scene.add(sea.mesh);
 
@@ -264,12 +299,22 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       0,
     ),
   );
-  const tiles = own(new InstancedMesh(hexGeo, toon(0xffffff), shape.cells.length));
+  const land = toon(0xffffff);
+  groundMaterial(land, { coast: sea.field, noise, shape });
+  const tiles = own(new InstancedMesh(hexGeo, land, shape.cells.length));
+  // Each tile's terrain and how far it wears its owner's paint; and, while it changes
+  // hands, the colour it had and how much of it is left to cover (1: nothing to cover).
+  const tileLook = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 2), 2);
+  const tileFrom = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 4), 4);
+  hexGeo.setAttribute("aTerrain", tileLook);
+  hexGeo.setAttribute("aFrom", tileFrom);
   const m4 = new Matrix4();
   const colour = new Color();
   shape.cells.forEach((cell, i) => {
     tiles.setMatrixAt(i, m4.makeTranslation(cell.x, 0, cell.y));
     tiles.setColorAt(i, colour.set(BONE));
+    tileLook.setXY(i, terrainIndex(cell.terrain), 0);
+    tileFrom.setW(i, 1);
   });
   tiles.receiveShadow = true;
   tiles.castShadow = true;
@@ -428,6 +473,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       afloat: [],
       figures: [],
       circling: [],
+      arriving: new Set(),
     };
     model.meshes = meshesFor(model, model.capacity);
     return model;
@@ -438,6 +484,64 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       scene.remove(mesh);
       mesh.dispose();
     }
+  };
+
+  /** How far the board's reaction has come, eased: 1 when nothing is arriving. */
+  let eased = 1;
+  let wiped: { i: number; from: number }[] = [];
+  let rings: readonly Ring[] = [];
+  let sides: readonly Border[] = [];
+  const poseRings = () => {
+    rings.forEach((r, i) => {
+      const k = (r.inner ? 0.86 : 1) * (r.arrives ? 0.25 + 0.75 * eased : 1);
+      owners.setMatrixAt(
+        i,
+        m4.compose(at.set(r.x, H_TILE + 0.004, r.y), quat.identity(), size.set(k, 1, k)),
+      );
+    });
+    owners.instanceMatrix.needsUpdate = true;
+  };
+  /** A border draws on from the middle of its side. */
+  const poseBorders = () => {
+    sides.forEach((b, i) => {
+      euler.set(0, (-60 * b.side * Math.PI) / 180, 0);
+      m4.compose(
+        at.set(b.x, 0.004, b.y),
+        quat.setFromEuler(euler),
+        size.set(1, 1, b.arrives ? eased : 1),
+      );
+      borders.setMatrixAt(i, m4);
+    });
+    borders.instanceMatrix.needsUpdate = true;
+  };
+
+  /** One mark per tile where something changed: a band that opens out to the tile's rim
+   *  and fades. */
+  let pulsed: readonly { x: number; y: number }[] = [];
+  const pulseMat = flat(FRAME.bright);
+  pulseMat.transparent = true;
+  const pulses = own(new InstancedMesh(ringGeo(R_TOP - 0.11, R_TOP), pulseMat, shape.cells.length));
+  pulses.count = 0;
+  pulses.frustumCulled = false;
+  pulses.renderOrder = 10;
+  scene.add(pulses);
+  const poseReaction = () => {
+    for (const { i, from } of wiped) {
+      colour.set(from);
+      tileFrom.setXYZW(i, colour.r, colour.g, colour.b, eased);
+    }
+    if (wiped.length) tileFrom.needsUpdate = true;
+    const k = 0.4 + 0.6 * eased;
+    pulsed.forEach((p, i) =>
+      pulses.setMatrixAt(
+        i,
+        m4.compose(at.set(p.x, H_TILE + 0.009, p.y), quat.identity(), size.set(k, 1, k)),
+      ),
+    );
+    pulseMat.opacity = 1 - eased * eased;
+    if (pulsed.length) pulses.instanceMatrix.needsUpdate = true;
+    if (rings.some((r) => r.arrives)) poseRings();
+    if (sides.some((b) => b.arrives)) poseBorders();
   };
 
   /** How far a settlement's models lean toward their owner's glaze (Political's tint). */
@@ -473,11 +577,12 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   const stand = (model: Model) => {
     model.places.forEach((p, i) => {
       const k = p.s ?? 1;
+      const grown = model.arriving.has(i) ? 0.4 + 0.6 * eased : 1;
       euler.set(0, p.ry ?? 0, 0);
       m4.compose(
         at.set(p.x, p.y, p.z),
         quat.setFromEuler(euler),
-        size.set(p.sx ?? k, p.sy ?? k, p.sz ?? k),
+        size.set(p.sx ?? k, p.sy ?? k, p.sz ?? k).multiplyScalar(grown),
       );
       pose(model, i);
     });
@@ -803,6 +908,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     software,
     /** Point the camera as the view says; the target sits at the frame's (cx, cy). */
     setView(v: View) {
+      // In the overview, where a model is a few px, the line thins or it would be most of it.
+      line.value = clamp(v.z * LINE_SHARE, LINE.far, LINE.near) / v.f;
       camera.aspect = v.W / v.H;
       camera.setViewOffset(v.W, v.H, v.W / 2 - v.cx, v.H / 2 - v.cy, v.W, v.H);
       camera.position.set(v.tx + v.d * v.sp * v.s, v.d * v.cp, v.ty + v.d * v.sp * v.c);
@@ -813,39 +920,54 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       renderer.setSize(W, H, false);
     },
-    /** Each tile's colour, in the shape's order. */
-    setTileColours(colours: readonly number[]) {
-      colours.forEach((c, i) => tiles.setColorAt(i, colour.set(c)));
+    /** Each tile's colour, and how far it is its owner's paint, in the shape's order. */
+    setTileColours(colours: readonly number[], paint: readonly number[]) {
+      colours.forEach((c, i) => {
+        tiles.setColorAt(i, colour.set(c));
+        tileLook.setY(i, paint[i]);
+      });
+      tileLook.needsUpdate = true;
       if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
     },
     /** Owner rings: the lead owner's on the tile's rim, a second colony's inside it. */
-    setOwnerRings(rings: readonly Ring[]) {
-      rings.forEach((r, i) => {
-        const k = r.inner ? 0.86 : 1;
-        owners.setMatrixAt(
-          i,
-          m4.compose(at.set(r.x, H_TILE + 0.004, r.y), quat.identity(), new Vector3(k, 1, k)),
-        );
-        owners.setColorAt(i, colour.set(r.colour));
-      });
+    setOwnerRings(next: readonly Ring[]) {
+      rings = next;
+      rings.forEach((r, i) => owners.setColorAt(i, colour.set(r.colour)));
       owners.count = rings.length;
-      owners.instanceMatrix.needsUpdate = true;
       if (owners.instanceColor) owners.instanceColor.needsUpdate = true;
+      poseRings();
     },
     /** Political's realm borders: each a tile's side, 0 to 5 as `SIDES` counts them,
      *  in its realm's glaze. */
-    setBorders(sides: readonly Border[]) {
-      sides.forEach((b, i) => {
-        euler.set(0, (-60 * b.side * Math.PI) / 180, 0);
-        borders.setMatrixAt(
-          i,
-          m4.compose(at.set(b.x, 0.004, b.y), quat.setFromEuler(euler), size.set(1, 1, 1)),
-        );
-        borders.setColorAt(i, colour.set(b.colour));
-      });
+    setBorders(next: readonly Border[]) {
+      sides = next;
+      sides.forEach((b, i) => borders.setColorAt(i, colour.set(b.colour)));
       borders.count = sides.length;
-      borders.instanceMatrix.needsUpdate = true;
       if (borders.instanceColor) borders.instanceColor.needsUpdate = true;
+      poseBorders();
+    },
+    /** Begin a reaction: the tiles whose colour wipes away, and those that get a mark. */
+    startReaction(next: { wiped: typeof wiped; marked: readonly { x: number; y: number }[] }) {
+      wiped = next.wiped;
+      pulsed = next.marked;
+      pulses.count = pulsed.length;
+      eased = 0;
+      poseReaction();
+    },
+    /** How far the reaction has come, 0 to 1; at 1 the board is as its state has it. The
+     *  shadows are drawn once, when everything has landed: each frame would draw the
+     *  whole board twice. */
+    react(k: number) {
+      if (k < 1) eased = 1 - (1 - Math.max(0, k)) ** 3;
+      else eased = 1;
+      poseReaction();
+      for (const model of models) if (model.arriving.size) stand(model);
+      if (k < 1) return;
+      wiped = [];
+      pulses.count = 0;
+      const landed = models.filter((model) => model.arriving.size);
+      for (const model of landed) model.arriving.clear();
+      if (landed.length) renderer.shadowMap.needsUpdate = true;
     },
     /** How far each settlement's models lean toward its owner's glaze: Political's tint. */
     setTint(k: number) {
@@ -878,8 +1000,9 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     },
     /** Stand every model where the layout says; the same layout again is a no-op. A
      *  change of pops or transfers alone moves only the figures and the ships, which
-     *  cast no shadow. */
-    setLayout(layout: Layout) {
+     *  cast no shadow. With `arrive`, what players founded or built since comes in over
+     *  a reaction (see `startReaction`) instead of in one frame. */
+    setLayout(layout: Layout, arrive: boolean) {
       const still = layout.key !== laidOut;
       if (!still && layout.lifeKey === peopled) return;
       laidOut = layout.key;
@@ -906,7 +1029,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         if (!still && !LIVING.has(model.name)) continue;
         // The fishing boats circle; the Ports' boats ride at their piers.
         const fishing = model.layer === "lifeAmb";
+        const stood = model.places;
         model.places = layout.models[model.name] ?? [];
+        model.arriving.clear();
+        if (arrive && ARRIVING.has(model.layer ?? "")) {
+          const key = (p: Place) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`;
+          const old = new Set(stood.map(key));
+          model.places.forEach((p, i) => old.has(key(p)) || model.arriving.add(i));
+        }
         model.afloat = fishing ? [] : (afloat[model.name] ?? []);
         model.circling = model.name === "gull" ? layout.gulls : fishing ? layout.fishers : [];
         // A pop on a ship is drawn by the riders' models, the rest by the town's.
@@ -938,9 +1068,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       ground.geometry = groundGeometry(layout.towns);
       lanes.geometry.dispose();
       lanes.geometry = laneGeometry(layout.towns);
-      // The casters moved: draw the shadows again.
-      renderer.shadowMap.needsUpdate = true;
+      // The casters moved: draw the shadows again, once what arrives has landed.
+      if (!models.some((model) => model.arriving.size)) renderer.shadowMap.needsUpdate = true;
     },
+    /** Whether anything the layout just stood is still to arrive. */
+    arriving: () => models.some((model) => model.arriving.size),
     /** Which good, by its index, is drawn under a point in normalised device coordinates. */
     pickGood(x: number, y: number) {
       ray.setFromCamera(ndc.set(x, y), camera);
@@ -958,7 +1090,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       scene.traverse((o) => {
         const layer = o.userData.layer as string | undefined;
         if (!layer) return;
-        if (layer === "terrain" && o.userData.cast && o.castShadow !== land) {
+        if (
+          (layer === "terrain" || layer === "fields") &&
+          o.userData.cast &&
+          o.castShadow !== land
+        ) {
           o.castShadow = land;
           if (o.visible) renderer.shadowMap.needsUpdate = true;
         }

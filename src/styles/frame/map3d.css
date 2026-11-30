@@ -233,6 +233,13 @@
   white-space: nowrap;
   opacity: calc(var(--show) * var(--dimmed));
 }
+/* Close in, the plate and the Oracle's chip hang lower than the badge they hang under,
+   clear of the town (`--hang`: how far below the centre). A transform: a margin would
+   lay the page out again on every frame of a zoom. The anchor stays the hex's centre. */
+.lm-plate,
+.lm-oracle {
+  transform: translateY(max(0px, calc(var(--hang, 0px) - 1.7 * var(--lab))));
+}
 .lm-plate.capital {
   --show: var(--a-capital, 1);
 }

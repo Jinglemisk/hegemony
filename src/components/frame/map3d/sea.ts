@@ -7,14 +7,15 @@ import {
   RedFormat,
   ShaderMaterial,
 } from "three";
+import type { Texture } from "three";
 import { clamp } from "./camera";
 import type { BoardShape } from "./mapModel";
 import { SEA } from "./palette";
 
 /**
- * The sea: one plane and one shader. Its foam and waves read a distance field of the
- * coast, baked once per board into a texture, so any coastline (several islands, an
- * inlet) gets the same surf. The grout between the tiles is the sea seen through the
+ * The sea: one plane and one shader. Its depth, shadow and surf read a distance field of
+ * the coast, baked once per board into a texture, so any coastline (several islands, an
+ * inlet) gets the same water. The grout between the tiles is the sea seen through the
  * joints, painted dark.
  */
 
@@ -95,7 +96,7 @@ export function coastField(shape: BoardShape) {
 /** One field per board: a remount (StrictMode's, or a new view of the same game) reuses it. */
 const fields = new WeakMap<BoardShape, ReturnType<typeof coastField>>();
 
-export function createSea(shape: BoardShape) {
+export function createSea(shape: BoardShape, noise: Texture) {
   const { data, n } = fields.get(shape) ?? coastField(shape);
   fields.set(shape, { data, n });
   const field = new DataTexture(data, n, n, RedFormat);
@@ -104,8 +105,10 @@ export function createSea(shape: BoardShape) {
   const uniforms = {
     uTime: { value: 0 },
     uSdf: { value: field },
+    uNoise: { value: noise },
     uHalf: { value: shape.half },
     uLit: { value: new Color(SEA.lit) },
+    uShelf: { value: new Color(SEA.shelf) },
     uSea: { value: new Color(SEA.sea) },
     uDeep: { value: new Color(SEA.deep) },
     uShallow: { value: new Color(SEA.shallow) },
@@ -122,42 +125,65 @@ export function createSea(shape: BoardShape) {
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime; uniform sampler2D uSdf; uniform float uHalf;
-      uniform vec3 uLit; uniform vec3 uSea; uniform vec3 uDeep; uniform vec3 uShallow;
-      uniform vec3 uFoam; uniform vec3 uGrout;
+      uniform float uTime; uniform sampler2D uSdf; uniform sampler2D uNoise; uniform float uHalf;
+      uniform vec3 uLit; uniform vec3 uShelf; uniform vec3 uSea; uniform vec3 uDeep;
+      uniform vec3 uShallow; uniform vec3 uFoam; uniform vec3 uGrout;
       varying vec2 vW;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float noise(vec2 p) {
-        vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      float coast(vec2 p) {
+        vec2 uv = (p + uHalf) / (2.0 * uHalf);
+        if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return 2.5;
+        return texture2D(uSdf, uv).r * 3.0 - 0.5;
       }
       void main() {
-        vec2 uv = (vW + uHalf) / (2.0 * uHalf);
-        float d = 2.5;
-        if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) d = texture2D(uSdf, uv).r * 3.0 - 0.5;
+        float d = coast(vW);
         if (d < -0.07) { gl_FragColor = vec4(uGrout, 1.0); return; }
         float dw = max(d + 0.04, 0.0);
-        float r = length(vW);
-        vec3 col = mix(uLit, uSea, smoothstep(3.5, 8.0, r));
-        col = mix(col, uDeep, smoothstep(8.0, 22.0, r));
-        float n = noise(vW * 1.2 + vec2(uTime * 0.05, -uTime * 0.04));
-        float n2 = noise(vW * 3.3 - vec2(uTime * 0.12, uTime * 0.08));
-        col *= 0.95 + 0.08 * n + 0.04 * n2;
-        col = mix(col, uShallow, (1.0 - smoothstep(0.0, 1.1, dw)) * 0.5);
-        float wave = sin(dw * 12.0 + uTime * 1.8 + n * 3.0);
-        float bands = smoothstep(0.8, 0.97, wave) * (1.0 - smoothstep(0.1, 0.95, dw)) * (0.55 + 0.45 * n2);
-        float surge = 0.075 + 0.04 * sin(uTime * 1.3 + n2 * 6.0);
-        float contact = 1.0 - smoothstep(surge * 0.55, surge, dw);
-        float foam = clamp(max(contact * (0.8 + 0.2 * n2), bands * 0.8), 0.0, 1.0);
-        gl_FragColor = vec4(mix(col, uFoam, foam), 1.0);
+        // Two drifts of noise crossing: where they agree the surface gathers.
+        vec4 slow = texture2D(uNoise, vW * 0.055 + vec2(uTime * 0.0022, -uTime * 0.0017));
+        vec4 swell = texture2D(uNoise, vW.yx * 0.14 - vec2(uTime * 0.0051, uTime * 0.0034));
+        // The water's depth: a pale shelf by the coast, the sea past it, the deep beyond,
+        // the edges wandering; past the coast field's reach, darker toward the horizon.
+        float depth = dw + (slow.r - 0.5) * 0.7 * smoothstep(0.1, 0.9, dw);
+        vec3 col = mix(uShallow, uShelf, smoothstep(0.02, 0.5, depth));
+        col = mix(col, uLit, smoothstep(0.25, 0.95, depth));
+        col = mix(col, uSea, smoothstep(0.8, 2.1, depth));
+        col = mix(col, uDeep, smoothstep(uHalf * 0.55, uHalf * 2.2, length(vW)) * 0.9);
+        col *= 0.93 + 0.1 * slow.g + 0.08 * swell.r;
+        // Crests: thin light lines where the swell's noise crosses its middle.
+        float ridge = 1.0 - abs(swell.r + slow.g - 1.0) * 5.0;
+        col += uShelf * 0.045 * smoothstep(0.4, 1.0, ridge) * smoothstep(0.15, 0.6, dw);
+        // The island's shadow on the water, and the dark at its walls' foot.
+        vec2 toSun = vec2(-0.768, -0.64);
+        float shade = 1.0 - smoothstep(-0.04, 0.05, min(coast(vW + toSun * 0.16), coast(vW + toSun * 0.08)));
+        col *= 1.0 - 0.3 * max(shade, 1.0 - smoothstep(0.0, 0.09, dw));
+        // Surf: a broken line at the foot of the coast and waves that come in and fade,
+        // both come and go along it.
+        float reach = texture2D(uNoise, vW * 0.11 + vec2(uTime * 0.004, 0.0)).r;
+        float alive = smoothstep(0.36, 0.62, reach);
+        float wave = sin(dw * 13.0 + uTime * 1.5 + slow.r * 7.0 + swell.r * 5.0);
+        float bands = smoothstep(0.74, 0.98, wave) * (1.0 - smoothstep(0.18, 0.72, dw))
+          * smoothstep(0.04, 0.14, dw) * alive * (0.35 + 0.65 * swell.g);
+        float surge = 0.05 + 0.055 * alive + 0.022 * sin(uTime * 1.3 + swell.r * 9.0);
+        float contact = (1.0 - smoothstep(surge * 0.45, surge, dw + (swell.g - 0.5) * 0.07))
+          * (0.55 + 0.45 * alive);
+        col = mix(col, uFoam, clamp(max(contact, bands * 0.6), 0.0, 0.94));
+        // Sparse glints on open water, adrift with the swell.
+        vec4 glint = texture2D(uNoise, vW * vec2(0.5, 0.95) + vec2(uTime * 0.009, uTime * 0.005));
+        float sparkle = smoothstep(0.8, 0.97, glint.g) * smoothstep(0.56, 0.76, slow.r)
+          * smoothstep(0.6, 1.4, dw);
+        col += vec3(0.16, 0.15, 0.11) * sparkle;
+        gl_FragColor = vec4(col, 1.0);
       }`,
   });
   const mesh = new Mesh(new PlaneGeometry(160, 160), material);
   mesh.rotation.x = -Math.PI / 2;
+  // Drawn after the tiles, so the water they hide is never shaded.
+  mesh.renderOrder = 0.5;
   return {
     mesh,
     uniforms,
+    /** The coast field, which the ground reads too. */
+    field,
     dispose() {
       mesh.geometry.dispose();
       material.dispose();
