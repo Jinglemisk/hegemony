@@ -1,4 +1,4 @@
-import { Color } from "three";
+import { Color, Vector3 } from "three";
 import type { MeshToonMaterial, Texture } from "three";
 import type { Terrain } from "../../../game/types";
 import type { BoardShape } from "./mapModel";
@@ -48,10 +48,10 @@ export function groundMaterial(
   },
 ) {
   const look = groundLook();
-  /** How dry the plains are: 0, or 1 in a drought. */
-  const uDry = { value: 0 };
+  /** How dry the plains are, how burnt the forests, how flooded the mountains: 0 to 1. */
+  const uWoe = { value: new Vector3() };
   const uniforms = {
-    uDry,
+    uWoe,
     ...(look === "drawn" ? {} : paintings.uniforms),
     uCoast: { value: coast },
     uNoise: { value: noise },
@@ -89,7 +89,7 @@ export function groundMaterial(
         vTurn = floor(fract(sin(dot(instanceMatrix[3].xz, vec2(12.99, 78.23))) * 43758.5) * 12.0);`,
       )}`;
     shader.fragmentShader = `
-      uniform sampler2D uCoast; uniform sampler2D uNoise; uniform float uHalf; uniform float uDry;
+      uniform sampler2D uCoast; uniform sampler2D uNoise; uniform float uHalf; uniform vec3 uWoe;
       ${look === "drawn" ? "" : "#define PAINTED\nuniform highp sampler2DArray uPaintings; uniform vec3 uMeans[4]; uniform float uLoaded;"}
       ${look === "muted" ? "#define MUTED" : ""}
       ${Object.keys(GROUND)
@@ -166,16 +166,29 @@ export function groundMaterial(
           vec4 flag = texture2D(uNoise, p * 0.17);
           tone += (flag.a - 0.5) * 0.1 - (1.0 - smoothstep(0.01, 0.08, flag.b)) * 0.12;
         }
-        if (vTerrain < 0.5 && uDry > 0.0) {
+        // What the year's card does to the land, wide enough to read in the overview.
+        float lum = dot(hue, vec3(0.3, 0.59, 0.11));
+        if (vTerrain < 0.5 && uWoe.x > 0.0) {
           // Drought: the colour baked out of the plain, and the mud cracked into plates.
-          // The plates are wide enough to read in the overview.
           vec4 mud = texture2D(uNoise, p * 0.13 + warp * 0.22);
           vec4 chip = texture2D(uNoise, p.yx * 0.31 + warp * 0.3);
-          float l = dot(hue, vec3(0.3, 0.59, 0.11));
-          hue = mix(hue, uParched * (0.55 + 0.75 * l) * (0.93 + 0.14 * mud.a), uDry * 0.85);
+          hue = mix(hue, uParched * (0.55 + 0.75 * lum) * (0.93 + 0.14 * mud.a), uWoe.x * 0.85);
           float crack = 1.0 - smoothstep(0.02, 0.1, mud.b);
           crack = max(crack, (1.0 - smoothstep(0.01, 0.07, chip.b)) * 0.55);
-          tone -= crack * uDry * 0.5;
+          tone -= crack * uWoe.x * 0.5;
+        } else if (vTerrain > 1.5 && vTerrain < 2.5 && uWoe.y > 0.0) {
+          // Wildfire: burnt to ash in patches, what is left of the green showing through.
+          float burn = smoothstep(0.34, 0.5, broad.r * 0.6 + mid.r * 0.4) * uWoe.y;
+          hue = mix(hue, uAsh * (0.5 + 1.3 * lum + 0.5 * (mid.g - 0.5)), burn * 0.92);
+          tone -= burn * 0.12;
+          tone += (1.0 - burn) * uWoe.y * paint * 0.2;
+        } else if (vTerrain > 2.5 && vTerrain < 3.5 && uWoe.z > 0.0) {
+          // Silent mines: water standing in the hollows, a wet rim round it.
+          float low = broad.r * 0.65 + mid.r * 0.35;
+          float pool = (1.0 - smoothstep(0.43, 0.47, low)) * uWoe.z;
+          float rim = (1.0 - smoothstep(0.47, 0.53, low)) * uWoe.z;
+          hue = mix(hue * (1.0 - 0.22 * rim), uFlood * (0.85 + 0.5 * (mid.g - 0.35)), pool * 0.9);
+          tone -= pool * paint * 0.22;
         }
         vec3 col = mix(hue, base, paint);
         // Paint can be near black, where a share of nothing shows nothing: lift it too.
@@ -198,5 +211,5 @@ export function groundMaterial(
         if (vTop > 0.5) diffuseColor.rgb = groundAt(diffuseColor.rgb, vPaint);`,
       )}`;
   };
-  return { uDry };
+  return { uWoe };
 }

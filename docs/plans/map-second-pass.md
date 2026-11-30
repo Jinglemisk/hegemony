@@ -34,10 +34,9 @@ Each was open in the audit and is built one way, so there is something to look a
 them can change without touching the others.
 
 1. **The look.** Picked for now (2026-11-30): painted ground in its own strong colours, hills
-   regraded to light brown. The same paintings in the palette's colours and the drawn patterns
+   regraded to light brown and mountains to grey. The same paintings in the palette's colours and the drawn patterns
    are kept until the owner settles it: a dev build shows them with `?ground=muted` and
-   `?ground=drawn`. Then delete the others and the switch. Open: hills and mountains are now
-   both tan in the overview; a greyer mountain would part them.
+   `?ground=drawn`. Then delete the others and the switch.
 2. **The shadows.** Built: `cool`. A dev build shows the other two with `?light=soft` and
    `?light=dusk`. Once one is picked, delete the others and the switch.
 3. **Terrain colour.** Built: each tile a third of the way to bone, where it was half.
@@ -47,18 +46,15 @@ them can change without touching the others.
 
 ## Card scenes
 
-Four are built as the trial (Rats, Fire, Drought, Piracy), for the owner to judge before the
-rest. How they work is in the presentation contract. Nothing but a row, and a model where none
-fits, is needed for another.
+Built: every Fate and year card, Raiders, Agitators, hunger and a strike, twenty-four in all.
+How they work is in the presentation contract. Informer and the cards a seat plays on itself
+have none.
 
-- **Next, once judged:** Wildfire, Silent Mines, Ostracism, Blockade, Plague, Festival;
-  Bandits, Local Unrest, the good Fate cards; Raiders and Agitators; hunger and a strike.
-- **Bots:** a bot's turn is one step, so its Fate scene is never seen. Open: hold it until the
-  next seat's turn ends, or leave it.
-- **Cost:** no more draw calls on a board with no scene. Fire and Piracy together add 8 draw
-  calls and 5.7k triangles; Rats and Drought one call and 7k triangles close in. Finished
-  frames close in, three rounds by turns: 5.2 ms before, 5.3 ms with the painted ground, 5.2
-  and 5.3 ms with scenes.
+- **With the design pass at the bots:** a pause between a bot's actions, so its one-off scenes
+  are seen.
+- **Cost:** a board with no scene draws as before. Pairs of scenes, three rounds by turns
+  against the commit before: 4 to 13 more draw calls, 7k to 29k more triangles; a finished
+  frame close in 5.5 to 6.2 ms where it was 5.5, with no more late frames.
 
 ## Not built
 

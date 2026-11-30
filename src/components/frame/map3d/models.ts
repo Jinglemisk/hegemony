@@ -424,6 +424,30 @@ function sanctuaryFigure(add: Add, robe: MaterialName, offering = false) {
   }
 }
 
+/** A cart and its ox, coming nose first along +z, with its load. */
+function cart(add: Add, load: (x: number, y: number, z: number) => void) {
+  add("timber", part.box(0.062, 0.008, 0.1), 0, 0.028, -0.035);
+  for (const x of [-0.033, 0.033]) {
+    add("timber", part.box(0.004, 0.02, 0.1), x, 0.034, -0.035, quiet);
+    add(
+      "bark",
+      new CylinderGeometry(0.024, 0.024, 0.008, 10).rotateZ(Math.PI / 2),
+      x,
+      0.024,
+      -0.04,
+    );
+  }
+  add("bark", part.box(0.005, 0.005, 0.09), 0, 0.034, 0.045, quiet);
+  // The ox.
+  add("rag", part.ball(0.022, 8, 6), 0, 0.045, 0.075, { sx: 0.8, sz: 1.6 });
+  add("rag", part.ball(0.012, 7, 5), 0, 0.052, 0.118, { sz: 1.2, line: false });
+  for (const x of [-0.011, 0.011]) {
+    for (const z of [0.052, 0.096]) add("rag", part.cyl(0.004, 0.0035, 0.035, 4), x, 0, z, quiet);
+    add("linen", part.cone(0.003, 0.016, 4), x, 0.058, 0.121, { rz: -x * 60, line: false });
+  }
+  load(0, 0.036, -0.035);
+}
+
 /** Every model the map draws, built once per scene. */
 export function createTemplates(): Record<ModelName, Template> {
   const fields = Object.fromEntries(
@@ -789,6 +813,190 @@ export function createTemplates(): Record<ModelName, Template> {
             rx: z * 0.35,
             line: false,
           });
+    }),
+    // The carts a good Fate card sends in.
+    cartFood: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dz] of [
+          [-0.015, -0.03],
+          [0.015, -0.015],
+          [-0.012, 0.012],
+          [0.014, 0.03],
+        ])
+          sheaf(add, x + dx, y, z + dz, 0.42);
+      }),
+    ),
+    cartWood: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dy] of [
+          [-0.018, 0],
+          [0, 0],
+          [0.018, 0],
+          [-0.009, 0.016],
+          [0.009, 0.016],
+        ])
+          add("bark", part.log(0.009, 0.12), x + dx, y + dy, z, { ry: Math.PI / 2 });
+      }),
+    ),
+    cartStone: template((add) =>
+      cart(add, (x, y, z) => {
+        add("quarry", part.box(0.048, 0.03, 0.04), x, y, z - 0.024);
+        add("marble", part.box(0.044, 0.026, 0.038), x, y, z + 0.024);
+      }),
+    ),
+    cartGold: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dz] of [
+          [-0.014, -0.028],
+          [0.014, -0.02],
+          [-0.013, 0.01],
+        ]) {
+          add("clay", part.ball(0.013, 8, 6), x + dx, y + 0.014, z + dz);
+          add("clay", part.cyl(0.005, 0.007, 0.016, 6), x + dx, y + 0.024, z + dz, quiet);
+        }
+        add("timber", part.box(0.03, 0.018, 0.026), x + 0.008, y, z + 0.03);
+        add("gold", part.ball(0.012, 8, 6), x + 0.008, y + 0.018, z + 0.03, { sy: 0.5 });
+      }),
+    ),
+    // A bandit: cloaked, a spear at the shoulder. Raiders too, and the captives' guards.
+    bandit: template((add) => {
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), -0.0065, 0, 0, quiet);
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), 0.0065, 0, 0, quiet);
+      add("cloak", part.cone(0.024, 0.066, 8), 0, 0.016, -0.003, quiet);
+      add("skin", part.ball(0.011, 8, 6), 0, 0.08, 0, quiet);
+      add("bronze", part.dome(0.0125), 0, 0.081, 0, quiet);
+      add("timber", part.cyl(0.002, 0.002, 0.13, 5), 0.02, 0.005, 0.008, { rx: 0.18, line: false });
+      add("bronze", part.cone(0.005, 0.02, 5), 0.02, 0.132, 0.031, quiet);
+      add("bronze", part.ball(0.018, 10, 6), -0.018, 0.048, 0.008, { sx: 0.3, line: false });
+    }),
+    // One of an angry crowd: an arm up, a torch in it.
+    mob: template((add) => {
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), -0.0065, 0, 0, quiet);
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), 0.0065, 0, 0, quiet);
+      add("cloak", part.cyl(0.0125, 0.019, 0.04, 8), 0, 0.026, 0, quiet);
+      add("owner", part.cyl(0.0165, 0.0175, 0.006, 8), 0, 0.036, 0, quiet);
+      add("skin", part.ball(0.0115, 8, 6), 0, 0.076, 0, quiet);
+      add("skin", part.cyl(0.0035, 0.004, 0.04, 4), 0.017, 0.06, 0.004, { rz: -0.2, line: false });
+      add("bark", part.cyl(0.002, 0.0025, 0.045, 4), 0.025, 0.085, 0.006, quiet);
+      add("ember", part.cone(0.009, 0.026, 6), 0.025, 0.124, 0.006, quiet);
+      add("flameCore", part.cone(0.005, 0.016, 5), 0.025, 0.125, 0.01, quiet);
+    }),
+    // Patronage: a bronze hero on a marble base.
+    statue: template((add) => {
+      add("stone", part.box(0.14, 0.02, 0.14));
+      add("marble", part.box(0.1, 0.07, 0.1), 0, 0.02, 0);
+      add("marble", part.box(0.115, 0.012, 0.115), 0, 0.09, 0);
+      for (const x of [-0.014, 0.014])
+        add("bronze", part.cyl(0.01, 0.009, 0.07, 6), x, 0.102, x * 0.4);
+      add("bronze", part.cyl(0.026, 0.017, 0.065, 8), 0, 0.17, 0, { sz: 0.7 });
+      add("bronze", part.ball(0.018, 8, 6), 0, 0.255, 0);
+      add("bronze", part.cyl(0.007, 0.008, 0.075, 5), 0.028, 0.222, 0, { rz: -0.75 });
+      add("bronze", part.cyl(0.007, 0.008, 0.06, 5), -0.03, 0.17, 0, { rz: -0.25 });
+      add("gold", part.torus(0.02, 0.004), 0, 0.262, 0, { rx: Math.PI / 2, line: false });
+      add("timber", part.cyl(0.004, 0.004, 0.2, 5), 0.082, 0.1, 0, quiet);
+      add("gold", part.cone(0.009, 0.03, 5), 0.082, 0.3, 0, quiet);
+    }),
+    // Ostracism: the voting urn and the sherds cast into it, and round it.
+    ostraka: template((add) => {
+      add("clay", part.ball(0.05, 10, 8), 0, 0.06, 0, { sy: 1.15 });
+      add("clayDark", part.cyl(0.034, 0.026, 0.03, 10), 0, 0.105, 0);
+      add("clayDark", part.cyl(0.026, 0.034, 0.02, 10));
+      add("sable", part.torus(0.05, 0.006), 0, 0.065, 0, { rx: Math.PI / 2, line: false });
+      const r = rng(ART_SEED, "ostraka");
+      for (let i = 0; i < 26; i++) {
+        const a = r() * Math.PI * 2;
+        const d = 0.055 + r() * 0.075;
+        const sherd = part.box(0.018 + r() * 0.016, 0.005, 0.012 + r() * 0.012);
+        add(i % 3 ? "clay" : "clayLight", sherd, d * Math.cos(a), r() * 0.014, d * Math.sin(a), {
+          ry: r() * 6,
+          rx: (r() - 0.5) * 0.8,
+          line: i % 2 ? false : undefined,
+        });
+      }
+    }),
+    // Plague: a pyre laid crosswise, and the shrouded waiting by it.
+    pyre: template((add) => {
+      for (const z of [-0.04, 0, 0.04]) add("char", part.log(0.014, 0.16), 0, 0, z);
+      for (const x of [-0.045, 0.045])
+        add("bark", part.log(0.014, 0.13), x, 0.028, 0, { ry: Math.PI / 2 });
+      for (const z of [-0.03, 0.03]) add("char", part.log(0.013, 0.15), 0, 0.054, z);
+      for (const [x, z, ry] of [
+        [0.13, 0.04, 1.4],
+        [0.12, 0.1, 1.6],
+        [-0.13, 0.07, 1.2],
+      ])
+        add("shroud", part.ball(0.016, 8, 6), x, 0.014, z, { sx: 2.6, sy: 0.75, ry });
+    }),
+    // Festival: garlanded posts in a ring, swags between them.
+    garland: template((add) => {
+      const n = 6;
+      const at = (i: number) => {
+        const a = (i / n) * Math.PI * 2;
+        return [0.17 * Math.cos(a), 0.17 * Math.sin(a)];
+      };
+      for (let i = 0; i < n; i++) {
+        const [x, z] = at(i);
+        const [x2, z2] = at(i + 1);
+        add("timber", part.cyl(0.005, 0.007, 0.17, 5), x, 0, z);
+        add(i % 2 ? "blossom" : "gold", part.pennant(0.06, 0.04), x, 0.165, z, { ry: i });
+        for (let k = 1; k < 8; k++) {
+          const u = k / 8;
+          const dip = 0.15 - 0.055 * Math.sin(u * Math.PI);
+          const leaf = k % 3 === 2 ? "blossom" : "garland";
+          add(leaf, part.ball(0.011, 6, 4), x + (x2 - x) * u, dip, z + (z2 - z) * u, quiet);
+        }
+      }
+      add("timber", part.cyl(0.006, 0.009, 0.24, 6));
+      add("garland", part.torus(0.04, 0.011), 0, 0.2, 0, { rx: Math.PI / 2 });
+      add("blossom", part.ball(0.02, 8, 6), 0, 0.25, 0);
+    }),
+    // Hunger: jars tipped over and empty, a bare basket.
+    emptyStores: template((add) => {
+      for (const [x, z, ry] of [
+        [-0.05, 0, 0.4],
+        [0.05, 0.05, 2.3],
+      ]) {
+        add("clay", part.ball(0.04, 10, 8), x, 0.036, z, { sx: 1.4, ry });
+        const mouth = new CylinderGeometry(0.024, 0.02, 0.024, 10).rotateZ(Math.PI / 2);
+        add("clayDark", mouth, x + 0.06 * Math.cos(ry), 0.038, z - 0.06 * Math.sin(ry), { ry });
+        const hole = new CylinderGeometry(0.018, 0.018, 0.004, 10).rotateZ(Math.PI / 2);
+        add("sable", hole, x + 0.074 * Math.cos(ry), 0.038, z - 0.074 * Math.sin(ry), {
+          ry,
+          line: false,
+        });
+      }
+      add("clay", part.cyl(0.044, 0.028, 0.05, 10), 0.01, 0, -0.08);
+      add("sable", part.cyl(0.036, 0.036, 0.003, 10), 0.01, 0.05, -0.08, quiet);
+      add("bark", part.cyl(0.03, 0.022, 0.026, 8), -0.06, 0, 0.09, { rx: 0.5 });
+    }),
+    // Blockade: a warship, bronze ram and a row of shields.
+    warship: template((add) => {
+      add("timber", part.bowl(0.06), 0, 0.016, 0, { sx: 2.9, sy: 0.8, sz: 0.85 });
+      add("timber", part.box(0.3, 0.012, 0.075), 0, 0.01, 0);
+      add("bronze", part.cone(0.013, 0.08, 5), 0.16, 0.002, 0, { rz: -Math.PI / 2 });
+      add("cloak", part.box(0.03, 0.05, 0.05), -0.14, 0.02, 0);
+      add("bark", part.cyl(0.006, 0.007, 0.18, 5), 0.015, 0.015, 0, quiet);
+      add("cloak", part.box(0.007, 0.085, 0.11), 0.022, 0.075, 0);
+      for (let i = 0; i < 5; i++)
+        for (const z of [-1, 1]) {
+          const disc = { sz: 0.3, line: false } as const;
+          add("bronze", part.ball(0.014, 8, 6), -0.09 + i * 0.042, 0.02, z * 0.041, disc);
+          const oar = { rx: z * 0.4, line: false } as const;
+          add("timber", part.box(0.004, 0.004, 0.08), -0.09 + i * 0.042, 0.008, z * 0.075, oar);
+        }
+    }),
+    // A dove over a town at peace, a crow over a hungry one: a gull's shape.
+    dove: template((add) => {
+      add("marble", part.box(0.04, 0.003, 0.018), -0.02, 0, 0, { rz: -0.35, line: false });
+      add("marble", part.box(0.04, 0.003, 0.018), 0.02, 0, 0, { rz: 0.35, line: false });
+      add("marble", part.ball(0.008, 6, 4), 0, 0, 0, { sz: 1.7, line: false });
+      add("shroud", part.box(0.014, 0.002, 0.016), 0, 0, -0.016, quiet);
+    }),
+    crow: template((add) => {
+      add("crow", part.box(0.048, 0.003, 0.02), -0.022, 0, 0, { rz: -0.3, line: false });
+      add("crow", part.box(0.048, 0.003, 0.02), 0.022, 0, 0, { rz: 0.3, line: false });
+      add("crow", part.ball(0.009, 6, 4), 0, 0, 0, { sz: 1.8, line: false });
+      add("gold", part.cone(0.003, 0.01, 4), 0, 0, 0.017, { rx: Math.PI / 2, line: false });
     }),
     // A rat, nose forward: no keyline, which would make a stream of them one black rope.
     rat: template((add) => {

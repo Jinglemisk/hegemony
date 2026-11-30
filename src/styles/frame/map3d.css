@@ -200,6 +200,24 @@
   height: 1.2cap;
 }
 
+/* What a year card shuts off: a resource on its badge, a good on its raft. */
+.lm-res > span {
+  display: contents;
+}
+.lm-res > .lm-barred {
+  position: relative;
+  display: flex;
+}
+.lm-barred::after {
+  content: "";
+  position: absolute;
+  inset: 46% 2% auto;
+  height: 12%;
+  background: var(--map-barred);
+  box-shadow: 0 0 0 1px var(--ivory);
+  transform: rotate(-45deg);
+}
+
 /* What hangs under the badge: each mode's kind stacked in one cell, so they cross in
    place as the mode or the band changes. It tucks a little under the badge, so a row
    of hexes as small as a laptop's opening view still holds a badge and a name. */
@@ -698,11 +716,15 @@
   border: var(--rule) solid var(--map-ship-rule);
   border-radius: 2px;
   white-space: nowrap;
-  transform: translate(-50%, -100%);
+  /* Chips over one town stack, lowest first. */
+  transform: translate(-50%, calc(-100% - 112% * var(--row, 0)));
 }
 .lm-chip img {
   width: calc(var(--ic-24) * var(--k));
   height: calc(var(--ic-24) * var(--k));
+}
+.living-map:not(.pips-on) .lm-chip.is-many > span {
+  display: none;
 }
 .lm-chip small {
   font-weight: 500;

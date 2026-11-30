@@ -358,7 +358,8 @@ so the tiles stay one draw call and the sea one more:
 - **The ground** (`ground.ts`) lays a painting on each tile's top by its terrain, before the
   light, so shadows and the tone ramp still work on it. The owner picked the paintings' own
   strong colours (2026-11-30) because the terrains are told apart at a glance, with the hills
-  regraded from orange to light brown so they are not taken for grain. Each tile turns its
+  regraded from orange to light brown so they are not taken for grain, and the mountains to
+  grey so they are not taken for hills. Each tile turns its
   painting its own way, so a row of one terrain does not repeat. Where a tile wears its
   owner's paint the painting is light and dark only, or the paint would lose its hue. The
   sand rim reads the sea's coast field, so sand and shallows meet at the coast.
@@ -390,17 +391,32 @@ alone has no tile and no reaction: its card's scene says it, where it has one. T
 drawn, so a running reaction is joined, never cut short. Shadows are drawn at its start and
 its end only. Nothing reacts under reduced motion or without a GPU.
 
-**Card scenes** (owner, 2026-11-30). A card in play shows as a 3D scene: `cardScenes.ts` is
-one table from card to scene, and a card with no row draws nothing. A Fate card's scene
-stands in its seat's capital from when the card resolves to the end of that turn. A one-off
-card has no duration in the rules, so the turn is how long it is shown, nothing more. A year
-card's scene lasts its year. The engine tags the Fate card's history line with the card and
-the turn (`playerEvent`), only once it resolves: a pending card is private, and a card
-declined or discarded leaves nothing. A new row is a scene only if it reads in the overview
-too, where models are specks: by a chip, by smoke, or by the tile's badge (Drought crosses
-the wheat out). Scenes stand in every mode, their chips in Terrain and Political. A bot plays
-its whole turn in one step, so its Fate card's scene is over before a frame shows it.
-`?dev=late-game&card=player-fire,year-piracy` puts any cards in play.
+**Card scenes** (owner, 2026-11-30). A card in play shows as a 3D scene. `cardScenes.ts` is
+one table from card to scene and `sceneLayout.ts` stages each; a card with no row draws
+nothing.
+
+- **How long.** A one-off card shows for the turn it resolves on, whatever the rules say it
+  costs: a Fate card, and Raiders and Agitators, in their victim's capital. A year card shows
+  for its year, also Plague and Festival, which act once. Hunger shows once a realm's stores
+  will not see it through its next income (a granary merely draining is most realms, most of
+  the time), a strike until its income is missed.
+- **Where.** A Fate card in its seat's capital, or where its pop went; Ostracism, Plague,
+  Festival and hunger in every city they touch; Drought, Wildfire and Silent Mines on their
+  land; Piracy and Blockade at sea. On strike nobody works and nobody walks.
+- **What the engine keeps.** The history line of a Fate or development card carries the card
+  and the turn, and a Fate card's only once it resolves: a pending card is private, and a card
+  declined or discarded leaves nothing.
+- **It must read in the overview**, where models are specks: by one chip over the town for all
+  its scenes (icons alone there when there are several; a realm's cities are named once, at
+  its capital), by smoke, or by a bar across what the card shuts off, the resource on a tile's
+  badge or a good on its raft.
+- **It takes only clear ground.** A scene claims a spot off the buildings, the work sites and
+  the labels' lanes; decor there steps aside while it stands.
+- **Modes.** Scenes stand in every mode, their chips in Terrain and Political.
+- **Bots** play a whole turn in one step, so a bot's one-off scenes are over before a frame
+  shows them. The owner settles that with a pause between bot actions (2026-12-01).
+
+`?dev=late-game&card=player-fire,year-piracy` puts any cards in play; `hunger` and `strike` too.
 
 **Plates close in** hang lower than the badge, in the lane the layout keeps clear of models,
 so they no longer cover the town. The anchor is still the hex's centre, and the offset is a

@@ -22,7 +22,8 @@ import { SeatMark, Tip, TipBody, TipLedger } from "../parts";
 import { BoardTip } from "./BoardTip";
 import { H_TILE } from "./camera";
 import { MAIN_Z, layoutMap } from "./layout";
-import type { Layout, SceneChip, Town } from "./layout";
+import type { Layout, Town } from "./layout";
+import type { SceneChip } from "./sceneLayout";
 import { boardShape, mapModel, shapeKey } from "./mapModel";
 import type { MapModel, MapSettlement, MapTile } from "./mapModel";
 import { MAP_MODES } from "./modes";
@@ -140,7 +141,9 @@ function ResBadge({ tile, look }: { tile: MapTile; look: Plates["look"] }) {
       ) : (
         <b>{tile.slots}</b>
       )}
-      {icon(tile.barren ?? (tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot"))}
+      <span className={tile.barren ? "lm-barred" : undefined}>
+        {icon(tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot")}
+      </span>
     </div>
   );
 }
@@ -499,19 +502,25 @@ function RealmEvents({ model, layout }: { model: MapModel; layout: Layout }) {
   });
 }
 
-/** The cards' scenes, named: in the overview their models are specks. */
+/** The cards' scenes, named: in the overview their models are specks. A town's share one
+ *  chip, which drops their names there (its icons stay) when there are several. */
 function SceneChips({ chips }: { chips: SceneChip[] }) {
   return chips.map((chip) => (
     <div
-      className="lm-chip"
+      className={`lm-chip${chip.scenes.length > 1 ? " is-many" : ""}`}
       data-alpha="event"
       data-wh={chip.h}
       data-wx={chip.x}
       data-wy={chip.z}
       key={chip.key}
+      style={{ "--row": chip.row } as CSSProperties}
     >
-      {icon(chip.icon)}
-      {chip.name}
+      {chip.scenes.map((scene) => (
+        <Fragment key={scene.name}>
+          {icon(scene.icon)}
+          <span>{scene.name}</span>
+        </Fragment>
+      ))}
     </div>
   ));
 }
@@ -802,7 +811,9 @@ function LivingMap({
           >
             {/* The good's icon on its raft, ringed in its holder's colour once claimed,
                 the holder's seat mark under it; its name under that. */}
-            <b style={own(m.owner)}>{icon(LUXURY_GOOD_RASTERS[m.goodId])}</b>
+            <b className={m.barred ? "lm-barred" : undefined} style={own(m.owner)}>
+              {icon(LUXURY_GOOD_RASTERS[m.goodId])}
+            </b>
             {m.owner ? <SeatCoin className="lm-moor-coin" seat={m.owner} /> : null}
             <span className="m-name">{m.name}</span>
           </button>

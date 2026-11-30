@@ -223,6 +223,7 @@
   --map-badge: rgb(255 248 231 / 91%);
   --map-ship: rgb(24 18 16 / 84%);
   --map-ship-rule: rgb(255 248 231 / 30%);
+  --map-barred: #b3402a;
   --map-compass: rgb(23 80 92 / 55%);
   /* The map modes: an Economy card's paper. */
   --map-card: rgb(255 248 231 / 92%);

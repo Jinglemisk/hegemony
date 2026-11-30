@@ -29,9 +29,17 @@ export const ROUTE = 0xfff8e7;
 /** The Oracle's vapour. */
 export const VAPOUR = 0xf6f1e6;
 /** Smoke from a town's hearths, and from a riot. */
-export const SMOKE = { hearth: 0xe6ddcc, riot: 0x3f3832, fire: 0x2f2a27 };
+export const SMOKE = {
+  hearth: 0xe6ddcc,
+  riot: 0x3f3832,
+  fire: 0x2f2a27,
+  pyre: 0x5c6148,
+  ash: 0x4a4541,
+};
 /** What a drought washes the grain with. */
 export const PARCHED_GRAIN = 0xa8876a;
+/** What a wildfire washes the trees with. */
+export const CHARRED = 0x5c4a3e;
 /** A trade ship's dotted route. */
 export const TRADE_ROUTE = 0xf2d28a;
 
@@ -58,6 +66,9 @@ export const GROUND = {
   sand: 0xecd9ab,
   /** Plains in a drought. */
   parched: 0xd8b472,
+  /** Forests after a wildfire, and the water in a flooded mountain. */
+  ash: 0x4a4038,
+  flood: 0x3f7f88,
 };
 
 /** The sky's light from above and off the land, the sun's, and the tone ramp's three
@@ -104,6 +115,12 @@ export const MATERIAL = {
   pathSoil: 0xcdbc97,
   gold: 0xd8b45e,
   rat: 0x41342b,
+  cloak: 0x4b2f2a,
+  rag: 0x8a6a52,
+  garland: 0x6f8f3c,
+  blossom: 0xc8452f,
+  shroud: 0xd9d0bd,
+  crow: 0x1f1a18,
   char: 0x2e241d,
   /** A pirate's hull and sail. */
   pitch: 0x3a2a20,

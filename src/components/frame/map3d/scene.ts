@@ -41,6 +41,7 @@ import type { Circling, Figure, FigureModel, Floating, Layout, ModelName, Place 
 import { groundMaterial, terrainIndex } from "./ground";
 import { walkAt } from "./life";
 import type { BoardShape } from "./mapModel";
+import type { CircleModel } from "./sceneLayout";
 import { createTemplates, disposeTemplate, groundGeometry, laneGeometry } from "./models";
 import type { Template } from "./models";
 import {
@@ -122,7 +123,21 @@ const LAYER: Partial<Record<ModelName, string>> = {
   woodyard: "events",
   blaze: "events",
   pirate: "events",
+  warship: "events",
+  pyre: "events",
+  ostraka: "swarm",
+  garland: "swarm",
+  statue: "swarm",
+  emptyStores: "swarm",
+  dove: "swarm",
+  crow: "swarm",
   rat: "swarm",
+  bandit: "swarm",
+  mob: "swarm",
+  cartFood: "swarm",
+  cartWood: "swarm",
+  cartStone: "swarm",
+  cartGold: "swarm",
   laurel: "events",
   gull: "lifeAmb",
 };
@@ -143,7 +158,16 @@ const SHADOWLESS = new Set<ModelName>([
   "gull",
   "blaze",
   "pirate",
+  "warship",
+  "dove",
+  "crow",
   "rat",
+  "bandit",
+  "mob",
+  "cartFood",
+  "cartWood",
+  "cartStone",
+  "cartGold",
 ]);
 /** Pops at sea ride their ship, drawn with it from the middle band. */
 const RIDERS = ["citizen", "freeman", "slave"] as const;
@@ -158,6 +182,12 @@ const SHIP_SCALE = { moves: 1.6, lifeShips: 1.25 } as Record<string, number>;
 const TINTED = new Set(["towns", "detail", "ports", "terrain", "fields"]);
 /** The layers whose new models arrive rather than appear: what players found and build. */
 const ARRIVING = new Set(["towns", "detail", "ports"]);
+/** What flies, where the rest that circles sails. */
+const BIRDS = new Set<ModelName>(["gull", "dove", "crow"]);
+/** The columns of smoke a card's scene raises. */
+const SMOKES = ["fire", "pyre", "ash"] as const;
+/** What circles only for a card's scene. */
+const SCENE_CIRCLES: readonly ModelName[] = ["pirate", "warship", "dove", "crow"];
 /** What bobs on the swell. */
 const AFLOAT = new Set<ModelName>(["good", "goodFlag", "boat"]);
 const FIELDS = new Set<ModelName>(["field0", "field1", "field2", "field3", "field4", "field5"]);
@@ -319,7 +349,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   const paintings = createPaintings();
   own(paintings.texture);
   const painted = paintings.load();
-  const { uDry } = groundMaterial(land, { coast: sea.field, noise, shape, paintings });
+  const { uWoe } = groundMaterial(land, { coast: sea.field, noise, shape, paintings });
   const tiles = own(new InstancedMesh(hexGeo, land, shape.cells.length));
   // Each tile's terrain and how far it wears its owner's paint; and, while it changes
   // hands, the colour it had and how much of it is left to cover (1: nothing to cover).
@@ -509,9 +539,9 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   /** How far the board's reaction has come, eased: 1 when nothing is arriving. */
   let eased = 1;
-  /** Whether the plains are dry, and how dry they were as the reaction began. */
-  let dryTo = false;
-  let dryFrom = 0;
+  /** How the land lies (see `Layout.woe`), and how it lay as the reaction began. */
+  let woeTo = [0, 0, 0];
+  let woeFrom = [0, 0, 0];
   let wiped: { i: number; from: number }[] = [];
   let rings: readonly Ring[] = [];
   let sides: readonly Border[] = [];
@@ -555,7 +585,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       tileFrom.setXYZW(i, colour.r, colour.g, colour.b, eased);
     }
     if (wiped.length) tileFrom.needsUpdate = true;
-    uDry.value = dryFrom + (Number(dryTo) - dryFrom) * eased;
+    uWoe.value.fromArray(woeFrom.map((from, i) => from + (woeTo[i] - from) * eased));
     const k = 0.4 + 0.6 * eased;
     pulsed.forEach((p, i) =>
       pulses.setMatrixAt(
@@ -714,18 +744,19 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   /** The sea life circling: a fishing boat rocks round its patch of water; a gull
    *  wheels over the coast, banked, flapping. */
   const circle = (model: Model, time: number) => {
-    const gull = model.name === "gull";
+    const bird = BIRDS.has(model.name);
     model.circling.forEach((p, i) => {
       const a = time * p.speed + p.phase;
       const x = p.x + p.rad * Math.cos(a);
       const z = p.z + p.rad * Math.sin(a);
-      if (gull) {
+      if (bird) {
         turned.set(0, Math.atan2(-Math.sin(a), Math.cos(a)), 0.35);
-        const flap = 1.2 + 0.25 * Math.sin(time * 7 + p.phase);
+        const k = p.s ?? 1.2;
+        const flap = k * (1 + 0.2 * Math.sin(time * 7 + p.phase));
         m4.compose(
           at.set(x, p.h + 0.03 * Math.sin(time * 2 + p.phase), z),
           quat.setFromEuler(turned),
-          size.set(1.2, flap, 1.2),
+          size.set(k, flap, k),
         );
       } else {
         euler.set(0, Math.atan2(-Math.cos(a), -Math.sin(a)), Math.sin(time * 1.2 + p.phase) * 0.05);
@@ -764,12 +795,16 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     posed(model);
   };
   /** Where a figure is at `time` (x, y, z), which way it faces, and how far it stoops:
-   *  a slave bends to the work, a walker strolls its plan with a bob in its step, a
+   *  a slave bends to the work, a crowd hops, a walker strolls its plan with a bob in its step, a
    *  rider stands on its ship's deck, fore and aft, six to a file. */
   const stance = (f: Figure, time: number) => {
-    if (f.mode === "work") {
-      const bend = 0.35 * Math.max(0, Math.sin(time * 2.4 + f.phase));
-      return [f.x, H_TILE, f.z, f.fx, f.fz, bend];
+    if ("fx" in f) {
+      const at = (y: number, bend: number) => [f.x, y, f.z, f.fx, f.fz, bend];
+      if (f.mode === "stand") return at(H_TILE, 0);
+      if (f.mode === "work") return at(H_TILE, 0.35 * Math.max(0, Math.sin(time * 2.4 + f.phase)));
+      // A crowd on its toes, each in their own time.
+      const hop = Math.max(0, Math.sin(time * 6 + f.phase * 3)) * 0.018;
+      return at(H_TILE + hop, 0.08 * Math.sin(time * 4 + f.phase));
     }
     if (f.mode === "ride") {
       const d = decks[f.ship];
@@ -932,17 +967,35 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       { x: 0.32, z: 0.18 },
     ],
   });
-  const fires = plume(SMOKE.fire, 0.44, "events", {
-    puffs: 22,
-    rate: 0.17,
-    size: [0.035, 0.15],
-    lift: [0.22, 1.15],
-    drift: 0.6,
-    vents: [
-      { x: -0.05, z: 0 },
-      { x: 0.06, z: -0.03 },
-    ],
-  });
+  const smokes = {
+    fire: plume(SMOKE.fire, 0.44, "events", {
+      puffs: 22,
+      rate: 0.17,
+      size: [0.035, 0.15],
+      lift: [0.22, 1.15],
+      drift: 0.6,
+      vents: [
+        { x: -0.05, z: 0 },
+        { x: 0.06, z: -0.03 },
+      ],
+    }),
+    pyre: plume(SMOKE.pyre, 0.4, "events", {
+      puffs: 12,
+      rate: 0.12,
+      size: [0.02, 0.1],
+      lift: [0.12, 0.8],
+      drift: 0.4,
+      vents: [{ x: 0, z: 0 }],
+    }),
+    ash: plume(SMOKE.ash, 0.36, "events", {
+      puffs: 9,
+      rate: 0.09,
+      size: [0.03, 0.14],
+      lift: [0.1, 0.75],
+      drift: 0.4,
+      vents: [{ x: 0, z: 0 }],
+    }),
+  };
 
   // The Oracle's vapour: seven puffs rising from the tripod, close in.
   const oracles = shape.cells.filter((cell) => cell.terrain === "oracle");
@@ -1065,7 +1118,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       for (const model of models) if (model.arriving.size) stand(model);
       if (k < 1) return;
       wiped = [];
-      dryFrom = Number(dryTo);
+      woeFrom = woeTo;
       pulses.count = 0;
       const landed = models.filter((model) => model.arriving.size);
       for (const model of landed) model.arriving.clear();
@@ -1150,8 +1203,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         model.circling =
           model.name === "gull"
             ? layout.gulls
-            : model.name === "pirate"
-              ? layout.pirates
+            : SCENE_CIRCLES.includes(model.name)
+              ? (layout.circling[model.name as CircleModel] ?? [])
               : fishing
                 ? layout.fishers
                 : [];
@@ -1180,13 +1233,13 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (!still) return arrived;
       hearths.from(layout.hearths, time);
       riots.from(layout.riots, time);
-      fires.from(layout.fires, time);
-      // With reactions on, a drought sets in and lifts as one; else it is there at once.
-      if (layout.dry !== dryTo) {
-        dryFrom = uDry.value;
-        dryTo = layout.dry;
+      for (const kind of SMOKES) smokes[kind].from(layout.smokes[kind], time);
+      // With reactions on, a drought or the like sets in and lifts; else it is there at once.
+      if (layout.woe.some((to, i) => to !== woeTo[i])) {
+        woeFrom = uWoe.value.toArray();
+        woeTo = layout.woe;
         if (arrive) arrived = true;
-        else uDry.value = dryFrom = Number(dryTo);
+        else uWoe.value.fromArray((woeFrom = woeTo));
       }
       ground.geometry.dispose();
       ground.geometry = groundGeometry(layout.towns);
@@ -1239,7 +1292,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (vapour.visible) steam(seconds);
       hearths.rise(seconds);
       riots.rise(seconds);
-      fires.rise(seconds);
+      for (const kind of SMOKES) smokes[kind].rise(seconds);
       for (const model of models) {
         if (model.meshes[0]?.visible && countOf(model)) motion(model)?.(model, seconds);
       }
@@ -1319,7 +1372,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       tradeRoutes.line.geometry.dispose();
       hearths.dispose();
       riots.dispose();
-      fires.dispose();
+      for (const kind of SMOKES) smokes[kind].dispose();
       ground.geometry.dispose();
       lanes.geometry.dispose();
       sun.shadow.dispose();
