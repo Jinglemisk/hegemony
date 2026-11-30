@@ -41,8 +41,6 @@ jobs:
         run: npm run dead-code
       - if: steps.plan.outputs.has_vitest == 'true'
         run: npx vitest run --maxWorkers=2 ${{ steps.plan.outputs.vitest_targets }}
-      - if: steps.plan.outputs.e2e == 'true'
-        run: npm run build:bundle
       - name: Cache Playwright Chromium
         id: pw-cache
         if: steps.plan.outputs.e2e == 'true'
