@@ -292,7 +292,9 @@ anchored entities.
   border in place of the owner rings. Economy fades the trees, rocks and fields. Trade adds
   the trading ships and their routes. The flat seals that stood in for the towns and Ports
   outside Terrain, and Trade's flat discs for the goods, are gone: the models and the badges
-  carry what they said. The anchored chips stay, because no model says it: a Port's good
+  carry what they said. The grain's stems stand only close in (the `fields` layer): in the
+  overview they were specks and 85% of the triangles, and the plains' furrows say the same.
+  The anchored chips stay, because no model says it: a Port's good
   (Trade), a ship's pops and destination, a riot or the titles, and a building's icon on its
   stem.
 - **Goods where they float.** Each luxury good's icon is centred on its raft, never offset,
@@ -349,6 +351,47 @@ anchored entities.
 - **No seat shares a hue with the board.** Nikos's seat was Melichron (honey), which read as
   the plains' wheat; since 2026-10-28 it is Melas, the black-figure glaze. Every seat is now
   dark enough for an ivory blazon.
+
+**What draws the surfaces.** The land and the sea are drawn in their shaders, not modelled
+or painted in files, so the tiles stay one draw call and the sea one more:
+
+- **The ground** (`ground.ts`) puts a pattern on each tile's top by its terrain, before the
+  light, so shadows and the tone ramp still work on it. Where a tile wears its owner's paint
+  the pattern is light and dark only, or the paint would lose its hue. The sand rim reads
+  the sea's coast field, so sand and shallows meet at the coast.
+- **The sea** (`sea.ts`) takes its colour from the distance to the coast, never from the
+  board's centre, which on an Archipelago is open water. Its shadow of the island is the
+  coast field read a step toward the sun; the shadow map does not reach the water.
+- **One baked noise texture** (`noise.ts`) feeds both. Its mipmaps filter the patterns;
+  noise computed per pixel costs more and shimmers in the overview. The furrows are the one
+  computed pattern, and fade by the pixels they cover.
+- **Shadows keep a colour.** Sky and sun always add up to `LIT_TOP` on a flat top, so a
+  change to the light never moves lit colours. The sky's ground colour is what lights a wall
+  or a crag in shadow: the old dark teal took them to near black.
+- **The keyline** is as wide on screen at every zoom, thinner in the overview. It is pushed
+  in view space: a push in screen space turned faces over and left lines floating off the
+  crags.
+- **Only the fields on screen are drawn**, being most of the triangles close in. Never while
+  the shadows are drawn, which need them all, nor under Political's tint, which is kept by
+  each field's place in its list.
+
+**Reactions.** What changes on the board arrives over 300 ms instead of in one frame: a town
+or a building grows in, a tile changing hands has its new paint spread over the old and its
+ring or border draw on, and a tile whose pops changed or that lost something gets one band
+of light. `reactionTo` compares the model drawn with the next rather than listening for
+events, so nothing can react to a change the map does not show. A change to a realm's stocks
+alone has no tile and no reaction. The shell may send the same board twice before a frame is
+drawn, so a running reaction is joined, never cut short. Shadows are drawn at its start and
+its end only. Nothing reacts under reduced motion or without a GPU.
+
+**Plates close in** hang lower than the badge, in the lane the layout keeps clear of models,
+so they no longer cover the town. The anchor is still the hex's centre, and the offset is a
+transform: a margin would lay the page out on every frame of a zoom.
+
+**Judging a change.** `npm run map:capture` opens the Year 9 board on the real graphics card,
+saves stills of each mode at both zoom levels and prints what a frame costs. Compare counts
+freely; compare times only on a quiet machine and run against the old code by turns, since
+the GPU's clock moves them by half.
 
 The owner's other map calls of 2026-10-27:
 

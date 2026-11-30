@@ -17,8 +17,9 @@ In the owner's order.
 3. **Sim batches** — on the owner's word only. The comparison batches measure the agency
    package and the development deck against `main` at `d6ebecd`. Design, switches and the
    balance check: [simulation reference](reference/simulation.md#comparison-batches).
-4. **3D map, second pass** — better waves, better object rendering. No plan yet; the map's
-   current rules are in the [presentation contract](reference/frontend-presentation.md#map-presentation).
+4. **3D map, second pass** — built from the graphical audit; the owner's calls on the look
+   are open. Plan: [3D map, second pass](plans/map-second-pass.md). The map's current rules
+   are in the [presentation contract](reference/frontend-presentation.md#map-presentation).
 5. **Multiplayer lobby, then networked play** — no plan yet. The engine already has the
    network-shaped boundary (see the architecture contract below); the server, persistence,
    lobby, seat sessions and reconnect are still to build.
