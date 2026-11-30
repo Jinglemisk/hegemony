@@ -371,6 +371,10 @@ or painted in files, so the tiles stay one draw call and the sea one more:
 - **The keyline** is as wide on screen at every zoom, thinner in the overview. It is pushed
   in view space: a push in screen space turned faces over and left lines floating off the
   crags.
+- **A model is one mesh.** Its materials are colours in its corners, the corners are welded,
+  and its meshes share one set of positions. A mesh per material was most of the draw calls
+  and uploaded every position once per material each frame. Only what wears its owner's
+  glaze, and what glows, stays apart.
 - **Only the fields on screen are drawn**, being most of the triangles close in. Never while
   the shadows are drawn, which need them all, nor under Political's tint, which is kept by
   each field's place in its list.

@@ -13,6 +13,21 @@ is built: ground, shadows, sea, keyline, fields, reactions, plates and a capture
 it works is in the [presentation contract](../reference/frontend-presentation.md#map-presentation).
 The audit itself is in git history (`graphical-audit.md` at `85d332c`).
 
+## What it costs
+
+The Year 9 board at 3200x1800 on an M2, old code against new by turns, four rounds, the
+median of each:
+
+|                                | Overview      | Close in      |
+| ------------------------------ | ------------- | ------------- |
+| Draw calls                     | 116 to 42     | 192 to 79     |
+| Triangles                      | 791k to 115k  | 840k to 492k  |
+| Finished frame, script and GPU | 7.3 to 5.2 ms | 7.2 to 5.4 ms |
+
+About 3 ms of a finished frame is the measuring itself and an empty canvas of that size. The
+surfaces cost more than the flat ones did; welding the models and drawing fewer fields pays
+for them and more.
+
 ## For the owner to ratify
 
 Each was open in the audit and is built one way, so there is something to look at. Any of
