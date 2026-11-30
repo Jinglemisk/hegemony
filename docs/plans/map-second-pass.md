@@ -33,9 +33,11 @@ for them and more.
 Each was open in the audit and is built one way, so there is something to look at. Any of
 them can change without touching the others.
 
-1. **The look.** Built: the vase look kept, with drawn patterns, the three-step ramp and the
-   keyline. The other way is painted textures, one per terrain, made as the icons were. No
-   painted tile was made to compare.
+1. **The look.** Picked for now (2026-11-30): painted ground in its own strong colours, hills
+   regraded to light brown. The same paintings in the palette's colours and the drawn patterns
+   are kept until the owner settles it: a dev build shows them with `?ground=muted` and
+   `?ground=drawn`. Then delete the others and the switch. Open: hills and mountains are now
+   both tan in the overview; a greyer mountain would part them.
 2. **The shadows.** Built: `cool`. A dev build shows the other two with `?light=soft` and
    `?light=dusk`. Once one is picked, delete the others and the switch.
 3. **Terrain colour.** Built: each tile a third of the way to bone, where it was half.
@@ -43,13 +45,31 @@ them can change without touching the others.
    losses, 300 ms. "Nothing moves" was ruled for cards; the map had no ruling.
 5. **Plates.** Built: the anchor kept, the plate hung lower close in.
 
+## Card scenes
+
+Four are built as the trial (Rats, Fire, Drought, Piracy), for the owner to judge before the
+rest. How they work is in the presentation contract. Nothing but a row, and a model where none
+fits, is needed for another.
+
+- **Next, once judged:** Wildfire, Silent Mines, Ostracism, Blockade, Plague, Festival;
+  Bandits, Local Unrest, the good Fate cards; Raiders and Agitators; hunger and a strike.
+- **Bots:** a bot's turn is one step, so its Fate scene is never seen. Open: hold it until the
+  next seat's turn ends, or leave it.
+- **Cost:** no more draw calls on a board with no scene. Fire and Piracy together add 8 draw
+  calls and 5.7k triangles; Rats and Drought one call and 7k triangles close in. Finished
+  frames close in, three rounds by turns: 5.2 ms before, 5.3 ms with the painted ground, 5.2
+  and 5.3 ms with scenes.
+
 ## Not built
 
-- **A mark for a card that touches only stocks** (Rats taking food). It names no tile, so
-  the map has nowhere to put it.
+- **A mark for a card that touches only stocks** (Rats taking food). The card scenes above
+  cover it.
 - **Label sizes measured less often.** A moving camera still reads 45 to 64 element sizes a
   frame. No frame is late for it on an M2; it is the first thing to fix on a slower machine.
 - **A weak integrated GPU at 2x density** is untested. The lever is the pixel-density cap.
+
+- **Some changes still appear in one frame:** trees cleared for a town, its worn ground and
+  lanes, a ship setting out. Building, pop and loss reactions have not been watched on screen.
 
 ## Three-axis parity
 

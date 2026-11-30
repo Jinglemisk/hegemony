@@ -205,6 +205,7 @@ export function bandAlphas(t: number, hexPx = Infinity, mode: MapMode = "terrain
     moves: 1,
     passengers: 1,
     events: 1,
+    swarm: close,
     detail: close,
     landmark: close,
     landmarkVapour: close,

@@ -2,19 +2,32 @@ import { Color } from "three";
 import type { MeshToonMaterial, Texture } from "three";
 import type { Terrain } from "../../../game/types";
 import type { BoardShape } from "./mapModel";
+import type { createPaintings } from "./paintings";
 import { GROUND } from "./palette";
 
 /**
- * The land's surface: a pattern on each tile's top, chosen by its terrain, and sand where
+ * The land's surface: a painting on each tile's top, chosen by its terrain, and sand where
  * the coast is near. It is drawn in the tile material's own shader, on the colour before
  * the light, so shadows and the tone ramp still work on it and the tiles stay one draw
  * call. The sand reads the sea's own coast field, so sand and shallows meet at the coast.
  *
- * The patterns come from the baked noise, whose mipmaps filter them; the furrows, which
- * are computed, fade out by the pixels they cover, or they would shimmer in the overview.
- * Where a tile wears its owner's paint the pattern is light and dark only, so the paint
- * keeps its hue.
+ * Where a tile wears its owner's paint the painting is light and dark only, so the paint
+ * keeps its hue. A drought dries the plains' colour out and cracks them, paint or no.
+ *
+ * Three looks are kept until the owner settles on one: `painted` (the paintings' own
+ * colours, what ships), `muted` (the paintings in the palette's colours) and `drawn` (the
+ * patterns, from the baked noise). A dev build takes one by name (`?ground=`). The drawn
+ * look's furrows are computed, so they fade out by the pixels they cover, or they would
+ * shimmer in the overview.
  */
+
+const LOOKS = ["painted", "muted", "drawn"] as const;
+export function groundLook(): (typeof LOOKS)[number] {
+  const asked = import.meta.env.DEV
+    ? new URLSearchParams(window.location.search).get("ground")
+    : null;
+  return LOOKS.find((look) => look === asked) ?? "painted";
+}
 
 const TERRAINS: readonly Terrain[] = ["plains", "hill", "forest", "mountain", "oracle"];
 /** A terrain as the tile shader takes it. */
@@ -22,9 +35,24 @@ export const terrainIndex = (terrain: Terrain) => TERRAINS.indexOf(terrain);
 
 export function groundMaterial(
   material: MeshToonMaterial,
-  { coast, noise, shape }: { coast: Texture; noise: Texture; shape: BoardShape },
+  {
+    coast,
+    noise,
+    shape,
+    paintings,
+  }: {
+    coast: Texture;
+    noise: Texture;
+    shape: BoardShape;
+    paintings: ReturnType<typeof createPaintings>;
+  },
 ) {
+  const look = groundLook();
+  /** How dry the plains are: 0, or 1 in a drought. */
+  const uDry = { value: 0 };
   const uniforms = {
+    uDry,
+    ...(look === "drawn" ? {} : paintings.uniforms),
     uCoast: { value: coast },
     uNoise: { value: noise },
     uHalf: { value: shape.half },
@@ -47,6 +75,8 @@ export function groundMaterial(
       flat varying float vTerrain;
       flat varying float vPaint;
       flat varying vec4 vFrom;
+      // Which way its painting lies, in twelfths; odd ones are mirrored.
+      flat varying float vTurn;
       ${shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -55,10 +85,13 @@ export function groundMaterial(
         vTop = normal.y;
         vTerrain = aTerrain.x;
         vPaint = aTerrain.y;
-        vFrom = aFrom;`,
+        vFrom = aFrom;
+        vTurn = floor(fract(sin(dot(instanceMatrix[3].xz, vec2(12.99, 78.23))) * 43758.5) * 12.0);`,
       )}`;
     shader.fragmentShader = `
-      uniform sampler2D uCoast; uniform sampler2D uNoise; uniform float uHalf;
+      uniform sampler2D uCoast; uniform sampler2D uNoise; uniform float uHalf; uniform float uDry;
+      ${look === "drawn" ? "" : "#define PAINTED\nuniform highp sampler2DArray uPaintings; uniform vec3 uMeans[4]; uniform float uLoaded;"}
+      ${look === "muted" ? "#define MUTED" : ""}
       ${Object.keys(GROUND)
         .map((name) => `uniform vec3 u${name[0].toUpperCase()}${name.slice(1)};`)
         .join(" ")}
@@ -68,6 +101,7 @@ export function groundMaterial(
       flat varying float vTerrain;
       flat varying float vPaint;
       flat varying vec4 vFrom;
+      flat varying float vTurn;
       vec3 groundAt(vec3 base, float paint) {
         vec2 p = vGround;
         // Broad, warped brushwork: no tile is one flat tone, and none repeats another.
@@ -76,6 +110,22 @@ export function groundMaterial(
         vec4 mid = texture2D(uNoise, p.yx * 0.43 + warp);
         float tone = (broad.r - 0.5) * 0.2 + (mid.r - 0.5) * 0.14;
         vec3 hue = base;
+        #ifdef PAINTED
+        if (vTerrain < 3.5) {
+          int k = int(vTerrain + 0.5);
+          float a = vTurn * 0.5236;
+          vec2 uv = mat2(cos(a), sin(a), -sin(a), cos(a)) * vTile * 0.49 + 0.5;
+          if (mod(vTurn, 2.0) > 0.5) uv.x = 1.0 - uv.x;
+          vec3 art = texture(uPaintings, vec3(uv, vTerrain)).rgb;
+          vec3 mean = uMeans[k];
+          const vec3 LUMA = vec3(0.3, 0.59, 0.11);
+          tone = (dot(art, LUMA) / dot(mean, LUMA) - 1.0) * uLoaded * paint * 0.6;
+          #ifdef MUTED
+          art = base * mix(vec3(1.0), art / mean, 0.75);
+          #endif
+          hue = mix(base, art, uLoaded);
+        }
+        #else
         if (vTerrain < 0.5) {
           // Plains: strips of plough land, each its own way, some ripe and some fallow.
           vec4 strip = texture2D(uNoise, p * 0.085 + warp * 0.12);
@@ -109,10 +159,23 @@ export function groundMaterial(
           hue = mix(hue, uScree, smoothstep(0.35, 0.75, stone.a) * 0.6);
           tone += (stone.a - 0.5) * 0.18 + (slab.a - 0.5) * 0.1;
           tone -= (1.0 - smoothstep(0.02, 0.14, stone.b)) * 0.16;
-        } else {
+        }
+        #endif
+        if (vTerrain > 3.5) {
           // The Oracle's ground: worn flags.
           vec4 flag = texture2D(uNoise, p * 0.17);
           tone += (flag.a - 0.5) * 0.1 - (1.0 - smoothstep(0.01, 0.08, flag.b)) * 0.12;
+        }
+        if (vTerrain < 0.5 && uDry > 0.0) {
+          // Drought: the colour baked out of the plain, and the mud cracked into plates.
+          // The plates are wide enough to read in the overview.
+          vec4 mud = texture2D(uNoise, p * 0.13 + warp * 0.22);
+          vec4 chip = texture2D(uNoise, p.yx * 0.31 + warp * 0.3);
+          float l = dot(hue, vec3(0.3, 0.59, 0.11));
+          hue = mix(hue, uParched * (0.55 + 0.75 * l) * (0.93 + 0.14 * mud.a), uDry * 0.85);
+          float crack = 1.0 - smoothstep(0.02, 0.1, mud.b);
+          crack = max(crack, (1.0 - smoothstep(0.01, 0.07, chip.b)) * 0.55);
+          tone -= crack * uDry * 0.5;
         }
         vec3 col = mix(hue, base, paint);
         // Paint can be near black, where a share of nothing shows nothing: lift it too.
@@ -135,4 +198,5 @@ export function groundMaterial(
         if (vTop > 0.5) diffuseColor.rgb = groundAt(diffuseColor.rgb, vPaint);`,
       )}`;
   };
+  return { uDry };
 }

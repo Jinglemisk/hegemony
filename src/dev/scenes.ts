@@ -52,7 +52,7 @@ import lateGameJson from "./late-game.json?raw";
  * colonies, as Continental allows: their plates stand side by side close in).
  * `?dev=deals`: on the Year 9 board, Damon's two standing deals, a yearly swap with Nikos
  * and Theron's Pearls on loan; `?dev=deal-short` two years on, with Nikos's short payment
- * waiting on Damon's answer.
+ * waiting on Damon's answer. On any of them `&card=` puts cards in play (see `withCards`).
  */
 
 /** What a scene asks of the board's first render, beside its state. */
@@ -490,6 +490,37 @@ function applyAs(G: HegemonyState, actor: PlayerId, command: GameCommand): Hegem
 function clearFate(G: HegemonyState): HegemonyState {
   const fate = enumerateLegalCommands(G, G.currentPlayer).find((c) => c.type === "resolveEvent");
   return fate ? apply(G, fate) : G;
+}
+
+/** `&card=player-rats,year-piracy` on any scene: the seat's Fate card and the year's, as if
+ *  drawn. Each trades places with the one the game had out, so every deck keeps its cards. */
+export function withCards(initial: HegemonyState, ids: readonly string[]): HegemonyState {
+  let G = clearFate(initial);
+  for (const id of ids) {
+    const fate = G.definition.content.playerEvents.some((card) => card.id === id);
+    G = produce(G, (draft) => {
+      const take = <T extends { id: string }>(...piles: T[][]) => {
+        for (const pile of piles) {
+          const i = pile.findIndex((card) => card.id === id);
+          if (i >= 0) return pile.splice(i, 1)[0];
+        }
+        console.warn(`?card=${id}: no such card`);
+        return null;
+      };
+      if (fate) {
+        const card = take(draft.playerDrawPile, draft.playerDiscardPile);
+        if (card) draft.pendingPlayerEvent = { card, playerID: draft.currentPlayer };
+        return;
+      }
+      if (draft.activeYearCard?.id === id) return;
+      const card = take(draft.yearDrawPile, draft.yearDiscardPile);
+      if (!card) return;
+      if (draft.activeYearCard) draft.yearDiscardPile.push(draft.activeYearCard);
+      draft.activeYearCard = card;
+    });
+    G = clearFate(G);
+  }
+  return G;
 }
 
 /** Resolve whatever the current seat owes, then hold its End turn. */

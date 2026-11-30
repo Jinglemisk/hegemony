@@ -63,6 +63,27 @@ export function walkPlan(
   return { legs, period, offset: r() * period };
 }
 
+/** A rat's round of the town, the `i`th of a stream that runs one loop, strung out along
+ *  it, each a little off the line the others take. */
+export function scurryPlan(
+  r: () => number,
+  town: XZ,
+  stream: { radius: number; turn: 1 | -1; phase: number },
+  i: number,
+): Walk {
+  const n = 18;
+  const [dx, dz] = [(r() - 0.5) * 0.13, (r() - 0.5) * 0.13];
+  const stops = Array.from({ length: n }, (_, k) => {
+    const a = stream.phase + (stream.turn * k * Math.PI * 2) / n;
+    // The line weaves in and out, the same for the whole stream.
+    const d = stream.radius * (1 + 0.14 * Math.sin(k * 2.2 + stream.phase * 3));
+    return { x: town.x + d * Math.cos(a) + dx, z: town.z + d * 0.9 * Math.sin(a) + dz, pause: 0 };
+  });
+  const { legs, period } = loop(stops, 0.3);
+  // Bunched, not evenly spread: a stream with a head and a tail.
+  return { legs, period, offset: period + (period - ((i * 0.42 + r() * 0.3) % period)) };
+}
+
 /** The Oracle's round: up the steps to the tripod, a pause, and back down. Four
  *  walkers share it, a quarter of the way apart, each in their own lane. */
 export function pilgrimagePlan(oracle: Ground, index: number): Walk {

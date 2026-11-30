@@ -29,7 +29,9 @@ export const ROUTE = 0xfff8e7;
 /** The Oracle's vapour. */
 export const VAPOUR = 0xf6f1e6;
 /** Smoke from a town's hearths, and from a riot. */
-export const SMOKE = { hearth: 0xe6ddcc, riot: 0x3f3832 };
+export const SMOKE = { hearth: 0xe6ddcc, riot: 0x3f3832, fire: 0x2f2a27 };
+/** What a drought washes the grain with. */
+export const PARCHED_GRAIN = 0xa8876a;
 /** A trade ship's dotted route. */
 export const TRADE_ROUTE = 0xf2d28a;
 
@@ -54,6 +56,8 @@ export const GROUND = {
   litter: 0xb08a4c,
   scree: 0xc9c3b4,
   sand: 0xecd9ab,
+  /** Plains in a drought. */
+  parched: 0xd8b472,
 };
 
 /** The sky's light from above and off the land, the sun's, and the tone ramp's three
@@ -99,12 +103,17 @@ export const MATERIAL = {
   townSoil: 0xb9a37a,
   pathSoil: 0xcdbc97,
   gold: 0xd8b45e,
+  rat: 0x41342b,
+  char: 0x2e241d,
+  /** A pirate's hull and sail. */
+  pitch: 0x3a2a20,
+  sable: 0x1d1713,
   /** Tinted per instance with the owner's glaze. */
   owner: 0xffffff,
 };
 
-/** What glows: a riot torch's flame, which the sun does not shade. */
-export const GLOW = { flame: 0xe8ad50, flameCore: 0xfff0b0 };
+/** What glows: a flame, which the sun does not shade. A fire's is redder than a torch's. */
+export const GLOW = { flame: 0xe8ad50, flameCore: 0xfff0b0, ember: 0xe2571c, emberCore: 0xffb52e };
 
 export type MaterialName = keyof typeof MATERIAL | keyof typeof GLOW;
 

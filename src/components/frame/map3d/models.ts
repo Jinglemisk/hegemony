@@ -754,6 +754,55 @@ export function createTemplates(): Record<ModelName, Template> {
       add("flame", part.cone(0.03, 0.08, 6), 0, 0.22, 0);
       add("flameCore", part.cone(0.016, 0.05, 6), 0, 0.225, 0.01, quiet);
     }),
+    // A card's scenes: Fire's timber yard, charred, and the flames over it.
+    woodyard: template((add) => {
+      for (const z of [-0.05, 0, 0.05]) add("bark", part.log(0.025, 0.22), -0.02, 0, z);
+      for (const z of [-0.025, 0.025]) add("char", part.log(0.024, 0.2), -0.02, 0.046, z);
+      add("char", part.log(0.023, 0.18), -0.02, 0.09, 0);
+      add("char", part.cyl(0.009, 0.012, 0.2, 5), 0.13, 0, -0.08, { rz: 0.2, line: false });
+      add("char", part.cyl(0.009, 0.012, 0.16, 5), 0.15, 0, 0.07, { rz: -0.3, line: false });
+      add("timber", part.log(0.022, 0.15), 0.06, 0, 0.12, { ry: 0.7 });
+    }),
+    blaze: template((add) => {
+      // The bright tongues lean out past the red ones, or the red would hide them.
+      add("ember", part.cone(0.055, 0.2, 7), 0, 0, 0, quiet);
+      add("ember", part.cone(0.036, 0.13, 6), 0.045, 0, 0.02, { rz: -0.2, line: false });
+      add("emberCore", part.cone(0.04, 0.13, 6), 0.008, 0, 0.028, { rx: 0.1, line: false });
+      add("emberCore", part.cone(0.03, 0.1, 6), -0.03, 0, -0.012, { rz: 0.2, line: false });
+      add("flameCore", part.cone(0.02, 0.07, 5), 0.01, 0, 0.052, { rx: 0.15, line: false });
+    }),
+    // Piracy's ship: pitch and black sailcloth, a pale eye on the sail and the bow.
+    pirate: template((add) => {
+      add("pitch", part.bowl(0.06), 0, 0.016, 0, { sx: 2.7, sy: 0.85, sz: 1 });
+      add("pitch", part.box(0.28, 0.012, 0.09), 0, 0.01, 0);
+      add("bronze", part.cone(0.014, 0.07, 5), 0.15, 0.004, 0, { rz: -Math.PI / 2 });
+      add("bark", part.cyl(0.006, 0.007, 0.21, 5), 0.015, 0.015, 0, quiet);
+      add("sable", part.box(0.008, 0.12, 0.14), 0.022, 0.075, 0);
+      for (const side of [-1, 1]) {
+        const eye = { sx: 0.2, line: false } as const;
+        add("linen", part.ball(0.03, 10, 8), 0.022 + side * 0.004, 0.135, 0, eye);
+        add("sable", part.ball(0.013, 8, 6), 0.022 + side * 0.01, 0.135, 0, eye);
+      }
+      for (let i = 0; i < 4; i++)
+        for (const z of [-1, 1])
+          add("timber", part.box(0.004, 0.004, 0.09), -0.07 + i * 0.045, 0.01, z * 0.075, {
+            rx: z * 0.35,
+            line: false,
+          });
+    }),
+    // A rat, nose forward: no keyline, which would make a stream of them one black rope.
+    rat: template((add) => {
+      add("rat", part.ball(0.019, 8, 6), 0, 0.015, 0, { sx: 0.8, sy: 0.8, sz: 1.7, line: false });
+      add("rat", part.ball(0.012, 7, 5), 0, 0.016, 0.036, {
+        sx: 0.8,
+        sy: 0.8,
+        sz: 1.3,
+        line: false,
+      });
+      for (const x of [-0.008, 0.008])
+        add("skin", part.ball(0.005, 5, 4), x, 0.027, 0.032, { sz: 0.5, line: false });
+      add("skin", part.cyl(0.0022, 0.0008, 0.06, 4), 0, 0.01, -0.028, { rx: -1.45, line: false });
+    }),
     // The titles' laurel: a gold ring of leaves, turning over a capital.
     laurel: template((add) => {
       add("gold", part.torus(0.14, 0.011), 0, 0, 0, { rx: Math.PI / 2 });

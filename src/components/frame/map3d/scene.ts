@@ -61,6 +61,7 @@ import {
 } from "./palette";
 import type { MaterialName } from "./palette";
 import { createNoise } from "./noise";
+import { createPaintings } from "./paintings";
 import { createSea } from "./sea";
 
 /**
@@ -118,6 +119,10 @@ const LAYER: Partial<Record<ModelName, string>> = {
   ship: "moves",
   shipBand: "moves",
   torch: "events",
+  woodyard: "events",
+  blaze: "events",
+  pirate: "events",
+  rat: "swarm",
   laurel: "events",
   gull: "lifeAmb",
 };
@@ -136,6 +141,9 @@ const SHADOWLESS = new Set<ModelName>([
   "shipBand",
   "laurel",
   "gull",
+  "blaze",
+  "pirate",
+  "rat",
 ]);
 /** Pops at sea ride their ship, drawn with it from the middle band. */
 const RIDERS = ["citizen", "freeman", "slave"] as const;
@@ -249,6 +257,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     pathSoil: toon(MATERIAL.pathSoil),
     flame: own(new MeshBasicMaterial({ color: GLOW.flame })),
     flameCore: own(new MeshBasicMaterial({ color: GLOW.flameCore })),
+    ember: own(new MeshBasicMaterial({ color: GLOW.ember })),
+    emberCore: own(new MeshBasicMaterial({ color: GLOW.emberCore })),
     // A model's materials are the colours in its corners.
     body: own(new MeshToonMaterial({ gradientMap: ramp, vertexColors: true })),
   } satisfies Partial<Record<MaterialName | "body", Material>>;
@@ -306,7 +316,10 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     ),
   );
   const land = toon(0xffffff);
-  groundMaterial(land, { coast: sea.field, noise, shape });
+  const paintings = createPaintings();
+  own(paintings.texture);
+  const painted = paintings.load();
+  const { uDry } = groundMaterial(land, { coast: sea.field, noise, shape, paintings });
   const tiles = own(new InstancedMesh(hexGeo, land, shape.cells.length));
   // Each tile's terrain and how far it wears its owner's paint; and, while it changes
   // hands, the colour it had and how much of it is left to cover (1: nothing to cover).
@@ -496,6 +509,9 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   /** How far the board's reaction has come, eased: 1 when nothing is arriving. */
   let eased = 1;
+  /** Whether the plains are dry, and how dry they were as the reaction began. */
+  let dryTo = false;
+  let dryFrom = 0;
   let wiped: { i: number; from: number }[] = [];
   let rings: readonly Ring[] = [];
   let sides: readonly Border[] = [];
@@ -539,6 +555,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       tileFrom.setXYZW(i, colour.r, colour.g, colour.b, eased);
     }
     if (wiped.length) tileFrom.needsUpdate = true;
+    uDry.value = dryFrom + (Number(dryTo) - dryFrom) * eased;
     const k = 0.4 + 0.6 * eased;
     pulsed.forEach((p, i) =>
       pulses.setMatrixAt(
@@ -560,7 +577,10 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     for (const [k, mesh] of model.meshes.entries()) {
       if (!model.tpl.meshes[k]) continue;
       model.places.forEach((p, i) =>
-        mesh.setColorAt(i, colour.set(0xffffff).lerp(glaze.set(p.tint ?? 0xffffff), tinting)),
+        mesh.setColorAt(
+          i,
+          colour.set(p.wash ?? 0xffffff).lerp(glaze.set(p.tint ?? p.wash ?? 0xffffff), tinting),
+        ),
       );
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
@@ -712,7 +732,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         m4.compose(
           at.set(x, Math.sin(time * 1.5 + p.phase) * 0.008, z),
           quat.setFromEuler(euler),
-          size.setScalar(1.1),
+          size.setScalar(p.s ?? 1.1),
         );
       }
       pose(model, i);
@@ -728,6 +748,17 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         quat.setFromEuler(euler),
         size.setScalar(1),
       );
+      pose(model, i);
+    });
+    posed(model);
+  };
+  /** Flames leap, each in its own time. */
+  const flicker = (model: Model, time: number) => {
+    model.places.forEach((p, i) => {
+      const leap = 1 + 0.22 * Math.sin(time * 9 + i * 2.3) + 0.12 * Math.sin(time * 17 + i);
+      const k = p.s ?? 1;
+      euler.set(0, time * 0.8 + i * 2, 0.08 * Math.sin(time * 6 + i));
+      m4.compose(at.set(p.x, p.y, p.z), quat.setFromEuler(euler), size.set(k, k * leap, k));
       pose(model, i);
     });
     posed(model);
@@ -768,13 +799,15 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         ? circle
         : model.name === "laurel"
           ? spin
-          : AFLOAT.has(model.name)
-            ? bob
-            : FIELDS.has(model.name)
-              ? sway
-              : model.figures.length
-                ? walk
-                : null;
+          : model.name === "blaze"
+            ? flicker
+            : AFLOAT.has(model.name)
+              ? bob
+              : FIELDS.has(model.name)
+                ? sway
+                : model.figures.length
+                  ? walk
+                  : null;
 
   // The ships' routes: a dashed white line through the transfers' (pops on the move),
   // a dotted bronze one through the traders', each hidden when no ship sails it. The
@@ -808,14 +841,25 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   const moveRoutes = routeLine(ROUTE, 0.6, "moves", 0.1, 0.08);
   const tradeRoutes = routeLine(TRADE_ROUTE, 0.8, "tradeRoutes", 0.04, 0.08);
 
-  // Smoke: a city's hearths, four thin puffs at a time, and a riot's, twelve dark ones
-  // over each of the realm's cities, both rising and drifting east as they swell.
+  // Smoke, rising and drifting east as it swells: a city's hearths, thin; a riot's, dark,
+  // from both its torches over each of the realm's cities; and a card's fire, darkest.
   const smokeGeo = own(new SphereGeometry(1, 8, 6));
-  const plume = (color: number, opacity: number, layer: string, riot: boolean) => {
+  type Plume = {
+    puffs: number;
+    /** Rounds a second. */
+    rate: number;
+    /** A puff's radius, its height over the tile and its drift: at first, and what it gains. */
+    size: readonly [number, number];
+    lift: readonly [number, number];
+    drift: number;
+    /** Where it rises, about its source, by turns. */
+    vents: readonly { x: number; z: number }[];
+  };
+  const plume = (color: number, opacity: number, layer: string, spec: Plume) => {
     const mat = own(new MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
     mat.opacity = mat.userData.base = opacity;
     layered.set(layer, [...(layered.get(layer) ?? []), mat]);
-    const n = riot ? 12 : 4;
+    const n = spec.puffs;
     let mesh = new InstancedMesh(smokeGeo, mat, n);
     let sources: { x: number; z: number }[] = [];
     const place = (mesh: InstancedMesh) => {
@@ -829,16 +873,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (!mesh.visible) return;
       sources.forEach((o, k) => {
         for (let i = 0; i < n; i++) {
-          const ph = (time * (riot ? 0.22 : 0.12) + i / n) % 1;
-          const r = riot ? 0.04 + ph * 0.11 : 0.018 + ph * 0.035;
-          // A riot's smoke rises from both its torches, by turns.
-          const ox = riot ? o.x + (i % 2 ? 0.32 : -0.3) : o.x;
-          const oz = riot ? o.z + 0.18 : o.z;
+          const ph = (time * spec.rate + i / n) % 1;
+          const r = spec.size[0] + ph * spec.size[1];
+          const vent = spec.vents[i % spec.vents.length];
           m4.compose(
             at.set(
-              ox + Math.sin(ph * 4 + i) * 0.04 + ph * (riot ? 0.14 : 0.08),
-              H_TILE + (riot ? 0.3 : 0.16) + ph * (riot ? 0.8 : 0.45),
-              oz - ph * 0.05,
+              o.x + vent.x + Math.sin(ph * 4 + i) * 0.04 + ph * spec.drift,
+              H_TILE + spec.lift[0] + ph * spec.lift[1],
+              o.z + vent.z - ph * 0.05,
             ),
             quat.identity(),
             size.set(r, r * 0.85, r),
@@ -871,8 +913,36 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       dispose: () => mesh.dispose(),
     };
   };
-  const hearths = plume(SMOKE.hearth, 0.3, "lifeAmb", false);
-  const riots = plume(SMOKE.riot, 0.42, "events", true);
+  const hearths = plume(SMOKE.hearth, 0.3, "lifeAmb", {
+    puffs: 4,
+    rate: 0.12,
+    size: [0.018, 0.035],
+    lift: [0.16, 0.45],
+    drift: 0.08,
+    vents: [{ x: 0, z: 0 }],
+  });
+  const riots = plume(SMOKE.riot, 0.42, "events", {
+    puffs: 12,
+    rate: 0.22,
+    size: [0.04, 0.11],
+    lift: [0.3, 0.8],
+    drift: 0.14,
+    vents: [
+      { x: -0.3, z: 0.18 },
+      { x: 0.32, z: 0.18 },
+    ],
+  });
+  const fires = plume(SMOKE.fire, 0.44, "events", {
+    puffs: 22,
+    rate: 0.17,
+    size: [0.035, 0.15],
+    lift: [0.22, 1.15],
+    drift: 0.6,
+    vents: [
+      { x: -0.05, z: 0 },
+      { x: 0.06, z: -0.03 },
+    ],
+  });
 
   // The Oracle's vapour: seven puffs rising from the tripod, close in.
   const oracles = shape.cells.filter((cell) => cell.terrain === "oracle");
@@ -995,6 +1065,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       for (const model of models) if (model.arriving.size) stand(model);
       if (k < 1) return;
       wiped = [];
+      dryFrom = Number(dryTo);
       pulses.count = 0;
       const landed = models.filter((model) => model.arriving.size);
       for (const model of landed) model.arriving.clear();
@@ -1076,7 +1147,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
           });
         }
         model.afloat = fishing ? [] : (afloat[model.name] ?? []);
-        model.circling = model.name === "gull" ? layout.gulls : fishing ? layout.fishers : [];
+        model.circling =
+          model.name === "gull"
+            ? layout.gulls
+            : model.name === "pirate"
+              ? layout.pirates
+              : fishing
+                ? layout.fishers
+                : [];
         // A pop on a ship is drawn by the riders' models, the rest by the town's.
         model.figures = (layout.figures[model.name as FigureModel] ?? []).filter(
           (f) => (f.mode === "ride") === (model.layer === "passengers"),
@@ -1102,6 +1180,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (!still) return arrived;
       hearths.from(layout.hearths, time);
       riots.from(layout.riots, time);
+      fires.from(layout.fires, time);
+      // With reactions on, a drought sets in and lifts as one; else it is there at once.
+      if (layout.dry !== dryTo) {
+        dryFrom = uDry.value;
+        dryTo = layout.dry;
+        if (arrive) arrived = true;
+        else uDry.value = dryFrom = Number(dryTo);
+      }
       ground.geometry.dispose();
       ground.geometry = groundGeometry(layout.towns);
       lanes.geometry.dispose();
@@ -1153,6 +1239,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (vapour.visible) steam(seconds);
       hearths.rise(seconds);
       riots.rise(seconds);
+      fires.rise(seconds);
       for (const model of models) {
         if (model.meshes[0]?.visible && countOf(model)) motion(model)?.(model, seconds);
       }
@@ -1173,6 +1260,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
      * first frame would otherwise wait out all of it, page and input stalled.
      */
     async prepare() {
+      await painted;
+      if (disposed) return;
       // Where the GPU says when a program is linked, wait for that; elsewhere the
       // fence below covers the compile too.
       if (renderer.extensions.has("KHR_parallel_shader_compile"))
@@ -1230,6 +1319,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       tradeRoutes.line.geometry.dispose();
       hearths.dispose();
       riots.dispose();
+      fires.dispose();
       ground.geometry.dispose();
       lanes.geometry.dispose();
       sun.shadow.dispose();

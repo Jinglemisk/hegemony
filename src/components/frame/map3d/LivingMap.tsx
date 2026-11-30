@@ -22,7 +22,7 @@ import { SeatMark, Tip, TipBody, TipLedger } from "../parts";
 import { BoardTip } from "./BoardTip";
 import { H_TILE } from "./camera";
 import { MAIN_Z, layoutMap } from "./layout";
-import type { Layout, Town } from "./layout";
+import type { Layout, SceneChip, Town } from "./layout";
 import { boardShape, mapModel, shapeKey } from "./mapModel";
 import type { MapModel, MapSettlement, MapTile } from "./mapModel";
 import { MAP_MODES } from "./modes";
@@ -120,6 +120,7 @@ function SlotDots({ slots, built, worked }: { slots: number; built: number; work
 
 /** A tile's resource badge on its centre, a dark chip or an ivory plate (the player's
  *  `Plates`): its slots and its land's resource (a slot where the land makes nothing).
+ *  A card that leaves the land barren this year crosses the resource out.
  *  It shows in the overview; close in the land says the same, so by default it fades
  *  but in Economy (the camera's `res`). Who holds the tile is its paint (the runtime's). */
 function ResBadge({ tile, look }: { tile: MapTile; look: Plates["look"] }) {
@@ -139,7 +140,7 @@ function ResBadge({ tile, look }: { tile: MapTile; look: Plates["look"] }) {
       ) : (
         <b>{tile.slots}</b>
       )}
-      {icon(tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot")}
+      {icon(tile.barren ?? (tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot"))}
     </div>
   );
 }
@@ -498,6 +499,23 @@ function RealmEvents({ model, layout }: { model: MapModel; layout: Layout }) {
   });
 }
 
+/** The cards' scenes, named: in the overview their models are specks. */
+function SceneChips({ chips }: { chips: SceneChip[] }) {
+  return chips.map((chip) => (
+    <div
+      className="lm-chip"
+      data-alpha="event"
+      data-wh={chip.h}
+      data-wx={chip.x}
+      data-wy={chip.z}
+      key={chip.key}
+    >
+      {icon(chip.icon)}
+      {chip.name}
+    </div>
+  ));
+}
+
 /** Trade's chip on each Port: the good it holds. It hangs off the Port away from the
  *  good's raft and name. */
 function PortChips({ towns, model }: { towns: Town[]; model: MapModel }) {
@@ -750,6 +768,7 @@ function LivingMap({
         ))}
         <RealmBanners model={model} />
         <RealmEvents layout={layout} model={model} />
+        <SceneChips chips={layout.chips} />
         <PortChips model={model} towns={layout.towns} />
         <Badges model={model} selected={selectedTileId} towns={layout.towns} />
         {layout.ships.map((ship, i) => (

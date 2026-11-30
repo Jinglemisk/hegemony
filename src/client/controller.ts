@@ -13,7 +13,7 @@ import {
   loadTuningPresetId,
   resolveTunedDefinition,
 } from "../dev/tuning";
-import { DEV_SCENES, fastForwardToAssembly, playOutAssembly } from "../dev/scenes";
+import { DEV_SCENES, fastForwardToAssembly, playOutAssembly, withCards } from "../dev/scenes";
 import type { DevShell } from "../dev/scenes";
 import { createBrowserSeed } from "./seed";
 import { choosePlacement, resolvePolicy } from "../sim/policies";
@@ -109,6 +109,8 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
   let shell: DevShell = {};
   if (import.meta.env.DEV && !manualSetup && Object.hasOwn(DEV_SCENES, dev)) {
     ({ G, shell = {} } = DEV_SCENES[dev](G));
+    const cards = params?.get("card");
+    if (cards) G = withCards(G, cards.split(","));
   }
 
   // `?dev=assembly` fast-forwards to the first Assembly. The agora sits at the start
