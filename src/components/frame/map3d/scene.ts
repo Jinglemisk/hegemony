@@ -242,10 +242,16 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;
   const toon = (color: number) => own(new MeshToonMaterial({ color, gradientMap: ramp }));
-  const materials = Object.fromEntries([
-    ...Object.entries(MATERIAL).map(([name, color]) => [name, toon(color)]),
-    ...Object.entries(GLOW).map(([name, color]) => [name, own(new MeshBasicMaterial({ color }))]),
-  ]) as Record<MaterialName, Material>;
+  // What keeps a material of its own; the rest are a model's body (see `createTemplates`).
+  const materials = {
+    owner: toon(MATERIAL.owner),
+    townSoil: toon(MATERIAL.townSoil),
+    pathSoil: toon(MATERIAL.pathSoil),
+    flame: own(new MeshBasicMaterial({ color: GLOW.flame })),
+    flameCore: own(new MeshBasicMaterial({ color: GLOW.flameCore })),
+    // A model's materials are the colours in its corners.
+    body: own(new MeshToonMaterial({ gradientMap: ramp, vertexColors: true })),
+  } satisfies Partial<Record<MaterialName | "body", Material>>;
   // The vase-black keyline: back faces pushed out along smoothed normals, by as much as
   // the line is wide on screen at that depth, so it is as wide at every zoom and under
   // every instance's scale.
@@ -269,8 +275,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   // A layer that fades owns clones of its materials, so one opacity fades the layer.
   const layered = new Map<string, Material[]>();
   const clones = new Map<string, Material>();
-  const layerMat = (name: MaterialName | "keyline", layer?: string) => {
-    const base = name === "keyline" ? keyline : materials[name];
+  const layerMat = (name: keyof typeof materials | "keyline", layer?: string) => {
+    const base: Material = name === "keyline" ? keyline : materials[name];
     if (!layer) return base;
     const key = `${name}|${layer}`;
     let clone = clones.get(key);
@@ -446,6 +452,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     if (model.tpl.outline)
       made.push(new InstancedMesh(model.tpl.outline, layerMat("keyline", model.layer), capacity));
     for (const mesh of made) {
+      // One set of positions for all of a model's meshes: posed once, uploaded once.
+      mesh.instanceMatrix = made[0].instanceMatrix;
       mesh.frustumCulled = false;
       mesh.count = 0;
       mesh.userData.layer = model.layer;
@@ -557,10 +565,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   };
-  /** Write one instance's pose into every mesh of its model. */
-  const pose = (model: Model, i: number) => {
-    for (const mesh of model.meshes) mesh.setMatrixAt(i, m4);
-  };
+  /** Write one instance's pose: its model's meshes share their positions. */
+  const pose = (model: Model, i: number) => model.meshes[0].setMatrixAt(i, m4);
   /** How many instances a model draws: what stands, floats, walks or circles, or its
    *  layer's ships. */
   const countOf = (model: Model) =>
@@ -568,10 +574,9 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       ? fleet(model, ships).length
       : model.places.length + model.afloat.length + model.figures.length + model.circling.length;
   const posed = (model: Model) => {
-    for (const mesh of model.meshes) {
-      mesh.count = countOf(model);
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    const n = countOf(model);
+    for (const mesh of model.meshes) mesh.count = n;
+    model.meshes[0].instanceMatrix.needsUpdate = true;
   };
   /** A model's instances where they stand. */
   const stand = (model: Model) => {
@@ -629,10 +634,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       m4.compose(at.set(p.x, p.y, p.z), quat.setFromEuler(euler), size.set(p.sx!, p.sy!, p.sz!));
       pose(model, n++);
     }
-    for (const mesh of model.meshes) {
-      mesh.count = n;
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    for (const mesh of model.meshes) mesh.count = n;
+    model.meshes[0].instanceMatrix.needsUpdate = true;
   };
   const culled = () =>
     models.some((model) => FIELDS.has(model.name) && model.meshes[0].count < model.places.length);

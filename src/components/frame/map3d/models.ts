@@ -3,11 +3,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
   IcosahedronGeometry,
+  LinearSRGBColorSpace,
   Matrix4,
   Quaternion,
   SphereGeometry,
@@ -18,12 +20,16 @@ import { H_TILE } from "./camera";
 import { ART_SEED, FIELD_SHAPES, rng } from "./layout";
 import { ORACLE_STEP } from "./life";
 import type { ModelName, Town } from "./layout";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { GLOW, MATERIAL } from "./palette";
 import type { MaterialName } from "./palette";
 
 /**
  * The model kit, the prototype's: a model is parts, each baked into world space and
- * merged into one geometry per material, so a model draws as one instanced mesh per
- * material. Every part outlined goes into a keyline hull as well, whose back faces
+ * merged into one geometry, their materials kept as vertex colours, so a model draws as
+ * one instanced mesh. Only what needs a material of its own stays apart: what wears its
+ * owner's glaze, and what glows. Corners are welded, so a triangle shares its neighbours'
+ * work: a board is mostly grain, and unwelded it is a million corners a frame. Every part outlined goes into a keyline hull as well, whose back faces
  * the keyline material pushes out along smoothed normals: the vase-black line.
  */
 
@@ -45,7 +51,9 @@ type Add = (
   z?: number,
   o?: PartOptions,
 ) => void;
-export type Template = { meshes: [MaterialName, BufferGeometry][]; outline: BufferGeometry | null };
+/** A model's mesh: its body, or the parts that keep a material of their own. */
+export type MeshName = "body" | "owner" | keyof typeof GLOW;
+export type Template = { meshes: [MeshName, BufferGeometry][]; outline: BufferGeometry | null };
 
 const quiet = { line: false } as const;
 
@@ -201,19 +209,33 @@ function bake(geo: BufferGeometry) {
   return out;
 }
 
+/** Every corner in one colour, so parts of several materials draw as one mesh. */
+function coloured(geo: BufferGeometry, hex: number) {
+  const { r, g, b } = new Color().setHex(hex, LinearSRGBColorSpace);
+  const n = geo.getAttribute("position").count;
+  const colours = Float32Array.from({ length: n * 3 }, (_, i) => [r, g, b][i % 3]);
+  return geo.setAttribute("color", new BufferAttribute(colours, 3));
+}
+
+/** Share the corners that are alike. */
+function weld(geo: BufferGeometry) {
+  const welded = mergeVertices(geo, 1e-5);
+  geo.dispose();
+  return welded;
+}
+
 function merge(list: BufferGeometry[]) {
-  const n = list.reduce((sum, g) => sum + g.getAttribute("position").count, 0);
-  const pos = new Float32Array(n * 3);
-  const nor = new Float32Array(n * 3);
-  let o = 0;
-  for (const g of list) {
-    pos.set(g.getAttribute("position").array, o * 3);
-    nor.set(g.getAttribute("normal").array, o * 3);
-    o += g.getAttribute("position").count;
-  }
   const out = new BufferGeometry();
-  out.setAttribute("position", new BufferAttribute(pos, 3));
-  out.setAttribute("normal", new BufferAttribute(nor, 3));
+  for (const name of Object.keys(list[0].attributes)) {
+    const all = list.map((g) => g.getAttribute(name).array as Float32Array);
+    const data = new Float32Array(all.reduce((sum, a) => sum + a.length, 0));
+    let o = 0;
+    for (const a of all) {
+      data.set(a, o);
+      o += a.length;
+    }
+    out.setAttribute(name, new BufferAttribute(data, 3));
+  }
   return out;
 }
 
@@ -253,10 +275,17 @@ function template(build: (add: Add) => void): Template {
     if (o.line !== false) lines.push(g);
   };
   build(add);
-  const meshes = [...parts].map(
-    ([mat, list]) => [mat, merge(list)] as [MaterialName, BufferGeometry],
-  );
-  const outline = lines.length ? smoothed(merge(lines)) : null;
+  const apart = (mat: MaterialName): mat is "owner" | keyof typeof GLOW =>
+    mat === "owner" || mat in GLOW;
+  const meshes: Template["meshes"] = [];
+  const body: BufferGeometry[] = [];
+  for (const [mat, list] of parts) {
+    if (apart(mat)) meshes.push([mat, weld(merge(list))]);
+    else body.push(coloured(merge(list), MATERIAL[mat]));
+  }
+  if (body.length) meshes.unshift(["body", weld(merge(body))]);
+  for (const geo of body) geo.dispose();
+  const outline = lines.length ? weld(smoothed(merge(lines))) : null;
   for (const list of parts.values()) for (const g of list) g.dispose();
   return { meshes, outline };
 }
