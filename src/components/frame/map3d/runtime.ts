@@ -57,7 +57,7 @@ const EDGE_SPEED = 900;
 const PLATE_LANE = 0.5;
 /** How far each terrain's glaze is drawn toward bone: enough to sit together, not so much
  *  that plains, hills and mountains are one tan. */
-const TO_BONE = 0.28;
+const TO_BONE = 0.34;
 type Point2 = { x: number; y: number };
 /** A hex's drawn width, flat side to flat side, in world units; and the distance from a
  *  tile's centre to its neighbour's. */
@@ -671,6 +671,7 @@ export function createRuntime({
         coloursDirty = true;
       }
     }
+    scene.setView(v);
     if (live) scene.animate(clock);
     else scene.rest();
     if (camDirty) {
@@ -682,7 +683,6 @@ export function createRuntime({
       last = 0;
       return;
     }
-    scene.setView(v);
     if (coloursDirty) {
       coloursDirty = false;
       paint();
@@ -700,13 +700,15 @@ export function createRuntime({
   }
 
   // ---- reactions: what changed on the board arrives, over a few frames ------------------
-  /** Begin the reaction to a change: what the models say, and what the layout just stood
-   *  that is new (a building raised changes nothing else). */
-  function react(what: Reaction | null) {
-    if (!what && !scene.arriving()) return;
+  /** React to a change: what the models say, and what the layout just stood that is new
+   *  (a building raised changes nothing else). The shell may send the same board again
+   *  before the first frame, so a reaction under way carries on; a further change joins
+   *  it, and both start over together. */
+  function react(what: Reaction | null, arrived: boolean) {
+    if (!what && !arrived) return;
     const tile = (id: string) => cellIndex.get(id)!;
-    const hands = what?.hands ?? new Set<string>();
-    const marked = what?.marked ?? new Set<string>();
+    const hands = new Set([...(reaction?.hands ?? []), ...(what?.hands ?? [])]);
+    const marked = new Set([...(reaction?.marked ?? []), ...(what?.marked ?? [])]);
     reaction = { hands, marked, start: null };
     scene.startReaction({
       wiped: [...hands].map((id) => ({ i: tile(id), from: painted[tile(id)] ?? BONE })),
@@ -956,14 +958,11 @@ export function createRuntime({
   return {
     setModel(next: MapModel, layout: Layout) {
       // At rest (reduced motion, no GPU, hidden) the new state simply shows.
-      const reacts = model && next !== model && ready && ambient();
-      if (reaction && next !== model) settle();
-      const what = reacts ? reactionTo(model!, next) : null;
-      const drawn = next === model;
+      const was = model !== next && ready && ambient() ? model : null;
       model = next;
       coloursDirty = true;
-      scene.setLayout(layout, Boolean(reacts));
-      if (!drawn) react(what);
+      const arrived = scene.setLayout(layout, was !== null);
+      if (was) react(reactionTo(was, next), arrived);
       kick();
     },
     /** Show the map in a mode: its washes, its layers and its labels. */

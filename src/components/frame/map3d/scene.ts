@@ -35,7 +35,7 @@ import {
   WebGLRenderer,
 } from "three";
 import type { Material } from "three";
-import { FOV, H_TILE, R_TOP, clamp } from "./camera";
+import { FOV, H_TILE, R_TOP, clamp, project } from "./camera";
 import type { View } from "./camera";
 import type { Circling, Figure, FigureModel, Floating, Layout, ModelName, Place } from "./layout";
 import { groundMaterial, terrainIndex } from "./ground";
@@ -605,9 +605,21 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     });
     posed(model);
   };
-  /** The wind: ripe grain sways field by field. */
+  /** The wind: ripe grain sways field by field. The fields are most of the board's
+   *  triangles, so only those on screen are posed and drawn. Not where the shadows are
+   *  about to be drawn, which need them all, nor under Political's tint, which is kept by
+   *  each field's place in the list. */
+  let seen: View | null = null;
+  const onScreen = (v: View, p: Place) => {
+    const q = project(v, p.x, p.z, p.y);
+    const room = q.k * 0.4;
+    return q.k <= 0 || (q.x > -room && q.x < v.W + room && q.y > -room && q.y < v.H + room);
+  };
   const sway = (model: Model, time: number) => {
-    model.places.forEach((p, i) => {
+    const v = renderer.shadowMap.needsUpdate || tinting ? null : seen;
+    let n = 0;
+    for (const p of model.places) {
+      if (v && !onScreen(v, p)) continue;
       const phase = p.x * 2.7 + p.z * 1.9;
       euler.set(
         Math.sin(time * 1.05 + phase) * 0.025,
@@ -615,9 +627,24 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         Math.sin(time * 0.9 + phase) * 0.032,
       );
       m4.compose(at.set(p.x, p.y, p.z), quat.setFromEuler(euler), size.set(p.sx!, p.sy!, p.sz!));
-      pose(model, i);
-    });
-    posed(model);
+      pose(model, n++);
+    }
+    for (const mesh of model.meshes) {
+      mesh.count = n;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  };
+  const culled = () =>
+    models.some((model) => FIELDS.has(model.name) && model.meshes[0].count < model.places.length);
+  /** Pose every field, seen or not: for the shadows, and where no wind poses them. */
+  const standFields = () => {
+    for (const model of models) {
+      if (!FIELDS.has(model.name)) continue;
+      const v = seen;
+      seen = null;
+      sway(model, time);
+      seen = v;
+    }
   };
 
   // The ships: each sails its route to and fro at its pace, a transfer's pops on deck.
@@ -908,6 +935,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     software,
     /** Point the camera as the view says; the target sits at the frame's (cx, cy). */
     setView(v: View) {
+      seen = v;
       // In the overview, where a model is a few px, the line thins or it would be most of it.
       line.value = clamp(v.z * LINE_SHARE, LINE.far, LINE.near) / v.f;
       camera.aspect = v.W / v.H;
@@ -955,8 +983,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       poseReaction();
     },
     /** How far the reaction has come, 0 to 1; at 1 the board is as its state has it. The
-     *  shadows are drawn once, when everything has landed: each frame would draw the
-     *  whole board twice. */
+     *  shadows are drawn as it starts and once everything has landed: on each frame
+     *  they would draw the whole board twice. */
     react(k: number) {
       if (k < 1) eased = 1 - (1 - Math.max(0, k)) ** 3;
       else eased = 1;
@@ -1001,10 +1029,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     /** Stand every model where the layout says; the same layout again is a no-op. A
      *  change of pops or transfers alone moves only the figures and the ships, which
      *  cast no shadow. With `arrive`, what players founded or built since comes in over
-     *  a reaction (see `startReaction`) instead of in one frame. */
+     *  a reaction (see `startReaction`) instead of in one frame: says whether any does. */
     setLayout(layout: Layout, arrive: boolean) {
       const still = layout.key !== laidOut;
-      if (!still && layout.lifeKey === peopled) return;
+      if (!still && layout.lifeKey === peopled) return false;
+      let arrived = false;
       laidOut = layout.key;
       peopled = layout.lifeKey;
       ships = [...layout.ships, ...layout.traders];
@@ -1031,11 +1060,17 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         const fishing = model.layer === "lifeAmb";
         const stood = model.places;
         model.places = layout.models[model.name] ?? [];
-        model.arriving.clear();
-        if (arrive && ARRIVING.has(model.layer ?? "")) {
+        if (ARRIVING.has(model.layer ?? "")) {
           const key = (p: Place) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`;
           const old = new Set(stood.map(key));
-          model.places.forEach((p, i) => old.has(key(p)) || model.arriving.add(i));
+          // What was arriving still is.
+          const coming = new Set([...model.arriving].map((i) => key(stood[i])));
+          model.arriving.clear();
+          model.places.forEach((p, i) => {
+            const fresh = arrive && !old.has(key(p));
+            if (fresh || coming.has(key(p))) model.arriving.add(i);
+            arrived ||= fresh;
+          });
         }
         model.afloat = fishing ? [] : (afloat[model.name] ?? []);
         model.circling = model.name === "gull" ? layout.gulls : fishing ? layout.fishers : [];
@@ -1061,18 +1096,18 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         (motion(model) ?? stand)(model, time);
         for (const mesh of model.meshes) mesh.boundingSphere = null;
       }
-      if (!still) return;
+      if (!still) return arrived;
       hearths.from(layout.hearths, time);
       riots.from(layout.riots, time);
       ground.geometry.dispose();
       ground.geometry = groundGeometry(layout.towns);
       lanes.geometry.dispose();
       lanes.geometry = laneGeometry(layout.towns);
-      // The casters moved: draw the shadows again, once what arrives has landed.
-      if (!models.some((model) => model.arriving.size)) renderer.shadowMap.needsUpdate = true;
+      // The casters moved: draw the shadows again. What arrives has its own drawn again
+      // when it lands (see `react`).
+      renderer.shadowMap.needsUpdate = true;
+      return arrived;
     },
-    /** Whether anything the layout just stood is still to arrive. */
-    arriving: () => models.some((model) => model.arriving.size),
     /** Which good, by its index, is drawn under a point in normalised device coordinates. */
     pickGood(x: number, y: number) {
       ray.setFromCamera(ndc.set(x, y), camera);
@@ -1122,6 +1157,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     /** Nothing moving (reduced motion, the page hidden): the frames' gold at rest. */
     rest() {
       breathe(null);
+      if (culled()) standFields();
     },
     /** Where each ship is now, for its chip. */
     decks: () => decks as readonly { x: number; z: number }[],
@@ -1179,6 +1215,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       });
     },
     render() {
+      if (renderer.shadowMap.needsUpdate && culled()) standFields();
       renderer.render(scene, camera);
     },
     dispose() {

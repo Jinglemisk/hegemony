@@ -323,7 +323,7 @@ function wheatRows(add: Add, variant: number) {
   const stem = (mat: MaterialName, a: V, b: V, rt: number, rb: number) => {
     const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const len = Math.hypot(dx, dy, dz);
-    const tube = new CylinderGeometry(rt, rb, len, 4, 1, true).translate(0, len / 2, 0);
+    const tube = new CylinderGeometry(rt, rb, len, 3, 1, true).translate(0, len / 2, 0);
     add(mat, tube, a[0], a[1], a[2], {
       rx: Math.atan2(dz, dy),
       rz: -Math.atan2(dx, Math.hypot(dy, dz)),
@@ -355,7 +355,7 @@ function wheatRows(add: Add, variant: number) {
       } as const;
       const earX = tip[0] + side * Math.sin(lean) * 0.027;
       const grain = (i + row) % 3 ? "grainHead" : "grainGold";
-      add(grain, part.ball(0.0125, 6, 4), earX, h + 0.017, tip[2] + 0.004, ear);
+      add(grain, part.ball(0.0125, 5, 3), earX, h + 0.017, tip[2] + 0.004, ear);
       for (let leaf = 0; leaf < 1 + Number((i + row) % 2 === 0); leaf++) {
         const sign = leaf ? -side : side;
         const blade = {
@@ -367,7 +367,7 @@ function wheatRows(add: Add, variant: number) {
           line: false,
         } as const;
         const [lx, ly] = [x + dx * 0.4 + sign * 0.015, h * (0.43 + leaf * 0.18)];
-        add("grainLeaf", part.ball(0.01, 4, 3), lx, ly, z + dz * 0.4, blade);
+        add("grainLeaf", part.ball(0.01, 4, 2), lx, ly, z + dz * 0.4, blade);
       }
     }
   }
