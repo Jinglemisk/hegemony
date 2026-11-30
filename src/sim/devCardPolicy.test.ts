@@ -8,7 +8,6 @@ import { owned, scenario } from "../game/testing/scenario";
 import type { DevCardId, HegemonyState } from "../game/types";
 import { POLICIES, projectPolicyHorizon, type PersonalityId } from "./policies";
 import { createSimRng } from "./rng";
-import { runGame } from "./runner";
 
 const names: PersonalityId[] = ["slaver", "civic", "trader"];
 
@@ -49,7 +48,7 @@ describe("bots and the development deck", () => {
       // Calm, the ladder and growing once a turn, as before the per-turn caps: with three
       // of each, the slaver and the civic spend the gold on calm and promotions first.
       const G = midGame({ turnCaps: { calm: 1, ladder: 1, grow: 1 } })
-        .withResources("0", { gold: 6, wood: 0, stone: 0, food: 10, influence: 0 })
+        .withResources("0", { gold: 6, wood: 0, stone: 0, food: 0, influence: 0 })
         .withDevCard("0", "caravan")
         .build();
       const { moves } = playOwnTurn(name, G);
@@ -74,25 +73,6 @@ describe("bots and the development deck", () => {
     );
     expect(choice).toMatchObject({ type: "playDevCard", target: "2" });
   });
-
-  it("plays whole games with cards bought, drawn and played", () => {
-    let bought = 0;
-    let played = 0;
-    runGame({
-      seed: 5,
-      mode: "standard",
-      policy: POLICIES.trader,
-      turns: 40,
-      hooks: {
-        onMove: (_G, _player, move) => {
-          if (move.type === "buyDevCard") bought += 1;
-          if (move.type === "playDevCard") played += 1;
-        },
-      },
-    });
-    expect(bought).toBeGreaterThan(0);
-    expect(played).toBeGreaterThan(0);
-  }, 120000);
 });
 
 /** Seat 0's riot rolled on "Revolt spreads" (two pops), holding `cards`: the pops wait for

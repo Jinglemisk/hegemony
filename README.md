@@ -63,8 +63,8 @@ dev server, the TUNE panel (`?tune`) seats bots and adjusts balance values.
 A React and TypeScript client over a deterministic rules engine in `src/game`; the UI
 and the bots in `src/sim` only send commands and read projections. `npm start` opens
 an [mprocs](https://github.com/pvolok/mprocs) dashboard with the dev server, type
-checker and tests. Before a PR: `npm run check`, `npm run lint`, `npm run test:run`
-and `npm run docs:check`. The [docs index](docs/README.md) holds the plans and open
+checker and tests. Before a PR: `npm run check`, `npm run lint`, and `npm run test:affected`
+(or `npm run test:run` for the full unit/sim suite). The [docs index](docs/README.md) holds the plans and open
 questions, and the [simulation guide](docs/reference/simulation.md) covers headless
 games and balance batches.
 

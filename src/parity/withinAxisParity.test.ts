@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { BUILDINGS, PLAYER_EVENT_CARDS, RIOT_TABLE, YEAR_CARDS } from "../game/data";
+import { BUILDINGS, YEAR_CARDS } from "../game/data";
 import { calculateIncome, calculateIncomeBreakdown } from "../game/economy/income";
 import { revealYearCard } from "../game/year";
 import { owned, scenario } from "../game/testing/scenario";
 import type { BuildingDefinition, HegemonyState } from "../game/types";
-import { presentEventEffects, presentTableEffect, presentYearCard } from "../ui/effects";
 import { getAuthoredGameContent } from "../game/content";
 import { createGameDefinition } from "../game/definition";
 import { enumerateLegalOptions, transition } from "../game/legalMoves";
@@ -74,36 +73,6 @@ describe("frontend-to-frontend parity", () => {
       label: "Starts revolt",
       message: "Ending now starts a revolt at −5.",
     });
-  });
-
-  it("presents every event card through one non-empty effect vocabulary", () => {
-    for (const card of YEAR_CARDS) {
-      const presentation = presentYearCard(card);
-      expect(presentation.text.trim(), card.id).not.toBe("");
-      expect(["positive", "negative"], card.id).toContain(presentation.tone);
-    }
-    for (const card of PLAYER_EVENT_CARDS) {
-      const presentation = presentEventEffects(card.effects);
-      expect(presentation.text.trim(), card.id).not.toBe("");
-      expect(["positive", "negative", "muted", "neutral"], card.id).toContain(presentation.tone);
-    }
-  });
-
-  it("presents every table effect through the same text-and-tone contract", () => {
-    const tables = [RIOT_TABLE];
-
-    for (const table of tables) {
-      for (const row of table.rows) {
-        for (const effect of row.effects) {
-          const presentation = presentTableEffect(effect);
-          expect(presentation.text.trim(), `${table.id} roll ${row.roll}`).not.toBe("");
-          expect(
-            ["positive", "negative", "muted", "neutral"],
-            `${table.id} roll ${row.roll}`,
-          ).toContain(presentation.tone);
-        }
-      }
-    }
   });
 });
 

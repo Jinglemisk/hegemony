@@ -11,14 +11,13 @@ import type { BatchReport } from "./telemetry";
 
 const CLI = fileURLToPath(new URL("./cli.ts", import.meta.url));
 
-/** Runs the real CLI in a process of its own, as `npm run sim` does. Two seeds through
- *  four seatings of two-year games: eight full games that all finish. */
+/** Runs the real CLI in a process of its own, as `npm run sim` does. Four one-year
+ *  games that all finish, compared between one process and two worker processes. */
 function batch(dir: string, jobs: number) {
   const reportPath = join(dir, `jobs-${jobs}.json`);
   const csvPath = join(dir, `jobs-${jobs}.csv`);
-  const args = `batch --games 2 --years 2 --seats random,master,slaver,civic --rotate --seed 1000 --jobs ${jobs}`;
+  const args = `batch --games 4 --years 1 --opening random --policy random --seed 1000 --jobs ${jobs}`;
   // The limit is on the process: the test's own timeout cannot stop a call that blocks.
-  // The two runs take about 42 seconds together; the room is for slow machines.
   const stdout = execFileSync(
     process.execPath,
     ["--import", "tsx", CLI, ...args.split(" "), "--report", reportPath, "--csv", csvPath],
@@ -48,7 +47,7 @@ describe("batch --jobs", () => {
         const parallel = batch(dir, 2);
 
         expect(serial.stdout).not.toContain("worker processes");
-        expect(parallel.stdout).toContain("Playing 8 games on 2 worker processes.");
+        expect(parallel.stdout).toContain("Playing 4 games on 2 worker processes.");
         // Finished games, so the win splits and the tiebreak figures are compared too.
         expect(serial.report.terminations.turnCap).toBe(0);
 

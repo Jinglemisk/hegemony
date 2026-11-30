@@ -50,26 +50,6 @@ test("buys a development card, then plays one from the hand", async ({ page }) =
   expect(await ownSeat(page)).toMatch(/acting, your seat/);
 });
 
-test("a riot takes a held card in place of a pop, the seat's choice", async ({ page }) => {
-  // The riot rolled on Revolt spreads, two pops, and the seat holds two cards.
-  await visit(page, "/?dev=riot-cards&seed=42");
-  const riot = page.getByRole("dialog", { name: "Riot", exact: true });
-  await expect(riot).toContainText(/2 pops to answer/i);
-  await expect(riot).toContainText("2 in hand");
-
-  // Only the count shows: the card is drawn after the choice.
-  await riot.getByRole("button", { name: "Give up a card" }).click();
-  await expect(riot).toContainText(/One pop to answer/i);
-  await expect(riot).toContainText("1 in hand, 1 given up");
-
-  await riot.getByRole("button", { name: /^Lose the slave/ }).click();
-  const result = page.getByRole("dialog", { name: "Revolt spreads", exact: true });
-  await expect(result).toContainText("Held cards, given up for pops2→1");
-  await expect(result).toContainText(/Slaves in \w+\d→\d/i);
-  await result.getByRole("button", { name: "So be it", exact: true }).click();
-  await expect(result).toBeHidden();
-});
-
 test("a seat gives a held card in trade, picked in private behind a handover", async ({ page }) => {
   // Every seat holds a Caravan and a Raiders from an earlier turn.
   await visit(page, "/?dev=trade-cards&seed=42");

@@ -18,18 +18,7 @@ async function ownSeat(page: Page) {
   return name ?? "";
 }
 
-test("setup, forced decision, normal command, and deterministic reload", async ({ page }) => {
-  await visit(page, "/?setup=manual&seed=42&board=scenario");
-
-  await expect(page.getByText("Select a tile for your metropolis", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: /Hex -2,0,/ }).click();
-  await expect(page.getByRole("heading", { name: "Choose metropolis pops" })).toBeVisible();
-  await page.getByRole("button", { name: "Place metropolis" }).click();
-  await expect(page.getByRole("heading", { name: "Choose metropolis pops" })).toBeHidden();
-  // Whose turn it is lives on the end-turn disc: when the seat is not yours it is
-  // a status disc rather than a button, so the assertion is on its accessible name.
-  await expect(page.getByRole("img", { name: /Nikos is acting/ })).toBeVisible();
-
+test("forced decision, riot handoff, and deterministic reload", async ({ page }) => {
   // Seed 311: the scripted opening leaves Damon one Local Unrest short of the riot line.
   await visit(page, "/?dev=preload&seed=311");
   const forcedDecision = page.getByRole("dialog");

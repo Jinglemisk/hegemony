@@ -1,6 +1,6 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["e2e/**/*.ts"],
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["e2e/**/*.ts", "src/**/*.soak.test.ts"],
   "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs", "e2e/**/*.ts", "*.{js,mjs,ts}"],
   "ignoreBinaries": ["mprocs"],
   "ignoreExportsUsedInFile": true

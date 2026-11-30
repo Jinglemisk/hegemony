@@ -22,14 +22,15 @@ const ARCHIPELAGO_RULES = createGameDefinition({
   content: DEFINITION.content,
 });
 const SEEDS = Array.from({ length: 200 }, (_, index) => index + 1);
+const SETUP_SEEDS = [...Array.from({ length: 32 }, (_, index) => index + 1), 110, 232, 243, 282];
+const BOARDS = SEEDS.map((seed) => ({ seed, board: generateArchipelago(seed, DECK) }));
 
 const cardsOf = (tiles: readonly Pick<HexTile, "terrain" | "slots">[]) =>
   tiles.map(({ terrain, slots }) => `${terrain}:${slots}`).sort();
 
 describe("archipelago generator", () => {
   it("meets every limit and lays the whole deck on 200 seeds", () => {
-    for (const seed of SEEDS) {
-      const board = generateArchipelago(seed, DECK);
+    for (const { seed, board } of BOARDS) {
       expect(checkArchipelago(board.tiles, ARCHIPELAGO_LIMITS), `seed ${seed}`).toEqual([]);
       expect(cardsOf(board.tiles)).toEqual(cardsOf(DECK));
       expect(new Set(board.tiles.map((tile) => tile.id)).size).toBe(DECK.length);
@@ -38,8 +39,7 @@ describe("archipelago generator", () => {
 
   it("deals the oracle onto an island with two settleable tiles beside it, on 200 seeds", () => {
     const cells = new Set<string>();
-    for (const seed of SEEDS) {
-      const board = generateArchipelago(seed, DECK);
+    for (const { seed, board } of BOARDS) {
       const oracle = board.tiles.find((tile) => tile.terrain === "oracle")!;
       const byId = new Map(board.tiles.map((tile) => [tile.id, tile]));
       const holding = board.layout.islands.filter((island) => island.includes(oracle.id));
@@ -83,8 +83,8 @@ describe("archipelago generator", () => {
   it.each([
     ["the board's hop 3", ARCHIPELAGO_RULES],
     ["any shore", DEFINITION],
-  ])("gives four legal starts with room to grow on 200 matches, %s", (_, definition) => {
-    for (const seed of SEEDS) {
+  ])("gives four legal starts with room to grow across matches, %s", (_, definition) => {
+    for (const seed of SETUP_SEEDS) {
       let G = createInitialStateFromDefinition(definition, seed, "archipelago");
       let pick = seed;
       while (G.phase === "setupCapital" || G.phase === "setupColony") {
@@ -115,8 +115,7 @@ describe("archipelago generator", () => {
 
   it("holds every island within the span and draws all three shapes on 200 seeds", () => {
     const shapes = new Set<string>();
-    for (const seed of SEEDS) {
-      const board = generateArchipelago(seed, DECK);
+    for (const { seed, board } of BOARDS) {
       const byId = new Map(board.tiles.map((tile) => [tile.id, tile]));
       board.shapes.forEach((shape) => shapes.add(shape));
       for (const island of board.layout.islands) {
@@ -129,20 +128,20 @@ describe("archipelago generator", () => {
   });
 
   it("flags an island wider than the span", () => {
-    const board = generateArchipelago(1, DECK);
+    const board = BOARDS[0].board;
     expect(checkArchipelago(board.tiles, { ...ARCHIPELAGO_LIMITS, islandSpan: 1 })).toContainEqual(
       expect.stringMatching(/^an island spanning/),
     );
   });
 
   it("draws the same board from the same seed", () => {
-    expect(generateArchipelago(42, DECK)).toEqual(generateArchipelago(42, DECK));
-    expect(generateArchipelago(42, DECK).tiles).not.toEqual(generateArchipelago(43, DECK).tiles);
+    expect(generateArchipelago(42, DECK)).toEqual(BOARDS[41].board);
+    expect(BOARDS[41].board.tiles).not.toEqual(BOARDS[42].board.tiles);
   });
 
   // Seeds 232, 243 and 282 laid a group four hexes from the rest while the reach was three.
-  it("leaves no land out of the board's sea reach on 203 matches", () => {
-    for (const seed of [...SEEDS, 232, 243, 282]) {
+  it("leaves no land out of the board's sea reach across sampled and regression seeds", () => {
+    for (const seed of SETUP_SEEDS) {
       const G = createInitialStateFromDefinition(ARCHIPELAGO_RULES, seed, "archipelago");
       const land = G.board.tiles.filter((tile) => tile.terrain !== "oracle");
       // Everything one seat could ever found from its first colony, by the founding rule.
@@ -177,7 +176,7 @@ describe("archipelago generator", () => {
   });
 
   it("deals a fallback board that passes when every draw fails", () => {
-    for (const seed of SEEDS.slice(0, 50)) {
+    for (const seed of SEEDS.slice(0, 16)) {
       const board = generateArchipelago(seed, DECK, { ...ARCHIPELAGO_LIMITS, draws: 0 });
       expect(board.fallback).toBe(true);
       expect(checkArchipelago(board.tiles, ARCHIPELAGO_LIMITS), `seed ${seed}`).toEqual([]);

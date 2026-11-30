@@ -23,7 +23,7 @@ procs:
     shell: npx tsc --noEmit --watch --preserveWatchOutput
 
   test:
-    shell: npx vitest --reporter dot
+    shell: npx vitest --changed --reporter dot
 
   # --- scratch shells -----------------------------------------------------
   # Headless engine driver. Prints a cheatsheet, then hands you a real prompt.
