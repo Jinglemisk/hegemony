@@ -71,6 +71,7 @@ export function resolvePendingPlayerEvent(
     kind: "playerEvent",
     cardId: pending.card.id,
     turn: G.turn,
+    ...(targetTileId ? { tileId: targetTileId } : {}),
   };
   G.playerDiscardPile.push(pending.card);
   G.pendingPlayerEvent = null;

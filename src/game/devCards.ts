@@ -103,6 +103,7 @@ export function buyDevCard(G: HegemonyState, playerID: PlayerId): MoveResult {
     cardId: card.id,
     played: false,
     outcome,
+    turn: G.turn,
   });
   return MOVE_OK;
 }
@@ -285,6 +286,7 @@ export function playDevCard(G: HegemonyState, playerID: PlayerId, play: DevCardP
     played: true,
     ...(play.target ? { target: play.target } : {}),
     outcome,
+    turn: G.turn,
   });
   return MOVE_OK;
 }
