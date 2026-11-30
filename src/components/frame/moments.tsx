@@ -199,6 +199,7 @@ function presentMoment(
         ),
       };
     }
+    case "playerEvent":
     case "yearCard":
       return null;
   }

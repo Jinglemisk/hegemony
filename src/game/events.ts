@@ -66,6 +66,12 @@ export function resolvePendingPlayerEvent(
   )
     return invalid();
   applyEventEffects(G, pending.card, playerID, targetTileId);
+  // Every effect writes its line; the card's moment goes on the last.
+  G.log[G.log.length - 1].moment = {
+    kind: "playerEvent",
+    cardId: pending.card.id,
+    turn: G.turn,
+  };
   G.playerDiscardPile.push(pending.card);
   G.pendingPlayerEvent = null;
   return MOVE_OK;

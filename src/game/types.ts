@@ -620,6 +620,9 @@ export type LogMoment =
   /** The free card at the end of a seat's turn, at a standing level of `level`. A yield
    *  names itself and what it gave; a held card stays secret. */
   | { kind: "freeCard"; level: number; card?: DevCardId; outcome?: string }
+  /** A Fate card resolved, on the turn it was: the map shows it until that turn ends. It
+   *  raises no toast, and a card declined or discarded leaves none. */
+  | { kind: "playerEvent"; cardId: string; turn: number }
   /** The year's card, turned: it tags the Chronicle line and raises no toast. */
   | { kind: "yearCard"; cardId: string };
 

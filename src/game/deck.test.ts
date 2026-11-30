@@ -95,6 +95,11 @@ describe("v2 player deck", () => {
       G.pendingPlayerEvent = { card: card(id), playerID: "0" };
       expect(resolvePendingPlayerEvent(G, "0").ok).toBe(true);
       expect(G.players["0"].resources[resource]).toBe(0);
+      // The history names the card, the seat and the turn: the map's scene reads them.
+      expect(G.log.at(-1)).toMatchObject({
+        about: "0",
+        moment: { kind: "playerEvent", cardId: `player-${id}`, turn: G.turn },
+      });
     }
   });
 
@@ -130,6 +135,13 @@ describe("v2 player deck", () => {
         { tileId: "0,0", filled: 2, capacity: 8, room: 6 },
       ]);
     }
+  });
+
+  it("leaves no moment for a card declined", () => {
+    const G = game();
+    G.pendingPlayerEvent = { card: card("free-settlers"), playerID: "0" };
+    expect(resolvePendingPlayerEvent(G, "0", undefined, true).ok).toBe(true);
+    expect(G.log.some((entry) => entry.moment?.kind === "playerEvent")).toBe(false);
   });
 
   it("discards a pop card when no settlement has room and reshuffles only the player deck", () => {
