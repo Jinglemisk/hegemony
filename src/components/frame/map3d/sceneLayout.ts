@@ -293,26 +293,29 @@ export function blockade(m: { x: number; y: number; vx: number; vy: number }): C
   }));
 }
 
-/** The chip that names a town's scenes, or a pirate. `row` is how many chips (a riot's, the
- *  titles') hang under it. */
-export type SceneChip = XZ & {
+/** The disc, or the discs, that float over a town, a tile or a pirate where a card shows.
+ *  `row` is how many chips (a riot's, the titles') hang under them. */
+export type SceneMark = XZ & {
   h: number;
   key: string;
   row: number;
-  scenes: { icon: string; name: string }[];
+  /** The tile they stand for: a click on one is a click on it. */
+  tileId?: string;
+  scenes: readonly CardScene[];
 };
 
-/** One chip for all of a town's scenes; a realm's cities are named once, at its capital. */
-export const townChip = (
+/** A town's marks stand together; a realm's cities are marked once, at its capital. */
+export const townMark = (
   scenes: readonly CardScene[],
   site: TileSite,
   owner: string,
   row: number,
-): SceneChip => ({
+): SceneMark => ({
   x: site.x,
   z: site.y - 0.08,
   h: 1.05,
   key: `${site.id}-${owner}`,
   row,
-  scenes: scenes.map(({ icon, name }) => ({ icon, name })),
+  tileId: site.id,
+  scenes,
 });

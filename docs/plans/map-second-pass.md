@@ -1,7 +1,7 @@
 ---
 status: active
 phase: "post-v2"
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # 3D map, second pass
@@ -52,24 +52,26 @@ have none.
 
 - **With the design pass at the bots:** a pause between a bot's actions, so its one-off scenes
   are seen.
+- **Open for the owner:** whether a riot's and the titles' chips become marks too, their
+  number a small badge; whether the marks stand beside the town close in, where one can cover
+  part of the name plate north of it.
+- **Weak:** a strike is hard to notice, and settlers and captives are small among the grain.
 - **Cost:** a board with no scene draws as before. Pairs of scenes, three rounds by turns
   against the commit before: 4 to 13 more draw calls, 7k to 29k more triangles; a finished
   frame close in 5.5 to 6.2 ms where it was 5.5, with no more late frames.
 
 ## Not built
 
-- **A mark for a card that touches only stocks** (Rats taking food). The card scenes above
-  cover it.
 - **Label sizes measured less often.** A moving camera still reads 45 to 64 element sizes a
   frame. No frame is late for it on an M2; it is the first thing to fix on a slower machine.
 - **A weak integrated GPU at 2x density** is untested. The lever is the pixel-density cap.
-
 - **Some changes still appear in one frame:** trees cleared for a town, its worn ground and
   lanes, a ship setting out. Building, pop and loss reactions have not been watched on screen.
 
 ## Three-axis parity
 
-- **Engine / backend:** N/A, visual only: the map reads the engine's selectors and changes
-  nothing.
-- **Frontend:** the map's scene, its labels and the capture script.
+- **Engine / backend:** no rule changes. A Fate or development card's history line also
+  carries the turn, where its pop went and what it changed (`watchSeat`), all of it public
+  once the card resolves. Older saves load; their lines just show no scene.
+- **Frontend:** the map's scene, its labels, marks and tips, and the capture script.
 - **Simulation & AI:** N/A, nothing the bots observe or the sims run changes.

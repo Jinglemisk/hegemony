@@ -205,8 +205,10 @@
   display: contents;
 }
 .lm-res > .lm-barred {
-  position: relative;
   display: flex;
+}
+.lm-barred {
+  position: relative;
 }
 .lm-barred::after {
   content: "";
@@ -716,15 +718,11 @@
   border: var(--rule) solid var(--map-ship-rule);
   border-radius: 2px;
   white-space: nowrap;
-  /* Chips over one town stack, lowest first. */
-  transform: translate(-50%, calc(-100% - 112% * var(--row, 0)));
+  transform: translate(-50%, -100%);
 }
 .lm-chip img {
   width: calc(var(--ic-24) * var(--k));
   height: calc(var(--ic-24) * var(--k));
-}
-.living-map:not(.pips-on) .lm-chip.is-many > span {
-  display: none;
 }
 .lm-chip small {
   font-weight: 500;
@@ -732,6 +730,110 @@
 }
 .lm-chip[data-alpha="event"] {
   opacity: var(--a-event, 1);
+}
+/* Where a card shows: a disc for each, floating over the place and wobbling, a ring
+   spreading from it. Only transforms and opacity move, so the page is never laid out. */
+.lm-marks {
+  --disc: 1.75em;
+  display: flex;
+  gap: 2px;
+  opacity: var(--a-event, 1);
+  transform: translate(-50%, calc(-100% - 2.2em * var(--row, 0)));
+}
+.lm-mark {
+  --tone: var(--clay);
+  position: relative;
+  display: block;
+  width: var(--disc);
+  height: var(--disc);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.lm-mark.is-up {
+  --tone: var(--olive);
+}
+/* While a place is being picked, the tiles under them take the pointer. */
+.living-map[data-placing] .lm-mark {
+  pointer-events: none;
+}
+.lm-mark > b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-round);
+  background: var(--map-mark);
+  box-shadow:
+    inset 0 0 0 var(--rule-2) var(--map-mark-rim),
+    0 0 0 2px var(--tone),
+    0 0 0 3px var(--ivory),
+    var(--map-label-shadow);
+  transform-origin: 50% 100%;
+  animation:
+    lm-float 3.6s ease-in-out infinite,
+    lm-wobble 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--beat) * -0.48s);
+}
+/* Its point, down to the place. */
+.lm-mark > b::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  border: 3.5px solid transparent;
+  border-top: 5px solid var(--tone);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+.lm-mark > b img {
+  width: 72%;
+  height: 72%;
+}
+.lm-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-round);
+  border: 1.5px solid var(--map-mark-rim);
+  animation: lm-ripple 3.6s ease-out infinite;
+  animation-delay: calc(var(--beat) * -0.48s);
+}
+@keyframes lm-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.22em;
+  }
+}
+/* A slow sway. */
+@keyframes lm-wobble {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+@keyframes lm-ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-mark > b,
+  .lm-mark::before {
+    animation: none;
+  }
 }
 .lm-chip[data-alpha="port"] {
   opacity: var(--a-port, 0);

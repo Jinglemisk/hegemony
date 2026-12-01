@@ -23,7 +23,8 @@ import { BoardTip } from "./BoardTip";
 import { H_TILE } from "./camera";
 import { MAIN_Z, layoutMap } from "./layout";
 import type { Layout, Town } from "./layout";
-import type { SceneChip } from "./sceneLayout";
+import type { SceneMark } from "./sceneLayout";
+import type { CardScene } from "./cardScenes";
 import { boardShape, mapModel, shapeKey } from "./mapModel";
 import type { MapModel, MapSettlement, MapTile } from "./mapModel";
 import { MAP_MODES } from "./modes";
@@ -502,24 +503,48 @@ function RealmEvents({ model, layout }: { model: MapModel; layout: Layout }) {
   });
 }
 
-/** The cards' scenes, named: in the overview their models are specks. A town's share one
- *  chip, which drops their names there (its icons stay) when there are several. */
-function SceneChips({ chips }: { chips: SceneChip[] }) {
-  return chips.map((chip) => (
+/** An effect as a sentence, its minus the shell's. */
+const said = (effect: string) => {
+  const line = effect.replaceAll(/(^|\s)-(?=\d)/g, "$1\u2212");
+  return line[0].toUpperCase() + line.slice(1) + (line.endsWith(".") ? "" : ".");
+};
+
+/** A card's scene that the pointer is on. */
+type SceneHover = { scene: CardScene; rect: DOMRect };
+
+/** The cards' scenes, marked: a disc for each, floating over its town and wobbling, each in
+ *  its own time. Its ring says whether it helps or harms; hovering it says what it did and
+ *  what brought it. */
+function SceneMarks({
+  marks,
+  onHover,
+}: {
+  marks: SceneMark[];
+  onHover: (hover: SceneHover | null) => void;
+}) {
+  return marks.map((mark, k) => (
     <div
-      className={`lm-chip${chip.scenes.length > 1 ? " is-many" : ""}`}
+      className="lm-marks"
       data-alpha="event"
-      data-wh={chip.h}
-      data-wx={chip.x}
-      data-wy={chip.z}
-      key={chip.key}
-      style={{ "--row": chip.row } as CSSProperties}
+      data-hint-tile={mark.tileId}
+      data-wh={mark.h}
+      data-wx={mark.x}
+      data-wy={mark.z}
+      key={mark.key}
+      style={{ "--row": mark.row } as CSSProperties}
     >
-      {chip.scenes.map((scene) => (
-        <Fragment key={scene.name}>
-          {icon(scene.icon)}
-          <span>{scene.name}</span>
-        </Fragment>
+      {mark.scenes.map((scene, i) => (
+        <span
+          className={`lm-mark ${scene.good ? "is-up" : "is-down"}`}
+          key={scene.kind}
+          onPointerEnter={(event) =>
+            onHover({ scene, rect: event.currentTarget.getBoundingClientRect() })
+          }
+          onPointerLeave={() => onHover(null)}
+          style={{ "--beat": (k * 3 + i * 4) % 10 } as CSSProperties}
+        >
+          <b>{icon(scene.icon)}</b>
+        </span>
       ))}
     </div>
   ));
@@ -602,6 +627,11 @@ function LivingMap({
     if (!rect) setHover(null);
     else if (!runtime.current?.isMoving()) setHover({ tileId: realm.home!, rect, hint: realm });
   };
+  const [mark, setMark] = useState<SceneHover | null>(null);
+  const onMark = (next: SceneHover | null) => {
+    if (next && runtime.current?.isMoving()) return;
+    setMark(next);
+  };
   const [roving, setRoving] = useState<string | null>(null);
   // The tile the keyboard is on, ringed only when focus came by keyboard.
   const [focusRing, setFocusRing] = useState<string | null>(null);
@@ -617,6 +647,7 @@ function LivingMap({
       shape,
       onViewChange: () => {
         setHover(null);
+        setMark(null);
         viewChange.current?.();
       },
     });
@@ -695,12 +726,13 @@ function LivingMap({
       aria-label="The island"
       aria-roledescription="map"
       className="living-map"
+      data-placing={placementActive || undefined}
       data-plates-close={plates.close}
       onClick={(event) => {
         // A drag that ends on the sea is a pan; a click on a tile or a good is theirs.
         const target = event.target as Element;
         if (dragged() || target.closest("[data-tile-id], .lm-moor, .lm-compass")) return;
-        // A trade hint stands for its capital.
+        // A trade hint stands for its capital, and a card's mark for its town.
         const home = target.closest<HTMLElement>("[data-hint-tile]")?.dataset.hintTile;
         if (home) {
           onTileAction(home);
@@ -777,7 +809,7 @@ function LivingMap({
         ))}
         <RealmBanners model={model} />
         <RealmEvents layout={layout} model={model} />
-        <SceneChips chips={layout.chips} />
+        <SceneMarks marks={layout.marks} onHover={onMark} />
         <PortChips model={model} towns={layout.towns} />
         <Badges model={model} selected={selectedTileId} towns={layout.towns} />
         {layout.ships.map((ship, i) => (
@@ -844,7 +876,14 @@ function LivingMap({
           <i aria-hidden="true" />
         </button>
       </Tooltip>
-      {hover?.hint ? (
+      {mark ? (
+        <BoardTip anchor={mark.rect}>
+          <Tip title={mark.scene.name}>
+            <TipBody>{said(mark.scene.effect)}</TipBody>
+            <TipBody>{mark.scene.cause}.</TipBody>
+          </Tip>
+        </BoardTip>
+      ) : hover?.hint ? (
         <BoardTip anchor={hover.rect}>
           <Tip title={`${PLAYER_GLAZES[hover.hint.owner].name}'s trade`}>
             <TipBody>

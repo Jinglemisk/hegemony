@@ -403,20 +403,29 @@ nothing.
 - **Where.** A Fate card in its seat's capital, or where its pop went; Ostracism, Plague,
   Festival and hunger in every city they touch; Drought, Wildfire and Silent Mines on their
   land; Piracy and Blockade at sea. On strike nobody works and nobody walks.
-- **What the engine keeps.** The history line of a Fate or development card carries the card
-  and the turn, and a Fate card's only once it resolves: a pending card is private, and a card
+- **What the engine keeps.** The history line of a Fate or development card carries the card,
+  the turn and the change it made, and a Fate card's only once it resolves: a pending card is private, and a card
   declined or discarded leaves nothing.
-- **It must read in the overview**, where models are specks: by one chip over the town for all
-  its scenes (icons alone there when there are several; a realm's cities are named once, at
-  its capital), by smoke, or by a bar across what the card shuts off, the resource on a tile's
-  badge or a good on its raft.
+- **It must read in the overview**, where models are specks: by a mark, by smoke, or by a bar
+  across what the card shuts off, the resource on a tile's badge or a good on its raft.
+- **The mark** (owner, 2026-12-01: no name plates) is a round disc with the card's icon that
+  floats over the town and sways a little, a faint ring spreading from it, each in its own
+  time. Its ring is the alarms' olive or clay, for help or harm: Timber and Fire share
+  an icon. A town's scenes stand side by side, and a realm's cities are marked once, at its
+  capital. Hovering a mark names the card, says what it did to whom it
+  befell as the engine recorded it ("−2 food", or −1 when that was all there was) and what
+  brought it; a click on it is a click
+  on its tile; while a place is being picked it takes no pointer. Only transforms and opacity
+  move, and nothing does under reduced motion. A riot and the titles keep their chips, whose
+  numbers a disc cannot carry.
 - **It takes only clear ground.** A scene claims a spot off the buildings, the work sites and
   the labels' lanes; decor there steps aside while it stands.
-- **Modes.** Scenes stand in every mode, their chips in Terrain and Political.
+- **Modes.** Scenes stand in every mode, their marks in Terrain and Political.
 - **Bots** play a whole turn in one step, so a bot's one-off scenes are over before a frame
   shows them. The owner settles that with a pause between bot actions (2026-12-01).
 
 `?dev=late-game&card=player-fire,year-piracy` puts any cards in play; `hunger` and `strike` too.
+`?dev=late-game&scenes=all` shows every scene at once, each in one place.
 
 **Plates close in** hang lower than the badge, in the lane the layout keeps clear of models,
 so they no longer cover the town. The anchor is still the hex's centre, and the offset is a

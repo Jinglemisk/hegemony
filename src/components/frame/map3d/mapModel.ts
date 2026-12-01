@@ -34,7 +34,7 @@ import { luxuryMarkerPosition, vertexCenter } from "../../../ui/hexGeometry";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { RESOURCE_ORDER } from "../../../ui/resourceVisuals";
 import { orderSettlements, tileName } from "./tileTip";
-import { BARREN, cardScenes } from "./cardScenes";
+import { BARREN, cardScenes, playsAt } from "./cardScenes";
 import type { CardScene } from "./cardScenes";
 import { mapRealms } from "./modes";
 import type { MapMode, MapRealm } from "./modes";
@@ -217,7 +217,12 @@ export function mapModel(
   const realms = mapRealms(G);
   const scenes = cardScenes(G);
   const barren = (tile: HexTile) =>
-    scenes.find((s) => s.kind in BARREN && BARREN[s.kind as keyof typeof BARREN] === tile.terrain);
+    scenes.find(
+      (s) =>
+        s.kind in BARREN &&
+        BARREN[s.kind as keyof typeof BARREN] === tile.terrain &&
+        playsAt(s, tile.id),
+    );
   /** What a tile's card scenes show: a town's, its realm's cities', or the land's. */
   const shown = (tile: HexTile) =>
     scenes
@@ -226,12 +231,14 @@ export function mapModel(
           s.home === tile.id ||
           s === barren(tile) ||
           (s.reach === "cities" &&
+            s.home === null &&
             tile.settlements.some(
               (town) => town.kind !== "colony" && (s.owner === null || s.owner === town.owner),
             )),
       )
-      .map((s) => `${s.name}: ${s.says}`);
-  const blockaded = scenes.some((s) => s.kind === "year-blockade");
+      .map((s) => `${s.name}: ${s.effect}`);
+  const blockaded = (vertexId: string) =>
+    scenes.some((s) => s.kind === "year-blockade" && playsAt(s, vertexId));
   /** Signed amounts in words, in the ledger's order: "+2 wood, −1 food". */
   const amounts = (r: Resources) =>
     RESOURCE_ORDER.filter((k) => r[k])
@@ -370,8 +377,8 @@ export function mapModel(
         name,
         owner: asset.owner,
         claimedBy: asset.claimedAtSettlementId,
-        barred: blockaded,
-        label: `${name} between tiles ${a} and ${b}${holder}${blockaded ? ", blockaded" : ""}`,
+        barred: blockaded(vertex.id),
+        label: `${name} between tiles ${a} and ${b}${holder}${blockaded(vertex.id) ? ", blockaded" : ""}`,
       },
     ];
   });

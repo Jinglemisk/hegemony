@@ -28,7 +28,7 @@ const laidOut = (G: HegemonyState) => {
 };
 
 const named = (layout: Layout) =>
-  layout.chips.flatMap((chip) => chip.scenes.map((scene) => scene.name));
+  layout.marks.flatMap((mark) => mark.scenes.map((scene) => scene.name));
 
 describe("the cards' scenes", () => {
   it("show a Fate card in its seat's capital, from its resolution to the end of that turn", () => {
@@ -40,7 +40,13 @@ describe("the cards' scenes", () => {
     expect(own()).toEqual([]);
     expect(resolvePendingPlayerEvent(G, seat).ok).toBe(true);
     expect(own()).toMatchObject([
-      { kind: "player-rats", owner: seat, home: G.players[seat].settlements[0] },
+      {
+        kind: "player-rats",
+        owner: seat,
+        home: G.players[seat].settlements[0],
+        effect: "-2 food",
+        cause: `Fate card, drawn by ${G.players[seat].name}`,
+      },
     ]);
     expect(laidOut(G).layout.figures.rat?.length).toBeGreaterThan(20);
 
@@ -62,7 +68,7 @@ describe("the cards' scenes", () => {
     }).at(-1)!;
     expect(resolvePendingPlayerEvent(G, seat, target).ok).toBe(true);
     expect(cardScenes(G)).toContainEqual(
-      expect.objectContaining({ kind: "player-free-settlers", home: target }),
+      expect.objectContaining({ kind: "player-free-settlers", home: target, effect: "+1 freeman" }),
     );
   });
 
@@ -74,7 +80,14 @@ describe("the cards' scenes", () => {
     G.devHands[G.currentPlayer].push({ id: card, turn: G.turn - 1 });
     expect(playDevCard(G, G.currentPlayer, { card, target: "2" }).ok).toBe(true);
     const there = () => cardScenes(G).filter((scene) => scene.kind === "agitators");
-    expect(there()).toMatchObject([{ owner: "2", home: G.players["2"].settlements[0] }]);
+    expect(there()).toMatchObject([
+      {
+        owner: "2",
+        home: G.players["2"].settlements[0],
+        effect: "+1 Unrest token",
+        cause: `Played by ${G.players[G.currentPlayer].name}`,
+      },
+    ]);
     G.turn += 1;
     expect(there()).toEqual([]);
   });
@@ -131,10 +144,12 @@ describe("the cards' scenes", () => {
       const G = game();
       G.activeYearCard = year(G, id);
       const { model, layout } = laidOut(G);
-      expect(layout.woe.filter(Boolean)).toHaveLength(1);
-      for (const tile of model.tiles) expect(tile.barren).toBe(tile.terrain === terrain);
+      for (const tile of model.tiles) {
+        expect(tile.barren).toBe(tile.terrain === terrain);
+        expect(layout.barren.has(tile.id)).toBe(tile.barren);
+      }
       G.activeYearCard = year(G, "year-festival");
-      expect(laidOut(G).layout.woe).toEqual([0, 0, 0]);
+      expect(laidOut(G).layout.barren.size).toBe(0);
     },
   );
 

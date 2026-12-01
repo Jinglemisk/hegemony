@@ -224,6 +224,9 @@
   --map-ship: rgb(24 18 16 / 84%);
   --map-ship-rule: rgb(255 248 231 / 30%);
   --map-barred: #b3402a;
+  /* A card's mark: its lacquer face and the gold it ripples with. */
+  --map-mark: #221610;
+  --map-mark-rim: #e1c473;
   --map-compass: rgb(23 80 92 / 55%);
   /* The map modes: an Economy card's paper. */
   --map-card: rgb(255 248 231 / 92%);

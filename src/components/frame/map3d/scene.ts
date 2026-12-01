@@ -349,11 +349,12 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   const paintings = createPaintings();
   own(paintings.texture);
   const painted = paintings.load();
-  const { uWoe } = groundMaterial(land, { coast: sea.field, noise, shape, paintings });
+  groundMaterial(land, { coast: sea.field, noise, shape, paintings });
   const tiles = own(new InstancedMesh(hexGeo, land, shape.cells.length));
-  // Each tile's terrain and how far it wears its owner's paint; and, while it changes
+  // Each tile's terrain, how far it wears its owner's paint and how far the year's card has
+  // left it barren (drought, wildfire, flood, by its terrain); and, while it changes
   // hands, the colour it had and how much of it is left to cover (1: nothing to cover).
-  const tileLook = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 2), 2);
+  const tileLook = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 3), 3);
   const tileFrom = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 4), 4);
   hexGeo.setAttribute("aTerrain", tileLook);
   hexGeo.setAttribute("aFrom", tileFrom);
@@ -362,7 +363,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   shape.cells.forEach((cell, i) => {
     tiles.setMatrixAt(i, m4.makeTranslation(cell.x, 0, cell.y));
     tiles.setColorAt(i, colour.set(BONE));
-    tileLook.setXY(i, terrainIndex(cell.terrain), 0);
+    tileLook.setXYZ(i, terrainIndex(cell.terrain), 0, 0);
     tileFrom.setW(i, 1);
   });
   tiles.receiveShadow = true;
@@ -539,9 +540,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   /** How far the board's reaction has come, eased: 1 when nothing is arriving. */
   let eased = 1;
-  /** How the land lies (see `Layout.woe`), and how it lay as the reaction began. */
-  let woeTo = [0, 0, 0];
-  let woeFrom = [0, 0, 0];
+  /** How barren each tile is to be, and was as the reaction began. */
+  let woeTo = shape.cells.map(() => 0);
+  let woeFrom = woeTo;
+  const poseWoe = () => {
+    if (woeFrom === woeTo) return;
+    woeTo.forEach((to, i) => tileLook.setZ(i, woeFrom[i] + (to - woeFrom[i]) * eased));
+    tileLook.needsUpdate = true;
+  };
   let wiped: { i: number; from: number }[] = [];
   let rings: readonly Ring[] = [];
   let sides: readonly Border[] = [];
@@ -585,7 +591,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       tileFrom.setXYZW(i, colour.r, colour.g, colour.b, eased);
     }
     if (wiped.length) tileFrom.needsUpdate = true;
-    uWoe.value.fromArray(woeFrom.map((from, i) => from + (woeTo[i] - from) * eased));
+    poseWoe();
     const k = 0.4 + 0.6 * eased;
     pulsed.forEach((p, i) =>
       pulses.setMatrixAt(
@@ -1235,11 +1241,15 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       riots.from(layout.riots, time);
       for (const kind of SMOKES) smokes[kind].from(layout.smokes[kind], time);
       // With reactions on, a drought or the like sets in and lifts; else it is there at once.
-      if (layout.woe.some((to, i) => to !== woeTo[i])) {
-        woeFrom = uWoe.value.toArray();
-        woeTo = layout.woe;
+      const woe = shape.cells.map((cell) => Number(layout.barren.has(cell.id)));
+      if (woe.some((to, k) => to !== woeTo[k])) {
+        woeFrom = woe.map((_, k) => tileLook.getZ(k));
+        woeTo = woe;
         if (arrive) arrived = true;
-        else uWoe.value.fromArray((woeFrom = woeTo));
+        else {
+          poseWoe();
+          woeFrom = woeTo;
+        }
       }
       ground.geometry.dispose();
       ground.geometry = groundGeometry(layout.towns);
