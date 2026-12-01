@@ -98,7 +98,13 @@ describe("v2 player deck", () => {
       // The history names the card, the seat and the turn: the map's scene reads them.
       expect(G.log.at(-1)).toMatchObject({
         about: "0",
-        moment: { kind: "playerEvent", cardId: `player-${id}`, turn: G.turn },
+        moment: {
+          kind: "playerEvent",
+          cardId: `player-${id}`,
+          turn: G.turn,
+          // What it took, which was all there was: not the 2 the card prints.
+          change: `-1 ${resource}`,
+        },
       });
     }
   });

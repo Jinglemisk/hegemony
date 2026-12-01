@@ -13,6 +13,7 @@ import { activeClaims, luxuryCardHappiness } from "./luxury";
 import { settlementRoom } from "./settlement";
 import { pendingDecisionReasons } from "./status";
 import type { DevCard, DevCardEffect, HegemonyState, PlayerId, Resource } from "./types";
+import { watchSeat } from "./seatChange";
 
 /**
  * The development deck (docs/plans/development-deck.md). Gold buys one card a turn,
@@ -278,6 +279,7 @@ export function playDevCard(G: HegemonyState, playerID: PlayerId, play: DevCardP
   G.devDiscardPile.push(play.card);
   G.players[playerID].devCardPlayedThisTurn = true;
 
+  const change = play.target ? watchSeat(G, play.target) : null;
   const outcome = applyDevEffect(G, playerID, card, play);
   const on = play.target ? ` on ${getPlayerName(G, play.target)}` : "";
   addLog(G, `${getPlayerName(G, playerID)} played ${card.name}${on}: ${outcome}.`, playerID, {
@@ -285,6 +287,7 @@ export function playDevCard(G: HegemonyState, playerID: PlayerId, play: DevCardP
     cardId: card.id,
     played: true,
     ...(play.target ? { target: play.target } : {}),
+    ...(change ? { change: change() } : {}),
     outcome,
     turn: G.turn,
   });
