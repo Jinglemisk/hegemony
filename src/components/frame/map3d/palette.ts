@@ -7,7 +7,8 @@ import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
  * the ochre are the tokens' own (--sea, --sea-lit, --sea-deep, --ink, --ochre).
  */
 
-/** Each terrain's glaze; a tile is drawn half way from its glaze to bone. */
+/** Each terrain's glaze; a tile is drawn part of the way from its glaze to bone
+ *  (the runtime's `wash`), under its ground pattern. */
 export const GLAZE: Record<Terrain, number> = {
   plains: 0xd8be73,
   forest: 0x75824a,
@@ -28,21 +29,57 @@ export const ROUTE = 0xfff8e7;
 /** The Oracle's vapour. */
 export const VAPOUR = 0xf6f1e6;
 /** Smoke from a town's hearths, and from a riot. */
-export const SMOKE = { hearth: 0xe6ddcc, riot: 0x3f3832 };
+export const SMOKE = {
+  hearth: 0xe6ddcc,
+  riot: 0x3f3832,
+  fire: 0x2f2a27,
+  pyre: 0x5c6148,
+  ash: 0x4a4541,
+};
+/** What a drought washes the grain with. */
+export const PARCHED_GRAIN = 0xa8876a;
+/** What a wildfire washes the trees with. */
+export const CHARRED = 0x5c4a3e;
 /** A trade ship's dotted route. */
 export const TRADE_ROUTE = 0xf2d28a;
 
 export const SEA = {
   lit: 0x2e8a9a,
+  /** The shelf round the land, between the shallows and the lit sea. */
+  shelf: 0x3d9aa0,
   sea: 0x206e7c,
   deep: 0x17505c,
-  shallow: 0x4aa3ac,
+  shallow: 0x68b0aa,
   foam: 0xf4ecd8,
   /** The dark joint between the tiles. */
   grout: 0x123b44,
 };
 
-export const LIGHT = { sky: 0xfff1d6, ground: 0x2b5d66, sun: 0xfff0d2 };
+/** What the ground's patterns lean toward, over each terrain's own colour. */
+export const GROUND = {
+  ripe: 0xe3bd5c,
+  fallow: 0xa98a5c,
+  scrub: 0x87864a,
+  moss: 0x5f7040,
+  litter: 0xb08a4c,
+  scree: 0xc9c3b4,
+  sand: 0xecd9ab,
+  /** Plains in a drought. */
+  parched: 0xd8b472,
+  /** Forests after a wildfire, and the water in a flooded mountain. */
+  ash: 0x4a4038,
+  flood: 0x3f7f88,
+};
+
+/** The sky's light from above and off the land, the sun's, and the tone ramp's three
+ *  steps. Sky and sun together give a flat lit top 0.960, 0.905, 0.798 of its colour in
+ *  each preset, so lit land keeps its colours; they differ in how blue a shadow is. */
+export const LIGHTS = {
+  soft: { sky: [0.5, 0.5, 0.5], ground: [0.36, 0.3, 0.24], ramp: [128, 190, 255] },
+  cool: { sky: [0.46, 0.5, 0.54], ground: [0.36, 0.3, 0.25], ramp: [128, 190, 255] },
+  dusk: { sky: [0.38, 0.43, 0.52], ground: [0.34, 0.27, 0.22], ramp: [118, 184, 255] },
+} as const;
+export const LIT_TOP = [0.96, 0.905, 0.798] as const;
 
 /** The Painted bronze materials at their middle stops, plus quiet ground tones for
  *  the terrain. */
@@ -77,12 +114,23 @@ export const MATERIAL = {
   townSoil: 0xb9a37a,
   pathSoil: 0xcdbc97,
   gold: 0xd8b45e,
+  rat: 0x41342b,
+  cloak: 0x4b2f2a,
+  rag: 0x8a6a52,
+  garland: 0x6f8f3c,
+  blossom: 0xc8452f,
+  shroud: 0xd9d0bd,
+  crow: 0x1f1a18,
+  char: 0x2e241d,
+  /** A pirate's hull and sail. */
+  pitch: 0x3a2a20,
+  sable: 0x1d1713,
   /** Tinted per instance with the owner's glaze. */
   owner: 0xffffff,
 };
 
-/** What glows: a riot torch's flame, which the sun does not shade. */
-export const GLOW = { flame: 0xe8ad50, flameCore: 0xfff0b0 };
+/** What glows: a flame, which the sun does not shade. A fire's is redder than a torch's. */
+export const GLOW = { flame: 0xe8ad50, flameCore: 0xfff0b0, ember: 0xe2571c, emberCore: 0xffb52e };
 
 export type MaterialName = keyof typeof MATERIAL | keyof typeof GLOW;
 

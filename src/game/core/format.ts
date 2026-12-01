@@ -44,6 +44,11 @@ export function formatRuleResourceDelta(resources: Resources) {
     .join(", ");
 }
 
+/** A count of Unrest tokens gained or lost: "+1 Unrest token". */
+export function formatTokenChange(change: number): string {
+  return `${formatRuleNumber(change, true)} Unrest ${Math.abs(change) === 1 ? "token" : "tokens"}`;
+}
+
 /** A content name in the plural: "Temples", "Granaries". */
 export function pluralName(name: string) {
   return name.endsWith("y") ? `${name.slice(0, -1)}ies` : `${name}s`;

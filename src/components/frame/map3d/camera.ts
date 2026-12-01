@@ -199,9 +199,13 @@ export function bandAlphas(t: number, hexPx = Infinity, mode: MapMode = "terrain
     goods: 1,
     ports: 1,
     terrain: 1,
+    // The grain stands only close in: in the overview its stems are specks, and the
+    // plains' furrows say the same.
+    fields: close,
     moves: 1,
     passengers: 1,
     events: 1,
+    swarm: close,
     detail: close,
     landmark: close,
     landmarkVapour: close,
@@ -217,13 +221,14 @@ export function bandAlphas(t: number, hexPx = Infinity, mode: MapMode = "terrain
     political: {
       ...board,
       terrain: 0.35,
+      fields: 0.35 * close,
       detail: 0,
       landmark: 0,
       landmarkVapour: 0,
       pops: 0,
       lifeAmb: 0,
     },
-    economy: { ...board, terrain: 0.35, pops: close * 0.3 },
+    economy: { ...board, terrain: 0.35, fields: 0.35 * close, pops: close * 0.3 },
     trade: { ...board, lifeShips: 1, tradeRoutes: 1 },
   };
   // Every mode's labels: the capitals' plates at both bands, every plate close in, a

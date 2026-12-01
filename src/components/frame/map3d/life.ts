@@ -63,6 +63,54 @@ export function walkPlan(
   return { legs, period, offset: r() * period };
 }
 
+/** A line of figures going round a point: how far out, which way, how fast, how far apart
+ *  they go (in world units), and how far each strays from a line that weaves in and out. */
+export type Stream = {
+  radius: number;
+  turn: 1 | -1;
+  phase: number;
+  pace: number;
+  gap: number;
+  stray: number;
+  weave: number;
+};
+
+/** The `i`th of a stream's round. Bunched, not evenly spread: a line with a head and a tail. */
+export function streamPlan(r: () => number, about: XZ, line: Stream, i: number): Walk {
+  const n = 18;
+  const [dx, dz] = [(r() - 0.5) * line.stray, (r() - 0.5) * line.stray];
+  const stops = Array.from({ length: n }, (_, k) => {
+    const a = line.phase + (line.turn * k * Math.PI * 2) / n;
+    const d = line.radius * (1 + line.weave * Math.sin(k * 2.2 + line.phase * 3));
+    return { x: about.x + d * Math.cos(a) + dx, z: about.z + d * 0.9 * Math.sin(a) + dz, pause: 0 };
+  });
+  const { legs, period } = loop(stops, line.pace);
+  const behind = (i * line.gap + r() * line.stray * 0.7) / line.pace;
+  return { legs, period, offset: period - (behind % period) };
+}
+
+/** A cart's round: in from the tile's edge to the town, a halt, and out again; `behind` the
+ *  one at its head, in world units. */
+export function cartPlan(tile: Ground, town: XZ, by: XZ, behind: number): Walk {
+  const a = Math.atan2(by.z - tile.y, by.x - tile.x);
+  const edge = { x: tile.x + 0.74 * Math.cos(a), z: tile.y + 0.74 * Math.sin(a) };
+  const b = Math.atan2(by.z - town.z, by.x - town.x);
+  const gate = { x: town.x + 0.33 * Math.cos(b), z: town.z + 0.33 * Math.sin(b) };
+  const pace = 0.1;
+  // Round a narrow loop, so those coming out pass those going in.
+  const [sx, sz] = [-Math.sin(a) * 0.045, Math.cos(a) * 0.045];
+  const { legs, period } = loop(
+    [
+      { x: edge.x + sx, z: edge.z + sz, pause: 0 },
+      { x: gate.x + sx, z: gate.z + sz, pause: 0 },
+      { x: gate.x - sx, z: gate.z - sz, pause: 0.8 },
+      { x: edge.x - sx, z: edge.z - sz, pause: 0 },
+    ],
+    pace,
+  );
+  return { legs, period, offset: period - ((behind / pace) % period) };
+}
+
 /** The Oracle's round: up the steps to the tripod, a pause, and back down. Four
  *  walkers share it, a quarter of the way apart, each in their own lane. */
 export function pilgrimagePlan(oracle: Ground, index: number): Walk {

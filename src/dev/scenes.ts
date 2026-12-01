@@ -52,7 +52,7 @@ import lateGameJson from "./late-game.json?raw";
  * colonies, as Continental allows: their plates stand side by side close in).
  * `?dev=deals`: on the Year 9 board, Damon's two standing deals, a yearly swap with Nikos
  * and Theron's Pearls on loan; `?dev=deal-short` two years on, with Nikos's short payment
- * waiting on Damon's answer.
+ * waiting on Damon's answer. On any of them `&card=` puts cards in play (see `withCards`).
  */
 
 /** What a scene asks of the board's first render, beside its state. */
@@ -490,6 +490,65 @@ function applyAs(G: HegemonyState, actor: PlayerId, command: GameCommand): Hegem
 function clearFate(G: HegemonyState): HegemonyState {
   const fate = enumerateLegalCommands(G, G.currentPlayer).find((c) => c.type === "resolveEvent");
   return fate ? apply(G, fate) : G;
+}
+
+/** `&card=player-rats,year-piracy` on any scene: cards in play, as if drawn or played. A
+ *  year card and a Fate card trade places with the one the game had out, so every deck
+ *  keeps its cards; a development card goes from the pile to the seat's hand and is played
+ *  on the first rival it may be; `hunger` empties the seat's granary, `strike` strikes it. */
+export function withCards(initial: HegemonyState, ids: readonly string[]): HegemonyState {
+  let G = initial;
+  const { playerEvents, devCards, yearCards } = G.definition.content;
+  const has = (list: readonly { id: string }[], id: string) => list.some((card) => card.id === id);
+  const take = <T>(id: string, idOf: (entry: T) => string, ...piles: T[][]) => {
+    for (const pile of piles) {
+      const i = pile.findIndex((entry) => idOf(entry) === id);
+      if (i >= 0) return pile.splice(i, 1)[0];
+    }
+    return undefined;
+  };
+  // The card the seat had out gives way to the one asked for, or is taken as usual.
+  if (ids.some((id) => has(playerEvents, id)))
+    G = produce(G, (draft) => {
+      if (draft.pendingPlayerEvent) draft.playerDiscardPile.push(draft.pendingPlayerEvent.card);
+      draft.pendingPlayerEvent = null;
+    });
+  else G = clearFate(G);
+  for (const id of ids) {
+    const seat = G.currentPlayer;
+    if (id === "hunger" || id === "strike") {
+      G = produce(G, (draft) => {
+        if (id === "hunger") draft.players[seat].resources.food = -2;
+        else draft.players[seat].incomeSuppressedTurns = 1;
+      });
+    } else if (has(playerEvents, id)) {
+      G = produce(G, (draft) => {
+        const card = take(id, (c) => c.id, draft.playerDrawPile, draft.playerDiscardPile);
+        if (card) draft.pendingPlayerEvent = { card, playerID: seat };
+      });
+      G = clearFate(G);
+    } else if (has(yearCards, id)) {
+      G = produce(G, (draft) => {
+        if (draft.activeYearCard?.id === id) return;
+        const card = take(id, (c) => c.id, draft.yearDrawPile, draft.yearDiscardPile);
+        if (!card) return;
+        if (draft.activeYearCard) draft.yearDiscardPile.push(draft.activeYearCard);
+        draft.activeYearCard = card;
+      });
+    } else if (has(devCards, id)) {
+      const of = (instance: string) => devCardOf(G, instance)?.id ?? "";
+      G = produce(G, (draft) => {
+        const card = take(id, of, draft.devDrawPile, draft.devDiscardPile);
+        if (card) draft.devHands[seat].push({ id: card, turn: draft.turn - 1 });
+        draft.players[seat].devCardPlayedThisTurn = false;
+      });
+      const play = enumerateLegalCommands(G, seat).find(
+        (command) => command.type === "playDevCard" && of(command.card) === id,
+      );
+      if (play) G = apply(G, play);
+    } else console.warn(`?card=${id}: no such card`);
+  }
+  return G;
 }
 
 /** Resolve whatever the current seat owes, then hold its End turn. */

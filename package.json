@@ -29,7 +29,8 @@
     "dev:late-game": "tsx src/dev/saveLateGame.ts",
     "preview": "vite preview --host 127.0.0.1",
     "ui:audit": "node scripts/audit-ui-geometry.mjs",
-    "ui:conduct": "node scripts/audit-ui-conduct.mjs"
+    "ui:conduct": "node scripts/audit-ui-conduct.mjs",
+    "map:capture": "node scripts/capture-map.mjs"
   },
   "engines": {
     "node": ">=22"

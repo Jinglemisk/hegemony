@@ -34,6 +34,8 @@ import { luxuryMarkerPosition, vertexCenter } from "../../../ui/hexGeometry";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { RESOURCE_ORDER } from "../../../ui/resourceVisuals";
 import { orderSettlements, tileName } from "./tileTip";
+import { BARREN, cardScenes, playsAt } from "./cardScenes";
+import type { CardScene } from "./cardScenes";
 import { mapRealms } from "./modes";
 import type { MapMode, MapRealm } from "./modes";
 
@@ -124,6 +126,8 @@ export type MapTile = {
   seaSides: number[];
   /** The land's own resource, which the far view and the slot plate name. */
   land: MaterialResource | null;
+  /** Whether the year's card leaves the land making nothing: its badge crosses it out. */
+  barren: boolean;
   /** What a slave makes here, or null where slaves make nothing. A Law can make it
    *  differ from `land` (Land Reform: food everywhere). */
   resource: MaterialResource | null;
@@ -150,6 +154,8 @@ export type MapMooring = {
   owner: PlayerId | null;
   /** The settlement whose Port claimed it. */
   claimedBy: string | null;
+  /** Whether the year's card keeps it from pleasing anyone: its icon is crossed out. */
+  barred: boolean;
   label: string;
 };
 
@@ -169,6 +175,8 @@ export type MapModel = {
   moorings: MapMooring[];
   transfers: MapTransfer[];
   realms: MapRealm[];
+  /** The cards in play that the map shows. */
+  scenes: CardScene[];
 };
 
 /** A good floats this far off its vertex, toward the open sea. */
@@ -207,6 +215,30 @@ export function mapModel(
   };
 
   const realms = mapRealms(G);
+  const scenes = cardScenes(G);
+  const barren = (tile: HexTile) =>
+    scenes.find(
+      (s) =>
+        s.kind in BARREN &&
+        BARREN[s.kind as keyof typeof BARREN] === tile.terrain &&
+        playsAt(s, tile.id),
+    );
+  /** What a tile's card scenes show: a town's, its realm's cities', or the land's. */
+  const shown = (tile: HexTile) =>
+    scenes
+      .filter(
+        (s) =>
+          s.home === tile.id ||
+          s === barren(tile) ||
+          (s.reach === "cities" &&
+            s.home === null &&
+            tile.settlements.some(
+              (town) => town.kind !== "colony" && (s.owner === null || s.owner === town.owner),
+            )),
+      )
+      .map((s) => `${s.name}: ${s.effect}`);
+  const blockaded = (vertexId: string) =>
+    scenes.some((s) => s.kind === "year-blockade" && playsAt(s, vertexId));
   /** Signed amounts in words, in the ledger's order: "+2 wood, −1 food". */
   const amounts = (r: Resources) =>
     RESOURCE_ORDER.filter((k) => r[k])
@@ -262,7 +294,7 @@ export function mapModel(
     const arriving = G.transfers
       .filter((t) => t.toTileId === tile.id)
       .map((t) => `${popsOf(t.pops)} on the way from ${titled(t.fromSettlementId)}`);
-    const label = [tileName(G, tile), ...said, ...arriving].join("; ");
+    const label = [tileName(G, tile), ...said, ...arriving, ...shown(tile)].join("; ");
     const { perPop } = tileSlaveColumn(G, tile);
     const claimable = claimableLuxuriesAt(G, tile.id).map((asset) => goodName(asset.goodId));
 
@@ -309,6 +341,7 @@ export function mapModel(
       slots: tile.slots,
       seaSides: cell.seaSides,
       land: tile.resource?.type ?? null,
+      barren: barren(tile) !== undefined,
       resource,
       perSlave: perPop,
       labels: {
@@ -344,7 +377,8 @@ export function mapModel(
         name,
         owner: asset.owner,
         claimedBy: asset.claimedAtSettlementId,
-        label: `${name} between tiles ${a} and ${b}${holder}`,
+        barred: blockaded(vertex.id),
+        label: `${name} between tiles ${a} and ${b}${holder}${blockaded(vertex.id) ? ", blockaded" : ""}`,
       },
     ];
   });
@@ -358,5 +392,5 @@ export function mapModel(
     label: `${popsOf(t.pops)} → ${titled(t.toSettlementId)}`,
   }));
 
-  return { tiles, moorings, transfers, realms };
+  return { tiles, moorings, transfers, realms, scenes };
 }

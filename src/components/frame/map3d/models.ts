@@ -3,11 +3,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
   IcosahedronGeometry,
+  LinearSRGBColorSpace,
   Matrix4,
   Quaternion,
   SphereGeometry,
@@ -18,12 +20,16 @@ import { H_TILE } from "./camera";
 import { ART_SEED, FIELD_SHAPES, rng } from "./layout";
 import { ORACLE_STEP } from "./life";
 import type { ModelName, Town } from "./layout";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { GLOW, MATERIAL } from "./palette";
 import type { MaterialName } from "./palette";
 
 /**
  * The model kit, the prototype's: a model is parts, each baked into world space and
- * merged into one geometry per material, so a model draws as one instanced mesh per
- * material. Every part outlined goes into a keyline hull as well, whose back faces
+ * merged into one geometry, their materials kept as vertex colours, so a model draws as
+ * one instanced mesh. Only what needs a material of its own stays apart: what wears its
+ * owner's glaze, and what glows. Corners are welded, so a triangle shares its neighbours'
+ * work: a board is mostly grain, and unwelded it is a million corners a frame. Every part outlined goes into a keyline hull as well, whose back faces
  * the keyline material pushes out along smoothed normals: the vase-black line.
  */
 
@@ -45,7 +51,9 @@ type Add = (
   z?: number,
   o?: PartOptions,
 ) => void;
-export type Template = { meshes: [MaterialName, BufferGeometry][]; outline: BufferGeometry | null };
+/** A model's mesh: its body, or the parts that keep a material of their own. */
+export type MeshName = "body" | "owner" | keyof typeof GLOW;
+export type Template = { meshes: [MeshName, BufferGeometry][]; outline: BufferGeometry | null };
 
 const quiet = { line: false } as const;
 
@@ -201,19 +209,33 @@ function bake(geo: BufferGeometry) {
   return out;
 }
 
+/** Every corner in one colour, so parts of several materials draw as one mesh. */
+function coloured(geo: BufferGeometry, hex: number) {
+  const { r, g, b } = new Color().setHex(hex, LinearSRGBColorSpace);
+  const n = geo.getAttribute("position").count;
+  const colours = Float32Array.from({ length: n * 3 }, (_, i) => [r, g, b][i % 3]);
+  return geo.setAttribute("color", new BufferAttribute(colours, 3));
+}
+
+/** Share the corners that are alike. */
+function weld(geo: BufferGeometry) {
+  const welded = mergeVertices(geo, 1e-5);
+  geo.dispose();
+  return welded;
+}
+
 function merge(list: BufferGeometry[]) {
-  const n = list.reduce((sum, g) => sum + g.getAttribute("position").count, 0);
-  const pos = new Float32Array(n * 3);
-  const nor = new Float32Array(n * 3);
-  let o = 0;
-  for (const g of list) {
-    pos.set(g.getAttribute("position").array, o * 3);
-    nor.set(g.getAttribute("normal").array, o * 3);
-    o += g.getAttribute("position").count;
-  }
   const out = new BufferGeometry();
-  out.setAttribute("position", new BufferAttribute(pos, 3));
-  out.setAttribute("normal", new BufferAttribute(nor, 3));
+  for (const name of Object.keys(list[0].attributes)) {
+    const all = list.map((g) => g.getAttribute(name).array as Float32Array);
+    const data = new Float32Array(all.reduce((sum, a) => sum + a.length, 0));
+    let o = 0;
+    for (const a of all) {
+      data.set(a, o);
+      o += a.length;
+    }
+    out.setAttribute(name, new BufferAttribute(data, 3));
+  }
   return out;
 }
 
@@ -253,10 +275,17 @@ function template(build: (add: Add) => void): Template {
     if (o.line !== false) lines.push(g);
   };
   build(add);
-  const meshes = [...parts].map(
-    ([mat, list]) => [mat, merge(list)] as [MaterialName, BufferGeometry],
-  );
-  const outline = lines.length ? smoothed(merge(lines)) : null;
+  const apart = (mat: MaterialName): mat is "owner" | keyof typeof GLOW =>
+    mat === "owner" || mat in GLOW;
+  const meshes: Template["meshes"] = [];
+  const body: BufferGeometry[] = [];
+  for (const [mat, list] of parts) {
+    if (apart(mat)) meshes.push([mat, weld(merge(list))]);
+    else body.push(coloured(merge(list), MATERIAL[mat]));
+  }
+  if (body.length) meshes.unshift(["body", weld(merge(body))]);
+  for (const geo of body) geo.dispose();
+  const outline = lines.length ? weld(smoothed(merge(lines))) : null;
   for (const list of parts.values()) for (const g of list) g.dispose();
   return { meshes, outline };
 }
@@ -323,7 +352,7 @@ function wheatRows(add: Add, variant: number) {
   const stem = (mat: MaterialName, a: V, b: V, rt: number, rb: number) => {
     const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const len = Math.hypot(dx, dy, dz);
-    const tube = new CylinderGeometry(rt, rb, len, 4, 1, true).translate(0, len / 2, 0);
+    const tube = new CylinderGeometry(rt, rb, len, 3, 1, true).translate(0, len / 2, 0);
     add(mat, tube, a[0], a[1], a[2], {
       rx: Math.atan2(dz, dy),
       rz: -Math.atan2(dx, Math.hypot(dy, dz)),
@@ -355,7 +384,7 @@ function wheatRows(add: Add, variant: number) {
       } as const;
       const earX = tip[0] + side * Math.sin(lean) * 0.027;
       const grain = (i + row) % 3 ? "grainHead" : "grainGold";
-      add(grain, part.ball(0.0125, 6, 4), earX, h + 0.017, tip[2] + 0.004, ear);
+      add(grain, part.ball(0.0125, 5, 3), earX, h + 0.017, tip[2] + 0.004, ear);
       for (let leaf = 0; leaf < 1 + Number((i + row) % 2 === 0); leaf++) {
         const sign = leaf ? -side : side;
         const blade = {
@@ -367,7 +396,7 @@ function wheatRows(add: Add, variant: number) {
           line: false,
         } as const;
         const [lx, ly] = [x + dx * 0.4 + sign * 0.015, h * (0.43 + leaf * 0.18)];
-        add("grainLeaf", part.ball(0.01, 4, 3), lx, ly, z + dz * 0.4, blade);
+        add("grainLeaf", part.ball(0.01, 4, 2), lx, ly, z + dz * 0.4, blade);
       }
     }
   }
@@ -393,6 +422,30 @@ function sanctuaryFigure(add: Add, robe: MaterialName, offering = false) {
     for (const x of [-0.008, 0.008])
       add("grainGold", part.ball(0.007, 6, 4), x, 0.066, 0.034, quiet);
   }
+}
+
+/** A cart and its ox, coming nose first along +z, with its load. */
+function cart(add: Add, load: (x: number, y: number, z: number) => void) {
+  add("timber", part.box(0.062, 0.008, 0.1), 0, 0.028, -0.035);
+  for (const x of [-0.033, 0.033]) {
+    add("timber", part.box(0.004, 0.02, 0.1), x, 0.034, -0.035, quiet);
+    add(
+      "bark",
+      new CylinderGeometry(0.024, 0.024, 0.008, 10).rotateZ(Math.PI / 2),
+      x,
+      0.024,
+      -0.04,
+    );
+  }
+  add("bark", part.box(0.005, 0.005, 0.09), 0, 0.034, 0.045, quiet);
+  // The ox.
+  add("rag", part.ball(0.022, 8, 6), 0, 0.045, 0.075, { sx: 0.8, sz: 1.6 });
+  add("rag", part.ball(0.012, 7, 5), 0, 0.052, 0.118, { sz: 1.2, line: false });
+  for (const x of [-0.011, 0.011]) {
+    for (const z of [0.052, 0.096]) add("rag", part.cyl(0.004, 0.0035, 0.035, 4), x, 0, z, quiet);
+    add("linen", part.cone(0.003, 0.016, 4), x, 0.058, 0.121, { rz: -x * 60, line: false });
+  }
+  load(0, 0.036, -0.035);
 }
 
 /** Every model the map draws, built once per scene. */
@@ -724,6 +777,239 @@ export function createTemplates(): Record<ModelName, Template> {
       add("bark", part.cyl(0.009, 0.012, 0.22, 5));
       add("flame", part.cone(0.03, 0.08, 6), 0, 0.22, 0);
       add("flameCore", part.cone(0.016, 0.05, 6), 0, 0.225, 0.01, quiet);
+    }),
+    // A card's scenes: Fire's timber yard, charred, and the flames over it.
+    woodyard: template((add) => {
+      for (const z of [-0.05, 0, 0.05]) add("bark", part.log(0.025, 0.22), -0.02, 0, z);
+      for (const z of [-0.025, 0.025]) add("char", part.log(0.024, 0.2), -0.02, 0.046, z);
+      add("char", part.log(0.023, 0.18), -0.02, 0.09, 0);
+      add("char", part.cyl(0.009, 0.012, 0.2, 5), 0.13, 0, -0.08, { rz: 0.2, line: false });
+      add("char", part.cyl(0.009, 0.012, 0.16, 5), 0.15, 0, 0.07, { rz: -0.3, line: false });
+      add("timber", part.log(0.022, 0.15), 0.06, 0, 0.12, { ry: 0.7 });
+    }),
+    blaze: template((add) => {
+      // The bright tongues lean out past the red ones, or the red would hide them.
+      add("ember", part.cone(0.055, 0.2, 7), 0, 0, 0, quiet);
+      add("ember", part.cone(0.036, 0.13, 6), 0.045, 0, 0.02, { rz: -0.2, line: false });
+      add("emberCore", part.cone(0.04, 0.13, 6), 0.008, 0, 0.028, { rx: 0.1, line: false });
+      add("emberCore", part.cone(0.03, 0.1, 6), -0.03, 0, -0.012, { rz: 0.2, line: false });
+      add("flameCore", part.cone(0.02, 0.07, 5), 0.01, 0, 0.052, { rx: 0.15, line: false });
+    }),
+    // Piracy's ship: pitch and black sailcloth, a pale eye on the sail and the bow.
+    pirate: template((add) => {
+      add("pitch", part.bowl(0.06), 0, 0.016, 0, { sx: 2.7, sy: 0.85, sz: 1 });
+      add("pitch", part.box(0.28, 0.012, 0.09), 0, 0.01, 0);
+      add("bronze", part.cone(0.014, 0.07, 5), 0.15, 0.004, 0, { rz: -Math.PI / 2 });
+      add("bark", part.cyl(0.006, 0.007, 0.21, 5), 0.015, 0.015, 0, quiet);
+      add("sable", part.box(0.008, 0.12, 0.14), 0.022, 0.075, 0);
+      for (const side of [-1, 1]) {
+        const eye = { sx: 0.2, line: false } as const;
+        add("linen", part.ball(0.03, 10, 8), 0.022 + side * 0.004, 0.135, 0, eye);
+        add("sable", part.ball(0.013, 8, 6), 0.022 + side * 0.01, 0.135, 0, eye);
+      }
+      for (let i = 0; i < 4; i++)
+        for (const z of [-1, 1])
+          add("timber", part.box(0.004, 0.004, 0.09), -0.07 + i * 0.045, 0.01, z * 0.075, {
+            rx: z * 0.35,
+            line: false,
+          });
+    }),
+    // The carts a good Fate card sends in.
+    cartFood: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dz] of [
+          [-0.015, -0.03],
+          [0.015, -0.015],
+          [-0.012, 0.012],
+          [0.014, 0.03],
+        ])
+          sheaf(add, x + dx, y, z + dz, 0.42);
+      }),
+    ),
+    cartWood: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dy] of [
+          [-0.018, 0],
+          [0, 0],
+          [0.018, 0],
+          [-0.009, 0.016],
+          [0.009, 0.016],
+        ])
+          add("bark", part.log(0.009, 0.12), x + dx, y + dy, z, { ry: Math.PI / 2 });
+      }),
+    ),
+    cartStone: template((add) =>
+      cart(add, (x, y, z) => {
+        add("quarry", part.box(0.048, 0.03, 0.04), x, y, z - 0.024);
+        add("marble", part.box(0.044, 0.026, 0.038), x, y, z + 0.024);
+      }),
+    ),
+    cartGold: template((add) =>
+      cart(add, (x, y, z) => {
+        for (const [dx, dz] of [
+          [-0.014, -0.028],
+          [0.014, -0.02],
+          [-0.013, 0.01],
+        ]) {
+          add("clay", part.ball(0.013, 8, 6), x + dx, y + 0.014, z + dz);
+          add("clay", part.cyl(0.005, 0.007, 0.016, 6), x + dx, y + 0.024, z + dz, quiet);
+        }
+        add("timber", part.box(0.03, 0.018, 0.026), x + 0.008, y, z + 0.03);
+        add("gold", part.ball(0.012, 8, 6), x + 0.008, y + 0.018, z + 0.03, { sy: 0.5 });
+      }),
+    ),
+    // A bandit: cloaked, a spear at the shoulder. Raiders too, and the captives' guards.
+    bandit: template((add) => {
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), -0.0065, 0, 0, quiet);
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), 0.0065, 0, 0, quiet);
+      add("cloak", part.cone(0.024, 0.066, 8), 0, 0.016, -0.003, quiet);
+      add("skin", part.ball(0.011, 8, 6), 0, 0.08, 0, quiet);
+      add("bronze", part.dome(0.0125), 0, 0.081, 0, quiet);
+      add("timber", part.cyl(0.002, 0.002, 0.13, 5), 0.02, 0.005, 0.008, { rx: 0.18, line: false });
+      add("bronze", part.cone(0.005, 0.02, 5), 0.02, 0.132, 0.031, quiet);
+      add("bronze", part.ball(0.018, 10, 6), -0.018, 0.048, 0.008, { sx: 0.3, line: false });
+    }),
+    // One of an angry crowd: an arm up, a torch in it.
+    mob: template((add) => {
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), -0.0065, 0, 0, quiet);
+      add("skin", part.cyl(0.0042, 0.0042, 0.03, 4), 0.0065, 0, 0, quiet);
+      add("cloak", part.cyl(0.0125, 0.019, 0.04, 8), 0, 0.026, 0, quiet);
+      add("owner", part.cyl(0.0165, 0.0175, 0.006, 8), 0, 0.036, 0, quiet);
+      add("skin", part.ball(0.0115, 8, 6), 0, 0.076, 0, quiet);
+      add("skin", part.cyl(0.0035, 0.004, 0.04, 4), 0.017, 0.06, 0.004, { rz: -0.2, line: false });
+      add("bark", part.cyl(0.002, 0.0025, 0.045, 4), 0.025, 0.085, 0.006, quiet);
+      add("ember", part.cone(0.009, 0.026, 6), 0.025, 0.124, 0.006, quiet);
+      add("flameCore", part.cone(0.005, 0.016, 5), 0.025, 0.125, 0.01, quiet);
+    }),
+    // Patronage: a bronze hero on a marble base.
+    statue: template((add) => {
+      add("stone", part.box(0.14, 0.02, 0.14));
+      add("marble", part.box(0.1, 0.07, 0.1), 0, 0.02, 0);
+      add("marble", part.box(0.115, 0.012, 0.115), 0, 0.09, 0);
+      for (const x of [-0.014, 0.014])
+        add("bronze", part.cyl(0.01, 0.009, 0.07, 6), x, 0.102, x * 0.4);
+      add("bronze", part.cyl(0.026, 0.017, 0.065, 8), 0, 0.17, 0, { sz: 0.7 });
+      add("bronze", part.ball(0.018, 8, 6), 0, 0.255, 0);
+      add("bronze", part.cyl(0.007, 0.008, 0.075, 5), 0.028, 0.222, 0, { rz: -0.75 });
+      add("bronze", part.cyl(0.007, 0.008, 0.06, 5), -0.03, 0.17, 0, { rz: -0.25 });
+      add("gold", part.torus(0.02, 0.004), 0, 0.262, 0, { rx: Math.PI / 2, line: false });
+      add("timber", part.cyl(0.004, 0.004, 0.2, 5), 0.082, 0.1, 0, quiet);
+      add("gold", part.cone(0.009, 0.03, 5), 0.082, 0.3, 0, quiet);
+    }),
+    // Ostracism: the voting urn and the sherds cast into it, and round it.
+    ostraka: template((add) => {
+      add("clay", part.ball(0.05, 10, 8), 0, 0.06, 0, { sy: 1.15 });
+      add("clayDark", part.cyl(0.034, 0.026, 0.03, 10), 0, 0.105, 0);
+      add("clayDark", part.cyl(0.026, 0.034, 0.02, 10));
+      add("sable", part.torus(0.05, 0.006), 0, 0.065, 0, { rx: Math.PI / 2, line: false });
+      const r = rng(ART_SEED, "ostraka");
+      for (let i = 0; i < 26; i++) {
+        const a = r() * Math.PI * 2;
+        const d = 0.055 + r() * 0.075;
+        const sherd = part.box(0.018 + r() * 0.016, 0.005, 0.012 + r() * 0.012);
+        add(i % 3 ? "clay" : "clayLight", sherd, d * Math.cos(a), r() * 0.014, d * Math.sin(a), {
+          ry: r() * 6,
+          rx: (r() - 0.5) * 0.8,
+          line: i % 2 ? false : undefined,
+        });
+      }
+    }),
+    // Plague: a pyre laid crosswise, and the shrouded waiting by it.
+    pyre: template((add) => {
+      for (const z of [-0.04, 0, 0.04]) add("char", part.log(0.014, 0.16), 0, 0, z);
+      for (const x of [-0.045, 0.045])
+        add("bark", part.log(0.014, 0.13), x, 0.028, 0, { ry: Math.PI / 2 });
+      for (const z of [-0.03, 0.03]) add("char", part.log(0.013, 0.15), 0, 0.054, z);
+      for (const [x, z, ry] of [
+        [0.13, 0.04, 1.4],
+        [0.12, 0.1, 1.6],
+        [-0.13, 0.07, 1.2],
+      ])
+        add("shroud", part.ball(0.016, 8, 6), x, 0.014, z, { sx: 2.6, sy: 0.75, ry });
+    }),
+    // Festival: garlanded posts in a ring, swags between them.
+    garland: template((add) => {
+      const n = 6;
+      const at = (i: number) => {
+        const a = (i / n) * Math.PI * 2;
+        return [0.17 * Math.cos(a), 0.17 * Math.sin(a)];
+      };
+      for (let i = 0; i < n; i++) {
+        const [x, z] = at(i);
+        const [x2, z2] = at(i + 1);
+        add("timber", part.cyl(0.005, 0.007, 0.17, 5), x, 0, z);
+        add(i % 2 ? "blossom" : "gold", part.pennant(0.06, 0.04), x, 0.165, z, { ry: i });
+        for (let k = 1; k < 8; k++) {
+          const u = k / 8;
+          const dip = 0.15 - 0.055 * Math.sin(u * Math.PI);
+          const leaf = k % 3 === 2 ? "blossom" : "garland";
+          add(leaf, part.ball(0.011, 6, 4), x + (x2 - x) * u, dip, z + (z2 - z) * u, quiet);
+        }
+      }
+      add("timber", part.cyl(0.006, 0.009, 0.24, 6));
+      add("garland", part.torus(0.04, 0.011), 0, 0.2, 0, { rx: Math.PI / 2 });
+      add("blossom", part.ball(0.02, 8, 6), 0, 0.25, 0);
+    }),
+    // Hunger: jars tipped over and empty, a bare basket.
+    emptyStores: template((add) => {
+      for (const [x, z, ry] of [
+        [-0.05, 0, 0.4],
+        [0.05, 0.05, 2.3],
+      ]) {
+        add("clay", part.ball(0.04, 10, 8), x, 0.036, z, { sx: 1.4, ry });
+        const mouth = new CylinderGeometry(0.024, 0.02, 0.024, 10).rotateZ(Math.PI / 2);
+        add("clayDark", mouth, x + 0.06 * Math.cos(ry), 0.038, z - 0.06 * Math.sin(ry), { ry });
+        const hole = new CylinderGeometry(0.018, 0.018, 0.004, 10).rotateZ(Math.PI / 2);
+        add("sable", hole, x + 0.074 * Math.cos(ry), 0.038, z - 0.074 * Math.sin(ry), {
+          ry,
+          line: false,
+        });
+      }
+      add("clay", part.cyl(0.044, 0.028, 0.05, 10), 0.01, 0, -0.08);
+      add("sable", part.cyl(0.036, 0.036, 0.003, 10), 0.01, 0.05, -0.08, quiet);
+      add("bark", part.cyl(0.03, 0.022, 0.026, 8), -0.06, 0, 0.09, { rx: 0.5 });
+    }),
+    // Blockade: a warship, bronze ram and a row of shields.
+    warship: template((add) => {
+      add("timber", part.bowl(0.06), 0, 0.016, 0, { sx: 2.9, sy: 0.8, sz: 0.85 });
+      add("timber", part.box(0.3, 0.012, 0.075), 0, 0.01, 0);
+      add("bronze", part.cone(0.013, 0.08, 5), 0.16, 0.002, 0, { rz: -Math.PI / 2 });
+      add("cloak", part.box(0.03, 0.05, 0.05), -0.14, 0.02, 0);
+      add("bark", part.cyl(0.006, 0.007, 0.18, 5), 0.015, 0.015, 0, quiet);
+      add("cloak", part.box(0.007, 0.085, 0.11), 0.022, 0.075, 0);
+      for (let i = 0; i < 5; i++)
+        for (const z of [-1, 1]) {
+          const disc = { sz: 0.3, line: false } as const;
+          add("bronze", part.ball(0.014, 8, 6), -0.09 + i * 0.042, 0.02, z * 0.041, disc);
+          const oar = { rx: z * 0.4, line: false } as const;
+          add("timber", part.box(0.004, 0.004, 0.08), -0.09 + i * 0.042, 0.008, z * 0.075, oar);
+        }
+    }),
+    // A dove over a town at peace, a crow over a hungry one: a gull's shape.
+    dove: template((add) => {
+      add("marble", part.box(0.04, 0.003, 0.018), -0.02, 0, 0, { rz: -0.35, line: false });
+      add("marble", part.box(0.04, 0.003, 0.018), 0.02, 0, 0, { rz: 0.35, line: false });
+      add("marble", part.ball(0.008, 6, 4), 0, 0, 0, { sz: 1.7, line: false });
+      add("shroud", part.box(0.014, 0.002, 0.016), 0, 0, -0.016, quiet);
+    }),
+    crow: template((add) => {
+      add("crow", part.box(0.048, 0.003, 0.02), -0.022, 0, 0, { rz: -0.3, line: false });
+      add("crow", part.box(0.048, 0.003, 0.02), 0.022, 0, 0, { rz: 0.3, line: false });
+      add("crow", part.ball(0.009, 6, 4), 0, 0, 0, { sz: 1.8, line: false });
+      add("gold", part.cone(0.003, 0.01, 4), 0, 0, 0.017, { rx: Math.PI / 2, line: false });
+    }),
+    // A rat, nose forward: no keyline, which would make a stream of them one black rope.
+    rat: template((add) => {
+      add("rat", part.ball(0.019, 8, 6), 0, 0.015, 0, { sx: 0.8, sy: 0.8, sz: 1.7, line: false });
+      add("rat", part.ball(0.012, 7, 5), 0, 0.016, 0.036, {
+        sx: 0.8,
+        sy: 0.8,
+        sz: 1.3,
+        line: false,
+      });
+      for (const x of [-0.008, 0.008])
+        add("skin", part.ball(0.005, 5, 4), x, 0.027, 0.032, { sz: 0.5, line: false });
+      add("skin", part.cyl(0.0022, 0.0008, 0.06, 4), 0, 0.01, -0.028, { rx: -1.45, line: false });
     }),
     // The titles' laurel: a gold ring of leaves, turning over a capital.
     laurel: template((add) => {

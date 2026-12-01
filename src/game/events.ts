@@ -2,6 +2,7 @@ import type { EventCard, EventEffect, HegemonyState, PlayerId, Resource, Resourc
 import { formatPopName, formatRuleResourceDelta, formatTileLabel } from "./core/format";
 import { totalPops } from "./core/pops";
 import { addLog, getOwnedSettlement, getPlayerName } from "./core/query";
+import { watchSeat } from "./seatChange";
 import { applyResourceDelta, createResourceDelta } from "./core/resources";
 import { applyUnrestTokenChange, describeUnrestTokenChange } from "./happiness";
 import { MOVE_OK, invalid } from "./core/results";
@@ -65,7 +66,16 @@ export function resolvePendingPlayerEvent(
     (!targetTileId || !getEventPopTargetTileIds(G, playerID, popEffect).includes(targetTileId))
   )
     return invalid();
+  const change = watchSeat(G, playerID);
   applyEventEffects(G, pending.card, playerID, targetTileId);
+  // Every effect writes its line; the card's moment goes on the last.
+  G.log[G.log.length - 1].moment = {
+    kind: "playerEvent",
+    cardId: pending.card.id,
+    turn: G.turn,
+    change: change(),
+    ...(targetTileId ? { tileId: targetTileId } : {}),
+  };
   G.playerDiscardPile.push(pending.card);
   G.pendingPlayerEvent = null;
   return MOVE_OK;

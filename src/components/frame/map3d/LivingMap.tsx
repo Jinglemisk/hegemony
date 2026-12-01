@@ -23,6 +23,8 @@ import { BoardTip } from "./BoardTip";
 import { H_TILE } from "./camera";
 import { MAIN_Z, layoutMap } from "./layout";
 import type { Layout, Town } from "./layout";
+import type { SceneMark } from "./sceneLayout";
+import type { CardScene } from "./cardScenes";
 import { boardShape, mapModel, shapeKey } from "./mapModel";
 import type { MapModel, MapSettlement, MapTile } from "./mapModel";
 import { MAP_MODES } from "./modes";
@@ -120,6 +122,7 @@ function SlotDots({ slots, built, worked }: { slots: number; built: number; work
 
 /** A tile's resource badge on its centre, a dark chip or an ivory plate (the player's
  *  `Plates`): its slots and its land's resource (a slot where the land makes nothing).
+ *  A card that leaves the land barren this year crosses the resource out.
  *  It shows in the overview; close in the land says the same, so by default it fades
  *  but in Economy (the camera's `res`). Who holds the tile is its paint (the runtime's). */
 function ResBadge({ tile, look }: { tile: MapTile; look: Plates["look"] }) {
@@ -139,7 +142,9 @@ function ResBadge({ tile, look }: { tile: MapTile; look: Plates["look"] }) {
       ) : (
         <b>{tile.slots}</b>
       )}
-      {icon(tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot")}
+      <span className={tile.barren ? "lm-barred" : undefined}>
+        {icon(tile.land ? RESOURCE_RASTERS[tile.land] : "settlements/slot")}
+      </span>
     </div>
   );
 }
@@ -498,6 +503,53 @@ function RealmEvents({ model, layout }: { model: MapModel; layout: Layout }) {
   });
 }
 
+/** An effect as a sentence, its minus the shell's. */
+const said = (effect: string) => {
+  const line = effect.replaceAll(/(^|\s)-(?=\d)/g, "$1\u2212");
+  return line[0].toUpperCase() + line.slice(1) + (line.endsWith(".") ? "" : ".");
+};
+
+/** A card's scene that the pointer is on. */
+type SceneHover = { scene: CardScene; rect: DOMRect };
+
+/** The cards' scenes, marked: a disc for each, floating over its town and wobbling, each in
+ *  its own time. Its ring says whether it helps or harms; hovering it says what it did and
+ *  what brought it. */
+function SceneMarks({
+  marks,
+  onHover,
+}: {
+  marks: SceneMark[];
+  onHover: (hover: SceneHover | null) => void;
+}) {
+  return marks.map((mark, k) => (
+    <div
+      className="lm-marks"
+      data-alpha="event"
+      data-hint-tile={mark.tileId}
+      data-wh={mark.h}
+      data-wx={mark.x}
+      data-wy={mark.z}
+      key={mark.key}
+      style={{ "--row": mark.row } as CSSProperties}
+    >
+      {mark.scenes.map((scene, i) => (
+        <span
+          className={`lm-mark ${scene.good ? "is-up" : "is-down"}`}
+          key={scene.kind}
+          onPointerEnter={(event) =>
+            onHover({ scene, rect: event.currentTarget.getBoundingClientRect() })
+          }
+          onPointerLeave={() => onHover(null)}
+          style={{ "--beat": (k * 3 + i * 4) % 10 } as CSSProperties}
+        >
+          <b>{icon(scene.icon)}</b>
+        </span>
+      ))}
+    </div>
+  ));
+}
+
 /** Trade's chip on each Port: the good it holds. It hangs off the Port away from the
  *  good's raft and name. */
 function PortChips({ towns, model }: { towns: Town[]; model: MapModel }) {
@@ -575,6 +627,11 @@ function LivingMap({
     if (!rect) setHover(null);
     else if (!runtime.current?.isMoving()) setHover({ tileId: realm.home!, rect, hint: realm });
   };
+  const [mark, setMark] = useState<SceneHover | null>(null);
+  const onMark = (next: SceneHover | null) => {
+    if (next && runtime.current?.isMoving()) return;
+    setMark(next);
+  };
   const [roving, setRoving] = useState<string | null>(null);
   // The tile the keyboard is on, ringed only when focus came by keyboard.
   const [focusRing, setFocusRing] = useState<string | null>(null);
@@ -590,6 +647,7 @@ function LivingMap({
       shape,
       onViewChange: () => {
         setHover(null);
+        setMark(null);
         viewChange.current?.();
       },
     });
@@ -668,12 +726,13 @@ function LivingMap({
       aria-label="The island"
       aria-roledescription="map"
       className="living-map"
+      data-placing={placementActive || undefined}
       data-plates-close={plates.close}
       onClick={(event) => {
         // A drag that ends on the sea is a pan; a click on a tile or a good is theirs.
         const target = event.target as Element;
         if (dragged() || target.closest("[data-tile-id], .lm-moor, .lm-compass")) return;
-        // A trade hint stands for its capital.
+        // A trade hint stands for its capital, and a card's mark for its town.
         const home = target.closest<HTMLElement>("[data-hint-tile]")?.dataset.hintTile;
         if (home) {
           onTileAction(home);
@@ -750,6 +809,7 @@ function LivingMap({
         ))}
         <RealmBanners model={model} />
         <RealmEvents layout={layout} model={model} />
+        <SceneMarks marks={layout.marks} onHover={onMark} />
         <PortChips model={model} towns={layout.towns} />
         <Badges model={model} selected={selectedTileId} towns={layout.towns} />
         {layout.ships.map((ship, i) => (
@@ -783,7 +843,9 @@ function LivingMap({
           >
             {/* The good's icon on its raft, ringed in its holder's colour once claimed,
                 the holder's seat mark under it; its name under that. */}
-            <b style={own(m.owner)}>{icon(LUXURY_GOOD_RASTERS[m.goodId])}</b>
+            <b className={m.barred ? "lm-barred" : undefined} style={own(m.owner)}>
+              {icon(LUXURY_GOOD_RASTERS[m.goodId])}
+            </b>
             {m.owner ? <SeatCoin className="lm-moor-coin" seat={m.owner} /> : null}
             <span className="m-name">{m.name}</span>
           </button>
@@ -814,7 +876,14 @@ function LivingMap({
           <i aria-hidden="true" />
         </button>
       </Tooltip>
-      {hover?.hint ? (
+      {mark ? (
+        <BoardTip anchor={mark.rect}>
+          <Tip title={mark.scene.name}>
+            <TipBody>{said(mark.scene.effect)}</TipBody>
+            <TipBody>{mark.scene.cause}.</TipBody>
+          </Tip>
+        </BoardTip>
+      ) : hover?.hint ? (
         <BoardTip anchor={hover.rect}>
           <Tip title={`${PLAYER_GLAZES[hover.hint.owner].name}'s trade`}>
             <TipBody>

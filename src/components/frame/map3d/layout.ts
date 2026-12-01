@@ -3,8 +3,12 @@ import type { BuildingId, MaterialResource, PlayerId } from "../../../game/types
 import { H_TILE, R_TOP, smooth } from "./camera";
 import { ORACLE_STEP, pilgrimagePlan, seaRoute, walkPlan } from "./life";
 import type { Walk } from "./life";
+import { playsAt } from "./cardScenes";
+import type { CardScene } from "./cardScenes";
+import { TOWN_SCENES, blockade, patrols, townMark } from "./sceneLayout";
+import type { CircleModel, SceneMark, SmokeKind, Stage } from "./sceneLayout";
 import type { MapModel, MapSettlement, MapTile } from "./mapModel";
-import { glazeOf } from "./palette";
+import { CHARRED, PARCHED_GRAIN, glazeOf } from "./palette";
 
 /**
  * Where every model on the living map stands: the towns and their buildings, the
@@ -50,11 +54,31 @@ export type ModelName =
   | "ship"
   | "shipBand"
   | "torch"
+  | "woodyard"
+  | "blaze"
+  | "ostraka"
+  | "pyre"
+  | "garland"
+  | "statue"
+  | "emptyStores"
+  | CircleModel
   | "laurel"
   | "gull";
 
-/** The figures: a pop's class, or a pilgrim at the Oracle. */
-export type FigureModel = "citizen" | "freeman" | "slave" | "oraclePilgrim" | "oracleOffering";
+/** The figures: a pop's class, a pilgrim at the Oracle, or a card scene's. */
+export type FigureModel =
+  | "citizen"
+  | "freeman"
+  | "slave"
+  | "oraclePilgrim"
+  | "oracleOffering"
+  | "rat"
+  | "bandit"
+  | "mob"
+  | "cartFood"
+  | "cartWood"
+  | "cartStone"
+  | "cartGold";
 
 /** One instance of a model: where, which way, how big, and its owner's glaze. */
 export type Place = {
@@ -69,6 +93,8 @@ export type Place = {
   color?: number;
   /** On a settled tile: its owner's glaze, which Political tints the model toward. */
   tint?: number;
+  /** What its own colours are washed with: grain in a drought. */
+  wash?: number;
 };
 
 /** Something afloat that bobs on the swell: a good's raft, its pennant, a boat. */
@@ -78,7 +104,7 @@ type XZ = { x: number; z: number };
 
 /** Someone about the board: a slave at work, a walker, or a pop riding a ship. */
 export type Figure = { scale: number; phase: number; color: number } & (
-  | { mode: "work"; x: number; z: number; fx: number; fz: number }
+  | { mode: "work" | "stand" | "rally"; x: number; z: number; fx: number; fz: number }
   | { mode: "walk"; plan: Walk }
   | { mode: "ride"; ship: number; slot: number }
 );
@@ -95,7 +121,7 @@ export type Ship = {
 };
 
 /** Something circling a point at height `h`: a fishing boat, a gull. */
-export type Circling = XZ & { rad: number; h: number; phase: number; speed: number };
+export type Circling = XZ & { rad: number; h: number; phase: number; speed: number; s?: number };
 
 /** A building's address in its town: its door faces the lane that ends at `junction`. */
 export type Site = {
@@ -137,6 +163,13 @@ export type Layout = {
   /** Smoke: a town's hearths, and a rioting realm's cities (at their tiles' centres). */
   hearths: XZ[];
   riots: (XZ & { owner: PlayerId })[];
+  /** The cards' scenes (see cardScenes.ts): the smoke they raise, what circles, and the marks
+   *  that say where a scene is, its models being specks in the overview. */
+  smokes: Record<SmokeKind, XZ[]>;
+  circling: Partial<Record<CircleModel, Circling[]>>;
+  /** The tiles the year's card leaves barren: cracked, burnt or flooded, by their terrain. */
+  barren: ReadonlySet<string>;
+  marks: SceneMark[];
 };
 
 const SQ3 = Math.sqrt(3);
@@ -249,7 +282,8 @@ let cache = {
 };
 
 /** One tile, as the placement reads it. */
-type Tile = Pick<MapTile, "id" | "x" | "y" | "terrain" | "slots">;
+export type TileSite = Pick<MapTile, "id" | "x" | "y" | "terrain" | "slots">;
+type Tile = TileSite;
 
 /** The spacing test's grid: a cell as wide as the widest spacing, 20 cells a side. */
 const CELL = 0.11;
@@ -724,6 +758,17 @@ export function layoutMap(model: MapModel, seed: number): Layout {
   const figures: Layout["figures"] = {};
   const meet = (name: FigureModel, figure: Figure) => (figures[name] ??= []).push(figure);
   const scaleOf = (name: FigureModel) => FIGURE_SCALE * (name === "slave" ? 1.18 : 1);
+  const marks: SceneMark[] = [];
+  const smokes: Layout["smokes"] = { fire: [], pyre: [], ash: [] };
+  const circling: Layout["circling"] = {};
+  const stage: Stage = {
+    put,
+    meet,
+    circle: (name, at) => (circling[name] ??= []).push(at),
+    smoke: (kind, at) => smokes[kind].push(at),
+  };
+  const striking = (t: MapTile, s: MapSettlement) =>
+    model.scenes.some((c) => c.kind === "strike" && c.owner === s.owner && playsAt(c, t.id));
   const rioting = new Set(model.realms.filter((r) => r.riot).map((r) => r.owner));
   const laurelled = new Set(model.realms.filter((r) => r.titles).map((r) => r.owner));
   const hearths: XZ[] = [];
@@ -776,8 +821,42 @@ export function layoutMap(model: MapModel, seed: number): Layout {
         } else put(n.building, { x: n.x, y: H_TILE + 0.004, z: n.z, ry: n.ry, s: 0.78, tint });
       }
       if (t.resource) for (const cut of plan.cuts) put(CUT[t.resource], { ...cut, tint });
-      for (const it of plan.items) put(it.model, { ...decorPlace(t, it), tint });
       towns.push(plan.town);
+      // The cards' scenes here, then the decor they leave standing.
+      const claimed: (XZ & { radius: number })[] = [];
+      // A riot's or the titles' chip hangs lowest (see `RealmEvents`).
+      const row =
+        (s.kind !== "colony" && rioting.has(s.owner) ? 1 : 0) +
+        (s.capital && laurelled.has(s.owner) ? 1 : 0);
+      const seen: CardScene[] = [];
+      for (const scene of model.scenes) {
+        const inTown = scene.home === t.id && scene.owner === s.owner;
+        const inCity =
+          scene.reach === "cities" &&
+          scene.home === null &&
+          s.kind !== "colony" &&
+          (scene.owner === null || scene.owner === s.owner);
+        if (!inTown && !inCity) continue;
+        TOWN_SCENES[scene.kind]?.(
+          {
+            site: t,
+            centre: plan.centre,
+            ground: H_TILE,
+            color: glazeOf(s.owner),
+            scale: FIGURE_SCALE,
+            r: rng(seed, `scene:${scene.kind}:${s.id}`),
+            spot: (radius, want) => claim(t, plan, claimed, radius, want),
+          },
+          stage,
+        );
+        if (inTown || s.capital) seen.push(scene);
+      }
+      if (seen.length) marks.push(townMark(seen, t, s.owner, row));
+      for (const it of plan.items) {
+        const [x, z] = [t.x + it.x, t.y + it.z];
+        if (claimed.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius + 0.06)) continue;
+        put(it.model, { ...decorPlace(t, it), tint });
+      }
       // A city's hearths smoke; a rioting realm's cities burn torches instead.
       if (s.kind !== "colony") {
         if (rioting.has(s.owner)) {
@@ -804,19 +883,24 @@ export function layoutMap(model: MapModel, seed: number): Layout {
       plan.cuts.forEach(({ worker, x, z }, i) =>
         meet("slave", {
           ...figure("slave", `w${i}`),
-          mode: "work",
+          mode: striking(t, s) ? "stand" : "work",
           x: worker.x,
           z: worker.z,
           fx: x - worker.x,
           fz: z - worker.z,
         }),
       );
-      const stroll = (name: FigureModel, tag: string) =>
+      const stroll = (name: FigureModel, tag: string) => {
+        const plan = walkPlan(rng(seed, `walk:${s.id}:${tag}`), t, near, inner);
+        // On strike nobody goes anywhere: each stands where its stroll would begin.
+        const { a, b } = plan.legs[0];
         meet(name, {
           ...figure(name, tag),
-          mode: "walk",
-          plan: walkPlan(rng(seed, `walk:${s.id}:${tag}`), t, near, inner),
+          ...(striking(t, s)
+            ? { mode: "stand", x: a.x, z: a.z, fx: b.x - a.x, fz: b.z - a.z }
+            : { mode: "walk", plan }),
         });
+      };
       // A slave with no work site drawn (on a hill, say) strolls too.
       for (let i = 0; i < s.classes.slaves - plan.cuts.length; i++) stroll("slave", `s${i}`);
       for (let i = 0; i < s.classes.freemen; i++) stroll("freeman", `f${i}`);
@@ -891,6 +975,28 @@ export function layoutMap(model: MapModel, seed: number): Layout {
     );
   }
 
+  for (const scene of model.scenes) {
+    if (scene.kind === "year-piracy")
+      patrols(model.tiles, model.moorings, rng(seed, "pirates")).forEach((ship, i) => {
+        stage.circle("pirate", ship);
+        // The mark floats past the north of its round, so the ship never sails under it.
+        const z = ship.z - ship.rad;
+        marks.push({ x: ship.x, z, h: 0.9, key: `pirate-${i}`, row: 0, scenes: [scene] });
+      });
+  }
+  for (const t of model.tiles) {
+    if (t.barren && t.terrain === "forest") smoulder(t, rng(seed, `wildfire:${t.id}`), stage);
+    // Land a card touches says so on its badge; alone (the showcase) it is marked as well.
+    const alone = model.scenes.filter((s) => s.reach === "land" && s.home === t.id);
+    if (alone.length) marks.push(townMark(alone, t, "land", 0));
+  }
+  for (const m of model.moorings) {
+    if (m.barred) for (const ship of blockade(m)) stage.circle("warship", ship);
+    const alone = model.scenes.filter((s) => s.kind === "year-blockade" && s.home === m.vertexId);
+    if (alone.length)
+      marks.push({ x: m.x, z: m.y, h: 0.9, key: m.vertexId, row: 0, scenes: alone });
+  }
+
   const key = layoutKey(model, seed);
   return {
     key,
@@ -905,6 +1011,10 @@ export function layoutMap(model: MapModel, seed: number): Layout {
     ...seaLife(model, seed),
     hearths,
     riots,
+    smokes,
+    circling,
+    barren: new Set(model.tiles.filter((t) => t.barren).map((t) => t.id)),
+    marks,
   };
 }
 
@@ -976,8 +1086,65 @@ function seaLife(model: MapModel, seed: number) {
   return { traders, fishers, gulls };
 }
 
-function decorPlace(t: Tile, it: Pick<Item, "x" | "z" | "sx" | "sy" | "sz" | "ry">): Place {
-  return { x: t.x + it.x, y: H_TILE, z: t.y + it.z, sx: it.sx, sy: it.sy, sz: it.sz, ry: it.ry };
+/** Clear ground in a town's tile, `radius` wide, off the labels' lanes: clear of its
+ *  buildings, its work sites and what other scenes claimed, and then as near the town as it
+ *  can be, so nothing stands on the tile's rim. */
+function claim(
+  t: Tile,
+  plan: ReturnType<typeof settle>,
+  claimed: (XZ & { radius: number })[],
+  radius: number,
+  want?: "east",
+): XZ {
+  const room = (p: XZ) =>
+    Math.min(
+      ...plan.sites.map((n) => Math.hypot(p.x - n.x, p.z - n.z) - n.radius),
+      ...plan.cuts.map((c) => Math.hypot(p.x - c.x, p.z - c.z) - 0.1),
+      ...claimed.map((c) => Math.hypot(p.x - c.x, p.z - c.z) - c.radius),
+      Math.hypot(p.x - plan.centre.x, p.z - plan.centre.z) - 0.3,
+    );
+  const spots = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    const d = 0.46 + Math.floor(i / 16) * 0.07;
+    return { x: d * Math.cos(a), z: d * Math.sin(a) };
+  })
+    .filter((p) => labelClear(p.x, p.z, 0.06, true) && p.z < 0.12)
+    .filter((p) => hexSupport(p.x, p.z) < 0.8 - radius && (want !== "east" || p.x > 0.1))
+    .map((p) => ({ x: t.x + p.x, z: t.y + p.z }));
+  const fit = (p: XZ) =>
+    Math.min(room(p), radius) * 3 - Math.hypot(p.x - plan.centre.x, p.z - plan.centre.z);
+  const best = spots.reduce(
+    (a, b) => (fit(b) > fit(a) ? b : a),
+    spots[0] ?? { x: t.x + (want ? 0.4 : 0), z: t.y - 0.5 },
+  );
+  claimed.push({ ...best, radius });
+  return best;
+}
+
+/** Wildfire on a forest tile: two beds of embers that still burn, and their smoke. */
+function smoulder(t: Tile, r: () => number, stage: Stage) {
+  let a = r() * Math.PI * 2;
+  for (let i = 0; i < 2; i++, a += 1.8 + r()) {
+    const at = { x: t.x + 0.56 * Math.cos(a), z: t.y - 0.08 + 0.5 * Math.sin(a) };
+    stage.put("blaze", { ...at, y: H_TILE, s: 0.55 + r() * 0.3 });
+    if (!i) stage.smoke("ash", at);
+  }
+}
+
+const TREES = new Set<ModelName>(["olive", "cypress", "pine"]);
+
+/** A decor item where it stands, as the year's card leaves it: in a drought the grain is
+ *  short and brown, after a wildfire the trees are charred. */
+function decorPlace(
+  t: MapTile,
+  it: Pick<Item, "model" | "x" | "z" | "sx" | "sy" | "sz" | "ry">,
+): Place {
+  const place = { x: t.x + it.x, y: H_TILE, z: t.y + it.z, sx: it.sx, sz: it.sz, ry: it.ry };
+  if (t.barren && it.model.startsWith("field"))
+    return { ...place, sy: it.sy * 0.55, wash: PARCHED_GRAIN };
+  if (t.barren && t.terrain === "forest" && TREES.has(it.model))
+    return { ...place, sy: it.sy, wash: CHARRED };
+  return { ...place, sy: it.sy };
 }
 
 /** Everything the standing models read, as a string: the same key, the same models. */
@@ -995,7 +1162,8 @@ function layoutKey(model: MapModel, seed: number) {
   const goods = model.moorings.map((m) => `${m.vertexId}:${m.owner}:${m.claimedBy}`);
   // A riot's torches and the laurel stand with the towns.
   const realms = model.realms.map((r) => `${r.owner}:${r.riot}:${r.titles}`);
-  return [seed, ...towns, ...goods, ...realms].join(";");
+  const scenes = model.scenes.map((s) => `${s.kind}:${s.owner}:${s.home}`);
+  return [seed, ...towns, ...goods, ...realms, ...scenes].join(";");
 }
 
 /** What else the figures and ships read: the pops by class, and the transfers. */

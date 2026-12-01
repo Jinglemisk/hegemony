@@ -292,7 +292,9 @@ anchored entities.
   border in place of the owner rings. Economy fades the trees, rocks and fields. Trade adds
   the trading ships and their routes. The flat seals that stood in for the towns and Ports
   outside Terrain, and Trade's flat discs for the goods, are gone: the models and the badges
-  carry what they said. The anchored chips stay, because no model says it: a Port's good
+  carry what they said. The grain's stems stand only close in (the `fields` layer): in the
+  overview they were specks and 85% of the triangles, and the plains' furrows say the same.
+  The anchored chips stay, because no model says it: a Port's good
   (Trade), a ship's pops and destination, a riot or the titles, and a building's icon on its
   stem.
 - **Goods where they float.** Each luxury good's icon is centred on its raft, never offset,
@@ -349,6 +351,90 @@ anchored entities.
 - **No seat shares a hue with the board.** Nikos's seat was Melichron (honey), which read as
   the plains' wheat; since 2026-10-28 it is Melas, the black-figure glaze. Every seat is now
   dark enough for an ivory blazon.
+
+**What draws the surfaces.** The land and the sea are drawn in their shaders, not modelled,
+so the tiles stay one draw call and the sea one more:
+
+- **The ground** (`ground.ts`) lays a painting on each tile's top by its terrain, before the
+  light, so shadows and the tone ramp still work on it. The owner picked the paintings' own
+  strong colours (2026-11-30) because the terrains are told apart at a glance, with the hills
+  regraded from orange to light brown so they are not taken for grain, and the mountains to
+  grey so they are not taken for hills. Each tile turns its
+  painting its own way, so a row of one terrain does not repeat. Where a tile wears its
+  owner's paint the painting is light and dark only, or the paint would lose its hue. The
+  sand rim reads the sea's coast field, so sand and shallows meet at the coast.
+- **The sea** (`sea.ts`) takes its colour from the distance to the coast, never from the
+  board's centre, which on an Archipelago is open water. Its shadow of the island is the
+  coast field read a step toward the sun; the shadow map does not reach the water.
+- **One baked noise texture** (`noise.ts`) feeds both. Its mipmaps filter the patterns;
+  noise computed per pixel costs more and shimmers in the overview.
+- **Shadows keep a colour.** Sky and sun always add up to `LIT_TOP` on a flat top, so a
+  change to the light never moves lit colours. The sky's ground colour is what lights a wall
+  or a crag in shadow: the old dark teal took them to near black.
+- **The keyline** is as wide on screen at every zoom, thinner in the overview. It is pushed
+  in view space: a push in screen space turned faces over and left lines floating off the
+  crags.
+- **A model is one mesh.** Its materials are colours in its corners, the corners are welded,
+  and its meshes share one set of positions. A mesh per material was most of the draw calls
+  and uploaded every position once per material each frame. Only what wears its owner's
+  glaze, and what glows, stays apart.
+- **Only the fields on screen are drawn**, being most of the triangles close in. Never while
+  the shadows are drawn, which need them all, nor under Political's tint, which is kept by
+  each field's place in its list.
+
+**Reactions.** What changes on the board arrives over 300 ms instead of in one frame: a town
+or a building grows in, a tile changing hands has its new paint spread over the old and its
+ring or border draw on, and a tile whose pops changed or that lost something gets one band
+of light. `reactionTo` compares the model drawn with the next rather than listening for
+events, so nothing can react to a change the map does not show. A change to a realm's stocks
+alone has no tile and no reaction: its card's scene says it, where it has one. The shell may send the same board twice before a frame is
+drawn, so a running reaction is joined, never cut short. Shadows are drawn at its start and
+its end only. Nothing reacts under reduced motion or without a GPU.
+
+**Card scenes** (owner, 2026-11-30). A card in play shows as a 3D scene. `cardScenes.ts` is
+one table from card to scene and `sceneLayout.ts` stages each; a card with no row draws
+nothing.
+
+- **How long.** A one-off card shows for the turn it resolves on, whatever the rules say it
+  costs: a Fate card, and Raiders and Agitators, in their victim's capital. A year card shows
+  for its year, also Plague and Festival, which act once. Hunger shows once a realm's stores
+  will not see it through its next income (a granary merely draining is most realms, most of
+  the time), a strike until its income is missed.
+- **Where.** A Fate card in its seat's capital, or where its pop went; Ostracism, Plague,
+  Festival and hunger in every city they touch; Drought, Wildfire and Silent Mines on their
+  land; Piracy and Blockade at sea. On strike nobody works and nobody walks.
+- **What the engine keeps.** The history line of a Fate or development card carries the card,
+  the turn and the change it made, and a Fate card's only once it resolves: a pending card is private, and a card
+  declined or discarded leaves nothing.
+- **It must read in the overview**, where models are specks: by a mark, by smoke, or by a bar
+  across what the card shuts off, the resource on a tile's badge or a good on its raft.
+- **The mark** (owner, 2026-12-01: no name plates) is a round disc with the card's icon that
+  floats over the town and sways a little, a faint ring spreading from it, each in its own
+  time. Its ring is the alarms' olive or clay, for help or harm: Timber and Fire share
+  an icon. A town's scenes stand side by side, and a realm's cities are marked once, at its
+  capital. Hovering a mark names the card, says what it did to whom it
+  befell as the engine recorded it ("−2 food", or −1 when that was all there was) and what
+  brought it; a click on it is a click
+  on its tile; while a place is being picked it takes no pointer. Only transforms and opacity
+  move, and nothing does under reduced motion. A riot and the titles keep their chips, whose
+  numbers a disc cannot carry.
+- **It takes only clear ground.** A scene claims a spot off the buildings, the work sites and
+  the labels' lanes; decor there steps aside while it stands.
+- **Modes.** Scenes stand in every mode, their marks in Terrain and Political.
+- **Bots** play a whole turn in one step, so a bot's one-off scenes are over before a frame
+  shows them. The owner settles that with a pause between bot actions (2026-12-01).
+
+`?dev=late-game&card=player-fire,year-piracy` puts any cards in play; `hunger` and `strike` too.
+`?dev=late-game&scenes=all` shows every scene at once, each in one place.
+
+**Plates close in** hang lower than the badge, in the lane the layout keeps clear of models,
+so they no longer cover the town. The anchor is still the hex's centre, and the offset is a
+transform: a margin would lay the page out on every frame of a zoom.
+
+**Judging a change.** `npm run map:capture` opens the Year 9 board on the real graphics card,
+saves stills of each mode at both zoom levels and prints what a frame costs. Compare counts
+freely; compare times only on a quiet machine and run against the old code by turns, since
+the GPU's clock moves them by half.
 
 The owner's other map calls of 2026-10-27:
 

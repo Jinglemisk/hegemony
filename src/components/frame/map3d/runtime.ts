@@ -23,6 +23,8 @@ import type { BoardShape, MapModel } from "./mapModel";
 import type { MapMode } from "./modes";
 import type { Plates } from "./plates";
 import { BONE, GLAZE, SEA, glazeOf } from "./palette";
+import { REACT_MS, reactionTo } from "./reactions";
+import type { Reaction } from "./reactions";
 import { createScene } from "./scene";
 import type { Border, Ring } from "./scene";
 import { meets, settleRealmNames } from "./crowd";
@@ -50,6 +52,12 @@ const DRAG_PX = 5;
 /** The mouse this close to the window's edge pans the map that way, this fast (px/s). */
 const EDGE_PX = 8;
 const EDGE_SPEED = 900;
+/** How far south of its tile's centre a plate stands close in, in world units: the middle
+ *  of the lane the layout keeps clear for it (`labelClear`). */
+const PLATE_LANE = 0.5;
+/** How far each terrain's glaze is drawn toward bone: enough to sit together, not so much
+ *  that plains, hills and mountains are one tan. */
+const TO_BONE = 0.34;
 type Point2 = { x: number; y: number };
 /** A hex's drawn width, flat side to flat side, in world units; and the distance from a
  *  tile's centre to its neighbour's. */
@@ -151,6 +159,10 @@ export function createRuntime({
   let camDirty = true;
   // The tiles are repainted when the board, the mode or the marks change.
   let coloursDirty = true;
+  // What just changed on the board, and when its reaction's first frame was drawn.
+  let reaction: (Reaction & { start: number | null }) | null = null;
+  // The colours the tiles were last painted, which a tile changing hands wipes away.
+  let painted: number[] = [];
   // Started: fitted and compiling. Ready: compiled, so a frame draws without a stall.
   let started = false;
   let ready = false;
@@ -226,7 +238,7 @@ export function createRuntime({
    *  in Political flat in that glaze at every zoom, the land nobody holds greyed. */
   function wash(tile: MapModel["tiles"][number]) {
     const [lead] = tile.settlements;
-    const land = mix(GLAZE[tile.terrain], BONE, 0.5);
+    const land = mix(GLAZE[tile.terrain], BONE, TO_BONE);
     if (!lead) return mode === "political" ? mix(land, grey(land), UNHELD) : land;
     return mix(land, glazeOf(lead.owner), mode === "political" ? 1 : overview);
   }
@@ -246,7 +258,15 @@ export function createRuntime({
         const across = lead.get(at(tile.x + SQ3 * Math.cos(a), tile.y + SQ3 * Math.sin(a)));
         return across === owner
           ? []
-          : [{ x: tile.x, y: tile.y, side, colour: mix(glazeOf(owner), SEA.sea, recede) }];
+          : [
+              {
+                x: tile.x,
+                y: tile.y,
+                side,
+                colour: mix(glazeOf(owner), SEA.sea, recede),
+                arrives: reaction?.hands.has(tile.id),
+              },
+            ];
       });
     });
   }
@@ -256,22 +276,28 @@ export function createRuntime({
     const placing = marks.candidates;
     const political = mode === "political";
     const colours: number[] = [];
+    const worn: number[] = [];
     const rings: Ring[] = [];
     for (const tile of model.tiles) {
       const i = cellIndex.get(tile.id);
       if (i === undefined) continue;
       const recede = placing && !placing.has(tile.id) ? 0.55 : 0;
       colours[i] = mix(wash(tile), SEA.sea, recede);
+      // A tile that recedes keeps its colour too: the ground's hues would stand it out.
+      const painted = tile.settlements.length ? (political ? 1 : overview) : political ? UNHELD : 0;
+      worn[i] = Math.max(painted, recede ? 1 : 0);
       tile.settlements.slice(0, 2).forEach((s, k) => {
         rings.push({
           x: tile.x,
           y: tile.y,
           inner: k > 0,
           colour: mix(glazeOf(s.owner), SEA.sea, recede),
+          arrives: reaction?.hands.has(tile.id),
         });
       });
     }
-    scene.setTileColours(colours);
+    scene.setTileColours(colours, worn);
+    painted = colours;
     // Political draws its realms' borders in place of each tile's owner ring.
     scene.setOwnerRings(political ? [] : rings);
     scene.setBorders(political ? borders(placing) : []);
@@ -589,6 +615,9 @@ export function createRuntime({
     stage.style.setProperty("--lab", `${Math.max(12, (12.5 + 4.5 * v.t) * hud).toFixed(2)}px`);
     // A hex's drawn width at the target: the zoom, said (the browser test reads it).
     stage.style.setProperty("--hex", `${(HEX_W * v.z).toFixed(1)}px`);
+    // How far below a tile's centre its plate hangs close in, clear of the town: to the
+    // lane the layout keeps free of models there.
+    stage.style.setProperty("--hang", `${(B.close * PLATE_LANE * v.z * v.cp).toFixed(1)}px`);
     stage.classList.toggle("pips-on", B.html.pips > 0.01);
     // Trade's hint takes the pointer only where it shows.
     stage.classList.toggle("hint-on", B.html.hint > 0.01);
@@ -605,6 +634,7 @@ export function createRuntime({
     const still =
       !camDirty &&
       !gesture &&
+      !reaction &&
       !edge.x &&
       !edge.y &&
       !goal.anchor &&
@@ -641,6 +671,7 @@ export function createRuntime({
         coloursDirty = true;
       }
     }
+    scene.setView(v);
     if (live) scene.animate(clock);
     else scene.rest();
     if (camDirty) {
@@ -652,15 +683,42 @@ export function createRuntime({
       last = 0;
       return;
     }
-    scene.setView(v);
     if (coloursDirty) {
       coloursDirty = false;
       paint();
     }
+    if (reaction) {
+      reaction.start ??= now;
+      const k = live ? (now - reaction.start) / REACT_MS : 1;
+      if (k >= 1) settle();
+      else scene.react(k);
+    }
     scene.render();
     if (stage.dataset.ready === undefined) stage.dataset.ready = "";
-    if (moving || live || edge.x || edge.y) kick();
+    if (moving || live || reaction || edge.x || edge.y) kick();
     else last = 0;
+  }
+
+  // ---- reactions: what changed on the board arrives, over a few frames ------------------
+  /** React to a change: what the models say, and what the layout just stood that is new
+   *  (a building raised changes nothing else). The shell may send the same board again
+   *  before the first frame, so a reaction under way carries on; a further change joins
+   *  it, and both start over together. */
+  function react(what: Reaction | null, arrived: boolean) {
+    if (!what && !arrived) return;
+    const tile = (id: string) => cellIndex.get(id)!;
+    const hands = new Set([...(reaction?.hands ?? []), ...(what?.hands ?? [])]);
+    const marked = new Set([...(reaction?.marked ?? []), ...(what?.marked ?? [])]);
+    reaction = { hands, marked, start: null };
+    scene.startReaction({
+      wiped: [...hands].map((id) => ({ i: tile(id), from: painted[tile(id)] ?? BONE })),
+      marked: [...marked].map((id) => shape.cells[tile(id)]),
+    });
+  }
+  /** The reaction over, the board as its state has it. */
+  function settle() {
+    reaction = null;
+    scene.react(1);
   }
 
   // ---- camera input ------------------------------------------------------------------
@@ -899,9 +957,12 @@ export function createRuntime({
 
   return {
     setModel(next: MapModel, layout: Layout) {
+      // At rest (reduced motion, no GPU, hidden) the new state simply shows.
+      const was = model !== next && ready && ambient() ? model : null;
       model = next;
       coloursDirty = true;
-      scene.setLayout(layout);
+      const arrived = scene.setLayout(layout, was !== null);
+      if (was) react(reactionTo(was, next), arrived);
       kick();
     },
     /** Show the map in a mode: its washes, its layers and its labels. */

@@ -616,10 +616,24 @@ export type LogMoment =
   | { kind: "trade"; from: PlayerId; partner: PlayerId; terms: TradeTerms }
   /** A development card the table sees resolve: a yield on its draw, or a held card
    *  played. `outcome` says what it did. A held card drawn is no moment: it is secret. */
-  | { kind: "devCard"; cardId: DevCardId; played: boolean; target?: PlayerId; outcome: string }
+  | {
+      kind: "devCard";
+      cardId: DevCardId;
+      played: boolean;
+      target?: PlayerId;
+      outcome: string;
+      /** The turn it resolved on, and what it did to the rival it was played on ("-3 wood").
+       *  Absent from a save made before they were kept. */
+      turn?: number;
+      change?: string;
+    }
   /** The free card at the end of a seat's turn, at a standing level of `level`. A yield
    *  names itself and what it gave; a held card stays secret. */
   | { kind: "freeCard"; level: number; card?: DevCardId; outcome?: string }
+  /** A Fate card resolved, on the turn it was: the map shows it until that turn ends. It
+   *  raises no toast, and a card declined or discarded leaves none. `change` is what it did
+   *  to its seat ("-2 food") and `tileId` where its pop went. */
+  | { kind: "playerEvent"; cardId: string; turn: number; change: string; tileId?: string }
   /** The year's card, turned: it tags the Chronicle line and raises no toast. */
   | { kind: "yearCard"; cardId: string };
 
