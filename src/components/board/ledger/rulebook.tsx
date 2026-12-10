@@ -969,7 +969,8 @@ const trade: RuleChapter = {
           year&rsquo;s exchange; from next year each seat settles at its own income, paying its line
           and taking what its partner has paid, so your stocks never move on another seat&rsquo;s
           turn. In a year you play before your partner, their payment reaches you at your next
-          income.
+          income. When the game ends, every payment still waiting reaches its receiver before the
+          titles are counted.
         </Note>
         <Note>
           A lent good stays its owner&rsquo;s, Port and all; the borrower needs no Port and counts

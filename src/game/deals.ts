@@ -316,6 +316,28 @@ export function closeDealsAtYearEnd(G: HegemonyState) {
   dropSpentDeals(G);
 }
 
+/**
+ * The game ends: whatever was paid on a deal and still waits reaches its receiver, so the
+ * final tally counts both sides of the last year. In the last year the seat that plays
+ * second pays after its partner's income, which never comes again; without this its
+ * payment would leave the table. A short payment nobody answered counts as kept: its
+ * receiver takes what was paid and owes nothing for a year that will not come.
+ */
+export function settleDealsAtGameEnd(G: HegemonyState) {
+  for (const deal of G.deals) {
+    deal.short = {};
+    for (const seat of deal.seats) {
+      const taken = takeWaiting(G, deal, seat);
+      if (!hasAmounts(taken)) continue;
+      addLog(
+        G,
+        `${getPlayerName(G, seat)} takes ${describeAmounts(taken)} still owed on the deal with ${getPlayerName(G, partnerIn(deal, seat))}.`,
+        seat,
+      );
+    }
+  }
+}
+
 /** Whether a seat's payment of this year goes back to it if the deal closes now: it has
  *  paid this year and its partner has not. */
 export function dealPaymentReturns(G: HegemonyState, deal: Deal, seat: PlayerId): boolean {
