@@ -739,7 +739,7 @@
   display: flex;
   gap: 2px;
   opacity: var(--a-event, 1);
-  transform: translate(-50%, calc(-100% - 2.2em * var(--row, 0)));
+  transform: translate(-50%, -100%);
 }
 .lm-mark {
   --tone: var(--clay);

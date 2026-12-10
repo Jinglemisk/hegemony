@@ -27,7 +27,7 @@ import { REACT_MS, reactionTo } from "./reactions";
 import type { Reaction } from "./reactions";
 import { createScene } from "./scene";
 import type { Border, Ring } from "./scene";
-import { meets, settleRealmNames } from "./crowd";
+import { floatSpots, freeSpot, meets, settleRealmNames } from "./crowd";
 import type { Box, RealmName } from "./crowd";
 import { nextTileInDirection } from "./tileTip";
 
@@ -123,9 +123,8 @@ type Placed = {
   sy?: number;
 };
 
-const overlap = (a: Box, b: Box) =>
-  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
-  Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+/** How long the camera rests before the floating labels choose their spots again. */
+const REST_MS = 250;
 /** Where a good's name may hang off its icon, tried in this order. */
 const NAME_SIDES = ["under", "up", "right", "left"] as const;
 
@@ -379,7 +378,7 @@ export function createRuntime({
    * it back); and a good's name hangs under its icon, or above it, or beside it,
    * wherever it covers no tile's badge, no plate and no other good.
    */
-  function settleLabels(v: View, html: Record<string, number>) {
+  function settleLabels(v: View, html: Record<string, number>, choose: boolean) {
     const origin = stage.getBoundingClientRect();
     const box = (el: Element): Box => {
       const r = el.getBoundingClientRect();
@@ -474,6 +473,37 @@ export function createRuntime({
     }
     const goods = placed.filter((L) => L.el.classList.contains("lm-moor"));
     const icons = goods.map((L) => box(L.el.querySelector("b") ?? L.el));
+
+    // The floating icons, a riot's or the titles' chip first, then each card's disc on
+    // its own: each over its place, or under it or beside it where that covers a badge,
+    // a plate, a good or an icon placed before it (see `floatSpots`).
+    const floaters = placed
+      .filter((L) => shows(L) && L.el.matches(".lm-marks, .lm-chip[data-alpha='event']"))
+      .sort((a, b) => Number(a.el.matches(".lm-marks")) - Number(b.el.matches(".lm-marks")));
+    for (const L of floaters) {
+      const over = box(L.el);
+      const spots = floatSpots(over, project(v, L.x, L.y, H_TILE));
+      const w = over.right - over.left;
+      const h = over.bottom - over.top;
+      const last = L.el.dataset.spot;
+      const k =
+        !choose && last !== undefined
+          ? Number(last)
+          : freeSpot(
+              spots,
+              w,
+              h,
+              [...blocks, ...icons, ...realms],
+              last === undefined ? undefined : Number(last),
+            );
+      L.el.dataset.spot = String(k);
+      const best = spots[k];
+      const dx = best.left - over.left;
+      const dy = best.top - over.top;
+      if (dx || dy)
+        L.el.style.translate = `${(L.sx! + dx).toFixed(1)}px ${(L.sy! + dy).toFixed(1)}px`;
+      blocks.push({ left: best.left, top: best.top, right: best.left + w, bottom: best.top + h });
+    }
     const named = (html.goodName ?? 0) > 0.01;
     goods.forEach((L, i) => {
       const icon = icons[i];
@@ -515,12 +545,13 @@ export function createRuntime({
           }));
         }),
       );
-      const cost = ({ left, top }: { left: number; top: number }) => {
-        const b = { left, top, right: left + w, bottom: top + h };
-        return others.reduce((sum, o) => sum + (meets(b, o) ? 1 + overlap(b, o) : 0), 0);
-      };
-      const best =
-        tries.find((t) => cost(t) === 0) ?? [...tries].sort((a, b) => cost(a) - cost(b))[0];
+      const last = L.el.dataset.spot;
+      const k =
+        !choose && last !== undefined
+          ? Number(last)
+          : freeSpot(tries, w, h, others, last === undefined ? undefined : Number(last));
+      L.el.dataset.spot = String(k);
+      const best = tries[k];
       if (best.side === "under") delete L.el.dataset.name;
       else L.el.dataset.name = best.side;
       L.el.style.setProperty("--name-dx", `${best.dx}px`);
@@ -592,6 +623,10 @@ export function createRuntime({
   let last = 0;
   let clock = 0;
   let moving = false;
+  /** Whether this placing may choose the floating labels' spots: the first one, and the
+   *  one `REST_MS` after the camera stops. */
+  let rested = true;
+  let restTimer = 0;
   const ambient = () => !reduceMotion.matches && pageVisible && onScreen && !scene.software;
   const kick = () => {
     if (!raf) raf = requestAnimationFrame(draw);
@@ -621,7 +656,18 @@ export function createRuntime({
     // Trade's hint takes the pointer only where it shows.
     stage.classList.toggle("hint-on", B.html.hint > 0.01);
     placeLabels(v, B.html);
-    settleLabels(v, B.html);
+    // While the camera moves, floating labels keep their spots; they choose again once
+    // it has rested a moment, so nothing hops about under a zoom or a drag.
+    const choose = rested;
+    rested = false;
+    window.clearTimeout(restTimer);
+    settleLabels(v, B.html, choose);
+    if (!choose && !moving && !gesture)
+      restTimer = window.setTimeout(() => {
+        rested = true;
+        camDirty = true;
+        kick();
+      }, REST_MS);
     placeTiles(v);
     stage.style.setProperty("--turn", `${v.rot.toFixed(4)}rad`);
   }
@@ -861,6 +907,9 @@ export function createRuntime({
     }
     gesture = null;
     stage.classList.remove("is-panning");
+    // The labels choose their spots again now the hand is off.
+    camDirty = true;
+    kick();
     // The click that ends a drag fires before timers run; after it, clicks count again.
     window.setTimeout(() => {
       if (pointers.size === 0) dragged = false;
@@ -1090,6 +1139,7 @@ export function createRuntime({
       live = false;
       window.clearTimeout(startTimer);
       cancelAnimationFrame(raf);
+      window.clearTimeout(restTimer);
       stage.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointermove", hover);

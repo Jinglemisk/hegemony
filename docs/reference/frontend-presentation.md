@@ -418,6 +418,17 @@ nothing.
   on its tile; while a place is being picked it takes no pointer. Only transforms and opacity
   move, and nothing does under reduced motion. A riot and the titles keep their chips, whose
   numbers a disc cannot carry.
+- **Floating icons never sit on what is already there** (owner, 2026-12-10). A riot's or
+  the titles' chip, then a card's discs, each float over their place; where that covers a
+  badge, a plate, a good or an icon placed before, they step a little higher, then hang
+  under the place, then beside it, and take the first spot that covers nothing, or the one
+  that covers least. Each disc finds its own spot; a town's discs share a row only where
+  the row is free. Goods' names use the same rule (`freeSpot` in `crowd.ts`); the goods
+  themselves never leave their rafts.
+- **Labels hold still while the camera moves.** They choose only once it has rested
+  250 ms; then a label goes home when home is clear by a margin and otherwise keeps its
+  spot until something covers more than 15% of it. Choosing every frame made them hop
+  between spots at every zoom step.
 - **It takes only clear ground.** A scene claims a spot off the buildings, the work sites and
   the labels' lanes; decor there steps aside while it stands.
 - **Modes.** Scenes stand in every mode, their marks in Terrain and Political.

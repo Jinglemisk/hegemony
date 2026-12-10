@@ -824,10 +824,6 @@ export function layoutMap(model: MapModel, seed: number): Layout {
       towns.push(plan.town);
       // The cards' scenes here, then the decor they leave standing.
       const claimed: (XZ & { radius: number })[] = [];
-      // A riot's or the titles' chip hangs lowest (see `RealmEvents`).
-      const row =
-        (s.kind !== "colony" && rioting.has(s.owner) ? 1 : 0) +
-        (s.capital && laurelled.has(s.owner) ? 1 : 0);
       const seen: CardScene[] = [];
       for (const scene of model.scenes) {
         const inTown = scene.home === t.id && scene.owner === s.owner;
@@ -851,7 +847,7 @@ export function layoutMap(model: MapModel, seed: number): Layout {
         );
         if (inTown || s.capital) seen.push(scene);
       }
-      if (seen.length) marks.push(townMark(seen, t, s.owner, row));
+      if (seen.length) marks.push(townMark(seen, t, s.owner));
       for (const it of plan.items) {
         const [x, z] = [t.x + it.x, t.y + it.z];
         if (claimed.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius + 0.06)) continue;
@@ -981,20 +977,19 @@ export function layoutMap(model: MapModel, seed: number): Layout {
         stage.circle("pirate", ship);
         // The mark floats past the north of its round, so the ship never sails under it.
         const z = ship.z - ship.rad;
-        marks.push({ x: ship.x, z, h: 0.9, key: `pirate-${i}`, row: 0, scenes: [scene] });
+        marks.push({ x: ship.x, z, h: 0.9, key: `pirate-${i}`, scenes: [scene] });
       });
   }
   for (const t of model.tiles) {
     if (t.barren && t.terrain === "forest") smoulder(t, rng(seed, `wildfire:${t.id}`), stage);
     // Land a card touches says so on its badge; alone (the showcase) it is marked as well.
     const alone = model.scenes.filter((s) => s.reach === "land" && s.home === t.id);
-    if (alone.length) marks.push(townMark(alone, t, "land", 0));
+    if (alone.length) marks.push(townMark(alone, t, "land"));
   }
   for (const m of model.moorings) {
     if (m.barred) for (const ship of blockade(m)) stage.circle("warship", ship);
     const alone = model.scenes.filter((s) => s.kind === "year-blockade" && s.home === m.vertexId);
-    if (alone.length)
-      marks.push({ x: m.x, z: m.y, h: 0.9, key: m.vertexId, row: 0, scenes: alone });
+    if (alone.length) marks.push({ x: m.x, z: m.y, h: 0.9, key: m.vertexId, scenes: alone });
   }
 
   const key = layoutKey(model, seed);

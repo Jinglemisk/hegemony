@@ -522,21 +522,20 @@ function SceneMarks({
   marks: SceneMark[];
   onHover: (hover: SceneHover | null) => void;
 }) {
-  return marks.map((mark, k) => (
-    <div
-      className="lm-marks"
-      data-alpha="event"
-      data-hint-tile={mark.tileId}
-      data-wh={mark.h}
-      data-wx={mark.x}
-      data-wy={mark.z}
-      key={mark.key}
-      style={{ "--row": mark.row } as CSSProperties}
-    >
-      {mark.scenes.map((scene, i) => (
+  // Each disc floats on its own, so it finds its own spot (see `floatSpots`).
+  return marks.flatMap((mark, k) =>
+    mark.scenes.map((scene, i) => (
+      <div
+        className="lm-marks"
+        data-alpha="event"
+        data-hint-tile={mark.tileId}
+        data-wh={mark.h}
+        data-wx={mark.x}
+        data-wy={mark.z}
+        key={`${mark.key}-${scene.kind}`}
+      >
         <span
           className={`lm-mark ${scene.good ? "is-up" : "is-down"}`}
-          key={scene.kind}
           onPointerEnter={(event) =>
             onHover({ scene, rect: event.currentTarget.getBoundingClientRect() })
           }
@@ -545,9 +544,9 @@ function SceneMarks({
         >
           <b>{icon(scene.icon)}</b>
         </span>
-      ))}
-    </div>
-  ));
+      </div>
+    )),
+  );
 }
 
 /** Trade's chip on each Port: the good it holds. It hangs off the Port away from the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { meets, settleRealmNames } from "./crowd";
+import { floatSpots, freeSpot, meets, settleRealmNames } from "./crowd";
 import type { Box, RealmName } from "./crowd";
 
 const box = (x: number, y: number, w = 120, h = 30): Box => ({
@@ -72,5 +72,31 @@ describe("settleRealmNames", () => {
     const chrome = [{ left: 0, right: 800, top: 240, bottom: 360 }];
     const [, moved] = settleRealmNames([large, small], chrome, 800, 600);
     expect(moved).toMatchObject({ dx: 0, dy: -80, scale: 1, hidden: false });
+  });
+});
+
+describe("floating icons", () => {
+  // A 20 x 20 icon floating 10px over its place at (100, 100).
+  const over = { left: 90, top: 70, right: 110, bottom: 90 };
+  const place = { x: 100, y: 100 };
+  const spots = floatSpots(over, place);
+  const side = (k: number) => spots[k].side;
+  const plate = { left: 80, top: 60, right: 120, bottom: 92 };
+  const below = { left: 80, top: 105, right: 120, bottom: 135 };
+
+  it("stay over their place when nothing is there", () => {
+    expect(freeSpot(spots, 20, 20, [])).toBe(0);
+  });
+
+  it("hang under, then beside, where something covers the spot before", () => {
+    expect(side(freeSpot(spots, 20, 20, [plate]))).toBe("under");
+    expect(side(freeSpot(spots, 20, 20, [plate, below]))).toBe("right");
+  });
+
+  it("hold their spot while it stays free, and go home once home is free", () => {
+    const right = freeSpot(spots, 20, 20, [plate, below]);
+    // The plate still covers home; the spot under is free again, but the icon stays.
+    expect(freeSpot(spots, 20, 20, [plate], right)).toBe(right);
+    expect(freeSpot(spots, 20, 20, [], right)).toBe(0);
   });
 });

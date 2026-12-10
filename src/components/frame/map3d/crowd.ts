@@ -1,4 +1,7 @@
 /**
+ * What floats over the board never prints over what is already there. `freeSpot` places
+ * one label: the first of its spots that covers nothing, or the one that covers least.
+ *
  * Political's realm names never print over one another. Each name stands at the middle
  * of its realm's land; where two would meet, the larger realm keeps its place and the
  * other moves along its own land, then shrinks, and only then gives way altogether. A
@@ -14,6 +17,80 @@ export const meets = (a: Box, b: Box, pad = 2) =>
   a.right > b.left - pad &&
   a.top < b.bottom + pad &&
   a.bottom > b.top - pad;
+
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+  Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+/** How much of a label something may cover before the label leaves its spot, and the
+ *  margin home must have before a label goes back to it: the gap between the two keeps
+ *  labels from flicking between spots as the camera moves. */
+const HOLD = { covered: 0.15, home: 6 };
+
+/** Which of its spots a w x h label takes, by index, given the boxes `taken` and the spot
+ *  it took last time. A label holds still while the camera moves: it goes home (the first
+ *  spot) once home is clear by a margin, and keeps its last spot until something covers a
+ *  real part of it; only then does it take the first clear spot, or where none is clear,
+ *  the one that covers least. */
+export function freeSpot(
+  spots: readonly { left: number; top: number }[],
+  w: number,
+  h: number,
+  taken: readonly Box[],
+  last?: number,
+): number {
+  const at = (k: number) => {
+    const { left, top } = spots[k];
+    return { left, top, right: left + w, bottom: top + h };
+  };
+  const clear = (k: number, pad = 2) => !taken.some((o) => meets(at(k), o, pad));
+  const covered = (k: number) => taken.reduce((sum, o) => sum + overlap(at(k), o), 0);
+  const cost = (k: number) =>
+    taken.reduce((sum, o) => sum + (meets(at(k), o) ? 1 + overlap(at(k), o) : 0), 0);
+  if (last !== undefined && last >= 0 && last < spots.length) {
+    if (last !== 0 && clear(0, HOLD.home)) return 0;
+    if (covered(last) <= HOLD.covered * w * h) return last;
+  }
+  const free = spots.findIndex((_, k) => clear(k));
+  if (free >= 0) return free;
+  return spots.reduce((best, _, k) => (cost(k) < cost(best) ? k : best), 0);
+}
+
+/** Where a floating icon may stand around its place, best first: in the row over it,
+ *  then the row under it, then beside it, each spot also tried a step further out; then a
+ *  second row over it. A row's spots are the icon's own width apart, centre first, so
+ *  icons of one place fill its row from the middle and part only where the row is taken.
+ *  `over` is where it floats by default; `ground` is its place on screen, and it keeps the
+ *  same gap from it on every side. */
+export function floatSpots(over: Box, ground: Point) {
+  const w = over.right - over.left;
+  const h = over.bottom - over.top;
+  const gap = Math.max(6, ground.y - over.bottom);
+  const across = (k: number) => over.left + k * (w + 4);
+  const row = (side: "over" | "under", top: number, ks: readonly number[]) =>
+    ks.map((k) => ({ side, left: across(k), top }));
+  const under = ground.y + gap;
+  const beside = (side: "right" | "left", ks: readonly number[]) =>
+    ks.map((k) => ({
+      side,
+      left: side === "right" ? ground.x + w / 2 + gap : ground.x - w / 2 - gap - w,
+      top: ground.y - h / 2 + k * (h + 4),
+    }));
+  const near = [
+    ...row("over", over.top, [0, 1, -1]),
+    ...row("under", under, [0, 1, -1]),
+    ...beside("right", [0, -1, 1]),
+    ...beside("left", [0, -1, 1]),
+  ];
+  const out = { over: [0, -6], under: [0, 6], right: [6, 0], left: [-6, 0] } as const;
+  return [
+    ...near,
+    ...near.map((s) => ({ ...s, left: s.left + out[s.side][0], top: s.top + out[s.side][1] })),
+    ...row("over", over.top, [2, -2]),
+    ...row("over", over.top - h - 4, [0, 1, -1]),
+    ...row("under", under, [2, -2]),
+  ];
+}
 
 export type RealmName = {
   /** Where it stands now, at full size (already clear of the chrome where it could be). */

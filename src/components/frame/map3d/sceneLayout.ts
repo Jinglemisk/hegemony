@@ -293,12 +293,10 @@ export function blockade(m: { x: number; y: number; vx: number; vy: number }): C
   }));
 }
 
-/** The disc, or the discs, that float over a town, a tile or a pirate where a card shows.
- *  `row` is how many chips (a riot's, the titles') hang under them. */
+/** The disc, or the discs, that float over a town, a tile or a pirate where a card shows. */
 export type SceneMark = XZ & {
   h: number;
   key: string;
-  row: number;
   /** The tile they stand for: a click on one is a click on it. */
   tileId?: string;
   scenes: readonly CardScene[];
@@ -309,13 +307,11 @@ export const townMark = (
   scenes: readonly CardScene[],
   site: TileSite,
   owner: string,
-  row: number,
 ): SceneMark => ({
   x: site.x,
   z: site.y - 0.08,
   h: 1.05,
   key: `${site.id}-${owner}`,
-  row,
   tileId: site.id,
   scenes,
 });
