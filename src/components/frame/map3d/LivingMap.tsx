@@ -841,12 +841,17 @@ function LivingMap({
             }}
             type="button"
           >
-            {/* The good's icon on its raft, ringed in its holder's colour once claimed,
-                the holder's seat mark under it; its name under that. */}
-            <b className={m.barred ? "lm-barred" : undefined} style={own(m.owner)}>
+            {/* The good's icon on its raft, ringed thick in its holder's colour once
+                claimed; its name under it. */}
+            <b
+              className={
+                [m.barred && "lm-barred", m.owner && "is-held"].filter(Boolean).join(" ") ||
+                undefined
+              }
+              style={own(m.owner)}
+            >
               {icon(LUXURY_GOOD_RASTERS[m.goodId])}
             </b>
-            {m.owner ? <SeatCoin className="lm-moor-coin" seat={m.owner} /> : null}
             <span className="m-name">{m.name}</span>
           </button>
         ))}

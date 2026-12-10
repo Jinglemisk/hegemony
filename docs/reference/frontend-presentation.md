@@ -298,8 +298,8 @@ anchored entities.
   (Trade), a ship's pops and destination, a riot or the titles, and a building's icon on its
   stem.
 - **Goods where they float.** Each luxury good's icon is centred on its raft, never offset,
-  at every zoom and in every mode; under it, once held, the holder's seat mark, then the
-  good's name on a dark chip, which reads where a raft off the coast puts the name over a
+  at every zoom and in every mode, ringed thick in its holder's colour once held (no seat
+  mark: the ring is the owner's mark); under it the good's name on a dark chip, which reads where a raft off the coast puts the name over a
   tile.
 - **The panels' scale.** The map is drawn at screen px, outside the HUD canvas, so its
   design sizes take the canvas's scale `k` (the UI scale included) themselves: the board's text (`--lab`), the tile

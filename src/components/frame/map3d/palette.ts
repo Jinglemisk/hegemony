@@ -71,13 +71,14 @@ export const GROUND = {
   flood: 0x3f7f88,
 };
 
-/** The sky's light from above and off the land, the sun's, and the tone ramp's three
- *  steps. Sky and sun together give a flat lit top 0.960, 0.905, 0.798 of its colour in
- *  each preset, so lit land keeps its colours; they differ in how blue a shadow is. */
-export const LIGHTS = {
-  soft: { sky: [0.5, 0.5, 0.5], ground: [0.36, 0.3, 0.24], ramp: [128, 190, 255] },
-  cool: { sky: [0.46, 0.5, 0.54], ground: [0.36, 0.3, 0.25], ramp: [128, 190, 255] },
-  dusk: { sky: [0.38, 0.43, 0.52], ground: [0.34, 0.27, 0.22], ramp: [118, 184, 255] },
+/** The sky's light from above and off the land, and the tone ramp's three steps. Sky
+ *  and sun together give a flat lit top 0.960, 0.905, 0.798 of its colour, so lit land
+ *  keeps its colours; the sky's grey sets how a shadow reads. The owner picked this soft
+ *  light over a cool and a dusk one (2026-12-10). */
+export const LIGHT = {
+  sky: [0.5, 0.5, 0.5],
+  ground: [0.36, 0.3, 0.24],
+  ramp: [128, 190, 255],
 } as const;
 export const LIT_TOP = [0.96, 0.905, 0.798] as const;
 

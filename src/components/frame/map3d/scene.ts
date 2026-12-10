@@ -49,7 +49,7 @@ import {
   FRAME,
   GLOW,
   INK,
-  LIGHTS,
+  LIGHT,
   LIT_TOP,
   MATERIAL,
   OCHRE,
@@ -212,14 +212,6 @@ type Model = {
 const LINE = { far: 0.6, near: 1.25 };
 const LINE_SHARE = 1.25 / 120;
 
-/** The light's preset. A dev build takes another by name (`?light=`), to compare stills. */
-function lightPreset() {
-  const asked = import.meta.env.DEV
-    ? new URLSearchParams(window.location.search).get("light")
-    : null;
-  return LIGHTS[asked as keyof typeof LIGHTS] ?? LIGHTS.cool;
-}
-
 /** An owner's ring, and a realm's border; one that `arrives` draws on with the reaction. */
 export type Ring = { x: number; y: number; inner: boolean; colour: number; arrives?: boolean };
 export type Border = { x: number; y: number; side: number; colour: number; arrives?: boolean };
@@ -246,11 +238,10 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV / DEG, 1, 0.05, 300);
-  const light = lightPreset();
   const tone = (c: readonly number[]) => new Color(c[0], c[1], c[2]);
-  scene.add(new HemisphereLight(tone(light.sky), tone(light.ground), Math.PI));
+  scene.add(new HemisphereLight(tone(LIGHT.sky), tone(LIGHT.ground), Math.PI));
   // The icons are lit from the upper left; on the map that is the north-west, above.
-  const sun = new DirectionalLight(tone(LIT_TOP).sub(tone(light.sky)), Math.PI);
+  const sun = new DirectionalLight(tone(LIT_TOP).sub(tone(LIGHT.sky)), Math.PI);
   sun.position.set(-6, 10, -5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -275,7 +266,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   };
 
   // Three tone steps, like the icons' three-stop gradients.
-  const ramp = own(new DataTexture(new Uint8Array(light.ramp), 3, 1, RedFormat));
+  const ramp = own(new DataTexture(new Uint8Array(LIGHT.ramp), 3, 1, RedFormat));
   ramp.minFilter = ramp.magFilter = NearestFilter;
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;

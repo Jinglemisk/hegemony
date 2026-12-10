@@ -495,7 +495,8 @@ function clearFate(G: HegemonyState): HegemonyState {
 /** `&card=player-rats,year-piracy` on any scene: cards in play, as if drawn or played. A
  *  year card and a Fate card trade places with the one the game had out, so every deck
  *  keeps its cards; a development card goes from the pile to the seat's hand and is played
- *  on the first rival it may be; `hunger` empties the seat's granary, `strike` strikes it. */
+ *  on the first rival it may be; `hunger` empties the seat's granary, `strike` strikes it,
+ *  `rich` gives it 999 of every resource. */
 export function withCards(initial: HegemonyState, ids: readonly string[]): HegemonyState {
   let G = initial;
   const { playerEvents, devCards, yearCards } = G.definition.content;
@@ -516,7 +517,12 @@ export function withCards(initial: HegemonyState, ids: readonly string[]): Hegem
   else G = clearFate(G);
   for (const id of ids) {
     const seat = G.currentPlayer;
-    if (id === "hunger" || id === "strike") {
+    if (id === "rich") {
+      G = produce(G, (draft) => {
+        const stock = draft.players[seat].resources;
+        for (const key of Object.keys(stock) as (keyof typeof stock)[]) stock[key] = 999;
+      });
+    } else if (id === "hunger" || id === "strike") {
       G = produce(G, (draft) => {
         if (id === "hunger") draft.players[seat].resources.food = -2;
         else draft.players[seat].incomeSuppressedTurns = 1;

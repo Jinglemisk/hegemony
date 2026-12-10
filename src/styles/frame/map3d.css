@@ -439,9 +439,8 @@
   opacity: var(--a-ship, 1);
 }
 
-/* A luxury good on the water: its icon centred on its raft, and under it, once claimed,
-   its holder's seat mark, then its name. The button is the whole stack, a target a
-   finger can hit. */
+/* A luxury good on the water: its icon centred on its raft, and its name under it. The
+   button is the whole stack, a target a finger can hit. */
 .lm-moor {
   --good: 2.4em;
   display: grid;
@@ -465,7 +464,8 @@
 .lm-moor:hover {
   opacity: 1;
 }
-/* The good's icon on an ivory disc, ringed in its holder's colour once claimed. */
+/* The good's icon on an ivory disc, ringed in its holder's colour once claimed: thick
+   enough to read as the owner's mark on its own. */
 .lm-moor > b {
   display: grid;
   place-items: center;
@@ -474,19 +474,20 @@
   border-radius: var(--r-round);
   background: var(--ivory);
   box-shadow:
-    0 0 0 var(--rule-2) var(--own, var(--ink-45)),
+    0 0 0 var(--rule-2) var(--ink-45),
     var(--map-label-shadow);
+}
+.lm-moor > b.is-held {
+  border: 0.3em solid var(--own);
+  box-shadow: var(--map-label-shadow);
+}
+.lm-moor > b.is-held img {
+  width: 96%;
+  height: 96%;
 }
 .lm-moor > b img {
   width: 82%;
   height: 82%;
-}
-/* The holder's seat coin, tucked over the icon's foot. */
-.lm-moor > .lm-moor-coin {
-  --coin-d: 1.5em;
-  position: relative;
-  margin-top: -0.6em;
-  box-shadow: var(--coin-rim), var(--map-label-shadow);
 }
 /* The name on a dark chip: a raft lies off the coast, so the name often falls on a
    tile and its plate. */

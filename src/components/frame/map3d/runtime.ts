@@ -484,13 +484,12 @@ export function createRuntime({
       }
       const name = L.el.querySelector<HTMLElement>(".m-name");
       if (!name || !named) return;
-      const coin = L.el.querySelector(".lm-moor-coin");
       const w = name.offsetWidth;
       const h = name.offsetHeight;
       const cx = (icon.left + icon.right) / 2;
       const cy = (icon.top + icon.bottom) / 2;
       const at = {
-        under: { left: cx - w / 2, top: (coin ? box(coin).bottom : icon.bottom) + 2 },
+        under: { left: cx - w / 2, top: icon.bottom + 2 },
         up: { left: cx - w / 2, top: icon.top - 2 - h },
         right: { left: icon.right + 4, top: cy - h / 2 },
         left: { left: icon.left - 4 - w, top: cy - h / 2 },

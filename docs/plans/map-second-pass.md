@@ -37,8 +37,8 @@ them can change without touching the others.
    regraded to light brown and mountains to grey. The same paintings in the palette's colours and the drawn patterns
    are kept until the owner settles it: a dev build shows them with `?ground=muted` and
    `?ground=drawn`. Then delete the others and the switch.
-2. **The shadows.** Built: `cool`. A dev build shows the other two with `?light=soft` and
-   `?light=dusk`. Once one is picked, delete the others and the switch.
+2. **The shadows.** Ratified 2026-12-10: soft. The cool and dusk presets and the switch are
+   gone.
 3. **Terrain colour.** Built: each tile a third of the way to bone, where it was half.
 4. **Reactions.** Built: foundings, buildings, tiles changing hands, pops changing and
    losses, 300 ms. "Nothing moves" was ruled for cards; the map had no ruling.
