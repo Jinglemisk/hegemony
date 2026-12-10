@@ -57,12 +57,6 @@ export const SEA = {
 
 /** What the ground's patterns lean toward, over each terrain's own colour. */
 export const GROUND = {
-  ripe: 0xe3bd5c,
-  fallow: 0xa98a5c,
-  scrub: 0x87864a,
-  moss: 0x5f7040,
-  litter: 0xb08a4c,
-  scree: 0xc9c3b4,
   sand: 0xecd9ab,
   /** Plains in a drought. */
   parched: 0xd8b472,
