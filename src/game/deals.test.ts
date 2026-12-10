@@ -6,6 +6,7 @@ import { calculateIncomeBreakdown } from "./economy/income";
 import { standingHappiness } from "./happiness";
 import { collectInvariantViolations } from "./invariants";
 import { transition } from "./legalMoves";
+import { resolveAgeEnd } from "./victory";
 import type { GameCommand } from "./legalMoves";
 import { luxuryHappinessBonus, releaseLuxuriesAfterPortLoss } from "./luxury";
 import { owned, portBeside, scenario } from "./testing/scenario";
@@ -194,6 +195,38 @@ describe("yearly deals", () => {
     expect(cancelled.deals).toEqual([]);
     expect(table(cancelled)).toEqual(short);
     expect(short).not.toEqual(start);
+  });
+
+  it("hands every payment still waiting to its receiver when the game ends", () => {
+    // The last year: Damon plays first, so Nikos's payment would wait for an income of
+    // Damon's that never comes. The tally must count it in Damon's stock.
+    const G = deal(turn(), FOOD_FOR_STONE);
+    G.players["1"].resources.stone = 9;
+    nextYear(G, "0");
+    income(G, "0");
+    income(G, "1");
+    expect(G.deals[0].waiting).toEqual({ "0": { stone: 3 } });
+    const [damon, nikos, start] = [stocks(G, "0"), stocks(G, "1"), table(G)];
+    resolveAgeEnd(G);
+    expect(G.phase).toBe("gameOver");
+    expect(stocks(G, "0")).toEqual({ ...damon, stone: damon.stone + 3 });
+    expect(stocks(G, "1")).toEqual(nikos);
+    expect(G.deals[0].waiting).toEqual({});
+    expect(table(G)).toEqual(start);
+  });
+
+  it("counts a short payment nobody answered as kept when the game ends", () => {
+    // Nikos plays first in the last year and pays 1 of his 3 stone; Damon never gets an
+    // income to answer at. He takes the 1 stone, and owes nothing for a year to come.
+    const G = deal(turn(), FOOD_FOR_STONE);
+    nextYear(G, "1");
+    G.players["1"].resources.stone = 1;
+    income(G, "1");
+    const damon = stocks(G, "0");
+    resolveAgeEnd(G);
+    expect(stocks(G, "0")).toEqual({ ...damon, stone: damon.stone + 1 });
+    expect(G.deals[0].short).toEqual({});
+    expect(G.deals[0].waiting).toEqual({});
   });
 
   it("makes no stock when a seat pays nothing and its partner cancels", () => {

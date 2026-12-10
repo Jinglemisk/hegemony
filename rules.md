@@ -358,6 +358,9 @@ with anything in the last two leaves a standing deal behind.
   receiver's income, so nothing is taken that was not paid: in a year you play before your
   partner, their payment for that year reaches you at your next income. Your stocks never move
   on another seat's turn.
+- **When the game ends,** every payment still waiting on a deal reaches its receiver before the
+  titles are counted, so both sides of the last year count. A short payment nobody has
+  answered counts as kept: its receiver takes what was paid.
 - **On loan:** a luxury good lent, not sold. Its owner keeps it, and the Port beside it; the
   borrower needs no Port and counts the good's +2 happiness while the loan stands. A lent good
   is not sold, traded or lent again until it comes back. Pick **One turn** (back after the

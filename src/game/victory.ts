@@ -1,4 +1,5 @@
 import { PLAYER_IDS } from "./data";
+import { settleDealsAtGameEnd } from "./deals";
 import type { HegemonyState, GameOverReason, PlayerId, VictoryMetric } from "./types";
 import { totalPops } from "./core/pops";
 import { addLog, getOwnedSettlement, getPlayerName, realmPops } from "./core/query";
@@ -154,6 +155,7 @@ export function checkVictoryAtTurnStart(G: HegemonyState) {
   const held = victoryCardsHeld(G, playerID);
 
   if (held >= G.ruleset.victory.cardsToWin) {
+    settleDealsAtGameEnd(G);
     endGame(G, playerID, "victoryRace");
   }
 }
@@ -221,6 +223,8 @@ export function resolveAgeEnd(G: HegemonyState) {
   }
 
   addLog(G, "The years have run their course. The age ends.");
+  // Payments still waiting on deals land first, so the tally counts them.
+  settleDealsAtGameEnd(G);
   endGame(G, ageEndRanking(G).rows[0].seat, "deckExhausted");
 }
 
