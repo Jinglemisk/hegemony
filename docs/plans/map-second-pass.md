@@ -33,10 +33,8 @@ for them and more.
 Each was open in the audit and is built one way, so there is something to look at. Any of
 them can change without touching the others.
 
-1. **The look.** Picked for now (2026-11-30): painted ground in its own strong colours, hills
-   regraded to light brown and mountains to grey. The same paintings in the palette's colours and the drawn patterns
-   are kept until the owner settles it: a dev build shows them with `?ground=muted` and
-   `?ground=drawn`. Then delete the others and the switch.
+1. **The look.** Ratified 2026-12-10: painted ground in its own strong colours, hills light
+   brown, mountains grey. The muted and drawn looks and the `?ground=` switch are gone.
 2. **The shadows.** Ratified 2026-12-10: soft. The cool and dusk presets and the switch are
    gone.
 3. **Terrain colour.** Built: each tile a third of the way to bone, where it was half.
