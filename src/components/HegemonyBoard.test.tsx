@@ -12,7 +12,7 @@ import { openAssembly } from "../game/assembly";
 import type { GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import type { PlayerId } from "../game/types";
-import { createSimRng, deriveBotSeed } from "../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
 import { HegemonyBoard } from "./HegemonyBoard";
 
@@ -41,7 +41,7 @@ it("queues Damon's riot result, then the turn notice, before Nikos's event", () 
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   expect(G.pendingPlayerEvent?.card.name).toBe("Local Unrest");
   // The fixed opening's Idea no longer grants Damon slaves; two tokens put the realm
@@ -114,7 +114,7 @@ it("seats the Assembly in a modal that folds to a read-only dock and keeps a dra
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   let G = structuredClone(start);
   G.pendingPlayerEvent = null;

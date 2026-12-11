@@ -33,7 +33,7 @@ describe("save definition hydration", () => {
         definition,
         opening: "manual",
         boardLayout: state.boardLayout,
-        botRngState: 1,
+        botRngState: { "0": 1, "1": 2, "2": 3, "3": 4 },
         history: [],
         state,
       };
@@ -93,6 +93,8 @@ describe("save definition hydration", () => {
       const migrated = loaded.state.board.tiles.find((tile) => tile.id === command.tileId)!
         .settlements[0];
       expect(loaded.version).toBe(SAVE_FORMAT_VERSION);
+      // Its one parked bot stream seeds every seat's.
+      expect(Object.keys(loaded.botRngState)).toEqual(["0", "1", "2", "3"]);
       expect(migrated).toMatchObject({ id: "settlement-1", tileId: command.tileId });
       expect(loaded.state.nextEntityId).toBe(2);
 
@@ -110,8 +112,11 @@ describe("save definition hydration", () => {
     const directory = mkdtempSync(join(tmpdir(), "hegemony-version-save-"));
     const path = join(directory, "game.json");
     try {
-      writeFileSync(path, JSON.stringify({ version: 99 }));
-      expect(() => loadGame(path)).toThrow(UnsupportedVersionError);
+      // A newer format, and v2, whose saves park one bot stream for the whole table.
+      for (const version of [99, 2]) {
+        writeFileSync(path, JSON.stringify({ version }));
+        expect(() => loadGame(path)).toThrow(UnsupportedVersionError);
+      }
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

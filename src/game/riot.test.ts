@@ -221,7 +221,7 @@ describe("riot insurance", () => {
 
       // Different rng path per attempt: burn a different number of pre-rolls.
       for (let burn = 0; burn < attempt; burn += 1) {
-        G.rng = (G.rng + 1) >>> 0;
+        G.rng.dice = (G.rng.dice + 1) >>> 0;
       }
       resolveRiot(G, "0");
 
@@ -278,7 +278,7 @@ describe("the roll", () => {
 function rigRoll(G: HegemonyState, face: number) {
   for (let state = 1; ; state += 1) {
     if (1 + Math.floor(mulberry32(state).value * 6) === face) {
-      G.rng = state;
+      G.rng.dice = state;
       return;
     }
   }
@@ -347,7 +347,7 @@ describe("a riot's card", () => {
     for (let burn = 0; burn < 12; burn += 1) {
       const G = riotWithCards(3, ["caravan", "settlers"]);
       resolveRiot(G, "0");
-      G.rng = (G.rng + burn * 7919) >>> 0;
+      G.rng.dice = (G.rng.dice + burn * 7919) >>> 0;
       const before = structuredClone(G);
       resolveRiotPop(G, "0", "card");
       resolveRiotPop(before, "0", "card");

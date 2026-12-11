@@ -133,14 +133,14 @@ describe("turn-end unrest", () => {
     const G = preloadedGame(SEED);
     setPops(G, "0", { citizens: 1, freemen: 1, slaves: 5 }, { citizens: 0, freemen: 0, slaves: 4 });
     G.players["0"].unrestTokens = 2;
-    const rng = G.rng;
+    const rng = structuredClone(G.rng);
 
     // −4 for nine slaves, −2 tokens.
     expect(happinessLevel(G, "0")).toBe(-6);
     applyUnrestAtTurnEnd(G, "0");
 
     expect(G.pendingRiot).toBeNull();
-    expect(G.rng).toBe(rng);
+    expect(G.rng).toEqual(rng);
     expect(ownedSettlements(G, "0").map((settlement) => settlement.pops.slaves)).toEqual([2, 3]);
     expect(G.players["0"]).toMatchObject({ unrestTokens: 0, popsLostToUnrest: 4, revolts: 1 });
     expect(playerPopTotal(G, "0")).toBe(7);

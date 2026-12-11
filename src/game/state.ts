@@ -12,12 +12,42 @@ import { deriveBankRates } from "./bank";
 import { createLuxuryAssets } from "./luxury";
 import { devDeckInstances } from "./devCards";
 import { createInitialMap } from "./map";
-import type { BoardLayout, HegemonyState, HexTile } from "./types";
-import { expandDeck, shuffleWithSeed } from "./core/rng";
+import type { BoardLayout, HegemonyState, HexTile, RandomStreams } from "./types";
+import { deriveStreamSeed, expandDeck, shuffleWithSeed } from "./core/rng";
 import { DEFAULT_RULESET } from "./ruleset";
 import type { Ruleset } from "./ruleset";
 import { createPoliticianDecks } from "./assembly/assembly";
+import { POLITICIANS } from "./assembly/deck";
 import { CURRENT_RECIPE_VERSIONS } from "./version";
+
+/**
+ * Each reshuffling deck's stream starts from the game seed mixed with its own constant
+ * (a politician's is the base plus its place in the roster). The constants are
+ * arbitrary; they only have to differ. Changing one changes every later reshuffle of
+ * that deck, so it needs a state schema bump.
+ */
+const STREAM_SALTS = {
+  years: 0x2c1b3c6d,
+  playerEvents: 0x51ed270b,
+  devCards: 0x7f4a7c15,
+  politicians: 0x3243f6a8,
+};
+
+/** The streams of a new game. `dice` carries on the chain the setup shuffles left. */
+function createRandomStreams(seed: number, dice: number): RandomStreams {
+  return {
+    dice,
+    years: deriveStreamSeed(seed, STREAM_SALTS.years),
+    playerEvents: deriveStreamSeed(seed, STREAM_SALTS.playerEvents),
+    devCards: deriveStreamSeed(seed, STREAM_SALTS.devCards),
+    politicians: Object.fromEntries(
+      POLITICIANS.map((politician, index) => [
+        politician.id,
+        deriveStreamSeed(seed, STREAM_SALTS.politicians + index),
+      ]),
+    ) as RandomStreams["politicians"],
+  };
+}
 
 export function createInitialState(
   seed: number,
@@ -144,7 +174,7 @@ export function createInitialStateFromDefinition(
     // once here, static for the whole game.
     bank: deriveBankRates(tiles, ruleset.economy.bank),
     year: 1,
-    rng,
+    rng: createRandomStreams(seed >>> 0, rng),
     log: [{ id: "start", year: 1, message: "Year 1 begins." }],
     assembly: null,
     activeLaws: [],

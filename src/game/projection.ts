@@ -79,10 +79,18 @@ function assertProjectionDefinition(definition: GameDefinition, state: HegemonyS
 
 function redactState(state: HegemonyState, viewer: PlayerId | null): ProjectedGameState {
   return produce(state, (draft) => {
-    // The seed can reconstruct initial shuffles and the RNG can reconstruct later ones,
-    // so both stay authority-only. Draw piles expose counts, never identities or order.
+    // The seed can reconstruct initial shuffles and the streams can reconstruct later
+    // rolls and reshuffles, so all stay authority-only. Draw piles expose counts, never
+    // identities or order.
     draft.seed = 0;
-    draft.rng = 0;
+    // Written out in full so a stream added later fails to compile until it is hidden.
+    draft.rng = {
+      dice: 0,
+      years: 0,
+      playerEvents: 0,
+      devCards: 0,
+      politicians: { demosthenes: 0, perdiccas: 0, kleistophenes: 0, stratokles: 0 },
+    };
     // Next year's card is public; the rest of the pile shows how many years are left
     // and nothing else. The discards are every card already revealed, so they are public.
     const forecast = forecastYearCard(draft);

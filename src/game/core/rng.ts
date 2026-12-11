@@ -15,6 +15,15 @@ export function mulberry32(seedState: number): { state: number; value: number } 
 }
 
 /**
+ * The start of one named stream: the seed mixed with the stream's own constant, then
+ * scrambled once so streams of one seed, and one stream across neighbouring seeds,
+ * share no run of draws.
+ */
+export function deriveStreamSeed(seed: number, salt: number): number {
+  return Math.floor(mulberry32((seed ^ salt) >>> 0).value * 4_294_967_296);
+}
+
+/**
  * Deterministic Fisher-Yates shuffle driven by a mulberry32 PRNG. Returns the
  * shuffled copy plus the advanced PRNG state so the caller can persist it on
  * {@link HegemonyState.rng} and keep later reshuffles reproducible from the

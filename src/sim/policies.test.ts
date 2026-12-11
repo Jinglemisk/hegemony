@@ -25,7 +25,7 @@ import {
   POLICY_UNREST_WEIGHTS,
   projectPolicyHorizon,
 } from "./policies";
-import { createSimRng } from "./rng";
+import { createSeatRngs, createSimRng } from "./rng";
 import { playTurn } from "./runner";
 import { buildNewGame } from "./setup";
 import { getTile } from "../game/core/query";
@@ -70,7 +70,7 @@ describe("searched bank chains", () => {
     playTurn(
       G,
       masterPolicy,
-      createSimRng(1),
+      createSeatRngs(1),
       { onForceEndTurn: () => (forced += 1) },
       { maxActions: 30 },
     );
@@ -665,7 +665,13 @@ describe("policy evaluation is side-effect-free", () => {
       .build();
     const hiddenVariant = structuredClone(G);
     hiddenVariant.seed += 999;
-    hiddenVariant.rng ^= 0x7fffffff;
+    hiddenVariant.rng = {
+      dice: 1,
+      years: 2,
+      playerEvents: 3,
+      devCards: 4,
+      politicians: { demosthenes: 5, perdiccas: 6, kleistophenes: 7, stratokles: 8 },
+    };
     // Next year's card is public, so only the year cards under it change order.
     const [forecast, ...hiddenYears] = hiddenVariant.yearDrawPile;
     hiddenVariant.yearDrawPile = [forecast, ...hiddenYears.reverse()];
@@ -772,7 +778,7 @@ describe("Assembly heuristic", () => {
 
     const cap = G.ruleset.assembly.lawCap;
     let capped = 0;
-    const after = playTurn(G, masterPolicy, createSimRng(1), {
+    const after = playTurn(G, masterPolicy, createSeatRngs(1), {
       onMove: (state) => expect(state.activeLaws.length).toBeLessThanOrEqual(cap),
       onForceEndTurn: () => {
         capped++;
@@ -793,8 +799,8 @@ describe("Assembly heuristic", () => {
     playUntilAssembly(base);
     expect(base.assembly).toBeTruthy();
 
-    const a = playTurn(structuredClone(base), masterPolicy, createSimRng(21));
-    const b = playTurn(structuredClone(base), masterPolicy, createSimRng(21));
+    const a = playTurn(structuredClone(base), masterPolicy, createSeatRngs(21));
+    const b = playTurn(structuredClone(base), masterPolicy, createSeatRngs(21));
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
   }, 30_000);
 
@@ -806,12 +812,12 @@ describe("Assembly heuristic", () => {
     const moves = enumerateLegalCommands(G, G.currentPlayer);
     expect(moves.length).toBeGreaterThan(0);
 
-    const rngBefore = G.rng;
+    const rngBefore = structuredClone(G.rng);
     const snapshot = JSON.stringify(G);
     masterPolicy.choose(observe(G), moves, createSimRng(1));
 
-    // The seeded stream never advanced, and the evaluation ran only on clones.
-    expect(G.rng).toBe(rngBefore);
+    // No seeded stream advanced, and the evaluation ran only on clones.
+    expect(G.rng).toEqual(rngBefore);
     expect(JSON.stringify(G)).toBe(snapshot);
   });
 
@@ -1018,7 +1024,7 @@ describe("opening placement", () => {
         mode: "standard",
         opening: "policy",
         boardLayout: "continental",
-        simRng: createSimRng(seed),
+        seatRngs: createSeatRngs(seed),
       });
       expect(G.phase).toBe("gameplay");
       for (const player of Object.values(G.players)) {
@@ -1030,7 +1036,7 @@ describe("opening placement", () => {
 
   it("is a pure function of the seed", () => {
     const build = () =>
-      buildNewGame({ seed: 42, mode: "standard", opening: "policy", simRng: createSimRng(7) });
+      buildNewGame({ seed: 42, mode: "standard", opening: "policy", seatRngs: createSeatRngs(7) });
 
     expect(JSON.stringify(build())).toBe(JSON.stringify(build()));
   });

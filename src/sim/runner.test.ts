@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Policy, PolicyId } from "./policies";
 import { randomPolicy } from "./policies";
-import { createSimRng } from "./rng";
+import { createSeatRngs } from "./rng";
 import { playTurn, runGame } from "./runner";
 import { scenario } from "../game/testing/scenario";
 
@@ -146,7 +146,7 @@ describe("action cap", () => {
       const next = playTurn(
         G,
         randomPolicy,
-        createSimRng(1),
+        createSeatRngs(1),
         {
           onMove: (_state, _player, command) => moves.push(command.type),
           onForceEndTurn: (_state, count) => forced.push(count),
@@ -178,7 +178,7 @@ describe("action cap", () => {
     const next = playTurn(
       G,
       ender,
-      createSimRng(1),
+      createSeatRngs(1),
       {
         onMove: (_state, _player, command) => moves.push(command.type),
         onForceEndTurn: () => (forced += 1),
@@ -208,7 +208,7 @@ describe("action cap", () => {
     const next = playTurn(
       G,
       stubborn,
-      createSimRng(1),
+      createSeatRngs(1),
       { onForceEndTurn: (_G, resolutions) => forced.push(resolutions) },
       { maxActions: 2 },
     );

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveTuning } from "../dev/tuning";
+import { getAuthoredGameContent } from "../game/content";
+import { createGameDefinition } from "../game/definition";
 import { GAME_MODES } from "../game/ruleset";
+import { createInitialStateFromDefinition } from "../game/state";
 import type { CommandRecord, SaveFile } from "./io";
 import { randomPolicy } from "./policies";
-import { createSimRng, deriveBotSeed } from "./rng";
+import { createSeatRngs, deriveBotSeed, resumeSeatRngs, seatRngStates } from "./rng";
 import { runGame, runTurns } from "./runner";
 import { ReplayDivergenceError, replayScript, scriptFromSave } from "./script";
 import { buildNewGame } from "./setup";
@@ -14,6 +17,9 @@ import {
   SCRIPT_FORMAT_VERSION,
   UnsupportedVersionError,
 } from "../game/version";
+
+/** A parked bot stream per seat, for scripts that are only replayed. */
+const PARKED = { "0": 1, "1": 1, "2": 1, "3": 1 };
 
 describe("record/replay", () => {
   it("replays legacy move records while stripping their derived costs", () => {
@@ -63,7 +69,7 @@ describe("record/replay", () => {
         definition,
         opening: "random",
         boardLayout: G.boardLayout,
-        botRngState: 1,
+        botRngState: PARKED,
         commands,
       }),
     );
@@ -93,11 +99,52 @@ describe("record/replay", () => {
       opening: "random",
       definition: G.definition,
       boardLayout: G.boardLayout,
-      botRngState: 1,
+      botRngState: PARKED,
       commands,
     });
 
     expect(JSON.stringify(replayed)).toBe(JSON.stringify(G));
+  });
+
+  it("replays byte for byte through die rolls and a reshuffle on their own streams", () => {
+    // One copy of each player event: twelve cards, so a short game shuffles them back in.
+    const content = getAuthoredGameContent();
+    const definition = createGameDefinition({
+      ruleset: GAME_MODES.standard.ruleset,
+      content: {
+        ...content,
+        playerEvents: content.playerEvents.map((card) => ({ ...card, count: 1 })),
+      },
+    });
+    const commands: CommandRecord[] = [];
+    const G = runGame({
+      seed: 21,
+      mode: "standard",
+      definition,
+      policy: randomPolicy,
+      turns: 24,
+      hooks: { onMove: (_G, player, command) => commands.push({ player, command }) },
+    });
+    const start = createInitialStateFromDefinition(definition, 21, G.boardLayout);
+    expect(G.rng.playerEvents).not.toBe(start.rng.playerEvents);
+    expect(G.rng.dice).not.toBe(start.rng.dice);
+
+    const script = JSON.parse(
+      JSON.stringify({
+        version: SCRIPT_FORMAT_VERSION,
+        ...CURRENT_RECIPE_VERSIONS,
+        seed: 21,
+        mode: "standard",
+        rulesetPatch: null,
+        definition,
+        opening: "random",
+        boardLayout: G.boardLayout,
+        botRngState: PARKED,
+        commands,
+      }),
+    );
+
+    expect(JSON.stringify(replayScript(script))).toBe(JSON.stringify(G));
   });
 
   it("throws when the script diverges from the rules", () => {
@@ -141,21 +188,21 @@ describe("record/replay", () => {
         }).definition,
         opening: "random",
         boardLayout: "scenario",
-        botRngState: 1,
+        botRngState: PARKED,
         commands: [],
       }),
     ).toThrow(UnsupportedVersionError);
   });
 
-  it("carries the bot RNG stream so a continued replay matches a continued original", () => {
+  it("carries the bot RNG streams so a continued replay matches a continued original", () => {
     const seed = 77;
     const history: CommandRecord[] = [];
-    const rng = createSimRng(deriveBotSeed(seed));
+    const rng = createSeatRngs(deriveBotSeed(seed));
     const G = buildNewGame({
       seed,
       mode: "standard",
       opening: "random",
-      simRng: rng,
+      seatRngs: rng,
       onMove: (_G, player, command) => history.push({ player, command }),
     });
     const state = runTurns(G, randomPolicy, rng, 12, {
@@ -171,29 +218,29 @@ describe("record/replay", () => {
       definition: state.definition,
       opening: "random",
       boardLayout: state.boardLayout,
-      botRngState: rng.state(), // the ADVANCED stream position
+      botRngState: seatRngStates(rng), // the ADVANCED stream positions
       history,
       state,
     };
 
     const script = scriptFromSave(save);
-    expect(script.botRngState).toBe(save.botRngState);
+    expect(script.botRngState).toEqual(save.botRngState);
 
     // Rebuild the replayed save exactly as `replay --out` does.
     const replayedState = replayScript(script);
-    const replayedBotRngState = script.botRngState ?? deriveBotSeed(seed);
+    const replayedBotRngState = script.botRngState;
 
     // Continue both from their parked streams → identical futures.
     const continuedOriginal = runTurns(
       structuredClone(save.state),
       randomPolicy,
-      createSimRng(save.botRngState),
+      resumeSeatRngs(save.botRngState),
       8,
     );
     const continuedReplay = runTurns(
       structuredClone(replayedState),
       randomPolicy,
-      createSimRng(replayedBotRngState),
+      resumeSeatRngs(replayedBotRngState),
       8,
     );
     expect(JSON.stringify(continuedReplay)).toBe(JSON.stringify(continuedOriginal));
@@ -202,7 +249,7 @@ describe("record/replay", () => {
     const continuedReset = runTurns(
       structuredClone(replayedState),
       randomPolicy,
-      createSimRng(deriveBotSeed(seed)),
+      createSeatRngs(deriveBotSeed(seed)),
       8,
     );
     expect(JSON.stringify(continuedReset)).not.toBe(JSON.stringify(continuedOriginal));

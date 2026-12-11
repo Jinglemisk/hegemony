@@ -12,9 +12,9 @@ import { settlementCapacity, settlementRoom } from "./settlement";
 
 export function drawPlayerEvent(G: HegemonyState, playerID: PlayerId) {
   if (G.playerDrawPile.length === 0 && G.playerDiscardPile.length > 0) {
-    const reshuffled = shuffleWithSeed(G.playerDiscardPile, G.rng);
+    const reshuffled = shuffleWithSeed(G.playerDiscardPile, G.rng.playerEvents);
     G.playerDrawPile = reshuffled.cards;
-    G.rng = reshuffled.state;
+    G.rng.playerEvents = reshuffled.state;
     G.playerDiscardPile = [];
     addLog(G, "Player Event discard reshuffled into the draw pile.");
   }

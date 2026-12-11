@@ -295,7 +295,9 @@ function searchOutcomes(G: HegemonyState, move: GameCommand): SearchOutcome[] {
     return [{ state: hungerForEval(G, G.currentPlayer, move.leave), probability: 1 }];
   const result = transition(G.definition, G, G.currentPlayer, move);
   if (!result.ok) return [];
-  if (result.state.rng !== G.rng) {
+  // An untouched `rng` keeps its reference through the transition. The values are
+  // compared when it does not, so a rewrite that drew nothing is not read as chance.
+  if (result.state.rng !== G.rng && JSON.stringify(result.state.rng) !== JSON.stringify(G.rng)) {
     throw new Error(`search branched on unmodelled chance move "${move.type}"`);
   }
   return [{ state: result.state, probability: 1 }];

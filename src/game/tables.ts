@@ -42,11 +42,11 @@ export interface RollResult {
   pops: number;
 }
 
-/** One die of any size through the game's seeded PRNG state — the die size is table
+/** One die of any size through the game's dice stream — the die size is table
  *  data ({@link EventTableDefinition.die}), so a d8 or d12 table is a data edit. */
 export function rollDie(G: HegemonyState, sides: number): number {
-  const step = mulberry32(G.rng);
-  G.rng = step.state;
+  const step = mulberry32(G.rng.dice);
+  G.rng.dice = step.state;
   return 1 + Math.floor(step.value * sides);
 }
 
@@ -315,8 +315,8 @@ function destroyRandomBuilding(
     return null;
   }
 
-  const step = mulberry32(G.rng);
-  G.rng = step.state;
+  const step = mulberry32(G.rng.dice);
+  G.rng.dice = step.state;
   const target = owned[Math.floor(step.value * owned.length)];
   const [removed] = target.settlement.buildings.splice(target.index, 1);
   const name =

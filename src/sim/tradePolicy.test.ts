@@ -6,7 +6,7 @@ import { scenario } from "../game/testing/scenario";
 import { emptyBundle } from "../game/trade";
 import type { HegemonyState, PlayerId, Pops, Resources, TradeTerms } from "../game/types";
 import { POLICIES, type PolicyId } from "./policies";
-import { createSimRng } from "./rng";
+import { createSeatRngs, createSimRng } from "./rng";
 import { playTurn } from "./runner";
 
 const FOREST = "-3,0";
@@ -71,7 +71,7 @@ describe("bots trade", () => {
       "1": { tile: PLAINS, pops: { citizens: 0, freemen: 1, slaves: 5 }, resources: { food: 20 } },
     });
 
-    const after = playTurn(G, POLICIES.master, createSimRng(1));
+    const after = playTurn(G, POLICIES.master, createSeatRngs(1));
     const trade = after.log.find((entry) => entry.moment?.kind === "trade")?.moment;
     expect(trade).toMatchObject({ kind: "trade", from: "0", partner: "1" });
     if (trade?.kind !== "trade") return;
@@ -219,7 +219,7 @@ describe("bots trade", () => {
     );
     expect(choice).toEqual({ type: "dealShortfall", dealId: next.deals[0].id, keep: true });
     // A turn cut off at its action cap answers the payment too, and ends.
-    const after = playTurn(next, POLICIES.random, createSimRng(1), {}, { maxActions: 0 });
+    const after = playTurn(next, POLICIES.random, createSeatRngs(1), {}, { maxActions: 0 });
     expect(after.turn).toBe(next.turn + 1);
   });
 

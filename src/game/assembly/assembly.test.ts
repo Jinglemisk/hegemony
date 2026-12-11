@@ -81,11 +81,11 @@ describe("v2 Assembly", () => {
       G.year = year;
       expect(shouldOpenAssembly(G)).toBe(year % 2 === 0);
     }
-    const rng = G.rng;
+    const rng = structuredClone(G.rng);
     const decks = structuredClone(G.politicianDecks);
     openAssembly(G, "0");
     pass(G);
-    expect(G.rng).toBe(rng);
+    expect(G.rng).toEqual(rng);
     expect(G.politicianDecks).toEqual(decks);
     expect(G.assembly!.ballot).toEqual([]);
     expect(G.assembly!.phase).toBe("closing");

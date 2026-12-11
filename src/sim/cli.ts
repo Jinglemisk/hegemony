@@ -52,7 +52,13 @@ import { DEFAULT_SAVE_PATH, loadGame, normalizeCommandRecord, saveGame } from ".
 import type { CommandRecord, OpeningKind, RulesetPatch, SaveFile } from "./io";
 import { POLICIES, resolvePolicy } from "./policies";
 import type { Policy } from "./policies";
-import { createSimRng, deriveBotSeed } from "./rng";
+import {
+  createSeatRngs,
+  deriveBotSeed,
+  readSeatRngStates,
+  resumeSeatRngs,
+  seatRngStates,
+} from "./rng";
 import { runGame, runTurns } from "./runner";
 import { RESTORES, restoreContent } from "./restore";
 import { replayScript, scriptFromSave } from "./script";
@@ -353,7 +359,7 @@ function cmdNew(flags: Flags, file: string) {
     flags["bot-seed"] !== undefined
       ? requireInt(flags["bot-seed"], "--bot-seed")
       : deriveBotSeed(seed);
-  const simRng = createSimRng(botSeed);
+  const seatRngs = createSeatRngs(botSeed);
   const history: CommandRecord[] = [];
 
   const state = buildNewGame({
@@ -362,7 +368,7 @@ function cmdNew(flags: Flags, file: string) {
     patch,
     opening,
     boardLayout,
-    simRng,
+    seatRngs,
     policy: typeof flags.policy === "string" ? resolvePolicy(flags.policy) : undefined,
     seatPolicies: parseSeats(flags)?.policies,
     onMove: (_G, player, command) => history.push({ player, command }),
@@ -377,7 +383,7 @@ function cmdNew(flags: Flags, file: string) {
     definition: state.definition,
     opening,
     boardLayout: state.boardLayout,
-    botRngState: simRng.state(),
+    botRngState: seatRngStates(seatRngs),
     history,
     state,
   };
@@ -694,18 +700,17 @@ function cmdAuto(flags: Flags, file: string) {
   const save = loadGame(file);
   const turns = flags.turns !== undefined ? requirePositiveInt(flags.turns, "--turns") : 40;
   const policy = resolvePolicy(typeof flags.policy === "string" ? flags.policy : "random");
-  // Continue the save's bot stream by default so command sequences stay reproducible.
-  const botSeed =
+  // Continue the save's bot streams by default so command sequences stay reproducible.
+  const rngs =
     flags["bot-seed"] !== undefined
-      ? requireInt(flags["bot-seed"], "--bot-seed")
-      : save.botRngState;
-  const rng = createSimRng(botSeed);
+      ? createSeatRngs(requireInt(flags["bot-seed"], "--bot-seed"))
+      : resumeSeatRngs(save.botRngState);
   const quiet = Boolean(flags.quiet);
 
   save.state = runTurns(
     save.state,
     policy,
-    rng,
+    rngs,
     turns,
     {
       onMove: (_G, player, command) => {
@@ -718,7 +723,7 @@ function cmdAuto(flags: Flags, file: string) {
     { seatPolicies: parseSeats(flags)?.policies },
   );
 
-  save.botRngState = rng.state();
+  save.botRngState = seatRngStates(rngs);
   saveGame(file, save);
 
   if (typeof flags.record === "string") {
@@ -756,9 +761,9 @@ function cmdReplay(flags: Flags, file: string) {
       definition: state.definition,
       opening: script.opening,
       boardLayout: state.boardLayout,
-      // Resume the original bot stream where it was parked; legacy scripts without
-      // the field fall back to the derived start (the pre-fix behavior).
-      botRngState: script.botRngState ?? deriveBotSeed(script.seed),
+      // Resume the original bot streams where they were parked. A v1 script has one
+      // number or none, and starts every seat from it or from the derived seed.
+      botRngState: readSeatRngStates(script.botRngState, script.seed),
       history,
       state,
     };
@@ -912,7 +917,7 @@ function cmdBatch(flags: Flags) {
       seatPolicies: seats ? seats.names : null,
       rotations: rotations.length,
       baseSeed,
-      botSeedRule: "seed ^ 0x9e3779b9",
+      botSeedRule: "seed ^ 0x9e3779b9, one stream a seat",
       rulesetPatch: effectivePatch,
       definition: definition.identity,
       withoutIdeas,

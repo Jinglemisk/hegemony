@@ -20,6 +20,8 @@ import {
   assertCurrentRecipeVersions,
 } from "../game/version";
 import type { RecipeVersions } from "../game/version";
+import { readSeatRngStates } from "./rng";
+import type { SeatRngStates } from "./rng";
 
 export const DEFAULT_SAVE_PATH = ".sim/game.json";
 
@@ -37,7 +39,7 @@ type LegacyMoveRecord = { player: PlayerId; move: GameCommand & { cost?: unknown
 /**
  * A save is the full recipe for the game, not just its current state: seed +
  * mode + patch rebuild the initial state, `history` is every command applied
- * since (setup placements included), and `botRngState` is where the bot's
+ * since (setup placements included), and `botRngState` is where each seat's bot
  * decision stream is parked. Replaying the recipe reproduces `state` exactly —
  * which is what makes saves shareable as bug reports and balance scenarios.
  */
@@ -53,7 +55,7 @@ export type SaveFile = {
   definition: GameDefinition;
   opening: OpeningKind;
   boardLayout: HegemonyState["boardLayout"];
-  botRngState: number;
+  botRngState: SeatRngStates;
   history: CommandRecord[];
   state: HegemonyState;
 };
@@ -75,9 +77,10 @@ export function loadGame(path: string): SaveFile {
     throw new Error(`no save file at ${path} — start one with: npm run sim -- new --seed 42`);
   }
 
-  const serialized = JSON.parse(raw) as Omit<Partial<SaveFile>, "version"> &
+  const serialized = JSON.parse(raw) as Omit<Partial<SaveFile>, "version" | "botRngState"> &
     Partial<RecipeVersions> & {
       version?: unknown;
+      botRngState?: SeatRngStates | number;
       definition?: GameDefinition;
       state?: HegemonyState;
       history: Array<CommandRecord | LegacyMoveRecord>;
@@ -147,7 +150,7 @@ export function loadGame(path: string): SaveFile {
     definition,
     opening: serialized.opening!,
     boardLayout: serialized.boardLayout ?? state.boardLayout,
-    botRngState: serialized.botRngState!,
+    botRngState: readSeatRngStates(serialized.botRngState, serialized.seed!),
     history,
     state,
   };

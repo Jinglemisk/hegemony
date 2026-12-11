@@ -7,7 +7,7 @@ import { BEFORE_TRADE, owned, scenario } from "../game/testing/scenario";
 import type { HegemonyState, Pops } from "../game/types";
 import { yearDeckSize } from "../game/year";
 import { POLICIES, type PersonalityId } from "./policies";
-import { createSimRng } from "./rng";
+import { createSeatRngs, createSimRng } from "./rng";
 import { playTurn } from "./runner";
 import { buildNewGame } from "./setup";
 import { Aggregator } from "./telemetry";
@@ -335,7 +335,13 @@ describe("shared personality search", () => {
   it.each(names)("%s makes the same legal choice when hidden rolls and decks differ", (name) => {
     const G = realm();
     const altered = structuredClone(G);
-    altered.rng ^= 0xfffffff;
+    altered.rng = {
+      dice: 1,
+      years: 2,
+      playerEvents: 3,
+      devCards: 4,
+      politicians: { demosthenes: 5, perdiccas: 6, kleistophenes: 7, stratokles: 8 },
+    };
     altered.yearDrawPile.reverse();
     altered.playerDrawPile.reverse();
     altered.devDrawPile.reverse();
@@ -354,7 +360,7 @@ describe("shared personality search", () => {
         mode: "standard",
         opening: "fixed",
         policy,
-        simRng: createSimRng(1),
+        seatRngs: createSeatRngs(1),
       });
       expect(Object.values(G.players).every((p) => p.nationalIdeas.length === 1)).toBe(true);
       const buying = realm();
@@ -412,7 +418,7 @@ describe("shared personality search", () => {
       G.players["0"].collectedThisTurn = true;
       G.activeYearCard = null;
       expect(happinessLevel(G, "0")).toBe(G.ruleset.economy.unrest.riotThreshold);
-      const next = playTurn(G, POLICIES[name], createSimRng(1));
+      const next = playTurn(G, POLICIES[name], createSeatRngs(1));
       expect(owned(next, "-2,-1", "0").buildings).toContain("port");
       expect(next.turn).toBeGreaterThan(G.turn);
     },
@@ -571,7 +577,9 @@ describe("shared personality search", () => {
           draft.pendingPlayerEvent = null;
         })
         .build();
-      const next = playTurn(G, POLICIES[name], createSimRng(1), { onForceEndTurn: () => forced++ });
+      const next = playTurn(G, POLICIES[name], createSeatRngs(1), {
+        onForceEndTurn: () => forced++,
+      });
       expect(next.turn).toBeGreaterThan(G.turn);
       expect(forced).toBe(0);
     },

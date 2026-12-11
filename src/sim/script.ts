@@ -9,6 +9,7 @@ import { createInitialStateFromDefinition } from "../game/state";
 import type { BoardLayout, HegemonyState, PlayerId } from "../game/types";
 import { normalizeCommandRecord } from "./io";
 import type { CommandRecord, OpeningKind, RulesetPatch, SaveFile } from "./io";
+import type { SeatRngStates } from "./rng";
 import {
   SCRIPT_FORMAT_VERSION,
   UnsupportedVersionError,
@@ -35,10 +36,10 @@ export type ScriptFile = {
   /** Terrain layout to rebuild from. Optional so pre-existing scripts still parse
    *  (they fall back to the scenario default). */
   boardLayout: BoardLayout;
-  /** Where the bot decision stream is parked after the recorded moves. Optional so
-   *  pre-existing scripts still parse; carried through so a CONTINUED replay resumes
-   *  the same bot stream as the original save instead of restarting it. */
-  botRngState: number;
+  /** Where each seat's bot decision stream is parked after the recorded moves. Carried
+   *  through so a CONTINUED replay resumes the same bot streams as the original save
+   *  instead of restarting them. */
+  botRngState: SeatRngStates;
   /** Canonical intent history. `moves` is accepted only to replay legacy v1 scripts. */
   commands?: CommandRecord[];
   moves?: Array<

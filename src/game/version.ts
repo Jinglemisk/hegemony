@@ -109,11 +109,18 @@ export const ENGINE_VERSION = "0.1.0";
  *  a free card, and traded pops on the move carry the year they worked for their giver.
  *  The ruleset carries the realm count's weights, which break a tie on victory cards in
  *  place of happiness. Commands are unchanged. Older saves are rejected, not migrated. */
-export const STATE_SCHEMA_VERSION = 32;
+/** v33 (random streams): the dice and each deck that reshuffles (years, player events,
+ *  development cards, each politician) draw from their own stream, so `rng` is a record
+ *  of streams in place of one number. The same seed lays the same board and deals the
+ *  same opening decks, and plays differently from the first reshuffle on. Commands are
+ *  unchanged. Older saves are rejected, not migrated. */
+export const STATE_SCHEMA_VERSION = 33;
 export const COMMAND_SCHEMA_VERSION = 12;
 
-export const SAVE_FORMAT_VERSION = 2;
-export const SCRIPT_FORMAT_VERSION = 2;
+/** v3: a save and a script park one bot stream a seat in `botRngState`, in place of one
+ *  shared number. A v2 file holds an older state, so it is rejected. */
+export const SAVE_FORMAT_VERSION = 3;
+export const SCRIPT_FORMAT_VERSION = 3;
 
 export const CURRENT_RECIPE_VERSIONS = Object.freeze({
   engineVersion: ENGINE_VERSION,

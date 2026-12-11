@@ -48,7 +48,7 @@ action cap.
 The projection preserves board, public resources, settlements, Laws, revealed ballots,
 discards, results, and public logs. It removes or canonicalizes authority-only information:
 
-- seed and serialized RNG are replaced with zero;
+- the seed and every serialized RNG stream are replaced with zero;
 - draw piles preserve counts only, using opaque card identifiers; next year's card, the top
   of the year pile, is public in every view; the rest of that pile shows its count only;
 - another seat's held Assembly card, sealed proposal and set-aside draw are null during

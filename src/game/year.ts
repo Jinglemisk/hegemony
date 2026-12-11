@@ -48,9 +48,9 @@ export function revealYearCard(G: HegemonyState) {
   // out, a year before it needs a card, so next year's card can show. This year's
   // card is still in play, so it waits for the next shuffle.
   if (G.yearDrawPile.length === 0 && G.year < lastYear(G)) {
-    const reshuffled = shuffleWithSeed(G.yearDiscardPile, G.rng);
+    const reshuffled = shuffleWithSeed(G.yearDiscardPile, G.rng.years);
     G.yearDrawPile = reshuffled.cards;
-    G.rng = reshuffled.state;
+    G.rng.years = reshuffled.state;
     G.yearDiscardPile = [];
     addLog(G, "The year deck is spent and shuffled back in.");
   }

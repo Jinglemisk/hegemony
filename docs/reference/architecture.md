@@ -24,7 +24,7 @@ and typed events; a rejection leaves the input byte-identical.
 
 Actor eligibility is workflow-aware rather than synonymous with `currentPlayer`, allowing the
 Assembly and future trade negotiation to admit multiple seats safely. `projectForPlayer` and
-`projectForSpectator` redact private cards, deck order, RNG state, and private decisions before
+`projectForSpectator` redact private cards, deck order, every RNG stream, and private decisions before
 state reaches a consumer. AI policies receive the same fair player observation vocabulary.
 
 ## Integrity and compatibility
@@ -32,7 +32,7 @@ state reaches a consumer. AI policies receive the same fair player observation v
 Post-transition invariants cover settlement indexes, population and transfers, card zones,
 Assembly state, Idea ownership, stable definition identity, and compatibility versions. Saves and scripts
 distinguish unsupported historical versions from deterministic replay divergence. Supported
-recipes replay byte-for-byte. State schema 32 and command schema 12 are current. Older saves and scripts are
+recipes replay byte-for-byte. State schema 33 and command schema 12 are current. Older saves and scripts are
 rejected. Assembly proposals name no replacement; a vote purchase names gold or
 influence. Idea commands name the Idea and New Settlers' optional pop/settlement choice. A hunger
 choice names one settlement and class per pop that leaves. House items and vetoes are gone. Event resolution takes only an optional

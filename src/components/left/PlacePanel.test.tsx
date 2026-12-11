@@ -9,7 +9,7 @@ import { enumerateLegalCommands } from "../../game/legalMoves";
 import type { GameCommand } from "../../game/legalMoves";
 import { projectForPlayer } from "../../game/projection";
 import type { HegemonyState } from "../../game/types";
-import { createSimRng, deriveBotSeed } from "../../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../../sim/rng";
 import { buildNewGame } from "../../sim/setup";
 import { settlementNames } from "../../ui/settlementNames";
 import { HegemonyBoard } from "../HegemonyBoard";
@@ -73,7 +73,7 @@ it("offers an act on the place panel and the dock exactly when the engine would 
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   G = structuredClone(reduceGameCommand(G, "0", { type: "resolveEvent" }));
   // Rich enough that the price is never the only refusal.
