@@ -1,4 +1,12 @@
-import type { EventCard, EventEffect, HegemonyState, PlayerId, Resource, Resources } from "./types";
+import type {
+  EventCard,
+  EventEffect,
+  HegemonyState,
+  LogMoment,
+  PlayerId,
+  Resource,
+  Resources,
+} from "./types";
 import { formatPopName, formatRuleResourceDelta, formatTileLabel } from "./core/format";
 import { totalPops } from "./core/pops";
 import { addLog, getOwnedSettlement, getPlayerName } from "./core/query";
@@ -69,13 +77,15 @@ export function resolvePendingPlayerEvent(
   const change = watchSeat(G, playerID);
   applyEventEffects(G, pending.card, playerID, targetTileId);
   // Every effect writes its line; the card's moment goes on the last.
-  G.log[G.log.length - 1].moment = {
+  // A written line is replaced, never edited: hypothetical copies share it (evalCopy.ts).
+  const moment: LogMoment = {
     kind: "playerEvent",
     cardId: pending.card.id,
     turn: G.turn,
     change: change(),
     ...(targetTileId ? { tileId: targetTileId } : {}),
   };
+  G.log[G.log.length - 1] = { ...G.log[G.log.length - 1], moment };
   G.playerDiscardPile.push(pending.card);
   G.pendingPlayerEvent = null;
   return MOVE_OK;
