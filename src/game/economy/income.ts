@@ -354,11 +354,15 @@ function applyStandingLawIncomeEffects(
 // Ideas, and under them the settlement, its share of the tile and the tile's yield, by
 // value. A forecast asks for the same settlement's income again with every state a bot
 // scores, and almost every state leaves almost every settlement as it was.
-const unwordedLines = new WeakMap<
+type UnwordedLines = WeakMap<
   Ruleset,
   WeakMap<ReturnType<typeof standingSources>, Map<string, SettlementIncomeLine[]>>
->();
-const UNWORDED_LINES_KEPT = 4096;
+>;
+let unwordedLines: UnwordedLines = new WeakMap();
+// One budget for every map together. There is a map per set of Laws and Ideas, and the
+// definition keeps each alive, so a cap on each let a long batch grow by 15 MB a game.
+const UNWORDED_LINES_KEPT = 8192;
+let unwordedLinesKept = 0;
 const frozenRulesets = new WeakSet<Ruleset>();
 function deepFrozen(value: unknown): boolean {
   if (typeof value !== "object" || value === null) return true;
@@ -389,6 +393,10 @@ function unwordedIncomeLines(
   // Under frozen content the sources are one array per set of Laws and Ideas, and name
   // the content they were read from.
   const standing = standingSources(G, settlement.owner);
+  if (unwordedLinesKept >= UNWORDED_LINES_KEPT) {
+    unwordedLines = new WeakMap();
+    unwordedLinesKept = 0;
+  }
   let byStanding = unwordedLines.get(ruleset);
   if (!byStanding) unwordedLines.set(ruleset, (byStanding = new WeakMap()));
   let bySettlement = byStanding.get(standing);
@@ -402,9 +410,8 @@ function unwordedIncomeLines(
     `${isCapital(G, settlement.owner, settlement.tileId)}`;
   let lines = bySettlement.get(key);
   if (!lines) {
-    // A long batch meets ever more settlements: start over before the map grows large.
-    if (bySettlement.size >= UNWORDED_LINES_KEPT) bySettlement.clear();
     bySettlement.set(key, (lines = settlementIncomeLines(tile, settlement, G, false)));
+    unwordedLinesKept += 1;
   }
   return lines;
 }
