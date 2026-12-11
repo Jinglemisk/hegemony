@@ -6,7 +6,7 @@ import { bankBuy, dole, getBankBuyStatus, getDoleStatus } from "../game/bank";
 import { playerPieces } from "../game/settlement";
 import { YEAR_TERM_COLUMNS, calculateIncome, unfedAtTurnEnd } from "../game/economy/income";
 import { applyHunger, hungerForEval, hungerMouths } from "../game/hunger";
-import { happinessLevel, slaveUnhappiness, standingHappiness } from "../game/happiness";
+import { slaveUnhappiness, standingHappiness } from "../game/happiness";
 import { TABLE_LOSS_ORDER, landedRow, removePops } from "../game/tables";
 import { insuranceRollBonus, riotPopNext } from "../game/riot";
 import { getAdjustedActionCost } from "../game/economy/cost";
@@ -23,7 +23,13 @@ import {
   getRiotTable,
 } from "../game/content";
 import { devCardGain, devCardOf, freeCardDue } from "../game/devCards";
-import { getOwnedSettlement, getTile, popsInTransit, realmPops } from "../game/core/query";
+import {
+  getOwnedSettlement,
+  getTile,
+  popsInTransit,
+  realmPops,
+  zeroedYearTerm,
+} from "../game/core/query";
 import { placeCapital, placeCity, placeColony, resolveArrivingPops } from "../game/actions";
 import { lastYear, yearDeckSize } from "../game/year";
 import { unrestOutcome } from "../game/unrest";
@@ -32,6 +38,7 @@ import {
   canPlaceColonyOnTile,
   countPlayerPopType,
   popsInTransitTo,
+  settledTiles,
   settlementOpenSlots,
   settlementRoom,
   settlementWorkingSlaves,
@@ -53,7 +60,12 @@ import {
 } from "../game/assembly";
 import type { AssemblySession, BallotItem, LawEffect, ResolutionCard } from "../game/assembly";
 import type { GameCommand } from "../game/legalMoves";
-import { enumerateLegalCommands, enumerateLegalOptions, transition } from "../game/legalMoves";
+import {
+  enumerateLegalCommands,
+  enumerateLegalOptions,
+  transitionForEval,
+} from "../game/legalMoves";
+import { copyForEval } from "../game/evalCopy";
 import { claimableLuxuriesAt, heldClaims } from "../game/luxury";
 import {
   getBuildBuildingStatus,
@@ -86,6 +98,8 @@ import type { TitleHolders } from "../game/victory";
 import type {
   BuildingId,
   DevCard,
+  EventTableDefinition,
+  EventTableRow,
   HegemonyState,
   PlayerId,
   Pops,
@@ -98,6 +112,7 @@ import type {
   TradeTerms,
 } from "../game/types";
 import type { PlayerView } from "../game/projection";
+import type { Ruleset } from "../game/ruleset";
 import type { SimRng } from "./rng";
 
 export type PersonalityId = "slaver" | "civic" | "trader";
@@ -215,7 +230,7 @@ function resolveRiotByRule(
 
   for (const move of moves) {
     if (move.type !== "buyRiotInsurance" || shedsLastCitizen(G, move)) continue;
-    const result = transition(G.definition, G, playerID, move);
+    const result = transitionForEval(G, playerID, move);
     if (!result.ok) continue;
     const value = score(result.state, playerID);
     if (value > bestScore + 1e-8) {
@@ -293,11 +308,10 @@ function searchOutcomes(G: HegemonyState, move: GameCommand): SearchOutcome[] {
   // The riot check and hand-off after hunger are the projection's: score the loss alone.
   if (move.type === "resolveHunger")
     return [{ state: hungerForEval(G, G.currentPlayer, move.leave), probability: 1 }];
-  const result = transition(G.definition, G, G.currentPlayer, move);
+  const result = transitionForEval(G, G.currentPlayer, move);
   if (!result.ok) return [];
-  // An untouched `rng` keeps its reference through the transition. The values are
-  // compared when it does not, so a rewrite that drew nothing is not read as chance.
-  if (result.state.rng !== G.rng && JSON.stringify(result.state.rng) !== JSON.stringify(G.rng)) {
+  // A searched move draws nothing: the streams stand where they stood.
+  if (JSON.stringify(result.state.rng) !== JSON.stringify(G.rng)) {
     throw new Error(`search branched on unmodelled chance move "${move.type}"`);
   }
   return [{ state: result.state, probability: 1 }];
@@ -306,18 +320,21 @@ function searchOutcomes(G: HegemonyState, move: GameCommand): SearchOutcome[] {
  * constant. Only these fields change under the optional economic commands.
  * Keep real entity IDs and action flags; omit logs and the last die display. */
 function searchPositionKey(state: HegemonyState) {
-  return JSON.stringify([
-    state.nextEntityId,
-    state.board.tiles.flatMap((tile) => tile.settlements),
+  // Each part is serialized by itself and the texts joined: one call over all of them
+  // names the same positions and takes three times as long.
+  let key = `${state.nextEntityId}`;
+  for (const tile of state.board.tiles)
+    if (tile.settlements.length > 0) key += JSON.stringify(tile.settlements);
+  key += JSON.stringify(
     state.board.luxuries.map((good) => [
       good.owner,
       good.suppressedTurns,
       good.claimedAtSettlementId,
       good.cardYear,
     ]),
-    state.players,
-    state.transfers,
-  ]);
+  );
+  for (const id in state.players) key += JSON.stringify(state.players[id as PlayerId]);
+  return key + JSON.stringify(state.transfers);
 }
 
 /** Local to a decision: repeated bank paths share a value across depths without
@@ -411,28 +428,83 @@ function searchPolicy(
   weights = DEFAULT_WEIGHTS,
   assemblyScore?: Scorer,
 ): Policy {
+  const decide: Policy["choose"] = (view, moves, rng) => {
+    const G = view.state;
+    const me = view.viewer;
+    const offer = G.offers.find(
+      (open) =>
+        open.to.includes(me) &&
+        moves.some((move) => move.type === "tradeAnswer" && move.offerId === open.id),
+    );
+    if (offer) return answerOffer(G, offer, moves, me, weights);
+    if (G.assembly)
+      return resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore);
+    if (isSetupPhase(G)) return choosePlacement(G, moves, rng, weights);
+    // A bot makes no deals, but a seat may come to hold one. A partner's short payment
+    // blocks the end of the turn until it is answered: keep the deal and take what
+    // was paid.
+    const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
+    if (kept) return kept;
+    return turn(G, moves);
+  };
   return {
     name,
     choose(view, moves, rng) {
-      const G = view.state;
-      const me = view.viewer;
-      const offer = G.offers.find(
-        (open) =>
-          open.to.includes(me) &&
-          moves.some((move) => move.type === "tradeAnswer" && move.offerId === open.id),
-      );
-      if (offer) return answerOffer(G, offer, moves, me, weights);
-      if (G.assembly)
-        return resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore);
-      if (isSetupPhase(G)) return choosePlacement(G, moves, rng, weights);
-      // A bot makes no deals, but a seat may come to hold one. A partner's short payment
-      // blocks the end of the turn until it is answered: keep the deal and take what
-      // was paid.
-      const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
-      if (kept) return kept;
-      return turn(G, moves);
+      const outer = decision;
+      decision = { ruleset: view.state.ruleset, sites: new Map(), frontiers: new WeakMap() };
+      try {
+        return decide(view, moves, rng);
+      } finally {
+        decision = outer;
+      }
     },
   };
+}
+
+/**
+ * What one `choose` call has already worked out. Every state a decision weighs is the
+ * same match a move or two on, so an answer is kept under a key that spells out all it
+ * was read from, and dropped when the decision returns. Outside a decision nothing is
+ * kept.
+ */
+type Decision = {
+  /** The match's ruleset: a state carrying another one is not looked up. */
+  ruleset: HegemonyState["ruleset"];
+  /** {@link colonySites} by seat and settlement layout. */
+  sites: Map<string, boolean[]>;
+  /** A seat's uncontested {@link placementFrontier} by its sites and the standing Laws. */
+  frontiers: WeakMap<boolean[], Map<string, number>>;
+};
+let decision: Decision | null = null;
+
+/**
+ * Where `playerID` may found a colony, by tile position: the engine's placement check
+ * asked of every tile. The check reads the tile's terrain and cell, who is settled
+ * where and of what kind, and the ruleset's placement rules. Within a decision only the
+ * settlements move, so the answer is kept by them: most moves a search tries change no
+ * settlement, and the rivals' sites are asked for again with every state scored.
+ */
+function colonySites(G: HegemonyState, playerID: PlayerId): boolean[] {
+  const memo = decision !== null && decision.ruleset === G.ruleset ? decision.sites : null;
+  let key = "";
+  if (memo) {
+    key = `${playerID}|${G.players[playerID].settlements.join()}`;
+    const { tiles } = G.board;
+    for (let position = 0; position < tiles.length; position += 1) {
+      if (tiles[position].settlements.length === 0) continue;
+      key += `|${position}`;
+      for (const settlement of tiles[position].settlements)
+        key += `,${settlement.owner}${settlement.kind}`;
+    }
+    const known = memo.get(key);
+    if (known) return known;
+  }
+  const settled = settledTiles(G, playerID);
+  const sites = G.board.tiles.map(
+    (tile) => canPlaceColonyOnTile(G, playerID, tile, "gameplay", settled).can,
+  );
+  memo?.set(key, sites);
+  return sites;
 }
 
 /** How many turns of income the score projects forward. The horizon is
@@ -558,8 +630,35 @@ export function projectPolicyHorizon(
   const projectedState = createPolicyProjectionState(G, playerID);
   const player = projectedState.players[playerID];
   let expectedStarvationPopLoss = 0;
+  // What a turn end sets off is read off the pops, the tokens, calm, the Laws and a
+  // Blockade, and what a riot takes off the pops, the buildings and the Laws: neither off
+  // the stocks. So the outcome is read once for each count of tokens and calm, on the
+  // forecast or on a copy of its seat, and the riot once, until the forecast changes one
+  // of the others: each place that does forgets them.
+  const outcomes = new Map<string, UnrestOutcome>();
+  let riotRead: ReturnType<typeof riotStanding> | null = null;
+  const outcomeOn = (state: HegemonyState) => {
+    const seat = state.players[playerID];
+    const key = `${seat.unrestTokens}|${seat.calmUsesThisTurn}`;
+    let outcome = outcomes.get(key);
+    if (!outcome) outcomes.set(key, (outcome = unrestOutcome(state, playerID)));
+    return outcome;
+  };
+  const outcomeNow = () => outcomeOn(projectedState);
+  const riotNow = (modifier = 0) =>
+    expectedRiot(
+      projectedState,
+      playerID,
+      weights,
+      modifier,
+      (riotRead ??= riotStanding(projectedState, playerID, weights)),
+    );
+  const forget = () => {
+    outcomes.clear();
+    riotRead = null;
+  };
   const unrest: PolicyUnrestExposure = {
-    minimumHappiness: happinessLevel(projectedState, playerID),
+    minimumHappiness: outcomeNow().level,
     riotEvents: 0,
     revoltEvents: 0,
     riskPenalty: 0,
@@ -587,6 +686,7 @@ export function projectPolicyHorizon(
     player.resources.food = Math.max(0, player.resources.food);
     if (unfed === 0) return false;
     expectedStarvationPopLoss += applyHunger(projectedState, playerID, unfed);
+    forget();
     return true;
   };
   // A riot spends the tokens and is charged what its table is expected to take. The
@@ -594,10 +694,11 @@ export function projectPolicyHorizon(
   // to a whole one: a level the slaves hold down recovers when enough of them are gone.
   let riotPopsOwed = 0;
   const faceRiot = (modifier = 0) => {
-    const riot = expectedRiot(projectedState, playerID, weights, modifier);
+    const riot = riotNow(modifier);
     unrest.riotEvents += 1;
     unrest.riskPenalty += riot.cost;
     player.unrestTokens = 0;
+    forget();
     riotPopsOwed += riot.pops;
     // The small allowance keeps three riots of two thirds from rounding to one pop.
     const leaving = Math.floor(riotPopsOwed + 1e-9);
@@ -623,16 +724,14 @@ export function projectPolicyHorizon(
       const left = removePops(projectedState, playerID, outcome.leaving, ["slaves"]);
       unrest.riskPenalty += left.total * popValue(weights, "slaves");
       player.unrestTokens = 0;
+      forget();
       return true;
     }
     if (risk.tier === "unrest") return faceRiot();
     // No more income or draw precedes the current check. A safe level here has
     // no proximity penalty; later years still price their uncertain buffer.
     if (risk.tier === "buffer" && !currentTurn)
-      unrest.riskPenalty +=
-        POLICY_UNREST_WEIGHTS.bufferRiotShare *
-        risk.proximity *
-        expectedRiot(projectedState, playerID, weights).cost;
+      unrest.riskPenalty += POLICY_UNREST_WEIGHTS.bufferRiotShare * risk.proximity * riotNow().cost;
     return false;
   };
 
@@ -665,13 +764,15 @@ export function projectPolicyHorizon(
       log: [],
     };
     civicCalm(trial, playerID, payment);
-    const calmed = unrestOutcome(trial, playerID);
+    const calmed = outcomeOn(trial);
     if (calmed.tier === outcome.tier) return outcome;
     civicCalm(projectedState, playerID, payment);
     return calmed;
   };
 
   const expireYear = () => {
+    // Of the year's cards only a Blockade is read by the level.
+    if (zeroedYearTerm(projectedState) === "luxuryHappiness") forget();
     projectedState.activeYearCard = null;
     player.calmUsesThisTurn = 0;
     player.collectedThisTurn = false;
@@ -700,14 +801,16 @@ export function projectPolicyHorizon(
       if (G.pendingRiot) {
         if (!G.pendingRiot.losses)
           faceRiot(insuranceRollBonus(G.pendingRiot.boughtInsurance, G.definition.content));
-      } else checkTurnEnd(unrestOutcome(projectedState, playerID), true);
+      } else checkTurnEnd(outcomeNow(), true);
     }
     expireYear();
   }
 
   // Pops on the move arrive before the seat's next income. Until then the checks above
   // read them as the engine does: counted for the level, out of hunger's reach.
+  const moving = projectedState.transfers;
   resolveArrivingPops(projectedState, playerID);
+  if (projectedState.transfers !== moving) forget();
 
   // A Law a sitting strikes is gone from that year's income on: the sitting opens the
   // year, before anyone collects.
@@ -718,6 +821,7 @@ export function projectPolicyHorizon(
     projectedState.activeLaws = projectedState.activeLaws.filter(
       (law) => law.cardId !== fall!.cardId,
     );
+    forget();
     lawStands = false;
     return true;
   };
@@ -745,7 +849,7 @@ export function projectPolicyHorizon(
 
     // Income first; the turn then ends with hunger and the unrest check, in that order.
     popsChanged = settleHunger();
-    popsChanged = checkTurnEnd(buyCalm(unrestOutcome(projectedState, playerID))) || popsChanged;
+    popsChanged = checkTurnEnd(buyCalm(outcomeNow())) || popsChanged;
     // The next projected income is in another year. Its card is still hidden.
     const yearCardExpired = projectedState.activeYearCard !== null;
     expireYear();
@@ -798,6 +902,24 @@ export function projectPolicyHorizon(
   };
 }
 
+const uncappedDole = new WeakMap<Ruleset, Ruleset>();
+/** The ruleset with no cap on the Dole: one frozen copy for each frozen ruleset, so what
+ *  the engine derives from a ruleset is derived once for every forecast. */
+function withoutDoleCap(ruleset: Ruleset): Ruleset {
+  // A ruleset a test is still editing is copied afresh.
+  if (!Object.isFrozen(ruleset))
+    return { ...ruleset, turnCaps: { ...ruleset.turnCaps, dole: null } };
+  let uncapped = uncappedDole.get(ruleset);
+  if (!uncapped) {
+    uncapped = Object.freeze({
+      ...ruleset,
+      turnCaps: Object.freeze({ ...ruleset.turnCaps, dole: null }),
+    });
+    uncappedDole.set(ruleset, uncapped);
+  }
+  return uncapped;
+}
+
 /**
  * Isolate only the state the projection mutates. Policy evaluation runs for every
  * legal candidate, so cloning decks, logs, assembly state, and unrelated players
@@ -833,7 +955,7 @@ function createPolicyProjectionState(G: HegemonyState, playerID: PlayerId): Hege
     },
     // The forecast buys food as if the Dole had no per-turn cap: planning within it is
     // left for the bot work (docs/plans/outcome-driven-ai.md).
-    ruleset: { ...G.ruleset, turnCaps: { ...G.ruleset.turnCaps, dole: null } },
+    ruleset: withoutDoleCap(G.ruleset),
     // Arrivals and the engine's purchases write log lines; keep them off the real log.
     log: [],
     // Later turns have nothing pending, so the engine's purchases are open in them.
@@ -856,29 +978,22 @@ function expectedRiot(
   playerID: PlayerId,
   weights: ScoreWeights,
   modifier = 0,
+  standing = riotStanding(G, playerID, weights),
 ): { pops: number; cost: number } {
   const table = getRiotTable(G.definition.content);
   const die = table.die ?? 6;
   const held = G.players[playerID].resources;
-  const settlements = G.players[playerID].settlements.flatMap(
-    (tileId) => getOwnedSettlement(G, tileId, playerID) ?? [],
-  );
-  const buildings = settlements.flatMap((settlement) => settlement.buildings);
+  const { buildings, taken } = standing;
   let pops = 0;
   let cost = 0;
 
-  for (let roll = 1; roll <= die; roll += 1) {
-    const { row } = landedRow(table, roll, modifier);
+  for (const row of riotRows(table, modifier)) {
     for (const effect of row.effects) {
       if (effect.type === "losePops") pops += effect.count / die;
       if (effect.type === "destroyBuilding") {
         // The table burns one building at random: the mean price of those standing.
         if (buildings.length === 0) pops += effect.popLossFallback / die;
-        else
-          cost +=
-            buildings.reduce((sum, id) => sum + buildingPrice(G, playerID, weights, id), 0) /
-            buildings.length /
-            die;
+        else cost += standing.meanPrice() / die;
       }
       if (effect.type === "loseResource") {
         const floor = G.ruleset.economy.stockpileFloors[effect.resource] ?? 0;
@@ -889,10 +1004,43 @@ function expectedRiot(
     }
   }
 
-  const taken = TABLE_LOSS_ORDER.find((pop) =>
-    settlements.some((settlement) => settlement.pops[pop] > 0),
-  );
   return { pops, cost: cost + (taken ? pops * popValue(weights, taken) : 0) };
+}
+
+/**
+ * What a riot reads off the board and not off the stocks: the buildings standing, their
+ * mean price at the seat's weights, read when a face first burns one, and the class the
+ * table takes next. A forecast reads it once and keeps it while its board stands.
+ */
+function riotStanding(G: HegemonyState, playerID: PlayerId, weights: ScoreWeights) {
+  const settlements = G.players[playerID].settlements.flatMap(
+    (tileId) => getOwnedSettlement(G, tileId, playerID) ?? [],
+  );
+  const buildings = settlements.flatMap((settlement) => settlement.buildings);
+  let meanPrice: number | null = null;
+  return {
+    buildings,
+    meanPrice: () =>
+      (meanPrice ??=
+        buildings.reduce((sum, id) => sum + buildingPrice(G, playerID, weights, id), 0) /
+        buildings.length),
+    taken: TABLE_LOSS_ORDER.find((pop) =>
+      settlements.some((settlement) => settlement.pops[pop] > 0),
+    ),
+  };
+}
+
+const rowsByTable = new WeakMap<EventTableDefinition, Map<number, EventTableRow[]>>();
+/** The row each face of a frozen table's die lands on with `modifier`, in face order. */
+function riotRows(table: EventTableDefinition, modifier: number): EventTableRow[] {
+  const rows = () =>
+    Array.from({ length: table.die ?? 6 }, (_, face) => landedRow(table, face + 1, modifier).row);
+  if (!Object.isFrozen(table) || !Object.isFrozen(table.rows)) return rows();
+  let byModifier = rowsByTable.get(table);
+  if (!byModifier) rowsByTable.set(table, (byModifier = new Map()));
+  let landed = byModifier.get(modifier);
+  if (!landed) byModifier.set(modifier, (landed = rows()));
+  return landed;
 }
 
 /** What the seat would pay to raise a building again, at its weights. */
@@ -1245,6 +1393,9 @@ function purchaseWants(G: HegemonyState, me: PlayerId, score: Scorer, weights: S
 
   const wants: Want[] = [];
   let unspent: number | null = null;
+  // Purchases at one price leave the seat short of the same stocks, so the state it
+  // holds that price in is the same one: scored once.
+  const withPrice = new Map<string, number>();
   for (const { command, cost } of [...purchases, ...colonies.values()]) {
     const short: Partial<Resources> = {};
     let paid = true;
@@ -1253,9 +1404,16 @@ function purchaseWants(G: HegemonyState, me: PlayerId, score: Scorer, weights: S
       if (short[resource]) paid = false;
     }
     const before = paid ? G : withStocks(G, me, short);
-    const bought = transition(G.definition, before, me, command);
+    const bought = transitionForEval(before, me, command);
     if (!bought.ok) continue;
-    const gain = score(bought.state, me) - (paid ? (unspent ??= score(G, me)) : score(before, me));
+    let holding: number;
+    if (paid) holding = unspent ??= score(G, me);
+    else {
+      const key = JSON.stringify(short);
+      holding = withPrice.get(key) ?? score(before, me);
+      withPrice.set(key, holding);
+    }
+    const gain = score(bought.state, me) - holding;
     if (gain > 0) wants.push({ command, cost, gain });
   }
   return wants.sort((a, b) => b.gain - a.gain);
@@ -1283,6 +1441,17 @@ function savingValue(
   for (const { command, cost, gain } of wants) {
     // The gains fall from here: a year off, none of the rest beats the best so far.
     if (gain * (years - 1) <= best * years) break;
+
+    let wait = 1;
+    for (const resource of SAVED) {
+      const short = (cost[resource] ?? 0) - held[resource];
+      if (short <= 0) continue;
+      const yearly = (projected[resource] - held[resource]) / years;
+      wait = yearly > 0 ? Math.max(wait, Math.ceil(short / yearly)) : Infinity;
+    }
+    // A want that comes too late or adds nothing to the best so far is not asked about.
+    if (wait >= years || (gain * (years - wait)) / years <= best) continue;
+
     // Still open here, by the engine's own check with the price set apart. A pending
     // decision closes every want, as it closes the actions.
     full ??= withFullStore(G, playerID);
@@ -1298,16 +1467,7 @@ function savingValue(
         : command.type === "upgradeColonyToCity"
           ? getUpgradeColonyToCityStatus(full, playerID, command.tileId).can
           : getFoundColonyStatus(full, playerID, command.tileId).can;
-    if (!open) continue;
-
-    let wait = 1;
-    for (const resource of SAVED) {
-      const short = (cost[resource] ?? 0) - held[resource];
-      if (short <= 0) continue;
-      const yearly = (projected[resource] - held[resource]) / years;
-      wait = yearly > 0 ? Math.max(wait, Math.ceil(short / yearly)) : Infinity;
-    }
-    if (wait < years) best = Math.max(best, (gain * (years - wait)) / years);
+    if (open) best = (gain * (years - wait)) / years;
   }
   return best;
 }
@@ -1442,10 +1602,12 @@ const PLACEMENT_FRONTIER_TOP = 3;
 /** The bounded frontier a placement opens: the top few yields the player could found on
  *  next (gameplay geometry, so a coastal seat sees the leapfrog coast), and how much of
  *  that a rival could also settle — later seats use it to react to earlier placements
- *  beyond what the exclusion radius already forbids. */
+ *  beyond what the exclusion radius already forbids. A caller that wants the frontier
+ *  alone passes `contest` false and the rivals are not asked. */
 export function placementFrontier(
   G: HegemonyState,
   playerID: PlayerId,
+  contest = true,
 ): { frontier: number; contested: number } {
   // A seat that has not placed yet has no contiguity rule and "reaches" every tile;
   // only rivals already on the board contest anything.
@@ -1453,19 +1615,24 @@ export function placementFrontier(
     (player) => player !== playerID && G.players[player].settlements.length > 0,
   );
   const reachable: { amount: number; contested: boolean }[] = [];
+  const sites = colonySites(G, playerID);
+  const rivalSites = contest ? rivals.map((rival) => colonySites(G, rival)) : [];
+  // Alone, the frontier is read off the seat's sites, each tile's slots and what a slave
+  // makes there, which only a Law changes. A decision keeps the sites as one array for
+  // each layout, so the frontier is kept under that array and the Laws.
+  const frontiers = contest || !decision ? null : decision.frontiers;
+  const laws = frontiers ? G.activeLaws.map((law) => law.cardId).join() : "";
+  let bySites = frontiers?.get(sites);
+  const kept = bySites?.get(laws);
+  if (kept !== undefined) return { frontier: kept, contested: 0 };
 
-  for (const tile of G.board.tiles) {
+  G.board.tiles.forEach((tile, position) => {
     // A tile is worth the slaves it can put to work: its slots, where a slave makes
     // something under the standing Laws (a hill does under Land Reform).
     const amount = settlementSlaveResource(tile, G) ? tile.slots : 0;
-    if (amount === 0 || !canPlaceColonyOnTile(G, playerID, tile).can) {
-      continue;
-    }
-    reachable.push({
-      amount,
-      contested: rivals.some((rival) => canPlaceColonyOnTile(G, rival, tile).can),
-    });
-  }
+    if (amount === 0 || !sites[position]) return;
+    reachable.push({ amount, contested: rivalSites.some((rival) => rival[position]) });
+  });
 
   reachable.sort((a, b) => b.amount - a.amount);
 
@@ -1476,6 +1643,10 @@ export function placementFrontier(
     contested += site.contested ? site.amount : 0;
   }
 
+  if (frontiers) {
+    if (!bySites) frontiers.set(sites, (bySites = new Map()));
+    bySites.set(laws, frontier);
+  }
   return { frontier, contested };
 }
 
@@ -1711,7 +1882,7 @@ export function competitiveDelta(
   return myGain - bestRivalGain - leaderLoss;
 }
 
-/** Score "what if this ballot item carried" as a competitive delta, on a full clone —
+/** Score "what if this ballot item carried" as a competitive delta, on a private copy —
  *  reusing the engine's own enactment so the prediction can never drift from the rules. */
 function deltaIfEnacted(
   G: HegemonyState,
@@ -1720,7 +1891,7 @@ function deltaIfEnacted(
   me: PlayerId,
   score: Scorer,
 ): number {
-  const clone = structuredClone(G);
+  const clone = copyForEval(G);
   enactForEval(clone, item);
   return competitiveDelta(before, clone, me, score);
 }
@@ -1812,7 +1983,7 @@ function expectedDeckDelta(
 }
 
 function drawPaymentDelta(G: HegemonyState, me: PlayerId, cost: number, score: Scorer) {
-  const paid = structuredClone(G);
+  const paid = copyForEval(G);
   paid.players[me].resources.influence -= cost;
   return score(paid, me) - score(G, me);
 }
@@ -1969,7 +2140,7 @@ function assessVote(
   score: Scorer,
 ): { delta: number; voteDelta: number; rivalCompletesRace: boolean; yea: boolean } {
   const delta = deltaIfEnacted(G, before, item, me, score);
-  const clone = structuredClone(G);
+  const clone = copyForEval(G);
   enactForEval(clone, item);
   const rivalCompletesRace = playerIds(G).some(
     (player) =>
@@ -2240,14 +2411,15 @@ export function frontierValue(G: HegemonyState, playerID: PlayerId): number {
     G.board.luxuries.filter((asset) => asset.owner === null).flatMap((asset) => asset.tileIds),
   );
   let value = 0;
+  const sites = colonySites(G, playerID);
 
-  for (const tile of G.board.tiles) {
-    if (canPlaceColonyOnTile(G, playerID, tile).can) {
+  G.board.tiles.forEach((tile, position) => {
+    if (sites[position]) {
       value +=
         (settlementSlaveResource(tile, G) ? tile.slots : 0) +
         (luxuryTiles.has(tile.id) ? LUXURY_FRONTIER_PULL : 0);
     }
-  }
+  });
 
   return value;
 }
@@ -2443,7 +2615,7 @@ function playCard(
     if (move.type !== "playDevCard") continue;
     const card = devCardOf(G, move.card);
     if (!card || card.effect.type === "buildDiscount") continue;
-    const result = transition(G.definition, G, me, move);
+    const result = transitionForEval(G, me, move);
     if (!result.ok) continue;
     before ??= scoreEveryone(G, score);
     const value =
@@ -2468,7 +2640,7 @@ function playBuilder(
   for (const move of moves) {
     if (move.type !== "playDevCard" || devCardOf(G, move.card)?.effect.type !== "buildDiscount")
       continue;
-    const result = transition(G.definition, G, me, move);
+    const result = transitionForEval(G, me, move);
     if (!result.ok) continue;
     const after = result.state;
     const { score } = beamSearch(
@@ -3010,7 +3182,7 @@ function ideaOpportunityValue(G: HegemonyState, me: PlayerId, weights = DEFAULT_
   const effects = playerNationalIdeas(G, me).flatMap((idea) => idea.effects);
   if (!effects.length || !years) return 0;
   let room: boolean | undefined;
-  const roomToExpand = () => (room ??= placementFrontier(G, me).frontier > 0);
+  const roomToExpand = () => (room ??= placementFrontier(G, me, false).frontier > 0);
   let value = 0;
   for (const effect of effects)
     value += ideaEffectValue(G, me, effect, years, weights, roomToExpand);
