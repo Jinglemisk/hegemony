@@ -83,3 +83,46 @@ it("buys an affordable pivotal coalition, authors Voice and reports the seat's A
     "authoredLawsStanding,voiceHeld",
   );
 });
+
+it("pays for no votes on a rival's Law it lets through", () => {
+  // The first test's sitting with the seats swapped: seat 1 proposes Rural Bloc, seats 2
+  // and 3 vote it down, and seat 0 holds the price of the two votes that would carry it.
+  // It casts yea, as the Law costs its own realm little, but the Law gains its rival
+  // more than it gains seat 0: it must not buy the votes.
+  let G = scenario()
+    .opening()
+    .withResources("0", { influence: 2, gold: 4 })
+    .withResources("1", { influence: 4 })
+    .build();
+  G.pendingPlayerEvent = null;
+  G.year = 6;
+  G.yearOpener = "1";
+  for (const id of PLAYER_IDS)
+    for (const tileId of G.players[id].settlements) owned(G, tileId, id).pops.citizens = 0;
+  G.politicianDecks.kleistophenes = [
+    "rural-bloc",
+    ...G.politicianDecks.kleistophenes.filter((id) => id !== "rural-bloc"),
+  ];
+  openAssembly(G, "1");
+  const take = (player: typeof G.currentPlayer, command: GameCommand) => {
+    const result = transition(G.definition, G, player, command);
+    if (!result.ok) throw new Error(result.reasons.join("; "));
+    G = result.state;
+  };
+  take("1", { type: "assemblyDraw", politician: "kleistophenes" });
+  take("1", { type: "assemblyPropose" });
+  for (const id of ["2", "3", "0"] as const) take(id, { type: "assemblyPass" });
+  for (const id of PLAYER_IDS) take(id, { type: "assemblyReady" });
+  take("1", { type: "assemblyVote", yea: true });
+  take("2", { type: "assemblyVote", yea: false });
+  take("3", { type: "assemblyVote", yea: false });
+
+  const moves = enumerateLegalCommands(G, "0");
+  expect(moves.some((move) => move.type === "assemblyBribe")).toBe(true);
+  const choice = masterPolicy.choose(
+    projectForPlayer(G.definition, G, "0"),
+    moves,
+    createSimRng(1),
+  );
+  expect(choice).toEqual({ type: "assemblyVote", yea: true });
+});

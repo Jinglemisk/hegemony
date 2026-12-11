@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { enumerateLegalCommands, transition } from "../game/legalMoves";
+import { settleDealsAtIncome } from "../game/deals";
+import { enumerateLegalCommands, transition, type GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import { scenario } from "../game/testing/scenario";
 import { emptyBundle } from "../game/trade";
@@ -122,6 +123,104 @@ describe("bots trade", () => {
     const ask = terms({ stone: 2 }, { food: 1 });
     expect(answer(G, ask, "civic")).toBe("accept");
     expect(answer(G, { ...ask, get: { ...ask.get, cards: 1 } }, "civic")).toBe("decline");
+  });
+
+  it("takes a counter that pays, and none that would leave a standing deal", () => {
+    const G = table("0", {
+      "0": {
+        tile: PLAINS,
+        pops: { citizens: 2, freemen: 1, slaves: 4 },
+        resources: { food: 10, stone: 1 },
+      },
+      "1": {
+        tile: FOREST,
+        pops: { citizens: 0, freemen: 1, slaves: 3 },
+        resources: { food: 10, stone: 6 },
+      },
+    });
+    const step = (state: HegemonyState, seat: PlayerId, command: GameCommand) => {
+      const result = transition(state.definition, state, seat, command);
+      if (!result.ok) throw new Error(result.reasons.join("; "));
+      return result.state;
+    };
+    /** Seat 0 offers a food for two stone; what its bot does once seat 1 counters. */
+    const afterCounter = (counter: TradeTerms) => {
+      const offered = step(G, "0", {
+        type: "tradeOffer",
+        to: ["1"],
+        terms: terms({ food: 1 }, { stone: 2 }),
+        places: {},
+      });
+      const countered = step(offered, "1", {
+        type: "tradeAnswer",
+        offerId: offered.offers.at(-1)!.id,
+        answer: { kind: "counter", terms: counter, places: {} },
+      });
+      return POLICIES.civic.choose(
+        projectForPlayer(countered.definition, countered, "0"),
+        enumerateLegalCommands(countered, "0"),
+        createSimRng(1),
+      ).type;
+    };
+
+    // A stone more than it asked for.
+    const better = terms({ food: 1 }, { stone: 3 });
+    expect(afterCounter(better)).toBe("tradeSettle");
+    // The same, with a stone a year on top: a standing deal.
+    const deal = { ...better, get: { ...better.get, yearly: { stone: 1 } } };
+    expect(afterCounter(deal)).not.toBe("tradeSettle");
+  });
+
+  it("keeps a deal whose partner paid short, so its turn can end", () => {
+    // A bot makes no deals. This one stands in for a seat a bot took over.
+    const G = table("0", {
+      "0": {
+        tile: PLAINS,
+        pops: { citizens: 2, freemen: 1, slaves: 4 },
+        resources: { food: 10, stone: 1 },
+      },
+      "1": {
+        tile: FOREST,
+        pops: { citizens: 0, freemen: 1, slaves: 3 },
+        resources: { food: 10, stone: 6 },
+      },
+    });
+    const yearly = (resources: Partial<Resources>) => ({ ...emptyBundle(), yearly: resources });
+    const offered = transition(G.definition, G, "0", {
+      type: "tradeOffer",
+      to: ["1"],
+      terms: { give: yearly({ food: 2 }), get: yearly({ stone: 3 }) },
+      places: {},
+    });
+    if (!offered.ok) throw new Error(offered.reasons.join("; "));
+    const made = transition(G.definition, offered.state, "1", {
+      type: "tradeAnswer",
+      offerId: offered.state.offers.at(-1)!.id,
+      answer: { kind: "accept", places: {} },
+    });
+    if (!made.ok) throw new Error(made.reasons.join("; "));
+
+    // Next year seat 1 collects first with one stone of the three it owes.
+    const next = structuredClone(made.state);
+    next.year += 1;
+    next.players["1"].resources.stone = 1;
+    for (const seat of ["1", "0"] as const) {
+      next.currentPlayer = seat;
+      next.players[seat].collectedThisTurn = true;
+      settleDealsAtIncome(next, seat);
+    }
+    const moves = enumerateLegalCommands(next, "0");
+    expect(moves.some((move) => move.type === "endTurn")).toBe(false);
+
+    const choice = POLICIES.master.choose(
+      projectForPlayer(next.definition, next, "0"),
+      moves,
+      createSimRng(1),
+    );
+    expect(choice).toEqual({ type: "dealShortfall", dealId: next.deals[0].id, keep: true });
+    // A turn cut off at its action cap answers the payment too, and ends.
+    const after = playTurn(next, POLICIES.random, createSimRng(1), {}, { maxActions: 0 });
+    expect(after.turn).toBe(next.turn + 1);
   });
 
   it("the trader buys food with gold before a sitting that would repeal the Law feeding its freemen", () => {
