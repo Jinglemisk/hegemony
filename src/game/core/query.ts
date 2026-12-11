@@ -1,8 +1,6 @@
-import { isDraft, original } from "immer";
 import { PLAYER_IDS } from "../data";
 import type {
   HegemonyState,
-  HexTile,
   LogMoment,
   PlayerId,
   PlayerState,
@@ -12,23 +10,22 @@ import type {
 } from "../types";
 import { addPops } from "./pops";
 
-const tilePositions = new WeakMap<HexTile[], Map<string, number>>();
+/** Where each tile id was last found in a board's array. Tiles never move within a
+ *  match, so the position is tried first and checked against the tile's id: a miss, on
+ *  another board or a changed array, falls back to the search and is remembered. */
+const tilePositions = new Map<string, number>();
 
 export function getTile(G: HegemonyState, tileId: string) {
   const tiles = G.board.tiles;
-  const base = isDraft(tiles) ? original(tiles)! : tiles;
-  if (Object.isFrozen(base)) {
-    let positions = tilePositions.get(base);
-    if (!positions) {
-      positions = new Map(base.map((tile, index) => [tile.id, index]));
-      tilePositions.set(base, positions);
-    }
-    const position = positions.get(tileId);
-    // Tiles never move within a match. Still fall back if a draft has changed
-    // the array: read the current tile, never the immutable cached tile object.
-    if (position !== undefined && tiles[position]?.id === tileId) return tiles[position];
+  const position = tilePositions.get(tileId);
+  if (position !== undefined) {
+    const tile = tiles[position];
+    if (tile !== undefined && tile.id === tileId) return tile;
   }
-  return tiles.find((tile) => tile.id === tileId);
+  const found = tiles.findIndex((tile) => tile.id === tileId);
+  if (found === -1) return undefined;
+  tilePositions.set(tileId, found);
+  return tiles[found];
 }
 
 export function getOwnedSettlement(G: HegemonyState, tileId: string, playerID: PlayerId) {

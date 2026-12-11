@@ -32,15 +32,29 @@ const AXIAL_DIRECTIONS = [
 
 /** Cache of the land cells per board, so the per-tile shoreline test doesn't rebuild
  *  the set inside the sim's move-enumeration loops. Keyed weakly on the tiles array
- *  itself: coordinates never change within a match, and a new array simply computes a
- *  new set. */
+ *  itself: coordinates never change within a match. A new array with the cells of the
+ *  board read last, such as a copy of the match, takes that board's set. */
 const landByBoard = new WeakMap<readonly AxialCell[], ReadonlySet<string>>();
+let lastBoard: { cells: readonly AxialCell[]; land: ReadonlySet<string> } | null = null;
+
+function sameCells(a: readonly AxialCell[], b: readonly AxialCell[]) {
+  if (a.length !== b.length) return false;
+  for (let index = 0; index < a.length; index += 1)
+    if (a[index].q !== b[index].q || a[index].r !== b[index].r) return false;
+  return true;
+}
 
 /** The cells that hold a tile, as "q,r" keys. Every other cell is open sea. */
 function landCells(tiles: readonly AxialCell[]): ReadonlySet<string> {
   let land = landByBoard.get(tiles);
   if (!land) {
-    land = new Set(tiles.map(cellKey));
+    if (lastBoard && sameCells(lastBoard.cells, tiles)) {
+      land = lastBoard.land;
+    } else {
+      land = new Set(tiles.map(cellKey));
+      // The cells are kept apart from the array, which a caller may go on to change.
+      lastBoard = { cells: tiles.map(({ q, r }) => ({ q, r })), land };
+    }
     landByBoard.set(tiles, land);
   }
   return land;
@@ -69,8 +83,19 @@ export function areNeighbours(a: AxialCell, b: AxialCell) {
  *  colony's voyage (Q12), the Port, and the luxury moorings below. */
 export function isCoastalTile(tile: AxialCell, tiles: readonly AxialCell[]) {
   const land = landCells(tiles);
-  return AXIAL_DIRECTIONS.some(({ q, r }) => !land.has(`${tile.q + q},${tile.r + r}`));
+  // The answer is kept per board and cell: placement asks it of every tile, every move.
+  let shore = shoreByLand.get(land);
+  if (!shore) shoreByLand.set(land, (shore = new Map()));
+  let row = shore.get(tile.q);
+  if (!row) shore.set(tile.q, (row = new Map()));
+  let coastal = row.get(tile.r);
+  if (coastal === undefined) {
+    coastal = AXIAL_DIRECTIONS.some(({ q, r }) => !land.has(`${tile.q + q},${tile.r + r}`));
+    row.set(tile.r, coastal);
+  }
+  return coastal;
 }
+const shoreByLand = new WeakMap<ReadonlySet<string>, Map<number, Map<number, boolean>>>();
 
 /** Which of a tile's six sides have open sea behind them, as indices into the axial
  *  steps: side i faces the neighbour one step `i` away, and on the drawn board runs

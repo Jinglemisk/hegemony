@@ -153,33 +153,46 @@ export function isAdjacentToCity(G: HegemonyState, tile: HexTile) {
   });
 }
 
+/** The tiles a player's settlements stand on. A pass over the board reads them once and
+ *  hands them to {@link canPlaceColonyOnTile}. */
+export function settledTiles(G: HegemonyState, playerID: PlayerId): HexTile[] {
+  const tiles: HexTile[] = [];
+  for (const tileId of G.players[playerID].settlements) {
+    const tile = getTile(G, tileId);
+    if (tile) tiles.push(tile);
+  }
+  return tiles;
+}
+
 /** Colony contiguity (roadmap-appendix D3): a new colony must border one of the
  *  player's settlements — colonies count as sources, so expansion chains. */
-export function isContiguousForPlayer(G: HegemonyState, playerID: PlayerId, tile: HexTile) {
-  return G.players[playerID].settlements.some((tileId) => {
-    const owned = getTile(G, tileId);
-    return owned ? areNeighbours(owned, tile) : false;
-  });
+export function isContiguousForPlayer(
+  G: HegemonyState,
+  playerID: PlayerId,
+  tile: HexTile,
+  settled = settledTiles(G, playerID),
+) {
+  return settled.some((owned) => areNeighbours(owned, tile));
 }
 
 /** Whether the player holds any settlement on the island's shoreline — the gate for
  *  the coastal-leapfrog rule (sailing along the coast, roadmap-appendix Q13a). */
-export function playerHoldsCoast(G: HegemonyState, playerID: PlayerId) {
-  return G.players[playerID].settlements.some((tileId) => {
-    const owned = getTile(G, tileId);
-    return owned ? isCoastalTile(owned, G.board.tiles) : false;
-  });
+export function playerHoldsCoast(
+  G: HegemonyState,
+  playerID: PlayerId,
+  settled = settledTiles(G, playerID),
+) {
+  return settled.some((owned) => isCoastalTile(owned, G.board.tiles));
 }
 
 /** Whether a sail reaches the tile under the ruleset's sea reach: within that many hexes
  *  of one of the player's coastal settlements. With no reach set, every shore does. */
-function withinSeaReach(G: HegemonyState, playerID: PlayerId, tile: HexTile) {
+function withinSeaReach(G: HegemonyState, settled: HexTile[], tile: HexTile) {
   const reach = G.ruleset.placement.seaReach;
   if (reach === null) return true;
-  return G.players[playerID].settlements.some((tileId) => {
-    const owned = getTile(G, tileId);
-    return owned ? isCoastalTile(owned, G.board.tiles) && hexDistance(owned, tile) <= reach : false;
-  });
+  return settled.some(
+    (owned) => isCoastalTile(owned, G.board.tiles) && hexDistance(owned, tile) <= reach,
+  );
 }
 
 /**
@@ -196,6 +209,7 @@ export function canPlaceColonyOnTile(
   playerID: PlayerId,
   tile: HexTile,
   context: "gameplay" | "setup" = "gameplay",
+  settled?: HexTile[],
 ): ActionStatus {
   const status: ActionStatus = {
     can: false,
@@ -224,13 +238,14 @@ export function canPlaceColonyOnTile(
   }
 
   if (G.ruleset.placement.colonyContiguity && G.players[playerID].settlements.length > 0) {
-    const contiguous = isContiguousForPlayer(G, playerID, tile);
+    const held = settled ?? settledTiles(G, playerID);
+    const contiguous = isContiguousForPlayer(G, playerID, tile, held);
     const bySea =
       context === "setup"
         ? isCoastalTile(tile, G.board.tiles)
         : G.ruleset.placement.coastalLeapfrog &&
           isCoastalTile(tile, G.board.tiles) &&
-          playerHoldsCoast(G, playerID);
+          playerHoldsCoast(G, playerID, held);
 
     if (!contiguous && !bySea) {
       status.reasons.push(
@@ -238,7 +253,7 @@ export function canPlaceColonyOnTile(
           ? "The founding colony must border your metropolis or lie on the coast."
           : "Must border one of your settlements — or be a coastal tile while you hold the coast.",
       );
-    } else if (!contiguous && !withinSeaReach(G, playerID, tile)) {
+    } else if (!contiguous && !withinSeaReach(G, held, tile)) {
       const reach = G.ruleset.placement.seaReach;
       status.reasons.push(
         context === "setup"

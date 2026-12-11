@@ -1,5 +1,5 @@
 import { EMPTY_RESOURCES } from "../data";
-import { getBuildings } from "../content";
+import { getBuilding } from "../content";
 import type { GameContent } from "../content";
 import type {
   HegemonyState,
@@ -13,7 +13,7 @@ import type {
   YearTerm,
 } from "../types";
 import { formatPopName } from "../core/format";
-import { getPlayerName, getTile, zeroedYearTerm } from "../core/query";
+import { getPlayerName, getTile, isCapital, zeroedYearTerm } from "../core/query";
 import {
   countPlayerPopType,
   settlementIncomeSource,
@@ -27,7 +27,7 @@ import {
   buildingIdle,
   getLawIncomeContributions,
   effectiveRuleset,
-  getStandingEffectSources,
+  standingSources,
 } from "../assembly/laws";
 
 export type IncomeContribution = {
@@ -225,13 +225,19 @@ export function settlementNextClassColumn(
 }
 
 export function calculateIncome(G: HegemonyState, playerID: PlayerId): Resources {
-  return summarizeIncome(calculateIncomeBreakdown(G, playerID));
+  return summarizeIncome(incomeLines(G, playerID, false));
 }
 
 export function calculateIncomeBreakdown(
   G: HegemonyState,
   playerID: PlayerId,
 ): IncomeContribution[] {
+  return incomeLines(G, playerID, true);
+}
+
+/** The lines of a seat's next income. `worded` writes each line's source and detail; the
+ *  sum alone skips them, as the bots forecast income for every move they weigh. */
+function incomeLines(G: HegemonyState, playerID: PlayerId, worded: boolean): IncomeContribution[] {
   const contributions: IncomeContribution[] = [];
   const income = { ...EMPTY_RESOURCES };
 
@@ -243,7 +249,10 @@ export function calculateIncomeBreakdown(
       continue;
     }
 
-    for (const { line } of settlementIncomeLines(tile, settlement, G)) {
+    const lines = worded
+      ? settlementIncomeLines(tile, settlement, G)
+      : unwordedIncomeLines(tile, settlement, G);
+    for (const { line } of lines) {
       addIncomeContribution(contributions, income, line);
     }
 
@@ -253,9 +262,9 @@ export function calculateIncomeBreakdown(
       addIncomeContribution(contributions, income, {
         resource: loss.resource,
         amount: -loss.amount,
-        source: settlementIncomeSource(tile, settlement),
+        source: worded ? settlementIncomeSource(tile, settlement) : "",
         settlementId: settlement.id,
-        detail: `${G.activeYearCard?.name}: ${G.activeYearCard?.text}`,
+        detail: worded ? `${G.activeYearCard?.name}: ${G.activeYearCard?.text}` : "",
       });
     }
   }
@@ -265,7 +274,7 @@ export function calculateIncomeBreakdown(
   // the harvest) can only be assessed once the harvest is known.
   applyStandingLawIncomeEffects(G, playerID, contributions, income);
 
-  for (const source of getStandingEffectSources(G, playerID)) {
+  for (const source of standingSources(G, playerID)) {
     for (const effect of source.effects)
       if (effect.type === "realmIncome")
         addIncomeContribution(contributions, income, {
@@ -340,6 +349,66 @@ function applyStandingLawIncomeEffects(
   }
 }
 
+// A settlement's unworded lines are kept by what they are read from: the effective
+// ruleset and the owner's standing effects, each one frozen object per set of Laws and
+// Ideas, and under them the settlement, its share of the tile and the tile's yield, by
+// value. A forecast asks for the same settlement's income again with every state a bot
+// scores, and almost every state leaves almost every settlement as it was.
+const unwordedLines = new WeakMap<
+  Ruleset,
+  WeakMap<ReturnType<typeof standingSources>, Map<string, SettlementIncomeLine[]>>
+>();
+const UNWORDED_LINES_KEPT = 4096;
+const frozenRulesets = new WeakSet<Ruleset>();
+function deepFrozen(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return true;
+  return Object.isFrozen(value) && Object.values(value).every(deepFrozen);
+}
+/** Whether the parts of a ruleset a settlement's income reads can never change. */
+function incomeRulesFrozen(ruleset: Ruleset): boolean {
+  if (frozenRulesets.has(ruleset)) return true;
+  const frozen =
+    Object.isFrozen(ruleset) &&
+    Object.isFrozen(ruleset.economy) &&
+    deepFrozen(ruleset.economy.baseIncome) &&
+    deepFrozen(ruleset.popIncome);
+  if (frozen) frozenRulesets.add(ruleset);
+  return frozen;
+}
+
+/** {@link settlementIncomeLines} without the wording, kept where its inputs are frozen.
+ *  The lines are shared between calls: read, never changed. */
+function unwordedIncomeLines(
+  tile: HexTile,
+  settlement: Settlement,
+  G: HegemonyState,
+): SettlementIncomeLine[] {
+  const ruleset = effectiveRuleset(G, settlement.kind);
+  if (!incomeRulesFrozen(ruleset) || !Object.isFrozen(G.definition.content))
+    return settlementIncomeLines(tile, settlement, G, false);
+  // Under frozen content the sources are one array per set of Laws and Ideas, and name
+  // the content they were read from.
+  const standing = standingSources(G, settlement.owner);
+  let byStanding = unwordedLines.get(ruleset);
+  if (!byStanding) unwordedLines.set(ruleset, (byStanding = new WeakMap()));
+  let bySettlement = byStanding.get(standing);
+  if (!bySettlement) byStanding.set(standing, (bySettlement = new Map()));
+  const { pops } = settlement;
+  const sharers = tile.settlements.length;
+  const key =
+    `${settlement.id}|${settlement.kind}|${pops.citizens},${pops.freemen},${pops.slaves}|` +
+    `${settlement.buildings.join()}|${tile.slots}|${tile.resource?.type ?? ""}|${sharers}|` +
+    `${sharers > 1 ? tile.settlements.findIndex((other) => other.id === settlement.id) : 0}|` +
+    `${isCapital(G, settlement.owner, settlement.tileId)}`;
+  let lines = bySettlement.get(key);
+  if (!lines) {
+    // A long batch meets ever more settlements: start over before the map grows large.
+    if (bySettlement.size >= UNWORDED_LINES_KEPT) bySettlement.clear();
+    bySettlement.set(key, (lines = settlementIncomeLines(tile, settlement, G, false)));
+  }
+  return lines;
+}
+
 /** One line of a settlement's income, tagged with the class column it belongs to. */
 type SettlementIncomeLine = {
   line: IncomeContribution;
@@ -364,9 +433,10 @@ function settlementIncomeLines(
   tile: HexTile,
   settlement: Settlement,
   G: HegemonyState,
+  worded = true,
 ): SettlementIncomeLine[] {
   const ruleset = effectiveRuleset(G, settlement.kind);
-  const source = settlementIncomeSource(tile, settlement);
+  const source = worded ? settlementIncomeSource(tile, settlement) : "";
   const primary = settlementSlaveResource(tile, G);
   const workingSlaves = settlementWorkingSlaves(tile, settlement, G);
   // What every settlement makes on its own (D10), zero unless the game sets it.
@@ -395,10 +465,12 @@ function settlementIncomeLines(
           amount: term.amount,
           source,
           settlementId: settlement.id,
-          detail: term.primary
-            ? `${working} working ${formatPopName(pop, working)}` +
-              (count > working ? `, ${count - working} idle` : "")
-            : `${count} ${POP_LINE_NAMES[pop]}` + (term.amount < 0 ? " upkeep" : ""),
+          detail: !worded
+            ? ""
+            : term.primary
+              ? `${working} working ${formatPopName(pop, working)}` +
+                (count > working ? `, ${count - working} idle` : "")
+              : `${count} ${POP_LINE_NAMES[pop]}` + (term.amount < 0 ? " upkeep" : ""),
         },
       });
     }
@@ -413,6 +485,7 @@ function settlementIncomeLines(
     ruleset,
     G.definition.content,
     G,
+    worded,
   );
 
   return lines;
@@ -427,12 +500,13 @@ function applyIncomeBuildingEffects(
   ruleset: Ruleset,
   content: GameContent,
   G: HegemonyState,
+  worded: boolean,
 ) {
   for (const buildingId of settlement.buildings) {
     if (buildingIdle(G, settlement.owner, buildingId)) continue;
-    const building = getBuildings(content).find((candidate) => candidate.id === buildingId);
+    const building = getBuilding(content, buildingId);
 
-    for (const standing of getStandingEffectSources(G, settlement.owner))
+    for (const standing of standingSources(G, settlement.owner))
       for (const effect of standing.effects)
         if (effect.type === "buildingFood" && effect.building === buildingId)
           lines.push({
@@ -441,7 +515,7 @@ function applyIncomeBuildingEffects(
               amount: effect.amount,
               source: settlementLabel,
               settlementId: settlement.id,
-              detail: `${standing.label}: ${building?.name ?? buildingId} food`,
+              detail: worded ? `${standing.label}: ${building?.name ?? buildingId} food` : "",
             },
           });
 
@@ -478,7 +552,9 @@ function applyIncomeBuildingEffects(
             amount: pops * Math.max(0, effect.amount - base),
             source: settlementLabel,
             settlementId: settlement.id,
-            detail: `${by}: ${pops} ${formatPopName(effect.pop, pops)} make ${effect.amount}`,
+            detail: worded
+              ? `${by}: ${pops} ${formatPopName(effect.pop, pops)} make ${effect.amount}`
+              : "",
           },
         });
       }

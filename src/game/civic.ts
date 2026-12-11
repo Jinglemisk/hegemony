@@ -4,7 +4,7 @@ import { canAfford, payCost } from "./core/resources";
 import { MOVE_OK, invalid } from "./core/results";
 import type { ActionStatus, MoveResult } from "./core/results";
 import type { HegemonyState, PlayerId, PopType, Resources } from "./types";
-import { applyLawActionCost, getStandingEffects } from "./assembly/laws";
+import { applyLawActionCost, standingEffects } from "./assembly/laws";
 import { pendingDecisionReasons } from "./status";
 
 /**
@@ -35,9 +35,7 @@ export function getCalmCost(
   payment: CivicCalmPayment,
 ): Partial<Resources> {
   const rules = G.ruleset.civicCalm;
-  const foodPayment = getStandingEffects(G, playerID).find(
-    (effect) => effect.type === "calmPayment",
-  );
+  const foodPayment = standingEffects(G, playerID).find((effect) => effect.type === "calmPayment");
   return payment === "influence"
     ? { influence: rules.influenceCost }
     : foodPayment

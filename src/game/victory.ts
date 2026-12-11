@@ -104,10 +104,9 @@ export interface VictoryCardStanding {
 export function victoryStandings(G: HegemonyState): VictoryCardStanding[] {
   return VICTORY_CARDS.map((card) => {
     const minimum = G.ruleset.victory.minimums[card.metric];
-    const values = PLAYER_IDS.reduce(
-      (all, playerID) => ({ ...all, [playerID]: victoryMetricValue(G, playerID, card.metric) }),
-      {} as Record<PlayerId, number>,
-    );
+    const values = {} as Record<PlayerId, number>;
+    for (const playerID of PLAYER_IDS)
+      values[playerID] = victoryMetricValue(G, playerID, card.metric);
 
     let holder: PlayerId | null = null;
     let best = -Infinity;
@@ -137,8 +136,21 @@ export function voiceHolder(G: HegemonyState): PlayerId | null {
   return victoryStandings(G).find((standing) => standing.card.metric === "voice")?.holder ?? null;
 }
 
+/** How many cards `playerID` holds, by the rule {@link victoryStandings} applies: the
+ *  sole leader at or above the minimum. A seat under a card's minimum is not compared
+ *  with the others, which spares most of the reads: the bots ask this of every state
+ *  they score. */
 export function victoryCardsHeld(G: HegemonyState, playerID: PlayerId): number {
-  return victoryStandings(G).filter((standing) => standing.holder === playerID).length;
+  let held = 0;
+  for (const { metric } of VICTORY_CARDS) {
+    const mine = victoryMetricValue(G, playerID, metric);
+    if (
+      mine >= G.ruleset.victory.minimums[metric] &&
+      PLAYER_IDS.every((other) => other === playerID || victoryMetricValue(G, other, metric) < mine)
+    )
+      held += 1;
+  }
+  return held;
 }
 
 /**

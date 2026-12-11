@@ -57,9 +57,8 @@ const assetIdOrder = new Intl.Collator(undefined, { numeric: true });
 /** Every good that counts for the player, in stable asset-id order: its own, but those
  *  it lent out, and those lent to it (deals.ts). */
 export function heldClaims(G: HegemonyState, playerID: PlayerId): LuxuryAsset[] {
-  return G.board.luxuries
-    .filter((asset) => holderOf(G, asset) === playerID)
-    .sort((a, b) => assetIdOrder.compare(a.id, b.id));
+  const held = G.board.luxuries.filter((asset) => holderOf(G, asset) === playerID);
+  return held.length > 1 ? held.sort((a, b) => assetIdOrder.compare(a.id, b.id)) : held;
 }
 
 /** The player's active goods: held and unsuppressed. There is no cap on how many. */
