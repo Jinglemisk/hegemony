@@ -113,6 +113,8 @@ import type {
 } from "../game/types";
 import type { PlayerView } from "../game/projection";
 import type { Ruleset } from "../game/ruleset";
+import { decisionRecord, scoreParts } from "./decision";
+import type { DecisionBy, DecisionDetail, DecisionSink, ScoreParts } from "./decision";
 import { PROFILES, resolveProfile } from "./profile";
 import type { MasterProfile, ScoreWeights } from "./profile";
 import type { SimRng } from "./rng";
@@ -141,10 +143,31 @@ export const PERSONALITY_WEIGHTS: Record<PersonalityId, ScoreWeights> = {
  */
 let profile: MasterProfile = PROFILES.master;
 
+/**
+ * What the decision in progress notes for its record: the handler that answered and
+ * what it weighed. Null when the caller gave `choose` no sink: nothing is noted then,
+ * and nothing is worked out for a record. Noting never changes what is chosen.
+ */
+type Trace = DecisionDetail & { by?: DecisionBy };
+let trace: Trace | null = null;
+
+/** `command`, with its handler noted when the decision is recorded and the handler
+ *  answered. */
+function answered<T extends GameCommand | null | undefined>(by: DecisionBy, command: T): T {
+  if (trace && command) trace.by = by;
+  return command;
+}
+
 export type Policy = {
   /** A plain name, or the spec the policy was resolved from. */
   name: string;
-  choose(view: PlayerView, commands: GameCommand[], rng: SimRng): GameCommand;
+  /** With `record`, the policy also hands over one record of the choice. */
+  choose(
+    view: PlayerView,
+    commands: GameCommand[],
+    rng: SimRng,
+    record?: DecisionSink,
+  ): GameCommand;
 };
 
 /**
@@ -154,7 +177,7 @@ export type Policy = {
  */
 export const randomPolicy: Policy = {
   name: "random",
-  choose(_view, moves, rng) {
+  choose(view, moves, rng, record) {
     const byType = new Map<GameCommand["type"], GameCommand[]>();
 
     for (const move of moves) {
@@ -166,7 +189,9 @@ export const randomPolicy: Policy = {
     const types = [...byType.keys()];
     const group = byType.get(rng.pick(types));
 
-    return rng.pick(group ?? moves);
+    const chosen = rng.pick(group ?? moves);
+    record?.(decisionRecord(view.state, view.viewer, "random", "random", chosen));
+    return chosen;
   },
 };
 
@@ -409,30 +434,44 @@ function profilePolicy(own: MasterProfile): Policy {
         open.to.includes(me) &&
         moves.some((move) => move.type === "tradeAnswer" && move.offerId === open.id),
     );
-    if (offer) return answerOffer(G, offer, moves, me, weights);
+    if (offer) return answered("offer", answerOffer(G, offer, moves, me, weights));
     if (G.assembly)
-      return resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore);
-    if (isSetupPhase(G)) return choosePlacement(G, moves, rng, weights);
+      return answered(
+        "assembly",
+        resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore),
+      );
+    if (isSetupPhase(G)) return answered("setup", choosePlacement(G, moves, rng, weights));
     // A bot makes no deals, but a seat may come to hold one. A partner's short payment
     // blocks the end of the turn until it is answered: keep the deal and take what
     // was paid.
     const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
-    if (kept) return kept;
+    if (kept) return answered("deal", kept);
     return planTurn(G, moves, weights);
   };
   return {
     name: own.id,
-    choose(view, moves, rng) {
+    choose(view, moves, rng, record) {
       const outer = decision;
       const standing = profile;
+      const outerTrace = trace;
       decision = { ruleset: view.state.ruleset, sites: new Map(), frontiers: new WeakMap() };
       profile = own;
+      const noted: Trace | null = record ? {} : null;
+      trace = noted;
+      let chosen: GameCommand;
       try {
-        return decide(view, moves, rng);
+        chosen = decide(view, moves, rng);
       } finally {
         decision = outer;
         profile = standing;
+        trace = outerTrace;
       }
+      if (record && noted) {
+        const { by, ...detail } = noted;
+        if (!by) throw new Error(`no handler named for the recorded "${chosen.type}"`);
+        record(decisionRecord(view.state, view.viewer, own.id, by, chosen, detail));
+      }
+      return chosen;
     },
   };
 }
@@ -1160,6 +1199,8 @@ function evaluateSmart(
   weights = DEFAULT_WEIGHTS,
   wants: Want[] = NO_WANTS,
   risks: LawRisk[] = NO_RISKS,
+  /** Filled with the score's named parts, for a record ({@link masterParts}). */
+  terms: Record<string, number> | null = null,
 ): number {
   const player = G.players[playerID];
 
@@ -1237,6 +1278,35 @@ function evaluateSmart(
       profile.score.starvedPop *
         (projection.expectedStarvationPopLoss + projection.starvedAfterHorizon);
 
+    const leanYear = leanYearValue(G, playerID, projection.income, weights);
+    const freeCards = freeCardsValue(G, playerID, projection.freeCards, weights);
+    const saving = savingValue(G, playerID, wants, projected);
+
+    // The same sum by its parts, where the standing Laws stay.
+    if (terms && fall === null) {
+      const { scale, materialDivisor, starvedPop } = profile.score;
+      Object.assign(terms, {
+        titles: victory,
+        cities: scale * weights.cities * cities,
+        colonies: scale * weights.colonies * colonies,
+        pops: scale * weightedPops,
+        stocks: (scale * material) / materialDivisor,
+        openSlots: (scale * latentWork) / materialDivisor,
+        starved: -scale * starvedPop * projection.expectedStarvationPopLoss,
+        starvedLater: -scale * starvedPop * projection.starvedAfterHorizon,
+        level,
+        influence: weights.influence * projected.influence,
+        goods: luxuryValue,
+        foodShort: shortfall,
+        leanYear,
+        ideas: opportunity,
+        hand,
+        freeCards,
+        saving,
+        unrest: -projection.unrest.riskPenalty,
+      });
+    }
+
     return (
       victory +
       profile.score.scale * heuristic +
@@ -1244,11 +1314,11 @@ function evaluateSmart(
       weights.influence * projected.influence +
       luxuryValue +
       shortfall +
-      leanYearValue(G, playerID, projection.income, weights) +
+      leanYear +
       opportunity +
       hand +
-      freeCardsValue(G, playerID, projection.freeCards, weights) +
-      savingValue(G, playerID, wants, projected) -
+      freeCards +
+      saving -
       projection.unrest.riskPenalty
     );
   };
@@ -1256,10 +1326,12 @@ function evaluateSmart(
   // Each Law the next sitting may strike moves the score toward the future without it,
   // by the chance it falls.
   const standing = scoreWith(null);
-  return risks.reduce(
+  const score = risks.reduce(
     (sum, { fall, chance }) => sum + chance * (scoreWith(fall) - standing),
     standing,
   );
+  if (terms) terms.lawRisk = score - standing;
+  return score;
 }
 
 // ── Saving toward a purchase ─────────────────────────────────────────────────────────
@@ -1462,19 +1534,30 @@ function beamPlan(
 }
 
 type SearchEvaluation = ReturnType<typeof searchEvaluation>;
+/** A line of moves a search tried, the score it ends at and the position it ends in. */
+type SearchLine = { moves: GameCommand[]; score: number; state: HegemonyState };
 
 /** The best the beam reaches from `G`, `rootMoves` first: the first move of its line
- *  (null when nothing beats `G` itself) and the score it ends at. */
+ *  (null when nothing beats `G` itself) and the score it ends at. Given `lines`, it also
+ *  leaves there the lines it ended with: the best one, when one beat `G`, then the
+ *  last depth's, best first. Keeping them changes nothing it weighs. */
 function beamSearch(
   G: HegemonyState,
   rootMoves: GameCommand[],
   evaluation: SearchEvaluation,
   soleRootOutcomes: SearchOutcome[] | null = null,
+  lines: SearchLine[] | null = null,
 ): { firstMove: GameCommand | null; score: number } {
   const playerID = G.currentPlayer;
-  type Node = { state: HegemonyState; firstMove: GameCommand | null; score: number };
+  type Node = {
+    state: HegemonyState;
+    firstMove: GameCommand | null;
+    score: number;
+    moves?: GameCommand[];
+  };
   const rootScore = evaluation.valueOf(G);
   let frontier: Node[] = [{ state: G, firstMove: null, score: rootScore }];
+  let bestNode: Node | null = null;
   let best: { firstMove: GameCommand | null; score: number } = {
     firstMove: null,
     score: rootScore,
@@ -1497,8 +1580,13 @@ function beamSearch(
         seen.add(key);
         const firstMove = node.firstMove ?? move;
         const nextScore = expectedScore(outcomes, evaluation.valueOf);
-        children.push({ state: outcomes[0].state, firstMove, score: nextScore });
-        if (nextScore > best.score + profile.search.minGain) best = { firstMove, score: nextScore };
+        const child: Node = { state: outcomes[0].state, firstMove, score: nextScore };
+        if (lines) child.moves = [...(node.moves ?? []), move];
+        children.push(child);
+        if (nextScore > best.score + profile.search.minGain) {
+          best = { firstMove, score: nextScore };
+          bestNode = child;
+        }
       }
     }
     if (!children.length) break;
@@ -1506,6 +1594,11 @@ function beamSearch(
     frontier = children.slice(0, profile.search.width);
   }
 
+  if (lines) {
+    const ended = bestNode ? [bestNode, ...frontier.filter((node) => node !== bestNode)] : frontier;
+    for (const { moves, score, state } of ended)
+      if (moves?.length) lines.push({ moves, score, state });
+  }
   return best;
 }
 
@@ -2389,23 +2482,69 @@ function planTurn(G: HegemonyState, moves: GameCommand[], weights: ScoreWeights)
   const free = moves.some((move) => move.type === "endTurn");
   const wants = free ? purchaseWants(G, me, plain, weights) : NO_WANTS;
   const score = wants.length === 0 ? plain : scoreFor(wants);
-  if (!free) return beamPlan(G, moves, score, weights);
+  if (trace) trace.standing = masterParts(G, me, weights, wants, risks);
+  if (!free) {
+    // A pending riot, hunger split or pop card: the answer says which.
+    const forced = beamPlan(G, moves, score, weights);
+    return answered(FORCED_BY[forced.type] ?? "search", forced);
+  }
 
-  const answered =
+  const settled =
     takeCounter(G, moves, me, (state) => score(state, me)) ?? withdrawAnswered(G, moves, me);
-  if (answered) return answered;
+  if (settled) return answered("counter", settled);
   const played = playCard(G, moves, me, score);
-  if (played) return played;
+  if (played) return answered("card", played);
   // The turn's own search is also the best turn without a deal, or without a card.
   const evaluation = searchEvaluation(score, me);
-  const plan = beamSearch(G, searchable(G, moves), evaluation);
+  const lines: SearchLine[] | null = trace ? [] : null;
+  const plan = beamSearch(G, searchable(G, moves), evaluation, null, lines);
+  if (trace && lines?.length) {
+    trace.candidates = lines.map(({ moves: line, score: value }) => ({
+      moves: line,
+      score: value,
+    }));
+    trace.best = masterParts(lines[0].state, me, weights, wants, risks);
+  }
   return (
-    playBuilder(G, moves, me, evaluation, plan.score) ??
-    turnOffer(G, me, wants, evaluation, plan.score) ??
-    plan.firstMove ??
-    buyCard(G, moves, me, score, weights) ??
-    moves.find((move) => move.type === "endTurn")!
+    answered("card", playBuilder(G, moves, me, evaluation, plan.score)) ??
+    answered("trade", turnOffer(G, me, wants, evaluation, plan.score)) ??
+    answered("search", plan.firstMove) ??
+    answered("card", buyCard(G, moves, me, score, weights)) ??
+    answered(
+      "end",
+      moves.find((move) => move.type === "endTurn")!,
+    )
   );
+}
+
+/** The handler a forced answer names. */
+const FORCED_BY: Partial<Record<GameCommand["type"], DecisionBy>> = {
+  resolveRiot: "riot",
+  buyRiotInsurance: "riot",
+  resolveRiotPop: "riot",
+  resolveHunger: "hunger",
+  resolveEvent: "event",
+};
+
+/**
+ * A seat's master score with its named parts, for a decision's record: the titles, each
+ * weight group's share, each part of the forecast, what the seat saves toward, the Laws
+ * the next sitting may strike, politics and the frontier. The score is the sum
+ * {@link scoreMaster} makes, in its order; the parts add up to it within rounding.
+ * Reached only when a decision is recorded.
+ */
+function masterParts(
+  G: HegemonyState,
+  playerID: PlayerId,
+  weights: ScoreWeights,
+  wants: Want[],
+  risks: LawRisk[],
+): ScoreParts {
+  const terms: Record<string, number> = {};
+  const smart = evaluateSmart(G, playerID, weights, wants, risks, terms);
+  terms.politics = weights.politics * victoryMetricValue(G, playerID, "voice");
+  terms.frontier = weights.frontier * frontierValue(G, playerID);
+  return scoreParts(smart + terms.politics + terms.frontier, terms);
 }
 
 // ── Development cards ────────────────────────────────────────────────────────────────

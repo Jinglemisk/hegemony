@@ -1,5 +1,5 @@
 import { fork } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname } from "node:path";
 import process from "node:process";
@@ -51,6 +51,7 @@ import {
   renderProjection,
   renderShow,
 } from "./format";
+import type { DecisionSink } from "./decision";
 import { DEFAULT_SAVE_PATH, loadGame, normalizeCommandRecord, saveGame } from "./io";
 import type { CommandRecord, OpeningKind, RulesetPatch, SaveFile } from "./io";
 import { POLICIES, resolvePolicy } from "./policies";
@@ -349,6 +350,20 @@ function parseOpening(flags: Flags, allowed: OpeningKind[]): OpeningKind {
   return opening;
 }
 
+/**
+ * `--decisions path.jsonl` → a sink that appends each bot decision as one JSON line.
+ * `new` starts the file, since it starts the game; `auto` adds to it. Without the flag
+ * there is no sink, and the bots keep no records.
+ */
+function decisionWriter(flags: Flags, fresh: boolean): DecisionSink | undefined {
+  if (flags.decisions === undefined) return undefined;
+  if (typeof flags.decisions !== "string") fail("--decisions needs a path");
+  const path = flags.decisions;
+  mkdirSync(dirname(path), { recursive: true });
+  if (fresh) writeFileSync(path, "");
+  return (decision) => appendFileSync(path, `${JSON.stringify(decision)}\n`);
+}
+
 function cmdNew(flags: Flags, file: string) {
   const seed = flags.seed !== undefined ? requireInt(flags.seed, "--seed") : createCliSeed();
   const mode = parseMode(flags);
@@ -375,6 +390,7 @@ function cmdNew(flags: Flags, file: string) {
     policy: typeof flags.policy === "string" ? resolvePolicy(flags.policy) : undefined,
     seatPolicies: parseSeats(flags)?.policies,
     onMove: (_G, player, command) => history.push({ player, command }),
+    onDecision: decisionWriter(flags, true),
   });
 
   const save: SaveFile = {
@@ -722,6 +738,7 @@ function cmdAuto(flags: Flags, file: string) {
           console.log(`player ${player}: ${describeCommand(command, _G.definition.content)}`);
         }
       },
+      onDecision: decisionWriter(flags, false),
     },
     { seatPolicies: parseSeats(flags)?.policies },
   );
@@ -1190,7 +1207,7 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
 
   new        --seed N [--mode standard|fastStart|deathmatch] [--ruleset-patch p.json] [--years N|open]
              [--manual-setup | --opening policy|random|fixed] [--bot-seed N] [--board continental|archipelago|scenario]
-             [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4]
+             [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4] [--decisions d.jsonl]
   show       [--json] [--player 0..3]
   log        [--tail N]
   legal      [--json]                      list this player's legal moves, indexed
@@ -1211,6 +1228,7 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
              index <N>                     apply the Nth move from \`legal\`
   end-turn
   auto       [--turns N] [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4] [--record s.json] [--quiet]
+             [--decisions d.jsonl]         one JSON line for each choice a bot makes
   batch      --games N [--turns N] [--policy ${POLICY_IDS}] [--seed N] [--board continental|archipelago|scenario]
              [--opening policy|random]
              [--ruleset-patch p.json] [--years N|open] [--tune-preset low-number-core-v1] [--tune-patch p.json]

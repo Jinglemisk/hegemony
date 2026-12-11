@@ -117,6 +117,7 @@ must be resolved (`move resolve`) before anything else.
 ```bash
 npm run sim -- auto [--turns 40] [--policy random|master|slaver|civic|trader]
                     [--seats p0,p1,p2,p3] [--bot-seed N] [--record script.json] [--quiet]
+                    [--decisions decisions.jsonl]
 ```
 
 Plays N player-turns (4 players → 4 turns per year) from the current save.
@@ -189,6 +190,23 @@ Bot decisions use their own PRNG streams, one per seat (persisted on the save as
 `botRngState`), never the game's dice or decks. Changing one seat's policy never changes
 which cards come up, nor the random numbers the other seats draw. `--bot-seed N` seeds all
 four seats' streams; without it they come from the game seed.
+
+`--decisions path.jsonl` appends one JSON object a line for each choice a bot makes, in
+order. `new` takes the flag too and starts the file with the opening's choices; `auto`
+adds to it. A move the action cap forces is no bot's choice and has no line. The game
+plays the same moves with the flag as without. A line holds:
+
+- `seat`, `year`, `turn`: who chose, and when.
+- `bot`: the policy's name, a spec included.
+- `by`: the part of the bot that answered. One of `offer`, `assembly`, `setup`, `deal`,
+  `riot`, `hunger`, `event`, `counter`, `card`, `trade`, `search`, `end`, `random`.
+- `chosen`: the command.
+- `standing`: on a seat's own turn, the position's `score` and its `terms`, the named
+  parts that add up to it.
+- `candidates`: where the turn's search ran, the lines it ended with as `moves` and
+  `score`. The best line leads when one beat the position; the lines of the last depth
+  follow, best first. Under `search` the command is the first move of the first line.
+- `best`: the `score` and `terms` of the first line's final position.
 
 ### `batch` — balance simulation
 

@@ -8,6 +8,8 @@ import { GAME_MODES, deriveRuleset } from "../game/ruleset";
 import type { GameModeId } from "../game/ruleset";
 import { createInitialStateFromDefinition } from "../game/state";
 import type { BoardLayout, HegemonyState, PlayerId } from "../game/types";
+import { decisionRecord } from "./decision";
+import type { DecisionSink } from "./decision";
 import type { OpeningKind, RulesetPatch } from "./io";
 import { choosePlacement, type Policy } from "./policies";
 import { projectForPlayer } from "../game/projection";
@@ -29,6 +31,9 @@ export type NewGameOptions = {
   seatPolicies?: Partial<Record<PlayerId, Policy>>;
   /** Called once per applied setup move, for history recording. */
   onMove?: (G: HegemonyState, player: PlayerId, command: GameCommand) => void;
+  /** Receives a record of each choice a bot makes in the opening. A placement drawn
+   *  uniformly or read from the fixed script is no bot's choice and has none. */
+  onDecision?: DecisionSink;
 };
 
 /**
@@ -48,6 +53,7 @@ export function buildNewGame({
   policy,
   seatPolicies,
   onMove,
+  onDecision,
 }: NewGameOptions): HegemonyState {
   const base = GAME_MODES[mode].ruleset;
   const resolvedDefinition =
@@ -60,10 +66,19 @@ export function buildNewGame({
 
   const choose = (state: HegemonyState, commands: GameCommand[]) => {
     const active = seatPolicies?.[state.currentPlayer] ?? policy;
-    const rng = seatRngs[state.currentPlayer];
-    return active
-      ? active.choose(projectForPlayer(state.definition, state, state.currentPlayer), commands, rng)
-      : choosePlacement(state, commands, rng);
+    const seat = state.currentPlayer;
+    const rng = seatRngs[seat];
+    if (active)
+      return active.choose(
+        projectForPlayer(state.definition, state, seat),
+        commands,
+        rng,
+        onDecision,
+      );
+    // No policy named: the shared placement evaluator, which is master's own opening.
+    const chosen = choosePlacement(state, commands, rng);
+    onDecision?.(decisionRecord(state, seat, "master", "setup", chosen));
+    return chosen;
   };
 
   if (opening === "manual") {
