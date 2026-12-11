@@ -22,7 +22,7 @@ import { CURRENT_RECIPE_VERSIONS } from "./version";
 
 /**
  * Each reshuffling deck's stream starts from the game seed mixed with its own constant
- * (a politician's is the base plus its place in the roster). The constants are
+ * (a politician's is the politicians' stream mixed again with its place in the roster). The constants are
  * arbitrary; they only have to differ. Changing one changes every later reshuffle of
  * that deck, so it needs a state schema bump.
  */
@@ -43,7 +43,7 @@ function createRandomStreams(seed: number, dice: number): RandomStreams {
     politicians: Object.fromEntries(
       POLITICIANS.map((politician, index) => [
         politician.id,
-        deriveStreamSeed(seed, STREAM_SALTS.politicians + index),
+        deriveStreamSeed(deriveStreamSeed(seed, STREAM_SALTS.politicians), index),
       ]),
     ) as RandomStreams["politicians"],
   };

@@ -84,6 +84,15 @@ describe("the game's random streams", () => {
     expect(new Set(starts).size).toBe(starts.length);
   });
 
+  it("shares no deck stream between neighbouring seeds, as a batch plays them", () => {
+    // Mixed in one step, seed 1000's first politician deck was seed 1001's second.
+    const starts = [1000, 1001, 1002, 1003].flatMap((seed) => {
+      const { dice: _dice, ...decks } = flat(scenario({ seed }).build().rng);
+      return Object.values(decks);
+    });
+    expect(new Set(starts).size).toBe(starts.length);
+  });
+
   it.each(DECKS)("a die roll leaves the next $stream reshuffle as it was", ({ reshuffle }) => {
     const plain = reshuffle(table());
     const G = table();

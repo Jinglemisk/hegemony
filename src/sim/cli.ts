@@ -763,7 +763,11 @@ function cmdReplay(flags: Flags, file: string) {
       boardLayout: state.boardLayout,
       // Resume the original bot streams where they were parked. A v1 script has one
       // number or none, and starts every seat from it or from the derived seed.
-      botRngState: readSeatRngStates(script.botRngState, script.seed),
+      botRngState: readSeatRngStates(
+        script.botRngState,
+        script.seed,
+        (script as { version: number }).version === 1,
+      ),
       history,
       state,
     };

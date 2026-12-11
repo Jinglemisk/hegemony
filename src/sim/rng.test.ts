@@ -7,7 +7,7 @@ import { scenario } from "../game/testing/scenario";
 import { emptyBundle } from "../game/trade";
 import type { PlayerId } from "../game/types";
 import type { Policy } from "./policies";
-import { createSeatRngs, resumeSeatRngs, seatRngStates } from "./rng";
+import { createSeatRngs, readSeatRngStates, resumeSeatRngs, seatRngStates } from "./rng";
 import type { SeatRngs } from "./rng";
 import { playTurn } from "./runner";
 
@@ -54,6 +54,21 @@ describe("bot streams", () => {
     expect(new Set(draws.map((seat) => seat.join())).size).toBe(PLAYER_IDS.length);
     expect(nextDraws(createSeatRngs(BOT_SEED))).toEqual(draws);
     expect(nextDraws(createSeatRngs(BOT_SEED + 1))).not.toEqual(draws);
+  });
+
+  it("shares no stream between neighbouring seeds, as a batch plays them", () => {
+    // Mixed in one step, seed 1000's seat 1 drew what seed 1001's seat 2 drew.
+    const starts = [1000, 1001, 1002, 1003].flatMap((seed) =>
+      Object.values(seatRngStates(createSeatRngs(seed))),
+    );
+    expect(new Set(starts).size).toBe(starts.length);
+  });
+
+  it("refuses a current file that does not park every seat's stream", () => {
+    expect(readSeatRngStates(7, 1, true)).toEqual(seatRngStates(createSeatRngs(7)));
+    expect(() => readSeatRngStates(7, 1, false)).toThrow(/every seat/);
+    expect(() => readSeatRngStates({ "0": 5 } as never, 1, false)).toThrow(/every seat/);
+    expect(() => readSeatRngStates(null, 1, false)).toThrow(/every seat/);
   });
 
   it("leaves the other seats' draws alone when one seat draws more", () => {

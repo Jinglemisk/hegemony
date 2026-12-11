@@ -55,10 +55,10 @@ export type SeatRngStates = Record<PlayerId, number>;
 
 const SEAT_STREAM_SALT = 0x6a09e667;
 
-/** Every seat's stream from one bot seed, each mixed with its seat's own constant. */
+/** Every seat's stream from one bot seed, each mixed again with its seat's number. */
 export function createSeatRngs(botSeed: number): SeatRngs {
   return forEachSeat((_seat, index) =>
-    createSimRng(deriveStreamSeed(botSeed, SEAT_STREAM_SALT + index)),
+    createSimRng(deriveStreamSeed(deriveStreamSeed(botSeed, SEAT_STREAM_SALT), index)),
   );
 }
 
@@ -71,14 +71,25 @@ export function seatRngStates(rngs: SeatRngs): SeatRngStates {
   return forEachSeat((seat) => rngs[seat].state());
 }
 
-/** A v1 file parks one shared stream, or none. That number seeds every seat instead. */
+/**
+ * The parked streams a file holds. A v1 file (`legacy`) parks one shared stream, or none:
+ * that number seeds every seat. A current file must hold all four, so a damaged one is
+ * refused and never plays on from streams it did not park.
+ */
 export function readSeatRngStates(
-  parked: SeatRngStates | number | undefined,
+  parked: SeatRngStates | number | null | undefined,
   gameSeed: number,
+  legacy: boolean,
 ): SeatRngStates {
-  return typeof parked === "object"
-    ? parked
-    : seatRngStates(createSeatRngs(parked ?? deriveBotSeed(gameSeed)));
+  if (legacy && (parked === undefined || typeof parked === "number"))
+    return seatRngStates(createSeatRngs(parked ?? deriveBotSeed(gameSeed)));
+  if (
+    typeof parked !== "object" ||
+    parked === null ||
+    PLAYER_IDS.some((seat) => !Number.isInteger(parked[seat]))
+  )
+    throw new Error("the file's botRngState must park a stream for every seat");
+  return parked;
 }
 
 function forEachSeat<T>(make: (seat: PlayerId, index: number) => T): Record<PlayerId, T> {

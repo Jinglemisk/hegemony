@@ -150,7 +150,7 @@ export function loadGame(path: string): SaveFile {
     definition,
     opening: serialized.opening!,
     boardLayout: serialized.boardLayout ?? state.boardLayout,
-    botRngState: readSeatRngStates(serialized.botRngState, serialized.seed!),
+    botRngState: readSeatRngStates(serialized.botRngState, serialized.seed!, formatVersion === 1),
     history,
     state,
   };

@@ -118,14 +118,14 @@ describe("record/replay", () => {
     });
     const commands: CommandRecord[] = [];
     const G = runGame({
-      seed: 21,
+      seed: 22,
       mode: "standard",
       definition,
       policy: randomPolicy,
       turns: 24,
       hooks: { onMove: (_G, player, command) => commands.push({ player, command }) },
     });
-    const start = createInitialStateFromDefinition(definition, 21, G.boardLayout);
+    const start = createInitialStateFromDefinition(definition, 22, G.boardLayout);
     expect(G.rng.playerEvents).not.toBe(start.rng.playerEvents);
     expect(G.rng.dice).not.toBe(start.rng.dice);
 
@@ -133,7 +133,7 @@ describe("record/replay", () => {
       JSON.stringify({
         version: SCRIPT_FORMAT_VERSION,
         ...CURRENT_RECIPE_VERSIONS,
-        seed: 21,
+        seed: 22,
         mode: "standard",
         rulesetPatch: null,
         definition,

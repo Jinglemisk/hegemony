@@ -16,8 +16,10 @@ export function mulberry32(seedState: number): { state: number; value: number } 
 
 /**
  * The start of one named stream: the seed mixed with the stream's own constant, then
- * scrambled once so streams of one seed, and one stream across neighbouring seeds,
- * share no run of draws.
+ * scrambled once so streams of one seed share no run of draws. A family of streams
+ * numbered from 0 (the politicians, the bot seats) is derived in two steps, the family's
+ * constant and then the number: mixed in one step, small numbers and neighbouring seeds
+ * cancel, and seed 1000's second stream was seed 1001's first.
  */
 export function deriveStreamSeed(seed: number, salt: number): number {
   return Math.floor(mulberry32((seed ^ salt) >>> 0).value * 4_294_967_296);
