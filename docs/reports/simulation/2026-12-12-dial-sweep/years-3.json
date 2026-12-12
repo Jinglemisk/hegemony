@@ -1,0 +1,4225 @@
+{
+  "meta": {
+    "a": "master:look.years=3",
+    "b": "master",
+    "sameBot": false,
+    "baseSeed": 1000,
+    "margin": 0.08,
+    "mode": "standard",
+    "boards": [
+      {
+        "board": "continental",
+        "turns": 56,
+        "rulesetPatch": {
+          "placement": {
+            "maxColoniesPerTile": 2
+          }
+        },
+        "definition": {
+          "id": "1:346b1a160d50861c/1:fbfaed22abb2d2f8",
+          "rulesetVersion": "1",
+          "rulesetHash": "346b1a160d50861c",
+          "contentVersion": "1",
+          "contentHash": "fbfaed22abb2d2f8"
+        }
+      },
+      {
+        "board": "archipelago",
+        "turns": 56,
+        "rulesetPatch": {
+          "placement": {
+            "seaReach": 3
+          }
+        },
+        "definition": {
+          "id": "1:9ebbc239ad33600d/1:fbfaed22abb2d2f8",
+          "rulesetVersion": "1",
+          "rulesetHash": "9ebbc239ad33600d",
+          "contentVersion": "1",
+          "contentHash": "fbfaed22abb2d2f8"
+        }
+      }
+    ],
+    "cap": 200,
+    "gamesPerSeed": 8,
+    "generatedAt": "2026-12-12T10:21:24.325Z"
+  },
+  "verdict": "undecided",
+  "stoppedEarly": false,
+  "tests": {
+    "p0": 0.25,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "acceptP1": 2.9444,
+    "acceptP0": -2.9444,
+    "stronger": {
+      "p1": 0.33,
+      "llr": -3.5836,
+      "accepted": "p0",
+      "games": 56
+    },
+    "weaker": {
+      "p1": 0.17,
+      "llr": 0.7899,
+      "accepted": null,
+      "games": 200
+    }
+  },
+  "totals": {
+    "games": 200,
+    "wins": 40,
+    "noWinner": 0,
+    "winRate": 0.2,
+    "wilson95": [
+      0.1505,
+      0.2609
+    ],
+    "bySeed": {
+      "seeds": 25,
+      "gamesPerSeed": 8,
+      "meanWins": 1.6,
+      "standardError": 0.2082,
+      "winRate95": [
+        0.149,
+        0.251
+      ]
+    }
+  },
+  "perBoard": {
+    "continental": {
+      "games": 100,
+      "wins": 15,
+      "noWinner": 0,
+      "winRate": 0.15,
+      "wilson95": [
+        0.0931,
+        0.2328
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 4,
+        "meanWins": 0.6,
+        "standardError": 0.1291,
+        "winRate95": [
+          0.0867,
+          0.2133
+        ]
+      }
+    },
+    "archipelago": {
+      "games": 100,
+      "wins": 25,
+      "noWinner": 0,
+      "winRate": 0.25,
+      "wilson95": [
+        0.1755,
+        0.343
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 4,
+        "meanWins": 1,
+        "standardError": 0.1414,
+        "winRate95": [
+          0.1807,
+          0.3193
+        ]
+      }
+    }
+  },
+  "perSeat": {
+    "0": {
+      "games": 50,
+      "wins": 9,
+      "noWinner": 0,
+      "winRate": 0.18,
+      "wilson95": [
+        0.0977,
+        0.308
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 2,
+        "meanWins": 0.36,
+        "standardError": 0.098,
+        "winRate95": [
+          0.084,
+          0.276
+        ]
+      }
+    },
+    "1": {
+      "games": 50,
+      "wins": 12,
+      "noWinner": 0,
+      "winRate": 0.24,
+      "wilson95": [
+        0.143,
+        0.3741
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 2,
+        "meanWins": 0.48,
+        "standardError": 0.1428,
+        "winRate95": [
+          0.1,
+          0.38
+        ]
+      }
+    },
+    "2": {
+      "games": 50,
+      "wins": 13,
+      "noWinner": 0,
+      "winRate": 0.26,
+      "wilson95": [
+        0.1587,
+        0.3955
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 2,
+        "meanWins": 0.52,
+        "standardError": 0.1428,
+        "winRate95": [
+          0.12,
+          0.4
+        ]
+      }
+    },
+    "3": {
+      "games": 50,
+      "wins": 6,
+      "noWinner": 0,
+      "winRate": 0.12,
+      "wilson95": [
+        0.0562,
+        0.2381
+      ],
+      "bySeed": {
+        "seeds": 25,
+        "gamesPerSeed": 2,
+        "meanWins": 0.24,
+        "standardError": 0.1046,
+        "winRate95": [
+          0.0175,
+          0.2225
+        ]
+      }
+    }
+  },
+  "titles": {
+    "a": 0.69,
+    "b": 0.7517
+  },
+  "perGame": [
+    {
+      "seed": 1000,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 4,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1000,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 4,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 3,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1001,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "seat",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1002,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1003,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 4,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 3,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1004,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 3,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "pops",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1005,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1006,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1007,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 3,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "pops",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1008,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 4,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1009,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 3,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1010,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1011,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 3,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1012,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 4,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1013,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1014,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "pops",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1015,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1016,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1017,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 2,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1018,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1019,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 4,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1020,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1021,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "3",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 3
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "3",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 0,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 2
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1022,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "0",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "2",
+      "aWon": true,
+      "decidedBy": "race",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1023,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 2,
+        "1": 3,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "continental",
+      "aSeat": "0",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "realm",
+      "titles": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "continental",
+      "aSeat": "1",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "continental",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "continental",
+      "aSeat": "3",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 0,
+        "2": 1,
+        "3": 1
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "archipelago",
+      "aSeat": "0",
+      "winner": "1",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 0,
+        "1": 2,
+        "2": 1,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "archipelago",
+      "aSeat": "1",
+      "winner": "1",
+      "aWon": true,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 1,
+        "1": 2,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "archipelago",
+      "aSeat": "2",
+      "winner": "0",
+      "aWon": false,
+      "decidedBy": "titles",
+      "titles": {
+        "0": 2,
+        "1": 1,
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "seed": 1024,
+      "board": "archipelago",
+      "aSeat": "3",
+      "winner": "2",
+      "aWon": false,
+      "decidedBy": "race",
+      "titles": {
+        "0": 0,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      }
+    }
+  ],
+  "timing": {
+    "wallSeconds": 3779.675,
+    "gamesPlayed": 200,
+    "gamesDropped": 0,
+    "games": [
+      {
+        "seed": 1000,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 67.692
+      },
+      {
+        "seed": 1000,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 98.516
+      },
+      {
+        "seed": 1000,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 138.616
+      },
+      {
+        "seed": 1000,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 57.402
+      },
+      {
+        "seed": 1000,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 26.753
+      },
+      {
+        "seed": 1000,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 68.175
+      },
+      {
+        "seed": 1000,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 102.054
+      },
+      {
+        "seed": 1000,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 47.42
+      },
+      {
+        "seed": 1001,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 79.618
+      },
+      {
+        "seed": 1001,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 161.257
+      },
+      {
+        "seed": 1001,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 97.648
+      },
+      {
+        "seed": 1001,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 127.414
+      },
+      {
+        "seed": 1001,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 36.768
+      },
+      {
+        "seed": 1001,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 69.647
+      },
+      {
+        "seed": 1001,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 69.733
+      },
+      {
+        "seed": 1001,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 74.565
+      },
+      {
+        "seed": 1002,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 77.796
+      },
+      {
+        "seed": 1002,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 46.354
+      },
+      {
+        "seed": 1002,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 52.055
+      },
+      {
+        "seed": 1002,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 58.92
+      },
+      {
+        "seed": 1002,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 74.602
+      },
+      {
+        "seed": 1002,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 46.444
+      },
+      {
+        "seed": 1002,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 60.818
+      },
+      {
+        "seed": 1002,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 65.001
+      },
+      {
+        "seed": 1003,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 72.834
+      },
+      {
+        "seed": 1003,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 69.371
+      },
+      {
+        "seed": 1003,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 73.172
+      },
+      {
+        "seed": 1003,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 97.039
+      },
+      {
+        "seed": 1003,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 83.451
+      },
+      {
+        "seed": 1003,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 63.271
+      },
+      {
+        "seed": 1003,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 61.84
+      },
+      {
+        "seed": 1003,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 96.487
+      },
+      {
+        "seed": 1004,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 75.97
+      },
+      {
+        "seed": 1004,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 73.46
+      },
+      {
+        "seed": 1004,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 57.041
+      },
+      {
+        "seed": 1004,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 76.037
+      },
+      {
+        "seed": 1004,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 66.639
+      },
+      {
+        "seed": 1004,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 70.465
+      },
+      {
+        "seed": 1004,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 38.271
+      },
+      {
+        "seed": 1004,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 51.168
+      },
+      {
+        "seed": 1005,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 38.993
+      },
+      {
+        "seed": 1005,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 59.632
+      },
+      {
+        "seed": 1005,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 51.121
+      },
+      {
+        "seed": 1005,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 52.168
+      },
+      {
+        "seed": 1005,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 34.166
+      },
+      {
+        "seed": 1005,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 52.209
+      },
+      {
+        "seed": 1005,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 57.29
+      },
+      {
+        "seed": 1005,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 50.436
+      },
+      {
+        "seed": 1006,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 99.682
+      },
+      {
+        "seed": 1006,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 68.806
+      },
+      {
+        "seed": 1006,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 48.28
+      },
+      {
+        "seed": 1006,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 45.718
+      },
+      {
+        "seed": 1006,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 67.478
+      },
+      {
+        "seed": 1006,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 56.449
+      },
+      {
+        "seed": 1006,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 61.986
+      },
+      {
+        "seed": 1006,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 63.277
+      },
+      {
+        "seed": 1007,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 67.829
+      },
+      {
+        "seed": 1007,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 112.203
+      },
+      {
+        "seed": 1007,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 86.766
+      },
+      {
+        "seed": 1007,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 105.061
+      },
+      {
+        "seed": 1007,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 54.553
+      },
+      {
+        "seed": 1007,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 114.243
+      },
+      {
+        "seed": 1007,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 177.274
+      },
+      {
+        "seed": 1007,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 163.718
+      },
+      {
+        "seed": 1008,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 162.744
+      },
+      {
+        "seed": 1008,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 103.875
+      },
+      {
+        "seed": 1008,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 50.083
+      },
+      {
+        "seed": 1008,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 72.574
+      },
+      {
+        "seed": 1008,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 66.87
+      },
+      {
+        "seed": 1008,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 52.674
+      },
+      {
+        "seed": 1008,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 50.485
+      },
+      {
+        "seed": 1008,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 57.398
+      },
+      {
+        "seed": 1009,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 75.563
+      },
+      {
+        "seed": 1009,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 102.451
+      },
+      {
+        "seed": 1009,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 62.056
+      },
+      {
+        "seed": 1009,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 93.913
+      },
+      {
+        "seed": 1009,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 65.833
+      },
+      {
+        "seed": 1009,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 48.947
+      },
+      {
+        "seed": 1009,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 52.808
+      },
+      {
+        "seed": 1009,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 79.874
+      },
+      {
+        "seed": 1010,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 64.186
+      },
+      {
+        "seed": 1010,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 92.272
+      },
+      {
+        "seed": 1010,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 69.755
+      },
+      {
+        "seed": 1010,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 42.724
+      },
+      {
+        "seed": 1010,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 40.592
+      },
+      {
+        "seed": 1010,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 67.847
+      },
+      {
+        "seed": 1010,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 69.418
+      },
+      {
+        "seed": 1010,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 64.07
+      },
+      {
+        "seed": 1011,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 61.206
+      },
+      {
+        "seed": 1011,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 94.703
+      },
+      {
+        "seed": 1011,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 100.653
+      },
+      {
+        "seed": 1011,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 75.96
+      },
+      {
+        "seed": 1011,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 61.676
+      },
+      {
+        "seed": 1011,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 65.636
+      },
+      {
+        "seed": 1011,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 80.872
+      },
+      {
+        "seed": 1011,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 70.884
+      },
+      {
+        "seed": 1012,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 72.9
+      },
+      {
+        "seed": 1012,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 71.488
+      },
+      {
+        "seed": 1012,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 76.15
+      },
+      {
+        "seed": 1012,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 58.672
+      },
+      {
+        "seed": 1012,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 70.239
+      },
+      {
+        "seed": 1012,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 65.919
+      },
+      {
+        "seed": 1012,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 72.676
+      },
+      {
+        "seed": 1012,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 65.581
+      },
+      {
+        "seed": 1013,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 110.506
+      },
+      {
+        "seed": 1013,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 115.472
+      },
+      {
+        "seed": 1013,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 71.111
+      },
+      {
+        "seed": 1013,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 80.549
+      },
+      {
+        "seed": 1013,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 75.78
+      },
+      {
+        "seed": 1013,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 50.857
+      },
+      {
+        "seed": 1013,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 48.238
+      },
+      {
+        "seed": 1013,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 82.461
+      },
+      {
+        "seed": 1014,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 78.17
+      },
+      {
+        "seed": 1014,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 97.925
+      },
+      {
+        "seed": 1014,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 54.926
+      },
+      {
+        "seed": 1014,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 72.18
+      },
+      {
+        "seed": 1014,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 103.499
+      },
+      {
+        "seed": 1014,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 85.51
+      },
+      {
+        "seed": 1014,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 75.897
+      },
+      {
+        "seed": 1014,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 130.988
+      },
+      {
+        "seed": 1015,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 76.22
+      },
+      {
+        "seed": 1015,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 95.468
+      },
+      {
+        "seed": 1015,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 83.15
+      },
+      {
+        "seed": 1015,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 195.352
+      },
+      {
+        "seed": 1015,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 222.84
+      },
+      {
+        "seed": 1015,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 198.691
+      },
+      {
+        "seed": 1015,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 212.929
+      },
+      {
+        "seed": 1015,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 239.144
+      },
+      {
+        "seed": 1016,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 93.136
+      },
+      {
+        "seed": 1016,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 83.869
+      },
+      {
+        "seed": 1016,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 107.348
+      },
+      {
+        "seed": 1016,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 118.875
+      },
+      {
+        "seed": 1016,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 88.43
+      },
+      {
+        "seed": 1016,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 89.136
+      },
+      {
+        "seed": 1016,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 53.263
+      },
+      {
+        "seed": 1016,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 56.208
+      },
+      {
+        "seed": 1017,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 76.485
+      },
+      {
+        "seed": 1017,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 54.311
+      },
+      {
+        "seed": 1017,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 62.906
+      },
+      {
+        "seed": 1017,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 76.383
+      },
+      {
+        "seed": 1017,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 65.372
+      },
+      {
+        "seed": 1017,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 102.713
+      },
+      {
+        "seed": 1017,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 78.638
+      },
+      {
+        "seed": 1017,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 93.097
+      },
+      {
+        "seed": 1018,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 93.374
+      },
+      {
+        "seed": 1018,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 96.774
+      },
+      {
+        "seed": 1018,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 89.502
+      },
+      {
+        "seed": 1018,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 91.259
+      },
+      {
+        "seed": 1018,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 71.979
+      },
+      {
+        "seed": 1018,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 25.621
+      },
+      {
+        "seed": 1018,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 55.401
+      },
+      {
+        "seed": 1018,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 60.391
+      },
+      {
+        "seed": 1019,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 48.074
+      },
+      {
+        "seed": 1019,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 58.323
+      },
+      {
+        "seed": 1019,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 54.413
+      },
+      {
+        "seed": 1019,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 44.734
+      },
+      {
+        "seed": 1019,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 57.088
+      },
+      {
+        "seed": 1019,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 66.321
+      },
+      {
+        "seed": 1019,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 48.421
+      },
+      {
+        "seed": 1019,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 47.768
+      },
+      {
+        "seed": 1020,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 103.652
+      },
+      {
+        "seed": 1020,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 62.606
+      },
+      {
+        "seed": 1020,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 70.316
+      },
+      {
+        "seed": 1020,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 52.215
+      },
+      {
+        "seed": 1020,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 79.752
+      },
+      {
+        "seed": 1020,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 41.143
+      },
+      {
+        "seed": 1020,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 58.4
+      },
+      {
+        "seed": 1020,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 56.172
+      },
+      {
+        "seed": 1021,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 61.573
+      },
+      {
+        "seed": 1021,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 56.048
+      },
+      {
+        "seed": 1021,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 101.732
+      },
+      {
+        "seed": 1021,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 94.573
+      },
+      {
+        "seed": 1021,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 58.606
+      },
+      {
+        "seed": 1021,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 44.318
+      },
+      {
+        "seed": 1021,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 57.014
+      },
+      {
+        "seed": 1021,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 74.785
+      },
+      {
+        "seed": 1022,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 59.537
+      },
+      {
+        "seed": 1022,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 115.988
+      },
+      {
+        "seed": 1022,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 91.367
+      },
+      {
+        "seed": 1022,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 97.317
+      },
+      {
+        "seed": 1022,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 40.846
+      },
+      {
+        "seed": 1022,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 56.673
+      },
+      {
+        "seed": 1022,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 51.617
+      },
+      {
+        "seed": 1022,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 63.79
+      },
+      {
+        "seed": 1023,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 60.92
+      },
+      {
+        "seed": 1023,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 59.442
+      },
+      {
+        "seed": 1023,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 70.765
+      },
+      {
+        "seed": 1023,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 65.652
+      },
+      {
+        "seed": 1023,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 52.049
+      },
+      {
+        "seed": 1023,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 52.301
+      },
+      {
+        "seed": 1023,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 40.959
+      },
+      {
+        "seed": 1023,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 63.225
+      },
+      {
+        "seed": 1024,
+        "board": "continental",
+        "aSeat": "0",
+        "seconds": 53.303
+      },
+      {
+        "seed": 1024,
+        "board": "continental",
+        "aSeat": "1",
+        "seconds": 44.636
+      },
+      {
+        "seed": 1024,
+        "board": "continental",
+        "aSeat": "2",
+        "seconds": 47.502
+      },
+      {
+        "seed": 1024,
+        "board": "continental",
+        "aSeat": "3",
+        "seconds": 66.043
+      },
+      {
+        "seed": 1024,
+        "board": "archipelago",
+        "aSeat": "0",
+        "seconds": 46.207
+      },
+      {
+        "seed": 1024,
+        "board": "archipelago",
+        "aSeat": "1",
+        "seconds": 61.88
+      },
+      {
+        "seed": 1024,
+        "board": "archipelago",
+        "aSeat": "2",
+        "seconds": 56.384
+      },
+      {
+        "seed": 1024,
+        "board": "archipelago",
+        "aSeat": "3",
+        "seconds": 28.599
+      }
+    ]
+  }
+}
