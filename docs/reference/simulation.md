@@ -136,7 +136,7 @@ Works from any phase — bots will finish a manual setup too. Policies:
     sit its standing authored Laws and a frontier term: the total yield of the tiles
     it could legally found a colony on _next_, so it prefers placements that OPEN
     expansion.
-  - **Search.** A within-turn **beam search** (width 3, depth 4), so it values the
+  - **Search.** A within-turn **beam search** (width 2, depth 3), so it values the
     within-turn sequences one-ply misses (build-then-promote chains). It does not
     search through `endTurn`, so the six-turn income projection is state evaluation,
     not income-to-future-action planning. Development cards are played by rule,
