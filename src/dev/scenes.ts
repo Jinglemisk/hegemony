@@ -17,7 +17,7 @@ import { totalPops } from "../game/core/pops";
 import { settlementCapacity } from "../game/settlement";
 import { STATE_SCHEMA_VERSION } from "../game/version";
 import { choosePlacement } from "../sim/policies";
-import { createSimRng, deriveBotSeed } from "../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { botsToYear } from "./botsToYear";
 import lateGameJson from "./late-game.json?raw";
 
@@ -82,9 +82,12 @@ export type DevScene = { G: HegemonyState; shell?: DevShell };
 export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
   draft: (G) => {
     // Every seat but the last takes its Idea by the bots' scorer.
-    const rng = createSimRng(deriveBotSeed(G.seed));
+    const rngs = createSeatRngs(deriveBotSeed(G.seed));
     while (G.phase === "setupIdeas" && G.currentPlayer !== ideaDraftOrder(G).at(-1))
-      G = apply(G, choosePlacement(G, enumerateLegalCommands(G, G.currentPlayer), rng));
+      G = apply(
+        G,
+        choosePlacement(G, enumerateLegalCommands(G, G.currentPlayer), rngs[G.currentPlayer]),
+      );
     return { G };
   },
   "draft-done": (G) => ({ G, shell: { draftSummary: true } }),
@@ -679,11 +682,11 @@ export function fastForwardToAssembly(initial: HegemonyState): HegemonyState {
   return G;
 }
 
-/** The seat's riot die set to land on `face`, through the game's own rng. */
+/** The seat's riot die set to land on `face`, through the game's own dice stream. */
 function landOn(G: HegemonyState, face: number): HegemonyState {
   return produce(G, (draft) => {
     let state = 1;
     while (1 + Math.floor(mulberry32(state).value * 6) !== face) state += 1;
-    draft.rng = state;
+    draft.rng.dice = state;
   });
 }

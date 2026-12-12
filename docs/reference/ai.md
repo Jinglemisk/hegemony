@@ -14,9 +14,9 @@ canonical transition; execution uses that same transition in the browser and sim
 
 The view hides the seed, game RNG, the draw order below next year's card, and rival
 private Assembly cards. Bots see next year's card but do not use it yet. Setup Idea picks are public as they land. Choices are pure functions of the view,
-commands and injected bot RNG. Placement and Idea ties use that bot stream;
-ordinary search ties keep enumeration order. Bot randomness never changes the
-game's card or die stream. `?dev=bots` still uses `master` for every browser seat.
+commands and injected bot RNG, the acting seat's own stream. Placement and Idea ties use
+that stream; ordinary search ties keep enumeration order. Bot randomness never changes the
+game's card or die streams, nor another seat's bot stream. `?dev=bots` still uses `master` for every browser seat.
 
 ## Policies
 

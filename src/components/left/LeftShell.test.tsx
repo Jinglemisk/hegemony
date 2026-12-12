@@ -7,7 +7,7 @@ import { createCommandEvents, reduceGameCommand } from "../../client/commandAdap
 import type { GameMoves } from "../../client/controller";
 import { getFoundColonyStatus } from "../../game/rules";
 import type { HegemonyState } from "../../game/types";
-import { createSimRng, deriveBotSeed } from "../../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../../sim/rng";
 import { buildNewGame } from "../../sim/setup";
 import { GameUiContext } from "../board/GameUiContext";
 import { ConfirmHost, ConfirmProvider } from "../chrome/Confirm";
@@ -47,7 +47,7 @@ function game(): HegemonyState {
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   return structuredClone(reduceGameCommand(G, "0", { type: "resolveEvent" }));
 }

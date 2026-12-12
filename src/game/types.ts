@@ -663,6 +663,21 @@ export interface LogEntry {
   moment?: LogMoment;
 }
 
+/**
+ * The game's random streams, each a serialized mulberry32 state. Chance is split so
+ * one source never moves another: an extra die roll cannot change which cards a later
+ * reshuffle deals, and one deck's reshuffle cannot change another's.
+ */
+export interface RandomStreams {
+  /** Die rolls and chance picks: a building destroyed, a held card discarded. */
+  dice: number;
+  /** One per deck that shuffles its discards back in, advanced only by that deck. */
+  years: number;
+  playerEvents: number;
+  devCards: number;
+  politicians: Record<PoliticianId, number>;
+}
+
 export interface HegemonyState {
   /** Persisted compatibility contract. These values are immutable for the match. */
   engineVersion: string;
@@ -725,8 +740,8 @@ export interface HegemonyState {
   bank: BankRates;
   /** The year being played, from 1. A year is one turn for every seat. */
   year: number;
-  /** Serialized mulberry32 PRNG state; advanced on each deck shuffle so draws are reproducible from the initial seed. */
-  rng: number;
+  /** Where each random stream stands, so every draw is reproducible from the seed. */
+  rng: RandomStreams;
   log: LogEntry[];
 
   // ── The Assembly ────────────────

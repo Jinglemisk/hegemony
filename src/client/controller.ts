@@ -19,7 +19,7 @@ import { createBrowserSeed } from "./seed";
 import { choosePlacement, resolvePolicy } from "../sim/policies";
 import type { Policy } from "../sim/policies";
 import { playTurn } from "../sim/runner";
-import { createSimRng, deriveBotSeed } from "../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
 import { createCommandEvents, createCommandMoves, reduceGameCommand } from "./commandAdapter";
 
@@ -93,7 +93,7 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
       mode,
       boardLayout: "scenario",
       opening: "fixed",
-      simRng: createSimRng(deriveBotSeed(matchSeed)),
+      seatRngs: createSeatRngs(deriveBotSeed(matchSeed)),
     });
     return { G, shell: {} };
   }
@@ -212,8 +212,8 @@ function nextRotationSeed(): number {
 }
 
 /** Play the opening the sim way — the shared placement policy, or a uniform draw when
- *  asked — with a bot stream derived from the game seed exactly as `runGame` does, so
- *  the browser and the headless sim place identically for a seed. Only an explicit
+ *  asked — with each seat's bot stream derived from the game seed exactly as `runGame`
+ *  does, so the browser and the headless sim place identically for a seed. Only an explicit
  *  picker preview stops before Ideas; quick starts score every seat, including the human. */
 function autoPlayOpening(
   initial: HegemonyState,
@@ -221,7 +221,7 @@ function autoPlayOpening(
   chooseIdeas: boolean,
 ): HegemonyState {
   let G = initial;
-  const rng = createSimRng(deriveBotSeed(G.seed));
+  const rngs = createSeatRngs(deriveBotSeed(G.seed));
   let guard = 0;
 
   while (G.phase !== "gameplay" && (chooseIdeas || G.phase !== "setupIdeas") && guard++ < 64) {
@@ -231,6 +231,7 @@ function autoPlayOpening(
       return G; // leave whatever remains to manual play rather than crash
     }
 
+    const rng = rngs[G.currentPlayer];
     const command =
       uniform && G.phase !== "setupIdeas" ? rng.pick(commands) : choosePlacement(G, commands, rng);
     const result = transition(G.definition, G, G.currentPlayer, command);
@@ -249,8 +250,8 @@ const BOT_TICK_MS = 250;
  *  tick, so the shell renders a real bot game. A tick stops where a person must act: on
  *  their turn, an offer naming them, or the sitting's recap; bots answer at once. */
 function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, table: Table) {
-  // One bot stream per game seed, as `runGame` derives it.
-  const rng = useMemo(() => createSimRng(deriveBotSeed(G.seed)), [G.seed]);
+  // One bot stream per seat for a game seed, as `runGame` derives them.
+  const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed)), [G.seed]);
 
   useEffect(() => {
     const bot = PLAYER_IDS.map((id) => table.bots[id]).find(Boolean);
@@ -259,18 +260,18 @@ function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, tabl
     }
 
     // The turn is played here, not in a state updater: StrictMode runs updaters
-    // twice, which would spend the bot stream twice per tick.
+    // twice, which would spend the bot streams twice per tick.
     const tick = window.setTimeout(() => {
       try {
         setG(
-          playTurn(G, bot, rng, {}, { seatPolicies: table.bots, humans: new Set(table.humans) }),
+          playTurn(G, bot, rngs, {}, { seatPolicies: table.bots, humans: new Set(table.humans) }),
         );
       } catch (error) {
         console.error("dev bots stopped:", error);
       }
     }, BOT_TICK_MS);
     return () => window.clearTimeout(tick);
-  }, [G, table, rng, setG]);
+  }, [G, table, rngs, setG]);
 }
 
 /** Read-only projection of the turn fields now living on {@link HegemonyState}, kept for the UI's convenience. */

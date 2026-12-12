@@ -691,7 +691,7 @@ describe("the Step 11 report fields", () => {
     rioting.G = structuredClone(rioting.G);
     for (let state = 1; ; state += 1) {
       if (1 + Math.floor(mulberry32(state).value * 6) !== 2) continue;
-      rioting.G.rng = state;
+      rioting.G.rng.dice = state;
       break;
     }
     rioting.take("0", { type: "resolveRiot" });
@@ -1010,7 +1010,7 @@ describe("the Step 11 report fields", () => {
     game.G = structuredClone(game.G);
     for (let state = 1; ; state += 1) {
       if (1 + Math.floor(mulberry32(state).value * 6) !== 1) continue;
-      game.G.rng = state;
+      game.G.rng.dice = state;
       break;
     }
     game.take("0", { type: "resolveRiot" });

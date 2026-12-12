@@ -121,7 +121,7 @@ describe("table dice", () => {
 
     for (let i = 0; i < 12; i += 1) {
       const G = opening();
-      G.rng = i * 7919;
+      G.rng.dice = i * 7919;
       const { record } = rollOnTable(G, "0", d3, { modifier: i % 2 === 0 ? 10 : 0 });
       expect(record.roll).toBeGreaterThanOrEqual(1);
       expect(record.roll).toBeLessThanOrEqual(3);

@@ -8,8 +8,8 @@ import { projectForPlayer } from "../game/projection";
 import type { BoardLayout, HegemonyState, PlayerId } from "../game/types";
 import type { OpeningKind, RulesetPatch } from "./io";
 import type { Policy } from "./policies";
-import { createSimRng, deriveBotSeed } from "./rng";
-import type { SimRng } from "./rng";
+import { createSeatRngs, deriveBotSeed } from "./rng";
+import type { SeatRngs } from "./rng";
 import { buildNewGame } from "./setup";
 import { PLAYER_IDS } from "../game/data";
 
@@ -95,7 +95,7 @@ export function applySimCommand(
 export function playTurn(
   initial: HegemonyState,
   policy: Policy,
-  rng: SimRng,
+  rngs: SeatRngs,
   hooks: SimHooks = {},
   options: PlayTurnOptions = {},
 ): HegemonyState {
@@ -129,7 +129,12 @@ export function playTurn(
     }
 
     const active = options.seatPolicies?.[player] ?? policy;
-    const command = active.choose(projectForPlayer(G.definition, G, player), commands, rng);
+    // The acting seat's stream, which is not always the turn's seat (an answer, a vote).
+    const command = active.choose(
+      projectForPlayer(G.definition, G, player),
+      commands,
+      rngs[player],
+    );
     const result = applySimCommand(G, player, command);
 
     if (!result.ok) {
@@ -202,7 +207,7 @@ export type RunTurnsOptions = PlayTurnOptions & {
 export function runTurns(
   G: HegemonyState,
   policy: Policy,
-  rng: SimRng,
+  rngs: SeatRngs,
   turns: number,
   hooks: SimHooks = {},
   options: RunTurnsOptions = {},
@@ -211,7 +216,7 @@ export function runTurns(
   const stopAt = current.turn + turns;
 
   while (current.turn < stopAt && current.phase !== "gameOver") {
-    current = playTurn(current, policy, rng, hooks, options);
+    current = playTurn(current, policy, rngs, hooks, options);
 
     if (options.trimLogTo !== undefined && current.log.length > options.trimLogTo) {
       current = produce(current, (draft) => {
@@ -255,7 +260,7 @@ export function runGame({
   hooks = {},
   trimLogTo,
 }: RunGameOptions): HegemonyState {
-  const rng = createSimRng(botSeed ?? deriveBotSeed(seed));
+  const rngs = createSeatRngs(botSeed ?? deriveBotSeed(seed));
   let G = buildNewGame({
     seed,
     mode,
@@ -263,14 +268,14 @@ export function runGame({
     definition,
     opening,
     boardLayout,
-    simRng: rng,
+    seatRngs: rngs,
     policy,
     seatPolicies,
     onMove: hooks.onMove,
   });
 
   hooks.onGameStart?.(G);
-  G = runTurns(G, policy, rng, turns, hooks, { trimLogTo, seatPolicies });
+  G = runTurns(G, policy, rngs, turns, hooks, { trimLogTo, seatPolicies });
   return G;
 }
 

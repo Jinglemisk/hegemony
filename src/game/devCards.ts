@@ -167,13 +167,13 @@ function drawFor(G: HegemonyState, playerID: PlayerId): { card: DevCard; outcome
   return { card, outcome: applyDevEffect(G, playerID, card, { card: id }) };
 }
 
-/** Discard one of the seat's held cards, drawn at random through the game's rng: an
- *  Informer's, or a riot's in place of a pop. */
+/** Discard one of the seat's held cards, drawn at random through the dice stream (a
+ *  chance pick, not deck order): an Informer's, or a riot's in place of a pop. */
 export function discardAtRandom(G: HegemonyState, playerID: PlayerId): DevCard | undefined {
   const hand = G.devHands[playerID];
   if (hand.length === 0) return undefined;
-  const step = mulberry32(G.rng);
-  G.rng = step.state;
+  const step = mulberry32(G.rng.dice);
+  G.rng.dice = step.state;
   const [lost] = hand.splice(Math.floor(step.value * hand.length), 1);
   G.devDiscardPile.push(lost.id);
   return devCardOf(G, lost.id);
@@ -181,9 +181,9 @@ export function discardAtRandom(G: HegemonyState, playerID: PlayerId): DevCard |
 
 function drawDevCard(G: HegemonyState): string {
   if (G.devDrawPile.length === 0) {
-    const reshuffled = shuffleWithSeed(G.devDiscardPile, G.rng);
+    const reshuffled = shuffleWithSeed(G.devDiscardPile, G.rng.devCards);
     G.devDrawPile = reshuffled.cards;
-    G.rng = reshuffled.state;
+    G.rng.devCards = reshuffled.state;
     G.devDiscardPile = [];
     addLog(G, "The development discards are shuffled into a new draw pile.");
   }

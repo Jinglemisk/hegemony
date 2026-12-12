@@ -170,7 +170,13 @@ describe("scores setup Ideas and in-play purchases", () => {
     const G = board(30, 3, 0);
     const altered = structuredClone(G);
     altered.yearDrawPile.reverse();
-    altered.rng = 99;
+    altered.rng = {
+      dice: 1,
+      years: 2,
+      playerEvents: 3,
+      devCards: 4,
+      politicians: { demosthenes: 5, perdiccas: 6, kleistophenes: 7, stratokles: 8 },
+    };
     const choices = enumerateLegalCommands(G, "0");
     const view = projectForPlayer(G.definition, G, "0");
     const other = projectForPlayer(altered.definition, altered, "0");

@@ -85,8 +85,8 @@ function riotPops(cards: DevCardId[]) {
   let next = transition(G.definition, G, "0", { type: "endTurn" });
   if (!next.ok) throw new Error(next.reasons.join("; "));
   const rioting = structuredClone(next.state);
-  // The rng state whose next d6 is a 2.
-  rioting.rng = Array.from({ length: 64 }, (_, state) => state).find(
+  // The dice state whose next d6 is a 2.
+  rioting.rng.dice = Array.from({ length: 64 }, (_, state) => state).find(
     (state) => 1 + Math.floor(mulberry32(state).value * 6) === 2,
   )!;
   next = transition(G.definition, rioting, "0", { type: "resolveRiot" });

@@ -8,7 +8,7 @@ import type { GameMoves } from "../../../client/controller";
 import { projectForPlayer } from "../../../game/projection";
 import { luxuryName } from "../../../game/rules";
 import type { Deal } from "../../../game/types";
-import { createSimRng, deriveBotSeed } from "../../../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../../../sim/rng";
 import { buildNewGame } from "../../../sim/setup";
 import { HegemonyBoard } from "../../HegemonyBoard";
 
@@ -40,7 +40,7 @@ it("keeps every outliner header's words through folds and a tuck, and asks befor
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   G = reduceGameCommand(G, "0", { type: "resolveEvent" });
   G = structuredClone(G);
@@ -116,7 +116,7 @@ it("names two deals with one seat by their terms, marks a lent good and counts p
     mode: "standard",
     boardLayout: "scenario",
     opening: "fixed",
-    simRng: createSimRng(deriveBotSeed(42)),
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
   });
   G = reduceGameCommand(G, "0", { type: "resolveEvent" });
   G = structuredClone(G);

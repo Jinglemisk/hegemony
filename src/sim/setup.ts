@@ -11,7 +11,7 @@ import type { BoardLayout, HegemonyState, PlayerId } from "../game/types";
 import type { OpeningKind, RulesetPatch } from "./io";
 import { choosePlacement, type Policy } from "./policies";
 import { projectForPlayer } from "../game/projection";
-import type { SimRng } from "./rng";
+import type { SeatRngs } from "./rng";
 
 export type NewGameOptions = {
   seed: number;
@@ -23,8 +23,8 @@ export type NewGameOptions = {
   /** Terrain layout. Defaults to "scenario" so historical balance runs stay
    *  reproducible; realistic runs pass "continental" to match the live game. */
   boardLayout?: BoardLayout;
-  /** Breaks placement ties (policy) or draws placements (random); also scores fixed-opening Ideas; unused for manual. */
-  simRng: SimRng;
+  /** The placing seat's stream breaks its placement ties (policy) or draws its placements (random); also scores fixed-opening Ideas; unused for manual. */
+  seatRngs: SeatRngs;
   policy?: Policy;
   seatPolicies?: Partial<Record<PlayerId, Policy>>;
   /** Called once per applied setup move, for history recording. */
@@ -44,7 +44,7 @@ export function buildNewGame({
   definition,
   opening,
   boardLayout,
-  simRng,
+  seatRngs,
   policy,
   seatPolicies,
   onMove,
@@ -60,13 +60,10 @@ export function buildNewGame({
 
   const choose = (state: HegemonyState, commands: GameCommand[]) => {
     const active = seatPolicies?.[state.currentPlayer] ?? policy;
+    const rng = seatRngs[state.currentPlayer];
     return active
-      ? active.choose(
-          projectForPlayer(state.definition, state, state.currentPlayer),
-          commands,
-          simRng,
-        )
-      : choosePlacement(state, commands, simRng);
+      ? active.choose(projectForPlayer(state.definition, state, state.currentPlayer), commands, rng)
+      : choosePlacement(state, commands, rng);
   };
 
   if (opening === "manual") {
@@ -122,7 +119,8 @@ export function buildNewGame({
       );
     }
 
-    const command = opening === "policy" ? choose(G, commands) : simRng.pick(commands);
+    const command =
+      opening === "policy" ? choose(G, commands) : seatRngs[G.currentPlayer].pick(commands);
     G = applyRecorded(G, command, onMove);
   }
 

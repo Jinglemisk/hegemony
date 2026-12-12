@@ -5,7 +5,7 @@ import { hexDistance } from "../../../game/mapTopology";
 import { boardRulesetPatch } from "../../../game/ruleset";
 import { scenario } from "../../../game/testing/scenario";
 import type { HegemonyState, HexTile } from "../../../game/types";
-import { createSimRng, deriveBotSeed } from "../../../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../../../sim/rng";
 import { buildNewGame } from "../../../sim/setup";
 import { settlementNames } from "../../../ui/settlementNames";
 import { layoutMap } from "./layout";
@@ -116,7 +116,7 @@ describe("the living map's layout", () => {
       patch: boardRulesetPatch("archipelago"),
       boardLayout: "archipelago",
       opening: "policy",
-      simRng: createSimRng(deriveBotSeed(seed)),
+      seatRngs: createSeatRngs(deriveBotSeed(seed)),
     });
     // Each seat sends a pop from its metropolis to its founding colony, which island
     // hopping may have put on another island.

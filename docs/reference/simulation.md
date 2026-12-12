@@ -176,9 +176,10 @@ expected to take leave the projected board once they add up to a whole one.
 How the bots work, their limitations, and the path to CPU opponents with
 difficulty settings: **docs/reference/ai.md**.
 
-Bot decisions use their own PRNG stream (persisted on the save as
-`botRngState`), never the game's deck RNG — changing policy never changes
-which cards come up.
+Bot decisions use their own PRNG streams, one per seat (persisted on the save as
+`botRngState`), never the game's dice or decks. Changing one seat's policy never changes
+which cards come up, nor the random numbers the other seats draw. `--bot-seed N` seeds all
+four seats' streams; without it they come from the game seed.
 
 ### `batch` — balance simulation
 
@@ -557,7 +558,7 @@ that difference apart.
 **Design.** 40 seeds × four rotations (`--games 40 --seats slaver,civic,trader,master --rotate`,
 one `--seed` throughout): 160 mixed games a board, on the Archipelago and Continental, Ideas on,
 plus equal-master runs on the same seeds for the leader rule. Keep seeds and seatings paired and
-read `perGame[].yearCards`, since a new draw shifts later RNG. Judge with the balance check
+read `perGame[].yearCards`: an extra die roll shifts later rolls, but no deck. Judge with the balance check
 above; an interval across a line is neither a pass nor a fail.
 
 Today's default is the full package. Each switch turns one change off against it (JSON goes in
@@ -599,10 +600,10 @@ Replays are byte-identical to the original run.
 
 ```jsonc
 {
-  "version": 2,
+  "version": 3,
   "engineVersion": "0.1.0",
-  "stateSchemaVersion": 20,
-  "commandSchemaVersion": 7,
+  "stateSchemaVersion": 33,
+  "commandSchemaVersion": 12,
   "seed": 42, // game seed: decks, board draws, table rolls
   "mode": "standard",
   "rulesetPatch": null, // deep-merged over the mode's ruleset
@@ -613,7 +614,7 @@ Replays are byte-identical to the original run.
   },
   "opening": "random",
   "boardLayout": "scenario",
-  "botRngState": 123, // where the bot decision stream is parked
+  "botRngState": { "0": 123, "1": 456, "2": 789, "3": 12 }, // where each seat's bot stream is parked
   "history": [{ "player": "0", "command": { "type": "endTurn" } }],
   "state": {/* full HegemonyState — plain JSON */},
 }
@@ -622,9 +623,9 @@ Replays are byte-identical to the original run.
 The save is a _recipe_: replaying `history` from its pinned definition and seed
 reproduces `state` byte-for-byte. Saves double as shareable bug reports and
 balance scenarios. Loading re-hashes the definition and rejects tampering, unsupported
-schema versions, or a recipe/state mismatch. The state schema is 32 and the command
-schema 12 (`src/game/version.ts`); older recipes are rejected. The save container
-format remains v2.
+schema versions, or a recipe/state mismatch. The state schema is 33 and the command
+schema 12 (`src/game/version.ts`); older recipes are rejected. The save and script
+container format is v3.
 
 **Phase 3.6 architecture:** definition pinning, the canonical atomic transition, workflow
 actors/projections, stable settlement and transfer IDs, versioned recipes, legacy migration,
@@ -657,8 +658,17 @@ dead-code, formatting, bounded-test, and browser-smoke enforcement is now shippe
 ## Determinism notes
 
 - Pass an explicit `--seed`; only the unseeded default uses `Math.random`.
-- Game RNG (`state.rng`) and bot RNG (`botRngState`) are independent mulberry32
-  streams; both are persisted, so any command sequence is reproducible.
+- The game's chance (`state.rng`) is several mulberry32 streams: `dice` for die rolls
+  and chance picks (a building destroyed, a held card discarded at random), and one for
+  each deck that reshuffles: `years`, `playerEvents`, `devCards` and each politician.
+  A draw from one never moves another, so an extra die roll cannot change what a later
+  reshuffle deals. The setup shuffles (board, opening decks) run on one chain from the
+  seed, and `dice` carries on from it; each deck stream starts from the seed mixed with
+  its own constant.
+- Bot RNG (`botRngState`) is one more stream per seat, from the bot seed and the seat.
+  The runner hands a policy the acting seat's stream, also when that seat answers an
+  offer or votes on another seat's turn.
+- Every stream is persisted, so any command sequence is reproducible.
 - The engine ends games for real: the victory race (hold enough cards at your
   turn start) or deck exhaustion set `phase: "gameOver"` with a `gameOverReason`.
   The `--turns` cap is only a ceiling for truncated experiments — a turn-capped

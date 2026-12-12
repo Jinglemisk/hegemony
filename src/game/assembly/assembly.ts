@@ -178,9 +178,12 @@ export function openAssembly(G: HegemonyState, resumePlayer: PlayerId) {
  */
 function drawFromPoliticianDeck(G: HegemonyState, politician: PoliticianId): ResolutionCard | null {
   if (G.politicianDecks[politician].length === 0 && G.politicianDiscards[politician].length > 0) {
-    const reshuffled = shuffleWithSeed(G.politicianDiscards[politician], G.rng);
+    const reshuffled = shuffleWithSeed(
+      G.politicianDiscards[politician],
+      G.rng.politicians[politician],
+    );
     G.politicianDecks[politician] = reshuffled.cards;
-    G.rng = reshuffled.state;
+    G.rng.politicians[politician] = reshuffled.state;
     G.politicianDiscards[politician] = [];
   }
 

@@ -92,7 +92,14 @@ describe("player and spectator projections", () => {
 
     expect(JSON.stringify(G)).toBe(before);
     expect(view.state.seed).toBe(0);
-    expect(view.state.rng).toBe(0);
+    // No stream may show where a roll or a reshuffle stands.
+    expect(view.state.rng).toEqual({
+      dice: 0,
+      years: 0,
+      playerEvents: 0,
+      devCards: 0,
+      politicians: { demosthenes: 0, perdiccas: 0, kleistophenes: 0, stratokles: 0 },
+    });
     expect(view.state.yearDrawPile).toHaveLength(G.yearDrawPile.length);
     // Next year's card is public; the rest of the year pile stays hidden from every viewer.
     expect(view.state.yearDrawPile[0]).toEqual(G.yearDrawPile[0]);

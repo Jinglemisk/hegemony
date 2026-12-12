@@ -4,7 +4,7 @@ import { getAuthoredGameContent } from "../game/content";
 import { createGameDefinition } from "../game/definition";
 import { GAME_MODES, boardRulesetPatch, deriveRuleset } from "../game/ruleset";
 import { STATE_SCHEMA_VERSION } from "../game/version";
-import { createSimRng, deriveBotSeed } from "../sim/rng";
+import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
 import { botsToYear } from "./botsToYear";
 
@@ -25,7 +25,7 @@ const start = buildNewGame({
   definition,
   opening: "policy",
   boardLayout: "archipelago",
-  simRng: createSimRng(deriveBotSeed(SEED)),
+  seatRngs: createSeatRngs(deriveBotSeed(SEED)),
 });
 const state = botsToYear(start, 9);
 const madeFrom = {

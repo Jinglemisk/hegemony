@@ -50,7 +50,7 @@ function riot(face: number, cards: DevCardId[] = []) {
   expect(endTurn(G).ok).toBe(true);
   for (let state = 1; ; state += 1)
     if (1 + Math.floor(mulberry32(state).value * 6) === face) {
-      G.rng = state;
+      G.rng.dice = state;
       return G;
     }
 }
