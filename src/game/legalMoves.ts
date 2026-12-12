@@ -1,4 +1,5 @@
 import { produce } from "immer";
+import { copyForEval } from "./evalCopy";
 import {
   getNationalIdeas,
   getTakeIdeaStatus,
@@ -64,11 +65,13 @@ import { setupCapitalCount } from "./ruleset";
 import {
   canPlaceColonyOnTile,
   isAdjacentToCity,
+  settledTiles,
   settlementOpenSlots,
   settlementSlaveResource,
   settlementWorkingSlaves,
 } from "./settlement";
 import {
+  foundColonyStanding,
   getBuildBuildingOptions,
   getFoundColonyStatus,
   getGrowPopStatus,
@@ -490,6 +493,27 @@ export function transition(
   }
 }
 
+/** A tried command's result: the state it leaves, or why the rules refuse it. */
+export type EvalResult = { ok: true; state: HegemonyState } | { ok: false; reasons: string[] };
+
+/**
+ * A command tried for evaluation: what {@link transition} would publish, for a bot's
+ * search to score and throw away. It runs the same rule code on a private copy
+ * ({@link copyForEval}) in place of an Immer draft, and skips what only a published
+ * state needs: the post-transition invariant check, freezing and the log events. The
+ * result is plain and unfrozen. Real moves (the runner, the browser, replay) go through
+ * {@link transition}.
+ */
+export function transitionForEval(
+  state: HegemonyState,
+  actor: PlayerId,
+  command: GameCommand,
+): EvalResult {
+  const next = copyForEval(state);
+  const result = applyCommandMutable(next, actor, command);
+  return result.ok ? { ok: true, state: next } : { ok: false, reasons: result.reasons };
+}
+
 /**
  * The Assembly's moves for whoever the house is waiting on. Every branch is
  * guaranteed to return at least one move for the acting seat — pass in the proposal
@@ -859,8 +883,13 @@ function enumerateGameplayMoves(G: HegemonyState, playerID: PlayerId): DerivedCo
   const ownedTileIds = G.players[playerID].settlements;
   const moves: DerivedCommand[] = [];
 
-  for (const tile of G.board.tiles) {
-    const status = getFoundColonyStatus(G, playerID, tile.id);
+  // What does not turn on the tile is read once for the pass: the price and standing
+  // reasons, and the seat's own tiles. A standing reason closes every tile.
+  const founding = foundColonyStanding(G, playerID);
+  const open = founding.before.length + founding.after.length === 0;
+  const settled = settledTiles(G, playerID);
+  for (const tile of open ? G.board.tiles : []) {
+    const status = getFoundColonyStatus(G, playerID, tile.id, founding, settled);
 
     if (!status.can) {
       continue;

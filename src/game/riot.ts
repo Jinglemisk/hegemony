@@ -18,6 +18,7 @@ import {
 } from "./tables";
 import type {
   HegemonyState,
+  LogMoment,
   PlayerId,
   PopLeave,
   PopType,
@@ -271,7 +272,8 @@ function settleRiotLosses(G: HegemonyState, playerID: PlayerId): MoveResult {
   G.pendingRiot = null;
   // The roll's Chronicle line carries the riot as a moment, for the seat's result card
   // and the other seats' toast.
-  G.log[losses.line].moment = {
+  // A written line is replaced, never edited: hypothetical copies share it (evalCopy.ts).
+  const moment: LogMoment = {
     kind: "riot",
     roll: record.roll,
     modifier: record.modifier,
@@ -286,6 +288,7 @@ function settleRiotLosses(G: HegemonyState, playerID: PlayerId): MoveResult {
     level: happinessLevel(G, playerID),
     taken: losses.taken,
   };
+  G.log[losses.line] = { ...G.log[losses.line], moment };
   return finishTurn(G);
 }
 

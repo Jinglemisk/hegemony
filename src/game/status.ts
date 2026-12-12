@@ -35,41 +35,49 @@ import { claimableLuxuriesAt, luxuriesBeside } from "./luxury";
 import { isCoastalTile } from "./mapTopology";
 import { getAdjustedActionCost, getGrowPopCost } from "./economy/cost";
 
+/**
+ * What founding a colony asks of the seat wherever the colony goes: its price, and the
+ * reasons against it that no choice of tile changes, those listed before the tile's own
+ * and those after. A pass over the board reads it once.
+ */
+export function foundColonyStanding(G: HegemonyState, playerID: PlayerId) {
+  const cost = getAdjustedActionCost(G, playerID, "foundColony", G.ruleset.actionCosts.foundColony);
+  const after: string[] = [];
+
+  if (!canAfford(G.players[playerID].resources, cost ?? G.ruleset.actionCosts.foundColony)) {
+    after.push("Not enough resources.");
+  }
+
+  if (!playerHasMovablePop(G, playerID)) {
+    after.push("Move one pop from an existing settlement to found a new colony.");
+  }
+
+  const pieces = playerPieces(G, playerID);
+  if (pieces.colonies >= pieces.colonyLimit) {
+    after.push(`All ${pieces.colonyLimit} colony pieces are placed. Upgrade a colony to free one.`);
+  }
+
+  return { cost, before: pendingDecisionReasons(G), after };
+}
+
 export function getFoundColonyStatus(
   G: HegemonyState,
   playerID: PlayerId,
   tileId: string,
+  standing = foundColonyStanding(G, playerID),
+  settled?: HexTile[],
 ): ActionStatus {
   const tile = getTile(G, tileId);
-  const status: ActionStatus = {
-    can: false,
-    reasons: [],
-    cost: getAdjustedActionCost(G, playerID, "foundColony", G.ruleset.actionCosts.foundColony),
-  };
+  const status: ActionStatus = { can: false, reasons: [], cost: { ...standing.cost } };
 
   if (!tile) {
     status.reasons.push("Select a tile.");
     return status;
   }
 
-  status.reasons.push(...pendingDecisionReasons(G));
-
-  status.reasons.push(...canPlaceColonyOnTile(G, playerID, tile).reasons);
-
-  if (!canAfford(G.players[playerID].resources, status.cost ?? G.ruleset.actionCosts.foundColony)) {
-    status.reasons.push("Not enough resources.");
-  }
-
-  if (!playerHasMovablePop(G, playerID)) {
-    status.reasons.push("Move one pop from an existing settlement to found a new colony.");
-  }
-
-  const pieces = playerPieces(G, playerID);
-  if (pieces.colonies >= pieces.colonyLimit) {
-    status.reasons.push(
-      `All ${pieces.colonyLimit} colony pieces are placed. Upgrade a colony to free one.`,
-    );
-  }
+  status.reasons.push(...standing.before);
+  status.reasons.push(...canPlaceColonyOnTile(G, playerID, tile, "gameplay", settled).reasons);
+  status.reasons.push(...standing.after);
 
   status.can = status.reasons.length === 0;
   return status;

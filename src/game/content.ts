@@ -58,11 +58,25 @@ export function getBuildings(content: GameContent): BuildingDefinition[] {
   return content.buildings;
 }
 
+/** A frozen list's entries by id: the first with each id, as a search would find it. A
+ *  list still open to change is searched every time. */
+const entriesById = new WeakMap<readonly { id: string }[], Map<string, { id: string }>>();
+function findById<T extends { id: string }>(entries: readonly T[], id: string): T | undefined {
+  if (!Object.isFrozen(entries)) return entries.find((entry) => entry.id === id);
+  let byId = entriesById.get(entries);
+  if (!byId) {
+    byId = new Map();
+    for (const entry of entries) if (!byId.has(entry.id)) byId.set(entry.id, entry);
+    entriesById.set(entries, byId);
+  }
+  return byId.get(id) as T | undefined;
+}
+
 export function getBuilding(
   content: GameContent,
   buildingId: BuildingId,
 ): BuildingDefinition | undefined {
-  return content.buildings.find((building) => building.id === buildingId);
+  return findById(content.buildings, buildingId);
 }
 
 export function getTerrainDeck(content: GameContent): TerrainDeck {
@@ -90,7 +104,7 @@ export function getResolutionCards(content: GameContent): ResolutionCard[] {
 }
 
 export function getResolutionCard(content: GameContent, cardId: string): ResolutionCard | null {
-  return content.resolutions.find((card) => card.id === cardId) ?? null;
+  return findById(content.resolutions, cardId) ?? null;
 }
 
 export function getLuxuryGoods(content: GameContent): LuxuryGoodDefinition[] {

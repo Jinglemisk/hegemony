@@ -367,7 +367,7 @@ const law = (...fixtures: NonEmptyList<ParityBehaviorFixtureId>) =>
  *  the projection or the real post-pick state already carries has no opportunity term. */
 const idea = (valuation: string, implementation = "src/sim/policies.ts") =>
   coverage(
-    { implementation: "src/game/ideaRules.ts", evidence: "getStandingEffects" },
+    { implementation: "src/game/ideaRules.ts", evidence: "standingEffects" },
     { implementation: "src/components/board/modals/IdeasModal.tsx", evidence: "getNationalIdeas" },
     { implementation: "src/game/ideas.ts", evidence: "ideaHolder" },
     { implementation, evidence: valuation },

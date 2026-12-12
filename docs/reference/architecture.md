@@ -22,6 +22,11 @@ Browser, simulator, and replay consumers submit intent-only `GameCommand` values
 effective effects are derived inside the engine. A successful transition publishes a new state
 and typed events; a rejection leaves the input byte-identical.
 
+A bot's search tries moves it will not make through `transitionForEval(state, actor, command)`.
+It runs the same rule code on a private mutable copy of the match (`copyForEval`) and skips the
+invariant check, freezing and events, so its result is for scoring only and is never published.
+The copy shares what no rule edits in place: the definition, the ruleset, cards and log lines.
+
 Actor eligibility is workflow-aware rather than synonymous with `currentPlayer`, allowing the
 Assembly and future trade negotiation to admit multiple seats safely. `projectForPlayer` and
 `projectForSpectator` redact private cards, deck order, every RNG stream, and private decisions before

@@ -1,7 +1,7 @@
 import { getBuilding, getBuildings } from "./content";
 import { pluralName } from "./core/format";
 import { getOwnedSettlement, popsInTransit, realmPops, zeroedYearTerm } from "./core/query";
-import { getLawHappinessContributions } from "./assembly/laws";
+import { addLawHappiness, getLawHappinessContributions } from "./assembly/laws";
 import { activeClaims, luxuryHappinessBonus } from "./luxury";
 import type { HegemonyState, PlayerId, Settlement, UnrestTokenChange } from "./types";
 
@@ -46,6 +46,26 @@ export function slaveUnhappiness(G: HegemonyState, slaves: number): number {
   return per > 0 ? Math.floor(slaves / per) : 0;
 }
 
+/** The numbers behind a realm's level, in the order a player reads its terms. */
+function levelTerms(G: HegemonyState, playerID: PlayerId) {
+  const player = G.players[playerID];
+  let temples = 0;
+  for (const tileId of player.settlements) {
+    const settlement = getOwnedSettlement(G, tileId, playerID);
+    if (settlement) temples += settlementBuildingHappiness(G, settlement);
+  }
+  // A slave on the move is still in the realm, so a move cannot take it off the count.
+  const { slaves } = realmPops(G, playerID);
+  return {
+    temples,
+    luxuries: luxuryHappinessBonus(G, playerID),
+    slaves,
+    slaveLoss: -slaveUnhappiness(G, slaves),
+    tokens: -player.unrestTokens,
+    calm: player.calmUsesThisTurn * G.ruleset.civicCalm.happiness,
+  };
+}
+
 /** Every term of a realm's level, zero ones included, in the order a player reads
  *  them. The level is their sum. */
 export function happinessContributions(
@@ -53,16 +73,8 @@ export function happinessContributions(
   playerID: PlayerId,
 ): HappinessContribution[] {
   const player = G.players[playerID];
-  const settlements = player.settlements.flatMap(
-    (tileId) => getOwnedSettlement(G, tileId, playerID) ?? [],
-  );
-  const temples = settlements.reduce(
-    (sum, settlement) => sum + settlementBuildingHappiness(G, settlement),
-    0,
-  );
-  // A slave on the move is still in the realm, so a move cannot take it off the count.
+  const terms = levelTerms(G, playerID);
   const moving = popsInTransit(G, playerID).slaves;
-  const { slaves } = realmPops(G, playerID);
   // The term is named for the buildings that state happiness: "Temples".
   const happinessBuildings = getBuildings(G.definition.content)
     .filter((building) => building.effects.some((effect) => effect.type === "happiness"))
@@ -72,29 +84,25 @@ export function happinessContributions(
   const blockade = zeroedYearTerm(G) === "luxuryHappiness" ? G.activeYearCard?.name : null;
 
   return [
-    { id: "temples", amount: temples, detail: happinessBuildings },
+    { id: "temples", amount: terms.temples, detail: happinessBuildings },
     {
       id: "luxuries",
-      amount: luxuryHappinessBonus(G, playerID),
+      amount: terms.luxuries,
       detail:
         `${goods} ${goods === 1 ? "luxury" : "luxuries"}` +
         (blockade ? `, none counted this year (${blockade})` : ""),
     },
     {
       id: "slaves",
-      amount: -slaveUnhappiness(G, slaves),
-      detail: `${slaves} slaves` + (moving ? ` (${moving} on the move)` : ""),
+      amount: terms.slaveLoss,
+      detail: `${terms.slaves} slaves` + (moving ? ` (${moving} on the move)` : ""),
     },
     {
       id: "tokens",
-      amount: -player.unrestTokens,
+      amount: terms.tokens,
       detail: `${player.unrestTokens} Unrest ${player.unrestTokens === 1 ? "token" : "tokens"}`,
     },
-    {
-      id: "calm",
-      amount: player.calmUsesThisTurn * G.ruleset.civicCalm.happiness,
-      detail: "Calm bought this year",
-    },
+    { id: "calm", amount: terms.calm, detail: "Calm bought this year" },
     ...getLawHappinessContributions(G, playerID).map((law): HappinessContribution => ({
       id: "law",
       amount: law.amount,
@@ -103,18 +111,24 @@ export function happinessContributions(
   ];
 }
 
+/** The terms summed as {@link happinessContributions} lists them, without their wording:
+ *  the bots read the level thousands of times a move. */
+function sumLevel(G: HegemonyState, playerID: PlayerId, withCalm: boolean): number {
+  const terms = levelTerms(G, playerID);
+  let level = 0 + terms.temples + terms.luxuries + terms.slaveLoss + terms.tokens;
+  if (withCalm) level += terms.calm;
+  return addLawHappiness(G, playerID, terms.slaves, level);
+}
+
 /** The level the riot and revolt lines test: every term, this year's calm included. */
 export function happinessLevel(G: HegemonyState, playerID: PlayerId): number {
-  return happinessContributions(G, playerID).reduce((sum, term) => sum + term.amount, 0);
+  return sumLevel(G, playerID, true);
 }
 
 /** The level without calm: what Beloved of the People reads, so a victory card
  *  cannot be bought for one turn. */
 export function standingHappiness(G: HegemonyState, playerID: PlayerId): number {
-  return happinessContributions(G, playerID).reduce(
-    (sum, term) => (term.id === "calm" ? sum : sum + term.amount),
-    0,
-  );
+  return sumLevel(G, playerID, false);
 }
 
 /** Apply the printed token verb. Clear-one floors at zero; Festival clears all. */

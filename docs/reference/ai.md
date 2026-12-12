@@ -9,8 +9,10 @@ The [bot plan](../plans/outcome-driven-ai.md) holds the work still to do.
 
 `Policy.choose(view, commands, rng)` receives the acting seat's `PlayerView` and
 engine-enumerated commands. Costs, yields, capacity, happiness, Ideas, Laws and
-victory titles come from engine selectors. Each hypothetical action uses the
-canonical transition; execution uses that same transition in the browser and sim.
+victory titles come from engine selectors. Each hypothetical action runs the engine's
+rule code through `transitionForEval`: the command applied to a private copy of the
+match, with no invariant check and nothing frozen. Execution uses the canonical
+transition in the browser and sim.
 
 The view hides the seed, game RNG, the draw order below next year's card, and rival
 private Assembly cards. Bots see next year's card but do not use it yet. Setup Idea picks are public as they land. Choices are pure functions of the view,
@@ -95,6 +97,13 @@ positions. When the only optional first move already improves the score, return
 it immediately: deeper search cannot change that first move. A costly first move
 still gets the full search to find a later payoff. Width, depth, odds and tie order
 stay unchanged.
+
+A decision also keeps what its states share. Where each seat may found a colony is
+read once for each layout of settlements, since most moves a search tries move no
+settlement. A forecast reads what a turn end sets off once for each count of Unrest
+tokens and calm, and what a riot takes once, until it changes the pops, the Laws or a
+Blockade. The purchases a seat lists at one price share the score of the state that
+holds that price. None of this outlives the decision or changes a score.
 
 Forecast at most six incomes, bounded by the years remaining. This year's card
 applies only to a seat that has not collected; later incomes use printed values.
@@ -183,7 +192,7 @@ the Law falls. With no Law at risk the score is computed exactly as before, to t
 bit, so seeded games and the comparisons between policies are unchanged until a
 forecast fires. Each Law at risk adds one forecast to every state scored, and the
 forecast itself scores every seat once with each exposed Law struck: seed 1000's mixed
-table took 60 seconds against 48 without it. The engine says what losing the Law costs, so no Law is named: Grain
+table took a quarter longer with it when it was added. The engine says what losing the Law costs, so no Law is named: Grain
 Levy's freemen eat again, a price Law's Dole or calm costs its old price. A realm that
 would go short without the Law buys or keeps the food it needs, and one that would not
 does nothing. Before this the trader grew freemen Grain Levy fed, kept its income in
@@ -193,10 +202,14 @@ forecast does not adapt in the future without the Law: a realm that could only s
 by demoting its freemen is seen to lose them. A Law pushed out by a fifth Law or by a
 new price Law is not forecast, and neither is a seat buying votes to defend a Law.
 
-Engine queries reuse immutable Law/Idea effects and tile indexes. Changed drafts
-and mutable fixtures still read their current inputs. Definition checks unwrap
-unchanged draft aliases before hashing. These caches remove repeated work from
-candidate transitions and Assembly forecasts without changing rules or saved state.
+Engine queries reuse what frozen content and a frozen ruleset decide: the effects of
+a set of standing Laws and Ideas, the ruleset those Laws leave, a settlement's income
+lines without their wording, the land and shore of a board. Each is kept by the value
+of what it was read from, so a copy made for a hypothetical finds it as a published
+state does. A tile's position is remembered and checked against its id on every read.
+Mutable content and rulesets, as in a test, are read afresh. Definition checks unwrap
+unchanged draft aliases before hashing. These caches remove repeated work from tried
+moves and forecasts without changing rules or saved state.
 
 A projected lost pop costs 60, above every personality's population weight.
 There is no food reserve. Hunger is settled at turn end, so a seat that income

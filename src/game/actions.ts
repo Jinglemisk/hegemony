@@ -44,7 +44,7 @@ import {
   pendingDecisionReasons,
 } from "./status";
 import { drawPlayerEvent } from "./events";
-import { getStandingEffects } from "./assembly/laws";
+import { standingEffects } from "./assembly/laws";
 import { getFoundColonyRiders } from "./assembly/laws";
 import { allocateEntityId } from "./entity";
 
@@ -263,7 +263,7 @@ export function upgradeColonyToCity(
   const displacedPlayers = displaced.map((candidate) => candidate.owner);
   tile.settlements = tile.settlements.filter((candidate) => candidate.owner === playerID);
   settlement.kind = "city";
-  for (const effect of getStandingEffects(G, playerID))
+  for (const effect of standingEffects(G, playerID))
     if (effect.type === "onUpgradeCity" && settlementRoom(G, settlement) > 0)
       settlement.pops[effect.grantPop] += 1;
 

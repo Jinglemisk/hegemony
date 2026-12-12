@@ -1,6 +1,12 @@
+import { produce } from "immer";
 import { describe, expect, it } from "vitest";
 
-import { enumerateLegalCommands, popCompositions, transition } from "./legalMoves";
+import {
+  enumerateLegalCommands,
+  popCompositions,
+  transition,
+  transitionForEval,
+} from "./legalMoves";
 import type { GameCommand } from "./legalMoves";
 import { totalPops } from "./core/pops";
 import { scenario } from "./testing/scenario";
@@ -326,5 +332,69 @@ describe("transition boundary guard", () => {
       pops: { citizens: 1, freemen: 2, slaves: 1 },
     };
     expect(applyTestCommand(structuredClone(play), "0", stray).ok).toBe(false);
+  });
+});
+
+describe("the evaluation fast path", () => {
+  /** A wealthy seat's own turn: every costed move is on offer. */
+  function wealthyTurn() {
+    const G = scenario()
+      .opening()
+      .mutate((draft) => {
+        draft.pendingPlayerEvent = null;
+      })
+      .build();
+    // A published state is frozen: Immer freezes the fixture the same way.
+    return produce(G, (draft) => {
+      Object.assign(draft.players["0"].resources, { wood: 200, stone: 200, gold: 200, food: 200 });
+    });
+  }
+
+  it("leaves the state transition publishes, for every legal command", () => {
+    const G = wealthyTurn();
+    expect(Object.isFrozen(G.board.tiles)).toBe(true);
+    const before = JSON.stringify(G);
+    const moves = enumerateLegalCommands(G, "0");
+    const types = new Set(moves.map((move) => move.type));
+    for (const type of ["foundColony", "buildBuilding", "growPop", "movePops", "endTurn"])
+      expect(types.has(type as GameCommand["type"]), type).toBe(true);
+
+    for (const move of moves) {
+      const published = transition(G.definition, G, "0", move);
+      const tried = transitionForEval(G, "0", move);
+      expect(tried.ok && published.ok, JSON.stringify(move)).toBe(true);
+      if (!tried.ok || !published.ok) continue;
+      // Same values in the same key order: a tried state serializes as the published one.
+      expect(JSON.stringify(tried.state) === JSON.stringify(published.state)).toBe(true);
+      expect(Object.isFrozen(tried.state)).toBe(false);
+    }
+    expect(JSON.stringify(G)).toBe(before);
+  });
+
+  it("refuses what transition refuses and leaves the input untouched", () => {
+    const G = wealthyTurn();
+    const before = JSON.stringify(G);
+    const offTurn = transitionForEval(G, "1", { type: "endTurn" });
+    const published = transition(G.definition, G, "1", { type: "endTurn" });
+    expect(offTurn).toEqual(published);
+    expect(offTurn.ok).toBe(false);
+    expect(JSON.stringify(G)).toBe(before);
+  });
+
+  it("works from a state it made itself, which stays as it was", () => {
+    const G = wealthyTurn();
+    const grow = enumerateLegalCommands(G, "0").find((move) => move.type === "growPop")!;
+    const first = transitionForEval(G, "0", grow);
+    const real = transition(G.definition, G, "0", grow);
+    if (!first.ok || !real.ok) throw new Error("growPop refused");
+    const kept = JSON.stringify(first.state);
+
+    for (const move of enumerateLegalCommands(real.state, "0")) {
+      const tried = transitionForEval(first.state, "0", move);
+      const published = transition(real.state.definition, real.state, "0", move);
+      if (!tried.ok || !published.ok) throw new Error(`refused: ${JSON.stringify(move)}`);
+      expect(JSON.stringify(tried.state) === JSON.stringify(published.state)).toBe(true);
+    }
+    expect(JSON.stringify(first.state)).toBe(kept);
   });
 });
