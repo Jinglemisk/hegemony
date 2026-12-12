@@ -6,6 +6,7 @@ import type { GameModeId } from "../game/ruleset";
 import type { GameDefinition } from "../game/definition";
 import { projectForPlayer } from "../game/projection";
 import type { BoardLayout, HegemonyState, PlayerId } from "../game/types";
+import type { DecisionSink } from "./decision";
 import type { OpeningKind, RulesetPatch } from "./io";
 import type { Policy } from "./policies";
 import { createSeatRngs, deriveBotSeed } from "./rng";
@@ -48,6 +49,10 @@ export type SimHooks = {
   onGameStart?: (G: HegemonyState) => void;
   /** Fires after each successful command with the newly published state. */
   onMove?: (G: HegemonyState, player: PlayerId, command: GameCommand) => void;
+  /** Receives a record of each choice a bot makes, the opening's included, before the
+   *  command is applied. Bots keep records only while this is set. A move the action
+   *  cap forces is no bot's choice and has none. */
+  onDecision?: DecisionSink;
   /** Fires after each completed turn — the telemetry snapshot point. */
   onTurnEnd?: (G: HegemonyState) => void;
   /** Fires once when a turn hits the action cap and is force-ended; forcedResolutions
@@ -134,6 +139,7 @@ export function playTurn(
       projectForPlayer(G.definition, G, player),
       commands,
       rngs[player],
+      hooks.onDecision,
     );
     const result = applySimCommand(G, player, command);
 
@@ -272,6 +278,7 @@ export function runGame({
     policy,
     seatPolicies,
     onMove: hooks.onMove,
+    onDecision: hooks.onDecision,
   });
 
   hooks.onGameStart?.(G);

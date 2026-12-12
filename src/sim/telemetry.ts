@@ -687,6 +687,13 @@ export type YearRow = {
 export type GameDecision = "race" | "titles" | "realm" | "pops" | "seat";
 const GAME_DECISIONS: GameDecision[] = ["race", "titles", "realm", "pops", "seat"];
 
+/** What decided the game a state stopped on: the title race, or at the deck's end the
+ *  engine's own tally. Null for a game cut short, which nothing decided. */
+export function gameDecision(G: HegemonyState): GameDecision | null {
+  if (G.phase !== "gameOver") return null;
+  return G.gameOverReason === "victoryRace" ? "race" : ageEndRanking(G).decidedBy;
+}
+
 /** How a game ended. A real result (victoryRace/deckExhausted) names a winner; a
  *  game stopped at the turn cap has no winner — only a leaderAtCap heuristic. */
 export type GameTermination = GameOverReason | "turnCap";
@@ -2044,15 +2051,10 @@ export class Aggregator {
     const termination: GameTermination = finished
       ? (G.gameOverReason as GameOverReason)
       : "turnCap";
-    // The engine's own tally: the deck's end ranks the state it stopped on, so the
-    // same call names what decided the game, and the leader of a game cut short.
+    // The engine's own tally: the deck's end ranks the state it stopped on, so it
+    // names what decided the game, and the leader of a game cut short.
     const tally = ageEndRanking(G);
-    const decidedBy: GameDecision | null =
-      termination === "victoryRace"
-        ? "race"
-        : termination === "deckExhausted"
-          ? tally.decidedBy
-          : null;
+    const decidedBy = gameDecision(G);
     const standings = victoryStandings(G);
     this.data.finals.push(snapshotTurn(G, this.game, this.seed));
     // A draw still open at the end, kept or on a ballot left unfinished, went nowhere.

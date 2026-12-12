@@ -20,6 +20,14 @@ commands and injected bot RNG, the acting seat's own stream. Placement and Idea 
 that stream; ordinary search ties keep enumeration order. Bot randomness never changes the
 game's card or die streams, nor another seat's bot stream. `?dev=bots` still uses `master` for every browser seat.
 
+`choose` takes an optional fourth argument, a sink for one record of the choice
+(`src/sim/decision.ts`). A record holds the seat, year and turn, the bot's name, the
+part of the bot that answered (`by`) and the command chosen. On a seat's own turn it
+also holds the position's score by its named parts, and where the turn's search ran,
+the lines the search ended with and the parts of the first line's final position. The
+parts add up to the score. Without a sink a bot works out none of this, and a sink
+never changes what is chosen or what the seat's stream draws.
+
 ## Policies
 
 - `random`: choose a move type uniformly, then a command within that type.

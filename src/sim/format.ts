@@ -10,6 +10,7 @@ import { settlementSlaveResource, settlementCapacity, settlementSlots } from "..
 import { unrestStatus } from "../game/unrest";
 import type { HegemonyState, PlayerId, Resources } from "../game/types";
 import { presentActiveEffects } from "../ui/effects";
+import type { CompareReport, CompareTiming, Verdict } from "./compare";
 import type {
   AssemblySeat,
   BatchReport,
@@ -632,6 +633,57 @@ export function renderBatchReport(report: BatchReport, years: number): string {
         `forced resolutions ${report.forced.forcedResolutions}`,
     );
   }
+
+  return lines.join("\n");
+}
+
+const VERDICT_READINGS: Record<Verdict, string> = {
+  stronger: "A beats B",
+  weaker: "B beats A",
+  "no-difference": "no gap as large as the margin",
+  undecided: "the cap was reached first",
+};
+
+export function renderCompareReport(report: CompareReport, timing: CompareTiming): string {
+  const { meta, totals, tests } = report;
+  const score = (tally: CompareReport["totals"]) =>
+    `${tally.wins}/${tally.games} (${pct(tally.winRate, 1)})`;
+  const range = ([low, high]: [number, number]) => `${pct(low, 1)} to ${pct(high, 1)}`;
+  const { bySeed } = totals;
+
+  const lines = [
+    `Compare: ${meta.a} (A) against ${meta.b} (B), one against three, ${meta.mode} mode, ` +
+      `${meta.boards.map(({ board }) => board).join(" and ")} (base seed ${meta.baseSeed})`,
+    `Verdict: ${report.verdict} (${VERDICT_READINGS[report.verdict]}) after ${totals.games} of at most ${meta.cap} games`,
+    `A won ${totals.wins} of ${totals.games}: ${pct(totals.winRate, 1)}, where an equal bot wins ${pct(tests.p0, 1)}`,
+    `  95% interval ${range(totals.wilson95)} taking games as independent` +
+      (bySeed.winRate95
+        ? `, ${range(bySeed.winRate95)} by seed (${bySeed.meanWins.toFixed(2)} ± ${bySeed.standardError!.toFixed(2)} wins a seed over ${bySeed.seeds})`
+        : ""),
+  ];
+
+  if (totals.noWinner > 0) {
+    lines.push(`  ${totals.noWinner} games had no winner and count as not won`);
+  }
+  if (meta.boards.length > 1) {
+    lines.push(
+      `Boards: ${meta.boards.map(({ board }) => `${board} ${score(report.perBoard[board]!)}`).join(" · ")}`,
+    );
+  }
+
+  lines.push(
+    `A's seat: ${Object.entries(report.perSeat)
+      .map(([seat, tally]) => `P${seat} ${score(tally)}`)
+      .join(" · ")}`,
+    `Final titles: A ${report.titles.a.toFixed(2)}, a B seat ${report.titles.b.toFixed(2)}`,
+    `Tests (margin ${meta.margin}, each stops at ±${tests.acceptP1.toFixed(2)}): ` +
+      `stronger ${tests.stronger.llr.toFixed(2)}, weaker ${tests.weaker.llr.toFixed(2)}`,
+    `Time: ${timing.wallSeconds.toFixed(0)}s for ${timing.gamesPlayed} games played, ` +
+      `${(timing.games.reduce((sum, game) => sum + game.seconds, 0) / timing.gamesPlayed).toFixed(1)}s a game` +
+      (timing.gamesDropped > 0
+        ? ` (${timing.gamesDropped} finished past the stop and were dropped)`
+        : ""),
+  );
 
   return lines.join("\n");
 }

@@ -1,5 +1,5 @@
 import { fork } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname } from "node:path";
 import process from "node:process";
@@ -39,8 +39,11 @@ import type {
   PopType,
   Pops,
 } from "../game/types";
+import { playCompareGame, seedCount, startCompare } from "./compare";
+import type { CompareBoard, CompareConfig, CompareGame, GameOutcome } from "./compare";
 import {
   renderBatchReport,
+  renderCompareReport,
   renderHeader,
   renderLegal,
   renderLog,
@@ -48,6 +51,7 @@ import {
   renderProjection,
   renderShow,
 } from "./format";
+import type { DecisionSink } from "./decision";
 import { DEFAULT_SAVE_PATH, loadGame, normalizeCommandRecord, saveGame } from "./io";
 import type { CommandRecord, OpeningKind, RulesetPatch, SaveFile } from "./io";
 import { POLICIES, resolvePolicy } from "./policies";
@@ -346,6 +350,20 @@ function parseOpening(flags: Flags, allowed: OpeningKind[]): OpeningKind {
   return opening;
 }
 
+/**
+ * `--decisions path.jsonl` → a sink that appends each bot decision as one JSON line.
+ * `new` starts the file, since it starts the game; `auto` adds to it. Without the flag
+ * there is no sink, and the bots keep no records.
+ */
+function decisionWriter(flags: Flags, fresh: boolean): DecisionSink | undefined {
+  if (flags.decisions === undefined) return undefined;
+  if (typeof flags.decisions !== "string") fail("--decisions needs a path");
+  const path = flags.decisions;
+  mkdirSync(dirname(path), { recursive: true });
+  if (fresh) writeFileSync(path, "");
+  return (decision) => appendFileSync(path, `${JSON.stringify(decision)}\n`);
+}
+
 function cmdNew(flags: Flags, file: string) {
   const seed = flags.seed !== undefined ? requireInt(flags.seed, "--seed") : createCliSeed();
   const mode = parseMode(flags);
@@ -372,6 +390,7 @@ function cmdNew(flags: Flags, file: string) {
     policy: typeof flags.policy === "string" ? resolvePolicy(flags.policy) : undefined,
     seatPolicies: parseSeats(flags)?.policies,
     onMove: (_G, player, command) => history.push({ player, command }),
+    onDecision: decisionWriter(flags, true),
   });
 
   const save: SaveFile = {
@@ -719,6 +738,7 @@ function cmdAuto(flags: Flags, file: string) {
           console.log(`player ${player}: ${describeCommand(command, _G.definition.content)}`);
         }
       },
+      onDecision: decisionWriter(flags, false),
     },
     { seatPolicies: parseSeats(flags)?.policies },
   );
@@ -871,11 +891,8 @@ function cmdBatch(flags: Flags) {
     return aggregator.data;
   };
 
-  // A worker process, started below with the parent's own flags. It says it is ready,
-  // then plays each game it is sent and hands the data back. It prints nothing.
   if (flags.worker) {
-    process.on("message", (game) => process.send!(play(game as BatchGame)));
-    process.send!(null);
+    serveGames(play);
     return;
   }
 
@@ -977,7 +994,28 @@ function cmdBatch(flags: Flags) {
   }
 
   console.log(`Playing ${queue.length} games on ${jobs} worker processes.`);
+  playOnWorkers(jobs, queue, finished, "batch");
+}
+
+/** A worker process's side of {@link playOnWorkers}. It says it is ready, then plays
+ *  each game it is sent and hands the result back. It prints nothing. */
+function serveGames<Game, Result>(play: (game: Game) => Result) {
+  process.on("message", (game) => process.send!(play(game as Game)));
+  process.send!(null);
+}
+
+/** Plays a queue of games on worker processes, each started with the parent's own flags
+ *  and `--worker`, so it builds the same `play`. `finished` gets each result as it
+ *  comes, and returns true once it needs no more: the workers stop and the rest of the
+ *  queue is left unplayed. */
+function playOnWorkers<Game, Result>(
+  jobs: number,
+  queue: Game[],
+  finished: (game: Game, result: Result) => boolean | void,
+  command: string,
+) {
   let next = 0;
+  let stopped = false;
   const workers = Array.from({ length: jobs }, () =>
     fork(fileURLToPath(import.meta.url), [...process.argv.slice(2), "--worker"], {
       serialization: "advanced",
@@ -987,12 +1025,17 @@ function cmdBatch(flags: Flags) {
   process.on("exit", () => workers.forEach((worker) => worker.kill()));
 
   for (const worker of workers) {
-    let game: BatchGame | undefined;
+    let game: Game | undefined;
 
-    // The first message says the worker is ready; each later one is the data of the
+    // The first message says the worker is ready; each later one is the result of the
     // game it was sent. A free worker takes the next game, so a slow core plays fewer.
-    worker.on("message", (data) => {
-      if (game) finished(game, data as BatchData);
+    worker.on("message", (result) => {
+      if (stopped) return;
+      if (game && finished(game, result as Result)) {
+        stopped = true;
+        workers.forEach((other) => other.kill());
+        return;
+      }
       game = queue[next];
       next += 1;
       if (game) worker.send(game);
@@ -1000,11 +1043,157 @@ function cmdBatch(flags: Flags) {
     });
 
     worker.on("exit", (code, signal) => {
-      if (code !== 0) {
-        fail(`A batch worker stopped early (${signal ?? `exit code ${code}`}); no report written.`);
+      if (code !== 0 && !stopped) {
+        fail(
+          `A ${command} worker stopped early (${signal ?? `exit code ${code}`}); no report written.`,
+        );
       }
     });
   }
+}
+
+/** `--board continental|archipelago|both`: the boards `compare` plays every seed on. */
+function parseCompareBoards(flags: Flags): CompareBoard[] {
+  const board = typeof flags.board === "string" ? flags.board : "continental";
+
+  if (board === "both") return ["continental", "archipelago"];
+  if (board !== "continental" && board !== "archipelago") {
+    fail(`unknown board "${board}" — expected continental, archipelago or both`);
+  }
+
+  return [board];
+}
+
+/** A game's result and how long it took to play. */
+type TimedOutcome = { outcome: GameOutcome; seconds: number };
+
+function cmdCompare(flags: Flags) {
+  if (typeof flags.a !== "string" || typeof flags.b !== "string") {
+    fail("compare needs --a <policy> and --b <policy>");
+  }
+
+  // The one place a bot is read off the command line.
+  const [a, b] = [flags.a, flags.b].map((spec) => resolvePolicy(spec));
+  const mode = parseMode(flags);
+  const tables = parseCompareBoards(flags).map((board) => {
+    const { definition, rulesetPatch } = resolveTuning(
+      GAME_MODES[mode].ruleset,
+      null,
+      {},
+      parsePatch(flags, board),
+    );
+    // A whole game, as `batch` plays it: one turn a seat a year.
+    const turns = lastYear(definition) * PLAYER_IDS.length;
+    return { board, a, b, mode, patch: rulesetPatch, definition, turns };
+  });
+
+  const play = (game: CompareGame): TimedOutcome => {
+    const started = Date.now();
+    const outcome = playCompareGame(
+      tables.find((table) => table.board === game.board)!,
+      game,
+    );
+    return { outcome, seconds: (Date.now() - started) / 1000 };
+  };
+
+  if (flags.worker) {
+    serveGames(play);
+    return;
+  }
+
+  const config: CompareConfig = {
+    a: flags.a,
+    b: flags.b,
+    sameBot: a === b,
+    baseSeed: flags.seed !== undefined ? requireInt(flags.seed, "--seed") : 1000,
+    margin: flags.margin !== undefined ? Number(flags.margin) : 0.08,
+    cap: flags.games !== undefined ? requirePositiveInt(flags.games, "--games") : 200,
+    mode,
+    boards: tables.map(({ board, turns, patch, definition }) => ({
+      board,
+      turns,
+      rulesetPatch: patch,
+      definition: definition.identity,
+    })),
+  };
+  const compare = (() => {
+    try {
+      return startCompare(config);
+    } catch (error) {
+      fail((error as Error).message);
+    }
+  })();
+
+  const seeds = seedCount(config);
+  const perSeed = tables.length * PLAYER_IDS.length;
+  console.log(
+    `Comparing ${config.a} (A) against ${config.b} (B): up to ${seeds * perSeed} games, ` +
+      `${seeds} seeds from ${config.baseSeed} with A in each seat on ${tables.map((table) => table.board).join(" and ")}.`,
+  );
+  if (seeds * perSeed !== config.cap) {
+    console.log(
+      `--games ${config.cap}: rounded down to ${seeds * perSeed}, whole seeds of ${perSeed} games.`,
+    );
+  }
+  if (config.sameBot) {
+    console.log("The same bot on both sides: each game is counted for all four seats.");
+  }
+
+  const started = Date.now();
+  const timed: { game: CompareGame; seconds: number }[] = [];
+  let seedsCounted = 0;
+
+  /** Files a finished game, and writes the report once the tests stop or the cap is
+   *  reached. Seeds are counted in seed order, so the progress line waits for the
+   *  slowest game of the next seed. */
+  const finished = (game: CompareGame, { outcome, seconds }: TimedOutcome) => {
+    timed.push({ game, seconds });
+    const progress = compare.record(game, outcome);
+
+    if (progress.seeds > seedsCounted) {
+      seedsCounted = progress.seeds;
+      console.log(
+        `seed ${progress.seeds}/${seeds} counted: A won ${progress.wins} of ${progress.games} ` +
+          `(stronger ${progress.stronger.toFixed(2)}, weaker ${progress.weaker.toFixed(2)})`,
+      );
+    }
+    if (!progress.done) return false;
+
+    const report = compare.report(new Date().toISOString());
+    // Seconds change with the machine and with --jobs, as does what was in flight at
+    // the stop. They sit under a key of their own, so the rest is the same file.
+    const timing = {
+      wallSeconds: (Date.now() - started) / 1000,
+      gamesPlayed: timed.length,
+      gamesDropped: timed.filter((entry) => entry.game.block >= progress.seeds).length,
+      games: timed
+        .sort((x, y) => x.game.block - y.game.block || x.game.slot - y.game.slot)
+        .map(({ game: { seed, board, aSeat }, seconds }) => ({ seed, board, aSeat, seconds })),
+    };
+
+    if (typeof flags.report === "string") {
+      writeJson(flags.report, { ...report, timing });
+      console.log(`\nReport written to ${flags.report}.`);
+    }
+    console.log("\n" + renderCompareReport(report, timing));
+    return true;
+  };
+
+  const asked = flags.jobs !== undefined ? requirePositiveInt(flags.jobs, "--jobs") : 1;
+  const jobs = Math.min(asked, MAX_JOBS, compare.games.length);
+  if (asked > MAX_JOBS) {
+    console.log(`--jobs ${asked}: capped at ${MAX_JOBS}, this machine's cores less one.`);
+  }
+
+  if (jobs === 1) {
+    for (const game of compare.games) {
+      if (finished(game, play(game))) break;
+    }
+    return;
+  }
+
+  console.log(`Playing on ${jobs} worker processes.`);
+  playOnWorkers(jobs, compare.games, finished, "compare");
 }
 
 const BUILDING_IDS = getAuthoredGameContent()
@@ -1018,7 +1207,7 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
 
   new        --seed N [--mode standard|fastStart|deathmatch] [--ruleset-patch p.json] [--years N|open]
              [--manual-setup | --opening policy|random|fixed] [--bot-seed N] [--board continental|archipelago|scenario]
-             [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4]
+             [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4] [--decisions d.jsonl]
   show       [--json] [--player 0..3]
   log        [--tail N]
   legal      [--json]                      list this player's legal moves, indexed
@@ -1039,6 +1228,7 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
              index <N>                     apply the Nth move from \`legal\`
   end-turn
   auto       [--turns N] [--policy ${POLICY_IDS}] [--seats ${POLICY_IDS}×4] [--record s.json] [--quiet]
+             [--decisions d.jsonl]         one JSON line for each choice a bot makes
   batch      --games N [--turns N] [--policy ${POLICY_IDS}] [--seed N] [--board continental|archipelago|scenario]
              [--opening policy|random]
              [--ruleset-patch p.json] [--years N|open] [--tune-preset low-number-core-v1] [--tune-patch p.json]
@@ -1049,6 +1239,13 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
              [--jobs N]                    worker processes to play the games on: 1 by default,
                                            at most the cores less one (${MAX_JOBS} here); same report
              [--report r.json] [--csv t.csv]
+  compare    --a ${POLICY_IDS} --b ${POLICY_IDS}
+             is bot A stronger than bot B? A takes one seat and B three, every seed with
+             A in each seat; it stops once the answer is clear
+             [--games 200]                 the most games to play, in whole seeds
+             [--board continental|archipelago|both] [--seed 1000]
+             [--margin 0.08]               the gap in win rate to look for, around 25%
+             [--mode …] [--ruleset-patch p.json] [--years N] [--jobs N] [--report r.json]
   replay     --script s.json [--out save.json]
 
 Tile ids are axial "q,r" coords, e.g. 0,0 or -2,1.
@@ -1081,6 +1278,8 @@ function main() {
       return cmdReplay(flags, file);
     case "batch":
       return cmdBatch(flags);
+    case "compare":
+      return cmdCompare(flags);
     case "help":
     case undefined:
       console.log(HELP);

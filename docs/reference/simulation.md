@@ -31,6 +31,7 @@ npm run sim -- move index 3         # apply move #3 from that list
 npm run sim -- end-turn
 npm run sim -- auto --turns 24      # let bots play six years
 npm run sim -- batch --games 50 --turns 56 --policy master   # balance report
+npm run sim -- compare --a master --b random --jobs 4        # is bot A stronger than bot B
 ```
 
 ## Commands
@@ -116,6 +117,7 @@ must be resolved (`move resolve`) before anything else.
 ```bash
 npm run sim -- auto [--turns 40] [--policy random|master|slaver|civic|trader]
                     [--seats p0,p1,p2,p3] [--bot-seed N] [--record script.json] [--quiet]
+                    [--decisions decisions.jsonl]
 ```
 
 Plays N player-turns (4 players → 4 turns per year) from the current save.
@@ -188,6 +190,23 @@ Bot decisions use their own PRNG streams, one per seat (persisted on the save as
 `botRngState`), never the game's dice or decks. Changing one seat's policy never changes
 which cards come up, nor the random numbers the other seats draw. `--bot-seed N` seeds all
 four seats' streams; without it they come from the game seed.
+
+`--decisions path.jsonl` appends one JSON object a line for each choice a bot makes, in
+order. `new` takes the flag too and starts the file with the opening's choices; `auto`
+adds to it. A move the action cap forces is no bot's choice and has no line. The game
+plays the same moves with the flag as without. A line holds:
+
+- `seat`, `year`, `turn`: who chose, and when.
+- `bot`: the policy's name, a spec included.
+- `by`: the part of the bot that answered. One of `offer`, `assembly`, `setup`, `deal`,
+  `riot`, `hunger`, `event`, `counter`, `card`, `trade`, `search`, `end`, `random`.
+- `chosen`: the command.
+- `standing`: on a seat's own turn, the position's `score` and its `terms`, the named
+  parts that add up to it.
+- `candidates`: where the turn's search ran, the lines it ended with as `moves` and
+  `score`. The best line leads when one beat the position; the lines of the last depth
+  follow, best first. Under `search` the command is the first move of the first line.
+- `best`: the `score` and `terms` of the first line's final position.
 
 ### `batch` — balance simulation
 
@@ -591,6 +610,73 @@ a `--ruleset-patch` file):
 Each comparison gets a dated report in [`reports/simulation/`](../reports/simulation/). Once they
 are read, delete `--restore` (`src/sim/restore.ts`) and the `capital` scope of the `extraSlots`
 effect, which only the restored Capital Works uses.
+
+### `compare`: which bot is stronger
+
+```bash
+npm run sim -- compare --a <policy> --b <policy> [--games 200] [--board continental|archipelago|both]
+                       [--seed 1000] [--margin 0.08] [--jobs N] [--mode …] [--ruleset-patch p.json]
+                       [--years N] [--report path.json]
+```
+
+It answers one question: is bot A stronger than bot B? `batch` reports on balance and gives
+no verdict. `compare` gives one, and stops as soon as it has it.
+
+**Format.** One against three: A takes one seat and B the other three. Every seed is played
+four times, with A in each seat in turn, so seat order cancels. `--board both` plays every
+seed on both boards, eight games a seed. Each game is a whole game, as `batch` plays it by
+default, and its winner is the engine's. If A plays like B, A wins a quarter of the games.
+A game with no winner counts as not won by A.
+
+**Stopping.** After each seed, in seed order, two sequential probability ratio tests read
+A's wins: one asks whether A wins 25% plus the margin, the other 25% less the margin, each
+against 25% and each wrong at most 5% of the time either way. The run stops when one test
+finds its gap or both rule theirs out, and at `--games` if neither happens first.
+
+**Margin.** `--margin` is the gap in win rate the tests look for. The default, 0.08, sets
+33% and 17% against 25%, and can tell apart about 8 points of win rate in 200 games. Half
+the margin needs about four times the games.
+
+| Verdict         | Meaning                                                        |
+| --------------- | -------------------------------------------------------------- |
+| `stronger`      | A wins more than a quarter of its games against B              |
+| `weaker`        | A wins less than a quarter                                     |
+| `no-difference` | Both tests settled on a quarter: no gap as large as the margin |
+| `undecided`     | The cap was reached first; raise `--games` or the margin       |
+
+- `--games` is the most games to count. It is rounded down to whole seeds, and the command
+  says so.
+- The same bot on both sides makes the four seatings one game, so each seed is played once
+  and counted for all four seats. A wins exactly a quarter, and the verdict is
+  `no-difference` or `undecided`. This is the check on the command itself.
+- `--jobs N` plays the games on worker processes, as in `batch`. Seeds are counted in seed
+  order and games that finish past the stopping seed are dropped, so the report is the same
+  for any N.
+- A run that stops early has stopped on a streak, so its win rate overstates the gap. Read
+  the verdict first.
+
+The printed summary gives the verdict, the win rate and the time taken. `--report` writes:
+
+- `meta`: both bots, `sameBot`, `baseSeed`, `margin`, `mode`, the cap in whole seeds, and
+  for each board its `turns`, `rulesetPatch` and `definition`
+- `verdict` and `stoppedEarly`
+- `tests`: the two thresholds, and for `stronger` and `weaker` the rate tested (`p1`), the
+  log likelihood ratio (`llr`), the hypothesis accepted and the games counted by then
+- `totals`: `games`, `wins`, `noWinner`, `winRate`, `wilson95` (a 95% interval taking every
+  game as independent) and `bySeed` (A's mean wins a seed, its standard error and the 95%
+  interval they give, since a seed's games share a board and a deck)
+- `perBoard` and `perSeat`: the same figures for each board and for each seat A sat in
+- `titles`: A's mean final titles against the mean of B's three seats
+- `perGame`: one row a game, with `seed`, `board`, `aSeat`, `winner`, `aWon`, `decidedBy`
+  and each seat's final `titles`
+- `timing`: seconds a game and for the run. These change from run to run. Everything else
+  is byte-identical for the same inputs, minus `meta.generatedAt`.
+
+A full comparison on the efficiency cores:
+
+```bash
+taskpolicy -b node --import tsx src/sim/cli.ts compare --a master --b random --jobs 4 --report .sim/compare.json
+```
 
 ### `replay` — regression net
 
