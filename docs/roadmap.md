@@ -7,16 +7,20 @@ Open owner decisions live only in [questions.md](questions.md).
 
 In the owner's order.
 
-1. **Improving the bots** — next. Bots plan with the remaining year cards, estimate whether a
-   rival accepts a trade, use the year forecast, and value, offer and end trade deals (they
-   decline every deal today). Then the larger outcome-driven rework.
+1. **Improving the bots** — in progress. One new bot, with no personalities, that scores
+   every decision by its chance of winning. It is built beside master, which stays the
+   baseline and the browser's bot until the new bot beats it one against three on both
+   boards. The harness, speed and three fixes to master come first; then the new bot's core,
+   parity, strength, and Easy, Medium and Hard as three profiles of the one bot.
    Plan: [improving the bots](plans/outcome-driven-ai.md).
 2. **Development deck, second pass** — the deck and the card system as a whole: the deck's
    close-out, card balance, bots that play cards well.
    Plan: [development deck](plans/development-deck.md).
-3. **Sim batches** — on the owner's word only. The comparison batches measure the agency
-   package and the development deck against `main` at `d6ebecd`. Design, switches and the
-   balance check: [simulation reference](reference/simulation.md#comparison-batches).
+3. **Sim batches** — on the owner's word only. There is no compute for large batches and no
+   weekly schedule: the bots work proves each step by replaying recorded games or by a
+   comparison of at most 200 games. The comparison batches measure the agency package and the
+   development deck against `main` at `d6ebecd`. Design, switches and the balance check:
+   [simulation reference](reference/simulation.md#comparison-batches).
 4. **3D map, second pass** — built from the graphical audit; the owner's calls on the look
    are open. Plan: [3D map, second pass](plans/map-second-pass.md). The map's current rules
    are in the [presentation contract](reference/frontend-presentation.md#map-presentation).

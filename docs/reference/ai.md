@@ -29,7 +29,9 @@ game's card or die stream. `?dev=bots` still uses `master` for every browser sea
 The stepping-stone bots `greedy`, `smart`, `beam`, `political` and `settler` measured
 those parts one at a time and were removed on 2026-11-01. Older reports still name them.
 
-These are starting preferences. Step 11 measures whether each build can win.
+Slaver, civic and trader are frozen: they stay as sparring partners for comparisons and get
+no new work. The [bot plan](../plans/outcome-driven-ai.md) builds one bot with no
+personalities.
 
 | Weight                | Master | Slaver | Civic | Trader |
 | --------------------- | -----: | -----: | ----: | -----: |
@@ -423,7 +425,7 @@ price a deal, and bargain no further than one counter. The forecast buys food an
 nothing else: it does not grow slaves or raise a building in a later year. The
 risk of standing near the riot line and future Idea opportunities are heuristics.
 Card values are the deck plan's material values at the seat's weights, not a forecast
-of when a card is best played; they do not implement the outcome-driven AI program. Focused tests cover build preferences, food rescue,
+of when a card is best played. Focused tests cover build preferences, food rescue,
 bank-to-Port sequences in the economy before trade, wood for food between two bots, a
 refused deal worth less than none, a refused deal that hands Treasurer, cards bought,
 played and aimed at the leader, title decisions, Idea picks/purchases, private-information invariance, seat
