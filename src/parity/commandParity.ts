@@ -279,7 +279,7 @@ export const COMMAND_PARITY = {
       "src/components/frame/trade/DealCard.tsx",
       "src/components/left/drawers/TradeDrawer.tsx",
     ),
-    simulation: simulated("master-rule", "searchPolicy keeps the deal"),
+    simulation: simulated("master-rule", "profilePolicy keeps the deal"),
   },
   endTurn: {
     frontend: interactive("src/components/frame/EndTurn.tsx"),
