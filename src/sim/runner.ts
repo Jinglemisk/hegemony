@@ -172,9 +172,11 @@ function forceEndTurn(initial: HegemonyState, hooks: SimHooks): HegemonyState {
 
     const pending = G.pendingHunger || G.pendingPlayerEvent || G.pendingRiot;
     // Resolve a pending choice, otherwise commit; committing may start a riot.
+    // A partner's short payment blocks endTurn until it is answered: keep the deal.
     const forced = pending
       ? (resolutions.find((move) => move.type === "resolveRiot") ?? resolutions[0])
-      : resolutions.find((move) => move.type === "endTurn");
+      : (resolutions.find((move) => move.type === "dealShortfall" && move.keep) ??
+        resolutions.find((move) => move.type === "endTurn"));
     if (!forced) throw new SimEnumerationError(`no forced endTurn on turn ${G.turn}`);
 
     const result = applySimCommand(G, player, forced);

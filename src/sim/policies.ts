@@ -423,6 +423,11 @@ function searchPolicy(
       if (G.assembly)
         return resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore);
       if (isSetupPhase(G)) return choosePlacement(G, moves, rng, weights);
+      // A bot makes no deals, but a seat may come to hold one. A partner's short payment
+      // blocks the end of the turn until it is answered: keep the deal and take what
+      // was paid.
+      const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
+      if (kept) return kept;
       return turn(G, moves);
     },
   };
@@ -1926,7 +1931,7 @@ function chooseVote(
   const bribe =
     moves.find((move) => move.type === "assemblyBribe" && move.payment === "influence") ??
     moves.find((move) => move.type === "assemblyBribe");
-  if (bribe && Math.abs(assessment.voteDelta) >= BRIBE_MAGNITUDE) {
+  if (bribe && buysVotes(assessment.voteDelta, assessment.yea)) {
     const { yea, nay } = projectedPlainVote(G, item, before, score);
     // Whether the vote goes this seat's way with `bought` more votes on its side.
     const goesMyWay = (bought: number) =>
@@ -1941,6 +1946,17 @@ function chooseVote(
     moves.find((move) => move.type === "assemblyVote") ??
     moves[0]
   );
+}
+
+/**
+ * Whether a seat pays for votes on an item: the outcome moves it by
+ * {@link BRIBE_MAGNITUDE}, and the side it casts is the side that figure favours. Bought
+ * votes fall on the side the seat casts. A seat casts yea on a rival's item that costs
+ * its own realm little, whatever the item gives the rival, so without the second test
+ * it paid to carry an item it wanted to fail.
+ */
+function buysVotes(voteDelta: number, yea: boolean): boolean {
+  return Math.abs(voteDelta) >= BRIBE_MAGNITUDE && voteDelta > 0 === yea;
 }
 
 function assessVote(
@@ -2078,9 +2094,10 @@ function lawRisks(G: HegemonyState, me: PlayerId): LawRisk[] {
     for (const seat of seats) {
       const gain = seat === filer ? law.worth[seat] : law.scores[seat] - before[seat];
       const votes = baseVoteWeight(G, seat);
-      const bought =
-        seat !== me && Math.abs(law.worth[seat]) >= BRIBE_MAGNITUDE ? votesLeftToBuy(G, seat) : 0;
-      if (!law.winners.some((winner) => winner !== seat) && gain >= -VOTE_COALITION_TOLERANCE) {
+      const forIt =
+        !law.winners.some((winner) => winner !== seat) && gain >= -VOTE_COALITION_TOLERANCE;
+      const bought = seat !== me && buysVotes(law.worth[seat], forIt) ? votesLeftToBuy(G, seat) : 0;
+      if (forIt) {
         yea += votes;
         yeaBought += bought;
       } else {
@@ -2623,7 +2640,13 @@ function takeCounter(
   me: PlayerId,
   score: (state: HegemonyState) => number,
 ): GameCommand | null {
-  const settles = moves.filter((move): move is TradeSettleMove => move.type === "tradeSettle");
+  // A counter may add what the offer never held. A bot makes no deals, so it takes no
+  // counter with a yearly line or a loan, as it declines an offer with one.
+  const settles = moves.filter(
+    (move): move is TradeSettleMove =>
+      move.type === "tradeSettle" &&
+      !isDealTerms(counterOf(getOffer(G, move.offerId)!, move.partner)!.terms),
+  );
   if (settles.length === 0) return null;
   const floor = score(G) + TRADE_MARGIN;
   const holders = titleHolders(G);
@@ -2853,7 +2876,7 @@ function voteOffer(
   if (!item || !mayOffer(G, me)) return null;
   const before = scoreEveryone(G, score);
   const mine = assessVote(G, before, item, me, score);
-  if (Math.abs(mine.voteDelta) < BRIBE_MAGNITUDE) return null;
+  if (!buysVotes(mine.voteDelta, mine.yea)) return null;
 
   let yea = 0;
   let nay = 0;

@@ -168,7 +168,8 @@ seat asks what the Assembly handler would do: whether any seat, itself included,
 file the repeal (the one it values most, past the repeal threshold, with the influence
 for the speech by then: what it holds and a year's income for each year until the
 sitting) and whether the house would carry it, every seat voting by the handler's rule
-and the seats other than this one buying votes where the outcome moves them enough. A
+and the seats other than this one buying votes, for the side they favour, where the
+outcome moves them enough. A
 seat that will move a repeal readies for it too: on seed 1000's mixed table the civic
 moved Grain Levy's repeal and was four food short the year it fell. The seat's own bought
 votes are left out: they are its answer at the sitting, and counting them would let it
@@ -322,7 +323,8 @@ frees a piece and brings it back.
 All non-random policies use one Assembly handler. It scores real enactments and
 repeals, draws against unordered public composition, supports modest private
 costs to form coalitions, blocks a rival's winning title, and buys only affordable
-pivotal votes. The acting personality weights both its own and rival score changes;
+pivotal votes, and only on the side the item's worth to it favours: it lets a rival's
+Law through at a small cost and pays nothing to carry it. The acting personality weights both its own and rival score changes;
 coalition prediction assumes that same public scoring lens for uncast votes.
 A ballot item is worth the seat's own gain minus the best rival gain, plus what
 the leading rival loses. Without that last term a Directive was worth only its
@@ -382,9 +384,10 @@ it pays.
 - **Cards.** A bot puts no held card in a trade: it declines an offer that asks it for
   one and takes no counter that does. A card it would receive counts for nothing in the
   deal's worth, since `tradeForEval` leaves cards where they are.
-- **Deals.** A bot declines any offer with a yearly line or a loan, so no bot holds a
-  standing deal. Valuing, offering and ending deals, and answering a short payment, wait for
-  the bot work.
+- **Deals.** A bot declines any offer with a yearly line or a loan and takes no counter
+  with one, so no bot makes a standing deal. A seat that comes to hold one keeps it when
+  its partner pays short, since a short payment unanswered blocks the end of the turn.
+  Valuing, offering and ending deals wait for the bot work.
 
 The runner routes by who may act, as a server will: a seat an open offer names answers
 before the turn goes on, a bot before any person, and an answer does not count toward
