@@ -678,6 +678,25 @@ A full comparison on the efficiency cores:
 taskpolicy -b node --import tsx src/sim/cli.ts compare --a master --b random --jobs 4 --report .sim/compare.json
 ```
 
+### `baseline`: does master still play the same
+
+```bash
+npm run sim -- baseline [--jobs N]     # check
+npm run sim -- baseline --write        # store again
+```
+
+Master is what every new bot is measured against, so its play is frozen. `baseline` plays
+twelve whole games (seeds 1000 to 1002, Continental and Archipelago, four masters and the
+slaver, civic, trader, master table) and compares a hash of each game's commands and final
+state with `src/sim/masterBaseline.json`. It prints `same` or `CHANGED` for each game and
+exits non-zero when any changed.
+
+Run it by hand before a PR that touches the bots or the engine; it takes about two minutes
+on one core and is not part of CI. A change that claims to alter no move must leave all
+twelve as they are. A change meant to alter master's play, or a rule change, stores them
+again with `--write` and says so in the PR, since every comparison made against the old
+master stops being comparable.
+
 ### `replay` — regression net
 
 ```bash

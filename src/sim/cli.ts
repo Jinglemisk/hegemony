@@ -52,6 +52,8 @@ import {
   renderShow,
 } from "./format";
 import type { DecisionSink } from "./decision";
+import { BASELINE_GAMES, baselineChanges, baselineKey, playBaselineGame } from "./baseline";
+import type { BaselineGame } from "./baseline";
 import { DEFAULT_SAVE_PATH, loadGame, normalizeCommandRecord, saveGame } from "./io";
 import type { CommandRecord, OpeningKind, RulesetPatch, SaveFile } from "./io";
 import { POLICIES, resolvePolicy } from "./policies";
@@ -86,7 +88,15 @@ process.stdout.on("error", (error: NodeJS.ErrnoException) => {
   throw error;
 });
 
-const BOOLEAN_FLAGS = new Set(["json", "quiet", "manual-setup", "help", "rotate", "worker"]);
+const BOOLEAN_FLAGS = new Set([
+  "json",
+  "quiet",
+  "manual-setup",
+  "help",
+  "rotate",
+  "worker",
+  "write",
+]);
 
 type Flags = Record<string, string | boolean>;
 
@@ -1196,6 +1206,58 @@ function cmdCompare(flags: Flags) {
   playOnWorkers(jobs, compare.games, finished, "compare");
 }
 
+const BASELINE_PATH = fileURLToPath(new URL("./masterBaseline.json", import.meta.url));
+
+/** Plays master's twelve baseline games and checks each against its stored fingerprint,
+ *  or stores them again with `--write`. */
+function cmdBaseline(flags: Flags) {
+  const play = (game: BaselineGame) => playBaselineGame(game, parsePatch({}, game.board));
+
+  if (flags.worker) {
+    serveGames(play);
+    return;
+  }
+
+  const stored = JSON.parse(readFileSync(BASELINE_PATH, "utf8")) as Record<string, string>;
+  const found: Record<string, string> = {};
+
+  const finished = (game: BaselineGame, fingerprint: string) => {
+    found[baselineKey(game)] = fingerprint;
+    const same = stored[baselineKey(game)] === fingerprint;
+    console.log(`${baselineKey(game)}: ${flags.write ? fingerprint : same ? "same" : "CHANGED"}`);
+    if (Object.keys(found).length < BASELINE_GAMES.length) return false;
+
+    const changed = baselineChanges(stored, found);
+    if (flags.write) {
+      // Stored in the games' own order, whatever order the workers finished in.
+      writeJson(
+        BASELINE_PATH,
+        Object.fromEntries(
+          BASELINE_GAMES.map((each) => [baselineKey(each), found[baselineKey(each)]]),
+        ),
+      );
+      console.log(`\nStored ${BASELINE_GAMES.length} fingerprints, ${changed.length} of them new.`);
+    } else if (changed.length > 0) {
+      console.log(
+        `\nMaster plays ${changed.length} of ${BASELINE_GAMES.length} baseline games differently. ` +
+          "If that is meant, store them again with --write and say so in the PR.",
+      );
+      process.exitCode = 1;
+    } else {
+      console.log(`\nMaster plays all ${BASELINE_GAMES.length} baseline games as recorded.`);
+    }
+    return true;
+  };
+
+  const asked = flags.jobs !== undefined ? requirePositiveInt(flags.jobs, "--jobs") : 1;
+  const jobs = Math.min(asked, MAX_JOBS, BASELINE_GAMES.length);
+  if (jobs === 1) {
+    for (const game of BASELINE_GAMES) finished(game, play(game));
+    return;
+  }
+  playOnWorkers(jobs, BASELINE_GAMES, finished, "baseline");
+}
+
 const BUILDING_IDS = getAuthoredGameContent()
   .buildings.map((building) => building.id)
   .join("|");
@@ -1246,6 +1308,9 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
              [--board continental|archipelago|both] [--seed 1000]
              [--margin 0.08]               the gap in win rate to look for, around 25%
              [--mode …] [--ruleset-patch p.json] [--years N] [--jobs N] [--report r.json]
+  baseline   [--write] [--jobs N]
+             plays master's twelve baseline games and checks each against its stored
+             fingerprint; --write stores them again after a change meant to alter its play
   replay     --script s.json [--out save.json]
 
 Tile ids are axial "q,r" coords, e.g. 0,0 or -2,1.
@@ -1280,6 +1345,8 @@ function main() {
       return cmdBatch(flags);
     case "compare":
       return cmdCompare(flags);
+    case "baseline":
+      return cmdBaseline(flags);
     case "help":
     case undefined:
       console.log(HELP);
