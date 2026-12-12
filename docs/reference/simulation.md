@@ -45,6 +45,9 @@ npm run sim -- new --seed 42 [--mode standard|fastStart|deathmatch]
                   [--board continental|archipelago|scenario] [--bot-seed N] [--file path]
 ```
 
+- `--policy` and each `--seats` entry take a bot's name, or a spec that replaces some of
+  its numbers: `master:look.years=2:search.width=2` (see `auto`, Policies).
+
 - `--seed` drives **everything**: deck shuffles, random placements, table rolls. Same seed → same game, always. Omitting it picks (and prints) one.
 - Openings: `policy` (default) places capitals and founding colonies with the
   shared placement evaluator — the same brain the bots play with, so a reload
@@ -149,6 +152,11 @@ Works from any phase — bots will finish a manual setup too. Policies:
 - `slaver`, `civic`, `trader` — the master search and shared political scorer with
   different weights. Those weights apply to placement, Idea picks and purchases,
   economic moves and Assembly choices. See the [weight table](ai.md).
+- `name:path=value:path=value` — a named bot with some of its numbers replaced, as in
+  `master:look.years=2:search.width=2` or `--seats "master:look.years=2,master,master,master"`.
+  The numbers and their paths are the bot's [profile](ai.md#profiles). A wrong name or
+  path fails with the list of paths. Reports, `perPolicy` cuts and the CSV's `policy`
+  column carry the spec with its overrides in path order.
 
 The stepping-stone bots `greedy`, `smart`, `beam`, `political` and `settler` are gone;
 master keeps each one's score term or search.

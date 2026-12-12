@@ -113,67 +113,37 @@ import type {
 } from "../game/types";
 import type { PlayerView } from "../game/projection";
 import type { Ruleset } from "../game/ruleset";
+import { PROFILES, resolveProfile } from "./profile";
+import type { MasterProfile, ScoreWeights } from "./profile";
 import type { SimRng } from "./rng";
 
 export type PersonalityId = "slaver" | "civic" | "trader";
 export type PolicyId = "random" | "master" | PersonalityId;
 type Scorer = (g: HegemonyState, p: PlayerId) => number;
 
-/** One shared scorer; these are initial build preferences, not balance claims. */
-export type ScoreWeights = {
-  pops: Pops;
-  materials: { food: number; wood: number; stone: number; gold: number };
-  cities: number;
-  colonies: number;
-  level: number;
-  influence: number;
-  luxury: number;
-  politics: number;
-  frontier: number;
-};
-const DEFAULT_WEIGHTS: ScoreWeights = {
-  pops: { citizens: 3, freemen: 2, slaves: 1.2 },
-  materials: { food: 0.4, wood: 0.6, stone: 0.85, gold: 1 },
-  cities: 6,
-  colonies: 3,
-  level: 6,
-  influence: 2,
-  // A claimed good, on top of the +2 it adds through the level weight.
-  luxury: 6,
-  politics: 8,
-  frontier: 2,
-};
+/** The default bot's weights. They are also the public lens a seat reads every seat by
+ *  where personalities are hidden, and the scale the placement and Idea estimates are
+ *  sized at, whatever profile is in force. */
+const DEFAULT_WEIGHTS = PROFILES.master.weights;
 export const PERSONALITY_WEIGHTS: Record<PersonalityId, ScoreWeights> = {
-  slaver: {
-    ...DEFAULT_WEIGHTS,
-    pops: { citizens: 1.5, freemen: 1.5, slaves: 4.5 },
-    materials: { food: 0.4, wood: 1, stone: 1, gold: 0.8 },
-    cities: 8,
-    colonies: 4,
-    level: 4,
-    politics: 4,
-  },
-  civic: {
-    ...DEFAULT_WEIGHTS,
-    pops: { citizens: 4.5, freemen: 2, slaves: 1.2 },
-    materials: { food: 0.4, wood: 0.5, stone: 1.2, gold: 1 },
-    level: 8,
-    influence: 3,
-    politics: 16,
-  },
-  trader: {
-    ...DEFAULT_WEIGHTS,
-    pops: { citizens: 1.5, freemen: 4, slaves: 1.2 },
-    materials: { food: 0.4, wood: 0.5, stone: 0.7, gold: 1.8 },
-    level: 6,
-    influence: 1.5,
-    luxury: 9,
-    politics: 4,
-  },
+  slaver: PROFILES.slaver.weights,
+  civic: PROFILES.civic.weights,
+  trader: PROFILES.trader.weights,
 };
 
+/**
+ * The profile in force: the numbers the code below plays by. A policy's `choose` sets
+ * its own for the length of the call and puts the standing one back, and every call is
+ * synchronous, so two bots with different profiles can share a game. Outside a `choose`
+ * the default profile is in force: the exported readers (`choosePlacement`,
+ * `chooseIdea`, `projectPolicyHorizon`, `evaluatePlacement`, `placementFrontier`,
+ * `frontierValue`) called on their own read master's numbers.
+ */
+let profile: MasterProfile = PROFILES.master;
+
 export type Policy = {
-  name: PolicyId;
+  /** A plain name, or the spec the policy was resolved from. */
+  name: string;
   choose(view: PlayerView, commands: GameCommand[], rng: SimRng): GameCommand;
 };
 
@@ -233,7 +203,7 @@ function resolveRiotByRule(
     const result = transitionForEval(G, playerID, move);
     if (!result.ok) continue;
     const value = score(result.state, playerID);
-    if (value > bestScore + 1e-8) {
+    if (value > bestScore + profile.search.minGain) {
       bestScore = value;
       best = move;
     }
@@ -413,21 +383,24 @@ function onePlyLookahead(
     return best;
   }
 
-  return best && bestDelta > 1e-8 ? best : endTurn;
+  return best && bestDelta > profile.search.minGain ? best : endTurn;
 }
 
 /**
- * A search policy: an offer naming the seat answered first, by rule; the Assembly by
- * heuristic under `assemblyScore`; setup by the shared placement evaluator under
- * `weights`; and its own `turn` otherwise. Left out, the two fall back to the political
- * score and the default weights.
+ * The bot a profile describes: an offer naming the seat answered first, by rule; the
+ * Assembly by heuristic; setup by the shared placement evaluator; and the beam over the
+ * master score otherwise, all at the profile's weights. Its numbers are in force for
+ * the length of each `choose`.
  */
-function searchPolicy(
-  name: PolicyId,
-  turn: (G: HegemonyState, moves: GameCommand[]) => GameCommand,
-  weights = DEFAULT_WEIGHTS,
-  assemblyScore?: Scorer,
-): Policy {
+function profilePolicy(own: MasterProfile): Policy {
+  const { weights } = own;
+  // The score the Assembly is played by: the political score, and as much of the
+  // frontier term as the profile counts there.
+  const assemblyScore: Scorer = (G, player) =>
+    scorePolitical(G, player, weights) +
+    (own.assembly.frontier
+      ? own.assembly.frontier * weights.frontier * frontierValue(G, player)
+      : 0);
   const decide: Policy["choose"] = (view, moves, rng) => {
     const G = view.state;
     const me = view.viewer;
@@ -445,17 +418,20 @@ function searchPolicy(
     // was paid.
     const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
     if (kept) return kept;
-    return turn(G, moves);
+    return planTurn(G, moves, weights);
   };
   return {
-    name,
+    name: own.id,
     choose(view, moves, rng) {
       const outer = decision;
+      const standing = profile;
       decision = { ruleset: view.state.ruleset, sites: new Map(), frontiers: new WeakMap() };
+      profile = own;
       try {
         return decide(view, moves, rng);
       } finally {
         decision = outer;
+        profile = standing;
       }
     },
   };
@@ -465,7 +441,7 @@ function searchPolicy(
  * What one `choose` call has already worked out. Every state a decision weighs is the
  * same match a move or two on, so an answer is kept under a key that spells out all it
  * was read from, and dropped when the decision returns. Outside a decision nothing is
- * kept.
+ * kept. One decision is one bot's, so what is kept was worked out under one profile.
  */
 type Decision = {
   /** The match's ruleset: a state carrying another one is not looked up. */
@@ -507,11 +483,6 @@ function colonySites(G: HegemonyState, playerID: PlayerId): boolean[] {
   return sites;
 }
 
-/** How many turns of income the score projects forward. The horizon is
- *  what lets one-ply search see delayed payoffs: a class building's raise is
- *  invisible at the moment of purchase and only becomes worth its cost when
- *  multiplied out. */
-const INCOME_HORIZON = 6;
 export type PolicyUnrestExposure = {
   minimumHappiness: number;
   riotEvents: number;
@@ -532,23 +503,18 @@ export type PolicyProjection = {
   freeCards: number;
 };
 
-/** The smart score counts each point of its heuristic this many times. */
-const HEURISTIC_SCALE = 10;
-/** Weighted materials enter the smart heuristic divided by this. */
-const MATERIAL_DIVISOR = 8;
-
 /** What one unit of a stock adds to the smart score: materials are weighted, divided
  *  and scaled with the rest of the heuristic; influence counts as is. */
 function stockValue(weights: ScoreWeights, resource: Resource): number {
   return resource === "influence"
     ? weights.influence
-    : (HEURISTIC_SCALE / MATERIAL_DIVISOR) * weights.materials[resource];
+    : (profile.score.scale / profile.score.materialDivisor) * weights.materials[resource];
 }
 
 /** What one pop adds to the smart score: its class weight, scaled with the rest of the
  *  heuristic. */
 function popValue(weights: ScoreWeights, pop: PopType): number {
-  return HEURISTIC_SCALE * weights.pops[pop];
+  return profile.score.scale * weights.pops[pop];
 }
 
 /** What a bundle of stocks is worth at the seat's weights. */
@@ -608,7 +574,7 @@ function incomesLeftInGame(G: HegemonyState, playerID: PlayerId) {
 
 /** The incomes inside the horizon. */
 function incomeYearsLeft(G: HegemonyState, playerID: PlayerId) {
-  return Math.min(INCOME_HORIZON, incomesLeftInGame(G, playerID));
+  return Math.min(profile.look.years, incomesLeftInGame(G, playerID));
 }
 
 /**
@@ -731,7 +697,7 @@ export function projectPolicyHorizon(
     // No more income or draw precedes the current check. A safe level here has
     // no proximity penalty; later years still price their uncertain buffer.
     if (risk.tier === "buffer" && !currentTurn)
-      unrest.riskPenalty += POLICY_UNREST_WEIGHTS.bufferRiotShare * risk.proximity * riotNow().cost;
+      unrest.riskPenalty += profile.unrest.bufferRiotShare * risk.proximity * riotNow().cost;
     return false;
   };
 
@@ -1063,21 +1029,6 @@ function buildingPrice(
   );
 }
 
-/**
- * Named strategic weights for unrest exposure. A riot and a revolt are charged what
- * they take ({@link expectedRiot}, and the slaves a revolt sends away). What stays a
- * heuristic is the risk of standing near the riot line.
- */
-export const POLICY_UNREST_WEIGHTS = {
-  /**
-   * A level one step above the riot line is charged this share of a riot at each
-   * projected turn end, and less with each step further off. It stands for the chance
-   * that a token card or a lost good pushes the level over the line: the projection
-   * deals no cards. A fifth is the share the old flat numbers gave it, 10 against 50.
-   */
-  bufferRiotShare: 0.2,
-} as const;
-
 export type PolicyUnrestRisk = {
   tier: "safe" | "buffer" | "unrest" | "revolt";
   /** How near a level above the riot line stands to it: 1 at the line, 0 a buffer's
@@ -1103,12 +1054,9 @@ export function evaluatePolicyUnrestRisk(
   return { tier: proximity > 0 ? "buffer" : "safe", proximity };
 }
 
-/** How far past Beloved's minimum the standing level is still worth something. */
-const LEVEL_CAP_MARGIN = 2;
-
 /** The standing level past which more happiness buys nothing. */
 function levelCap(G: HegemonyState): number {
-  return G.ruleset.victory.minimums.happiness + LEVEL_CAP_MARGIN;
+  return G.ruleset.victory.minimums.happiness + profile.score.levelCapMargin;
 }
 
 /**
@@ -1127,17 +1075,9 @@ function levelValue(G: HegemonyState, playerID: PlayerId, weight: number): numbe
 // civic currency, food the consumed one), so the Estate and the stone civics
 // register. And it prices an open work slot as the slave who could work it,
 // so a building on a plains slot costs the food that slave would have grown.
-const SMART_VICTORY_CARD_VALUE = 120;
-/** A pop the horizon sees starve costs more than any personality's pop weight. */
-const STARVED_POP_WEIGHT = 6;
-/** A slave with no slot to work carries this share of the slave weight. It is still a
- *  head for Demos and the tiebreak, and can be moved or promoted, but it makes nothing
- *  and costs the level like any other. At the full weight an idle slave was worth as
- *  much as a working one, so nothing paid for moving it to an open slot. */
-const IDLE_SLAVE_SHARE = 0.5;
 
 /**
- * Each food the seat is short of right now costs this much, on top of the pop the
+ * Each food the seat is short of right now costs `score.foodShort`, on top of the pop the
  * forecast sees leave. A seat that can pay feeds its pops first: from zero food the
  * search can reach the slave that would feed them, and from six short it cannot.
  * Nothing is held ahead of need: food is below zero only on the seat's own turn, after
@@ -1158,7 +1098,9 @@ const IDLE_SLAVE_SHARE = 0.5;
  * With 5 to spare, 434. At 74, which counted one pop and the Dole, every build one food
  * short let a citizen go with 30 influence in hand (see the personality tests).
  */
-const FOOD_SHORT_WEIGHT = INCOME_HORIZON * HEURISTIC_SCALE * STARVED_POP_WEIGHT + 60 + 9 + 5;
+function foodShortfallValue(G: HegemonyState, playerID: PlayerId): number {
+  return -profile.score.foodShort * Math.max(0, -G.players[playerID].resources.food);
+}
 
 /** What a lean year stops: the food, or the gold that buys it. */
 const LEAN_RESOURCES: Resource[] = ["food", "gold"];
@@ -1208,12 +1150,8 @@ function leanYearValue(
   return (
     -leanYearChance(G) *
     uncovered *
-    (HEURISTIC_SCALE * STARVED_POP_WEIGHT + popValue(weights, eaters[0]))
+    (profile.score.scale * profile.score.starvedPop + popValue(weights, eaters[0]))
   );
-}
-
-function foodShortfallValue(G: HegemonyState, playerID: PlayerId): number {
-  return -FOOD_SHORT_WEIGHT * Math.max(0, -G.players[playerID].resources.food);
 }
 
 function evaluateSmart(
@@ -1250,7 +1188,7 @@ function evaluateSmart(
     weightedPops +=
       weights.pops.citizens * settlement.pops.citizens +
       weights.pops.freemen * settlement.pops.freemen +
-      weights.pops.slaves * (working + IDLE_SLAVE_SHARE * (slaves - working));
+      weights.pops.slaves * (working + profile.score.idleSlaveShare * (slaves - working));
 
     if (settlement.kind === "colony") {
       colonies += 1;
@@ -1271,7 +1209,7 @@ function evaluateSmart(
     }
   }
 
-  const victory = SMART_VICTORY_CARD_VALUE * victoryCardsHeld(G, playerID);
+  const victory = profile.score.title * victoryCardsHeld(G, playerID);
   const level = levelValue(G, playerID, weights.level);
   // A good's +2 is already priced by the level term, point for point with a Temple.
   // This adds what that term cannot see: a good keeps its worth past the level cap,
@@ -1295,12 +1233,13 @@ function evaluateSmart(
       weights.cities * cities +
       weights.colonies * colonies +
       weightedPops +
-      (material + latentWork) / MATERIAL_DIVISOR -
-      STARVED_POP_WEIGHT * (projection.expectedStarvationPopLoss + projection.starvedAfterHorizon);
+      (material + latentWork) / profile.score.materialDivisor -
+      profile.score.starvedPop *
+        (projection.expectedStarvationPopLoss + projection.starvedAfterHorizon);
 
     return (
       victory +
-      HEURISTIC_SCALE * heuristic +
+      profile.score.scale * heuristic +
       level +
       weights.influence * projected.influence +
       luxuryValue +
@@ -1344,8 +1283,6 @@ const NO_WANTS: Want[] = [];
 
 /** The materials a seat saves. Food is bought as it is needed. */
 const SAVED: Resource[] = ["wood", "stone", "gold"];
-/** More of each material than any purchase costs, to list what a full store could buy. */
-const FULL_STORE = 99;
 
 function withStocks(G: HegemonyState, playerID: PlayerId, add: Partial<Resources>): HegemonyState {
   const player = G.players[playerID];
@@ -1356,11 +1293,12 @@ function withStocks(G: HegemonyState, playerID: PlayerId, add: Partial<Resources
 
 /** The seat with a full store: what it could buy, the price set apart. */
 function withFullStore(G: HegemonyState, playerID: PlayerId): HegemonyState {
+  const { fullStore } = profile.score;
   return withStocks(G, playerID, {
-    wood: FULL_STORE,
-    stone: FULL_STORE,
-    gold: FULL_STORE,
-    food: FULL_STORE,
+    wood: fullStore,
+    stone: fullStore,
+    gold: fullStore,
+    food: fullStore,
   });
 }
 
@@ -1472,19 +1410,14 @@ function savingValue(
   return best;
 }
 
-/** Tunables for the within-turn beam search. Kept small so batch runtime stays sane; the
- *  top-W frontier + depth cap bound the transitions per decision. */
-const BEAM_WIDTH = 3;
-const BEAM_DEPTH = 4;
-
 /**
  * Within-turn beam search over deterministic actions. Expands each
  * frontier node by every branchable move, scores the resulting state with `score`, keeps the
- * best W nodes per depth, and tracks the highest-scoring state reachable within BEAM_DEPTH
- * actions. Commits the FIRST action of the best sequence (the bot re-plans next ply), or ends
- * the turn when nothing beats the current position. Deterministic: no game RNG is read — the
- * anti-peek invariant is asserted per branch — and ties break on enumeration order via a
- * stable score sort.
+ * best `search.width` nodes per depth, and tracks the highest-scoring state reachable within
+ * `search.depth` actions. Commits the FIRST action of the best sequence (the bot re-plans
+ * next ply), or ends the turn when nothing beats the current position. Deterministic: no
+ * game RNG is read — the anti-peek invariant is asserted per branch — and ties break on
+ * enumeration order via a stable score sort.
  */
 function beamPlan(
   G: HegemonyState,
@@ -1521,7 +1454,7 @@ function beamPlan(
   // still gets the whole beam so it can unlock a later payoff.
   if (
     soleRootOutcomes?.length &&
-    expectedScore(soleRootOutcomes, evaluation.valueOf) > rootScore + 1e-8
+    expectedScore(soleRootOutcomes, evaluation.valueOf) > rootScore + profile.search.minGain
   )
     return rootMoves[0];
   const best = beamSearch(G, rootMoves, evaluation, soleRootOutcomes);
@@ -1547,7 +1480,7 @@ function beamSearch(
     score: rootScore,
   };
 
-  for (let depth = 0; depth < BEAM_DEPTH; depth += 1) {
+  for (let depth = 0; depth < profile.search.depth; depth += 1) {
     const children: Node[] = [];
     const seen = new Set<string>();
     for (const node of frontier) {
@@ -1565,12 +1498,12 @@ function beamSearch(
         const firstMove = node.firstMove ?? move;
         const nextScore = expectedScore(outcomes, evaluation.valueOf);
         children.push({ state: outcomes[0].state, firstMove, score: nextScore });
-        if (nextScore > best.score + 1e-8) best = { firstMove, score: nextScore };
+        if (nextScore > best.score + profile.search.minGain) best = { firstMove, score: nextScore };
       }
     }
     if (!children.length) break;
     children.sort((a, b) => b.score - a.score);
-    frontier = children.slice(0, BEAM_WIDTH);
+    frontier = children.slice(0, profile.search.width);
   }
 
   return best;
@@ -1592,12 +1525,6 @@ export function isSetupPhase(G: HegemonyState): boolean {
     G.phase === "setupColony"
   );
 }
-
-/** How many frontier tiles a placement is credited with. Colonies are founded one at a
- *  time, so the whole coastline must not sum up once a seat holds the coast — that made
- *  a food-4 shore beat the food-10 breadbasket. The best few reachable sites are what a
- *  placement really buys. */
-const PLACEMENT_FRONTIER_TOP = 3;
 
 /** The bounded frontier a placement opens: the top few yields the player could found on
  *  next (gameplay geometry, so a coastal seat sees the leapfrog coast), and how much of
@@ -1638,7 +1565,7 @@ export function placementFrontier(
 
   let frontier = 0;
   let contested = 0;
-  for (const site of reachable.slice(0, PLACEMENT_FRONTIER_TOP)) {
+  for (const site of reachable.slice(0, profile.opening.frontierTop)) {
     frontier += site.amount;
     contested += site.contested ? site.amount : 0;
   }
@@ -1661,18 +1588,6 @@ function luxuryClaimReach(G: HegemonyState, playerID: PlayerId): number {
   );
 }
 
-/** A reachable future claim is a thumb on the scale, not a mandate: at half a
- *  realized claim's value the capital abandoned the scenario board's food-10
- *  breadbasket for a mooring, which trades certain income for an option. Sized
- *  like a good frontier tile instead — it breaks ties toward the coast and no
- *  more; the A/B campaigns own the fine tuning. */
-const LUXURY_REACH_WEIGHT = 6;
-
-/** A founding colony beside a city can never become one: the engine forbids adjacent
- *  cities. A site that keeps the upgrade open is worth a little. Sized like a good
- *  frontier tile, it decides between comparable sites and no more. */
-const UPGRADE_SITE_WEIGHT = 6;
-
 /** The placement score: `smart`'s economy plus the bounded frontier, minus one for each
  *  contested tile (half the default frontier weight, so a contested tile still counts for
  *  something; measured by an opening A/B),
@@ -1686,19 +1601,17 @@ export function evaluatePlacement(
   weights = DEFAULT_WEIGHTS,
 ): number {
   const { frontier, contested } = placementFrontier(G, playerID);
+  const { opening } = profile;
   return (
     evaluateSmart(G, playerID, weights) +
     weights.frontier * frontier -
-    contested +
-    ((LUXURY_REACH_WEIGHT * weights.luxury) / DEFAULT_WEIGHTS.luxury) *
+    opening.contested * contested +
+    ((opening.luxuryReach * weights.luxury) / DEFAULT_WEIGHTS.luxury) *
       luxuryClaimReach(G, playerID) +
-    ((UPGRADE_SITE_WEIGHT * weights.cities) / DEFAULT_WEIGHTS.cities) *
+    ((opening.upgradeSite * weights.cities) / DEFAULT_WEIGHTS.cities) *
       upgradableColonies(G, playerID)
   );
 }
-
-/** How many tiles survive the tile-ranking pass before every pop split is scored. */
-const PLACEMENT_TOP_TILES = 3;
 
 type Placement = Extract<GameCommand, { tileId: string; pops: Pops }>;
 
@@ -1768,6 +1681,10 @@ function scorePlacements(
  * their most even pop split, then score every split on the top few tiles. A founding
  * colony is scored on every split of every tile. Exact ties are broken with the injected
  * rng so symmetric sites and compositions do not always resolve to the lowest tile id.
+ *
+ * With `opening.amongBest` above 1 the tile is drawn instead, with the same rng, from
+ * that many of the best tiles, each at its best split; the capital's shortlist is at
+ * least that long. Tiles level at the cut keep enumeration order.
  */
 export function choosePlacement(
   G: HegemonyState,
@@ -1783,28 +1700,48 @@ export function choosePlacement(
     }
   }
 
+  const { amongBest } = profile.opening;
+  const topTiles = Math.max(profile.opening.topTiles, amongBest);
   // The founding colony skips the shortlist. Ranked on the even split alone, a tile
   // worth two slaves fell out of the top three, and with it most of the open sites the
   // upgrade term favours: the colony then went beside a city on a worse score.
   let candidates: GameCommand[] = moves;
-  if (G.phase !== "setupColony" && byTile.size > PLACEMENT_TOP_TILES) {
+  if (G.phase !== "setupColony" && byTile.size > topTiles) {
     const ranked = scorePlacements(G, [...byTile.values()].map(representativeSplit), weights).sort(
       (a, b) => b.score - a.score,
     );
     candidates = ranked
-      .slice(0, PLACEMENT_TOP_TILES)
+      .slice(0, topTiles)
       .flatMap(({ move }) => byTile.get((move as Placement).tileId) ?? []);
   }
 
+  const scored = scorePlacements(G, candidates, weights);
   let best: GameCommand[] = [];
   let bestScore = -Infinity;
 
-  for (const { move, score } of scorePlacements(G, candidates, weights)) {
-    if (score > bestScore) {
-      bestScore = score;
-      best = [move];
-    } else if (score === bestScore) {
-      best.push(move);
+  if (amongBest > 1) {
+    // Each tile at its best split, the best tiles first; then every split of the drawn
+    // tile that scores its best.
+    const tileBest = new Map<string, number>();
+    for (const { move, score } of scored) {
+      const { tileId } = move as Placement;
+      tileBest.set(tileId, Math.max(score, tileBest.get(tileId) ?? -Infinity));
+    }
+    const tiles = [...tileBest].sort((a, b) => b[1] - a[1]).slice(0, amongBest);
+    if (tiles.length > 0) {
+      const [drawn, drawnScore] = rng.pick(tiles);
+      best = scored
+        .filter(({ move, score }) => (move as Placement).tileId === drawn && score === drawnScore)
+        .map(({ move }) => move);
+    }
+  } else {
+    for (const { move, score } of scored) {
+      if (score > bestScore) {
+        bestScore = score;
+        best = [move];
+      } else if (score === bestScore) {
+        best.push(move);
+      }
     }
   }
 
@@ -1927,16 +1864,8 @@ function keptLawDelta(G: HegemonyState, card: ResolutionCard, me: PlayerId, scor
   return deltaIfEnacted(later, scoreEveryone(later, score), item, me, score);
 }
 
-// Assembly heuristic tunables — sim-tuned to the smart-score scale, where a single
-// income Law shifts a beneficiary's score by ~tens (10 × the projected income delta / 8).
-// Buy votes only when they can change the outcome; reserve repeals for harmful Laws.
-const REPEAL_THRESHOLD = 12; // repeal (3 influence) only a standing Law that is clearly hostile
-const BRIBE_MAGNITUDE = 8; // buy votes only when the outcome genuinely swings the race
-// A repeated legislature needs room for coalitions: support a measure that is only
-// modestly better for its author, while still blocking material harm and Voice-clinching
-// swings. This roughly covers one preliminary Voice tick plus a normal author prize.
-const VOTE_COALITION_TOLERANCE = 12;
-const MAX_DRAWS = 1; // draw once and commit — fishing (redraw-after-discard) just burns influence
+// The Assembly heuristic's thresholds are the profile's `assembly` numbers. Buy votes
+// only when they can change the outcome; reserve repeals for harmful Laws.
 
 /** Best legal target value for one known card. This is used only while
  * evaluating a deck's unordered public composition; it never reads the top card. */
@@ -2029,7 +1958,7 @@ function resolveAssemblyByHeuristic(
   moves: GameCommand[],
   me: PlayerId,
   weights: ScoreWeights,
-  score: Scorer = scorePolitical,
+  score: Scorer,
 ): GameCommand {
   if (session.phase === "closing") {
     return moves.find((move) => move.type === "assemblyClose") ?? moves[0];
@@ -2081,7 +2010,7 @@ function proposeKept(
   if (!card || !propose) return null;
   const item: BallotItem = { kind: "enact", card, proposer: me };
   const value = proposalDelta(G, scoreEveryone(G, score), item, me, score);
-  if (!(value > 0)) return null;
+  if (!(value > profile.assembly.proposeAt)) return null;
   const speech = wantedSpeech(G, session, moves, me, score);
   const paid = speech && G.players[me].resources.influence >= speech.cost;
   return paid && speech.value > value ? null : propose;
@@ -2123,13 +2052,13 @@ function chooseVote(
 
 /**
  * Whether a seat pays for votes on an item: the outcome moves it by
- * {@link BRIBE_MAGNITUDE}, and the side it casts is the side that figure favours. Bought
+ * `assembly.bribeAt`, and the side it casts is the side that figure favours. Bought
  * votes fall on the side the seat casts. A seat casts yea on a rival's item that costs
  * its own realm little, whatever the item gives the rival, so without the second test
  * it paid to carry an item it wanted to fail.
  */
 function buysVotes(voteDelta: number, yea: boolean): boolean {
-  return Math.abs(voteDelta) >= BRIBE_MAGNITUDE && voteDelta > 0 === yea;
+  return Math.abs(voteDelta) >= profile.assembly.bribeAt && voteDelta > 0 === yea;
 }
 
 function assessVote(
@@ -2153,7 +2082,7 @@ function assessVote(
   // comparison; the proposal's Law/Directive, prize, and standing lead still count.
   const rivalClaimsOpenVoice =
     voiceHolder(G) === null && voiceHolder(clone) !== null && voiceHolder(clone) !== me;
-  const voteDelta = delta + (rivalClaimsOpenVoice ? SMART_VICTORY_CARD_VALUE : 0);
+  const voteDelta = delta + (rivalClaimsOpenVoice ? profile.score.title : 0);
   return {
     delta,
     voteDelta,
@@ -2161,8 +2090,8 @@ function assessVote(
     yea:
       !rivalCompletesRace &&
       (item.proposer === me
-        ? delta >= -VOTE_COALITION_TOLERANCE
-        : score(clone, me) - before[me] >= -VOTE_COALITION_TOLERANCE),
+        ? delta >= -profile.assembly.tolerance
+        : score(clone, me) - before[me] >= -profile.assembly.tolerance),
   };
 }
 
@@ -2202,22 +2131,19 @@ export type LawFall = { cardId: string; year: number };
 /** A Law the next sitting may strike, and the chance it does. */
 type LawRisk = { fall: LawFall; chance: number };
 const NO_RISKS: LawRisk[] = [];
-/** The chance of a repeal the bought votes decide. They are bought in the open, in
- *  vote order, so who buys enough cannot be read off the board. */
-const CONTESTED_REPEAL = 0.5;
 /**
  * The standing Laws the next sitting may strike, each with its chance, as `me` reads
  * them. A seat, `me` included, files the repeal it values most, past
- * {@link REPEAL_THRESHOLD}, when it will hold the influence for the speech: what it
+ * `assembly.repealAt`, when it will hold the influence for the speech: what it
  * holds and a year's influence income for each year until the sitting. That counts this
  * year's income for a seat that has already collected it, so the forecast leans toward
  * the repeal. A seat that will move a repeal readies for it too: in the 2026-10-27 run
  * of seed 1000 the civic was four food short the year Grain Levy fell. Every seat then votes
  * by this handler's rule, and the seats other than `me` buy votes where the outcome
- * moves them by {@link BRIBE_MAGNITUDE}. The seat's own bought votes are left out:
+ * moves them by `assembly.bribeAt`. The seat's own bought votes are left out:
  * they are its answer at the sitting, and a forecast that counted them would let it
  * spend that gold now. A repeal that carries, or falls, whatever is bought is certain;
- * one the bought votes decide is {@link CONTESTED_REPEAL}. Every seat is read by the
+ * one the bought votes decide is `assembly.contestedRepeal`. Every seat is read by the
  * public political score, as personalities are hidden.
  */
 function lawRisks(G: HegemonyState, me: PlayerId): LawRisk[] {
@@ -2253,7 +2179,7 @@ function lawRisks(G: HegemonyState, me: PlayerId): LawRisk[] {
       G.players[seat].resources.influence +
       Math.max(0, calculateIncome(G, seat).influence) * (year - G.year);
     if (influence < G.ruleset.assembly.repealCost) continue;
-    const filed = bestOf(struck, (law) => law.worth[seat] - REPEAL_THRESHOLD);
+    const filed = bestOf(struck, (law) => law.worth[seat] - profile.assembly.repealAt);
     if (filed) filers.set(filed.cardId, seat);
   }
 
@@ -2268,7 +2194,7 @@ function lawRisks(G: HegemonyState, me: PlayerId): LawRisk[] {
       const gain = seat === filer ? law.worth[seat] : law.scores[seat] - before[seat];
       const votes = baseVoteWeight(G, seat);
       const forIt =
-        !law.winners.some((winner) => winner !== seat) && gain >= -VOTE_COALITION_TOLERANCE;
+        !law.winners.some((winner) => winner !== seat) && gain >= -profile.assembly.tolerance;
       const bought = seat !== me && buysVotes(law.worth[seat], forIt) ? votesLeftToBuy(G, seat) : 0;
       if (forIt) {
         yea += votes;
@@ -2280,7 +2206,9 @@ function lawRisks(G: HegemonyState, me: PlayerId): LawRisk[] {
     }
     const plain = wouldPass(G, yea, nay);
     const chance =
-      plain === wouldPass(G, yea + yeaBought, nay + nayBought) ? Number(plain) : CONTESTED_REPEAL;
+      plain === wouldPass(G, yea + yeaBought, nay + nayBought)
+        ? Number(plain)
+        : profile.assembly.contestedRepeal;
     return chance > 0 ? [{ fall: { cardId: law.cardId, year }, chance }] : [];
   });
 }
@@ -2314,7 +2242,7 @@ function chooseProposeOrDiscard(
   }
 
   // Propose only when the private prize or progress beats a merely neutral Law.
-  if (best && bestDelta > 0) {
+  if (best && bestDelta > profile.assembly.proposeAt) {
     return best;
   }
   // Not worth it (would help a rival more, or nothing to gain) — never gift the agora.
@@ -2358,7 +2286,7 @@ function wantedSpeech(
     if (!repeal || value > repeal.value)
       repeal = { move, value, cost: G.ruleset.assembly.repealCost };
   }
-  if (repeal && repeal.value > REPEAL_THRESHOLD) return repeal;
+  if (repeal && repeal.value > profile.assembly.repealAt) return repeal;
 
   // Only standing authored Laws advance Voice. Compare each deck's full
   // unordered composition, including its prize and the best rival target/replacement,
@@ -2374,7 +2302,8 @@ function wantedSpeech(
       drawPaymentDelta(G, me, cost, score);
     if (!draw || value > draw.value) draw = { move, value, cost };
   }
-  return draw && draw.value > 0 && (session.draws[me] ?? 0) < MAX_DRAWS ? draw : null;
+  const { drawAt, draws } = profile.assembly;
+  return draw && draw.value > drawAt && (session.draws[me] ?? 0) < draws ? draw : null;
 }
 
 function chooseDrawRepealOrPass(
@@ -2417,16 +2346,12 @@ export function frontierValue(G: HegemonyState, playerID: PlayerId): number {
     if (sites[position]) {
       value +=
         (settlementSlaveResource(tile, G) ? tile.slots : 0) +
-        (luxuryTiles.has(tile.id) ? LUXURY_FRONTIER_PULL : 0);
+        (luxuryTiles.has(tile.id) ? profile.score.luxuryPull : 0);
     }
   });
 
   return value;
 }
-
-/** How strongly an unclaimed good pulls the frontier toward its claim tiles —
- *  sized like a good yield tile so it steers direction without minting colonies. */
-const LUXURY_FRONTIER_PULL = 3;
 
 // ── The cumulative policy — every shipped specialist in one bot ──────────────────────
 //
@@ -2594,7 +2519,7 @@ function buyCard(
   >)
     price[resource] = -amount;
   const priceValue = score(G, me) - score(withStocks(G, me, price), me);
-  return unseenCardValue(G, me, weights) > priceValue + 1e-8 ? buy : null;
+  return unseenCardValue(G, me, weights) > priceValue + profile.search.minGain ? buy : null;
 }
 
 /**
@@ -2622,7 +2547,7 @@ function playCard(
       card.kind === "rival"
         ? competitiveDelta(before, result.state, me, score)
         : score(result.state, me) - before[me];
-    if (value > 1e-8 && (!best || value > best.value)) best = { move, value };
+    if (value > profile.search.minGain && (!best || value > best.value)) best = { move, value };
   }
   return best?.move ?? null;
 }
@@ -2648,7 +2573,7 @@ function playBuilder(
       searchable(after, enumerateLegalCommands(after, me)),
       evaluation,
     );
-    if (score > (best?.score ?? without) + 1e-8) best = { move, score };
+    if (score > (best?.score ?? without) + profile.search.minGain) best = { move, score };
   }
   return best?.move ?? null;
 }
@@ -2660,20 +2585,6 @@ function playBuilder(
 // Trade). A deal is weighed on the match as it would stand after the trade, which the
 // engine builds; a bot takes one worth the margin to it that hands its partner no
 // title. Pacing: one offer a turn and one a sitting, read off the engine's count.
-
-/** What a deal must be worth to a bot over no deal: about a unit of food, so a bot does
- *  not trade for rounding. */
-const TRADE_MARGIN = 1;
-/** The turn's best deals, by the plain score, that it weighs with the whole beam. */
-const TRADE_BEAMS = 2;
-/** The purchases, best first, whose missing materials a bot asks for. */
-const WANTS_ASKED = 2;
-/** The ratios a bot offers a stock at, given for got. Gold goes at 1 a unit only. */
-const DEAL_RATIOS: ReadonlyArray<readonly [number, number]> = [
-  [1, 1],
-  [2, 1],
-  [1, 2],
-];
 
 type TradeAnswerMove = Extract<GameCommand, { type: "tradeAnswer" }>;
 type TradeSettleMove = Extract<GameCommand, { type: "tradeSettle" }>;
@@ -2748,12 +2659,12 @@ function counterTerms(G: HegemonyState, offer: TradeOffer): TradeTerms[] {
   const terms: TradeTerms[] = [];
   for (const resource of TRADE_RESOURCES) {
     if ((give.resources[resource] ?? 0) > 0) {
-      const more = adjusted(give, resource, 1);
+      const more = adjusted(give, resource, profile.trade.counterStep);
       if (tradeShortfalls(G, offer.from, more, offer.places.from).length === 0)
         terms.push({ give: more, get });
     }
     if ((get.resources[resource] ?? 0) > 0) {
-      const less = adjusted(get, resource, -1);
+      const less = adjusted(get, resource, -profile.trade.counterStep);
       if (!isEmptyBundle(less)) terms.push({ give, get: less });
     }
   }
@@ -2777,7 +2688,7 @@ function answerOffer(
   if (offer.terms.get.cards > 0 || isDealTerms(offer.terms))
     return { type: "tradeAnswer", offerId: offer.id, answer: { kind: "decline" } };
   const { score } = tradeScorer(G, me, weights);
-  const floor = score(G) + TRADE_MARGIN;
+  const floor = score(G) + profile.trade.margin;
   const holders = titleHolders(G);
   const gain = (terms: TradeTerms, places: TradePlaces) => {
     const after = tradeForEval(G, offer.from, me, terms, offer.places, places);
@@ -2822,7 +2733,7 @@ function takeCounter(
       !isDealTerms(counterOf(getOffer(G, move.offerId)!, move.partner)!.terms),
   );
   if (settles.length === 0) return null;
-  const floor = score(G) + TRADE_MARGIN;
+  const floor = score(G) + profile.trade.margin;
   const holders = titleHolders(G);
   return bestOf(settles, (move) => {
     const counter = counterOf(getOffer(G, move.offerId)!, move.partner)!;
@@ -2853,7 +2764,7 @@ function tradeNeeds(G: HegemonyState, me: PlayerId, wants: Want[]): Partial<Reso
   const held = G.players[me].resources;
   const needs: Partial<Resources> = {};
   if (held.food < 0) needs.food = -held.food;
-  for (const { cost } of wants.slice(0, WANTS_ASKED))
+  for (const { cost } of wants.slice(0, profile.trade.wantsAsked))
     for (const resource of Object.keys(cost) as Resource[]) {
       const short = (cost[resource] ?? 0) - held[resource];
       if (short > 0) needs[resource] = Math.max(needs[resource] ?? 0, short);
@@ -2887,7 +2798,8 @@ function candidateDeals(needs: Partial<Resources>, spare: Partial<Resources>): T
     const units = needs[need] ?? 0;
     for (const given of Object.keys(spare) as Resource[]) {
       if (given === need || units === 0) continue;
-      for (const [give, get] of given === "gold" ? DEAL_RATIOS.slice(0, 1) : DEAL_RATIOS) {
+      const { dealRatios } = profile.trade;
+      for (const [give, get] of given === "gold" ? dealRatios.slice(0, 1) : dealRatios) {
         if (give * units > (spare[given] ?? 0)) continue;
         deals.push({
           give: { ...emptyBundle(), resources: { [given]: give * units } },
@@ -2932,7 +2844,7 @@ function offerCommand(
 
 /** Whether a seat may still make its one offer of this turn or sitting. */
 function mayOffer(G: HegemonyState, me: PlayerId): boolean {
-  return (G.offersMade[me] ?? 0) === 0 && offerWindowReason(G, me) === null;
+  return (G.offersMade[me] ?? 0) < profile.trade.offers && offerWindowReason(G, me) === null;
 }
 
 /**
@@ -2970,7 +2882,7 @@ function turnOffer(
   let best: { offer: GameCommand; score: number } | null = null;
   let weighed = 0;
   for (const { terms, after } of ranked) {
-    if (weighed === TRADE_BEAMS) break;
+    if (weighed === profile.trade.beams) break;
     const to = dealRecipients(G, me, terms, holders);
     const offer = to && offerCommand(G, me, to, terms);
     if (!offer) continue;
@@ -2980,7 +2892,7 @@ function turnOffer(
       searchable(after, enumerateLegalCommands(after, me)),
       evaluation,
     ).score;
-    if (withDeal > without + TRADE_MARGIN && (!best || withDeal > best.score))
+    if (withDeal > without + profile.trade.margin && (!best || withDeal > best.score))
       best = { offer, score: withDeal };
   }
   return best?.offer ?? null;
@@ -2998,7 +2910,7 @@ function assemblyOffer(
   weights: ScoreWeights,
 ): GameCommand | null {
   const { score, wants } = tradeScorer(G, me, weights);
-  const floor = score(G) + TRADE_MARGIN - unlocks;
+  const floor = score(G) + profile.trade.margin - unlocks;
   const holders = titleHolders(G);
   const ranked = needs
     .flatMap((need) => candidateDeals(need, tradeSpare(G, me, wants, need)))
@@ -3028,7 +2940,7 @@ function speechOffer(
   if (!mayOffer(G, me)) return null;
   const influence = G.players[me].resources.influence;
   // What it would say with the influence: the moves a full purse makes legal.
-  const purse = withStocks(G, me, { influence: FULL_STORE });
+  const purse = withStocks(G, me, { influence: profile.score.fullStore });
   const speech = wantedSpeech(G, session, enumerateLegalCommands(purse, me), me, score);
   if (!speech || speech.cost <= influence) return null;
   return assemblyOffer(G, me, [{ influence: speech.cost - influence }], speech.value, weights);
@@ -3092,37 +3004,36 @@ function voteOffer(
  * This deliberately does NOT claim capabilities that nobody has built yet: a plan
  * across turns, general opponent replies or multi-hop route search.
  */
-export const masterPolicy = searchPolicy("master", (G, moves) =>
-  planTurn(G, moves, DEFAULT_WEIGHTS),
-);
-
-function personalityPolicy(name: PersonalityId): Policy {
-  const weights = PERSONALITY_WEIGHTS[name];
-  return searchPolicy(
-    name,
-    (G, moves) => planTurn(G, moves, weights),
-    weights,
-    (G, player) => scoreMaster(G, player, weights),
-  );
-}
+export const masterPolicy = profilePolicy(PROFILES.master);
 
 export const POLICIES: Record<PolicyId, Policy> = {
   random: randomPolicy,
   master: masterPolicy,
-  slaver: personalityPolicy("slaver"),
-  civic: personalityPolicy("civic"),
-  trader: personalityPolicy("trader"),
+  slaver: profilePolicy(PROFILES.slaver),
+  civic: profilePolicy(PROFILES.civic),
+  trader: profilePolicy(PROFILES.trader),
 };
 
-export function resolvePolicy(id: string): Policy {
-  const policy = POLICIES[id as PolicyId];
+/** Every bot resolved so far, by its profile's id: one policy a profile. */
+const resolved = new Map<string, Policy>(
+  Object.values(POLICIES).map((policy) => [policy.name, policy]),
+);
 
-  if (!policy) {
-    throw new Error(
-      `unknown policy "${id}" — expected one of: ${Object.keys(POLICIES).join(", ")}`,
-    );
+/**
+ * The policy a spec names: `random`, a named bot, or a named bot with some of its
+ * numbers replaced, `name:path=value:path=value` ({@link resolveProfile}). Its `name` is
+ * the spec with the overrides in path order. The same bot resolved twice is the same
+ * object, so two resolved policies are one bot exactly when they are identical.
+ */
+export function resolvePolicy(spec: string): Policy {
+  const [name, ...overrides] = spec.split(":");
+  if (name.trim() === "random") {
+    if (overrides.length > 0) throw new Error(`policy "random" has no numbers to set: "${spec}"`);
+    return randomPolicy;
   }
-
+  const own = resolveProfile(spec);
+  let policy = resolved.get(own.id);
+  if (!policy) resolved.set(own.id, (policy = profilePolicy(own)));
   return policy;
 }
 
@@ -3148,24 +3059,6 @@ export function chooseIdea(
   return best.length === 1 ? best[0] : rng.pick(best);
 }
 
-/** Doles a year Public Dole's saving is priced at. Two is what the opening's food
- *  deficit gave the old term at the draft, so the Idea drafts as it did. */
-const DOLE_USES_A_YEAR = 2;
-/** An extra colony piece, over a whole horizon. */
-const COLONY_PIECE_VALUE = 10;
-/** Extra pieces count this many times once the seat is within PIECES_NEAR_LIMIT
- *  colonies of the limit it would have without them. */
-const SCARCE_PIECE_FACTOR = 3;
-const PIECES_NEAR_LIMIT = 1;
-/** A pop an upgrade grants, at its class's default weight. */
-const UPGRADE_GRANT_VALUE = 12;
-/** A pop a founding grants, at its class's default weight. */
-const FOUNDING_GRANT_VALUE = 6;
-/** The share of the luxury weight a claim is worth where the exemption opens a full site. */
-const EXEMPT_CLAIM_SHARE = 1 / 2;
-/** The share of the politics weight a higher vote-buying limit is worth each sitting. */
-const VOTE_LIMIT_SHARE = 1 / 2;
-
 /** The player's colonies whose site the engine would let upgrade, the price, the pieces
  *  and any pending decision apart. */
 function upgradableColonies(G: HegemonyState, me: PlayerId): number {
@@ -3178,7 +3071,7 @@ function upgradableColonies(G: HegemonyState, me: PlayerId): number {
 /** What the seat's Ideas are worth beyond what the forecast and the position show: the
  *  lasting effects that pay only once the seat acts on them. */
 function ideaOpportunityValue(G: HegemonyState, me: PlayerId, weights = DEFAULT_WEIGHTS): number {
-  const years = Math.max(0, Math.min(INCOME_HORIZON, lastYear(G) - G.year));
+  const years = Math.max(0, Math.min(profile.look.years, lastYear(G) - G.year));
   const effects = playerNationalIdeas(G, me).flatMap((idea) => idea.effects);
   if (!effects.length || !years) return 0;
   let room: boolean | undefined;
@@ -3245,10 +3138,11 @@ function colonyPiecesValue(
   years: number,
 ): number {
   const pieces = playerPieces(G, me);
+  const { ideas } = profile;
   return (
-    ((COLONY_PIECE_VALUE * effect.amount * years) / INCOME_HORIZON) *
-    (pieces.colonies >= pieces.colonyLimit - effect.amount - PIECES_NEAR_LIMIT
-      ? SCARCE_PIECE_FACTOR
+    ((ideas.colonyPiece * effect.amount * years) / profile.look.years) *
+    (pieces.colonies >= pieces.colonyLimit - effect.amount - ideas.piecesNearLimit
+      ? ideas.scarcePieceFactor
       : 1)
   );
 }
@@ -3262,7 +3156,7 @@ function upgradeGrantValue(
 ): number {
   const pieces = playerPieces(G, me);
   return (
-    UPGRADE_GRANT_VALUE *
+    profile.ideas.upgradeGrant *
     (weights.pops[effect.grantPop] / DEFAULT_WEIGHTS.pops[effect.grantPop]) *
     Math.min(upgradableColonies(G, me), pieces.citiesRemaining, years)
   );
@@ -3277,7 +3171,7 @@ function foundingGrantValue(
 ): number {
   const pops = (effect.amount ?? 1) * Math.min(playerPieces(G, me).coloniesRemaining, years);
   let opportunity =
-    FOUNDING_GRANT_VALUE *
+    profile.ideas.foundingGrant *
     pops *
     (weights.pops[effect.grantPop] / DEFAULT_WEIGHTS.pops[effect.grantPop]);
   // Future grants owe the same standing-level cost as slaves already on the
@@ -3327,7 +3221,7 @@ function slotExemptValue(
       settlementWorkingSlaves(tile, settlement, G) > 0 || settlementRoom(G, settlement) > 0;
     return (
       (primary && slots > 0 && canWork ? stockValue(weights, primary) * years : 0) +
-      (slots <= 0 ? weights.luxury * EXEMPT_CLAIM_SHARE : 0)
+      (slots <= 0 ? weights.luxury * profile.ideas.exemptClaimShare : 0)
     );
   });
   const goods = new Set(
@@ -3353,7 +3247,7 @@ function dolePriceValue(
   return (
     stockValue(weights, "influence") *
     Math.max(0, G.ruleset.dole.influenceCost - playerDole(G, me).influenceCost) *
-    Math.min(mouths, DOLE_USES_A_YEAR) *
+    Math.min(mouths, profile.ideas.doleUsesAYear) *
     years
   );
 }
@@ -3369,6 +3263,8 @@ function voteLimitValue(
   const { influence, gold } = G.players[me].resources;
   const assembly = G.ruleset.assembly;
   return influence + gold >= assembly.briberyCost * effect.amount
-    ? weights.politics * VOTE_LIMIT_SHARE * Math.ceil(years / Math.max(1, assembly.everyYears))
+    ? weights.politics *
+        profile.ideas.voteLimitShare *
+        Math.ceil(years / Math.max(1, assembly.everyYears))
     : 0;
 }

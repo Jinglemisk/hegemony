@@ -22,9 +22,9 @@ import {
   PERSONALITY_WEIGHTS,
   placementFrontier,
   POLICIES,
-  POLICY_UNREST_WEIGHTS,
   projectPolicyHorizon,
 } from "./policies";
+import { PROFILES } from "./profile";
 import { createSeatRngs, createSimRng } from "./rng";
 import { playTurn } from "./runner";
 import { buildNewGame } from "./setup";
@@ -181,8 +181,8 @@ describe("policy unrest risk", () => {
     const riot = at(3, 0);
 
     expect(at(0)).toBe(0);
-    expect(at(2)).toBeCloseTo(POLICY_UNREST_WEIGHTS.bufferRiotShare * (2 / 3) * riot);
-    expect(at(1)).toBeCloseTo(POLICY_UNREST_WEIGHTS.bufferRiotShare * (1 / 3) * riot);
+    expect(at(2)).toBeCloseTo(PROFILES.master.unrest.bufferRiotShare * (2 / 3) * riot);
+    expect(at(1)).toBeCloseTo(PROFILES.master.unrest.bufferRiotShare * (1 / 3) * riot);
     // The current check charges only an actual riot.
     expect(at(2, 0)).toBe(0);
   });

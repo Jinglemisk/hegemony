@@ -31,6 +31,34 @@ game's card or die streams, nor another seat's bot stream. `?dev=bots` still use
 The stepping-stone bots `greedy`, `smart`, `beam`, `political` and `settler` measured
 those parts one at a time and were removed on 2026-11-01. Older reports still name them.
 
+### Profiles
+
+Every number a bot plays by is in its profile, in `src/sim/profile.ts`, each with a
+comment on what it does: the horizon, the beam, the weights below, the score's charges,
+and the opening, Assembly, trade and Idea thresholds. The values this page quotes are
+the default profile's. `master` is the default profile. `slaver`, `civic` and `trader`
+are the default with their own weights and with the frontier term counted in the score
+they play the Assembly by. Game rules are not in a profile: they stay in the ruleset.
+
+A policy is named by a spec: a bot's name, or the name and the numbers to replace.
+
+```text
+master
+master:look.years=2:search.width=2
+slaver:weights.pops.slaves=5:trade.margin=2
+```
+
+Colons part the overrides, so a spec fits in `--seats`, which splits on commas. A path
+is a number's place in the profile and a value is a number. An unknown name or path, or
+a value that is no number, is an error that lists the paths. Reports name a policy by
+its spec with the overrides in path order, and the same spec is the same bot.
+
+Bots with different profiles can play in one game: a bot's profile is in force while it
+chooses and no longer. A number stored in a profile stands alone. The charge for food
+short now was sized for six years of forecast and does not move with `look.years`.
+Where a seat reads every seat by the public score, and where an estimate is sized at a
+default weight, the default profile's weights are used whatever the seat's own.
+
 Slaver, civic and trader are frozen: they stay as sparring partners for comparisons and get
 no new work. The [bot plan](../plans/outcome-driven-ai.md) builds one bot with no
 personalities.
@@ -322,6 +350,12 @@ that rank best on their most even pop split. The founding colony is scored on
 every split of every tile: ranked on the even split alone, a tile worth two
 slaves fell out of the top three, and the colony went beside a city on a worse
 score.
+
+`opening.amongBest` sets how well a bot picks its opening. At 1, the default, a
+placement takes the best tile. Above 1 the capital and the founding colony each go on a
+tile drawn, with the seat's own stream, from that many of the best tiles, each at its
+best pop split. The capital's shortlist is then at least that long. Tiles level at the
+cut keep enumeration order. Idea picks are not drawn.
 
 A placement is scored where it lands, before the setup turn moves on. In a game
 without Ideas the last placement's transition also opens year 1: the year's card,

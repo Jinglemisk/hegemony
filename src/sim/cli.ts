@@ -1051,7 +1051,9 @@ Save file defaults to ${DEFAULT_SAVE_PATH}.
              [--report r.json] [--csv t.csv]
   replay     --script s.json [--out save.json]
 
-Tile ids are axial "q,r" coords, e.g. 0,0 or -2,1.`;
+Tile ids are axial "q,r" coords, e.g. 0,0 or -2,1.
+A policy is a name, or a bot's name and the numbers to replace: master:look.years=2:search.width=2
+(docs/reference/ai.md, Profiles).`;
 
 function main() {
   const [command, ...rest] = process.argv.slice(2);
