@@ -1,8 +1,9 @@
 # The dial sweep
 
-Date: 2026-12-11 to 2026-12-12. Code: `feat/sim-compare` at `b68f1df` (#212). The seven
-comparisons ran one after the other on the efficiency cores (`taskpolicy -b`), four workers.
-Each took 18 to 63 minutes, but one sat through a night with the lid closed.
+Date: 2026-12-11 to 2026-12-12. Code: `feat/sim-compare` at `b68f1df` (#212). Fourteen
+comparisons ran one after the other on the efficiency cores (`taskpolicy -b`), four workers:
+seven on both boards, then seven on Archipelago alone. Each took 18 to 63 minutes, but one sat
+through a night with the lid closed.
 
 ## Question
 
@@ -41,13 +42,12 @@ Intervals are 95% Wilson intervals over games.
 
 ## Summary
 
-- **Forecast length is the difficulty dial.** At one or two years ahead the bot wins about 10%
-  of games and both comparisons stopped early as weaker. At three years it is level on
-  Archipelago.
-- **Search size is not a dial.** A quarter or a half of the search wins as often as the whole
-  one.
-- **The opening is a dial on Archipelago only.** Picked among the best five spots, A wins 15%
-  there and 27% on Continental.
+- **Forecast length is the difficulty dial.** On Archipelago alone the bot wins 10% at one year
+  ahead and 16% at two, both called weaker, and is level with master at three.
+- **Search size matters only at the bottom.** No turn plan at all wins 15% on Archipelago. A
+  quarter of master's search wins as often as the whole one, and twice the search gains nothing.
+- **The opening is a weak dial.** Picked among the best five spots, A wins 15% and 19.5% in two
+  Archipelago runs. Among the best two is level.
 
 ## Every comparison
 
@@ -68,15 +68,15 @@ The verdict is the pooled one, over both boards. "Undecided" means the 200-game 
 **Forecast length.** The two short forecasts were called weaker on both boards together, so
 their Archipelago samples are 28 and 32 games and the intervals reach 25%. Three years is level
 with six on Archipelago (25 of 100) and weaker on Continental (15 of 100). The Archipelago-only
-runs below settle the short forecasts on the principal board.
+runs below settle all three on the principal board.
 
 **Search size.** No comparison found the smaller search weaker. `search-half`'s Archipelago
 figure, 20.7%, sits below `search-quarter`'s 26.0%, which a real effect of search size would not
 produce; it reads as chance. See the next section for why the search matters so little.
 
 **Opening.** Among the best five is a handicap on Archipelago, where the interval ends below
-25%. Among the best two came out above 25% on Archipelago. Either that is chance, or master's
-first choice of opening spot there is not its best. A second run on fresh seeds is below.
+25%. Among the best two came out above 25% on Archipelago; the run on fresh seeds below shows it
+was chance.
 
 ## Why search size matters so little
 
@@ -105,11 +105,41 @@ node --import tsx docs/reports/simulation/2026-12-12-dial-sweep/tools/search-agr
 So a quarter-size search changes about four of a seat's moves a game, each for a loss under a
 tenth of a move's worth. The search plans inside one turn, and the score it climbs is set by the
 forecast, which is where the strength is. A larger search does find turns the score likes better;
-whether those win games is the question for the width 6, depth 6 run below. Continental's three
+the width 6, depth 6 run below shows they do not win more games. Continental's three
 games give the same shares.
 
-## Still open
+## Archipelago only
 
-Queued on Archipelago only, 200 games at most each: the three forecast lengths, a one-move
-search (width 1, depth 1), a double search (width 6, depth 6), and both opening settings on fresh
-seeds (from 2000). Their results are added here when they finish.
+Seven more comparisons on Archipelago alone, so its verdicts stand without Continental. Same
+code and method, 50 seeds, 200 games at most. The forecast and search runs use seeds from 1000,
+the opening runs fresh seeds from 2000. Reports are in the folder's `archipelago/`.
+
+```bash
+taskpolicy -b node --import tsx src/sim/cli.ts compare --a "master:look.years=1" --b master --games 200 --board archipelago --seed 1000 --jobs 4 --report <name>.json
+```
+
+| A is master with                   | Verdict       | A's wins          | 95% interval | Final titles, A against a B seat |
+| ---------------------------------- | ------------- | ----------------- | ------------ | -------------------------------- |
+| `look.years=1`                     | weaker        | 6 of 60, 10.0%    | 4.7–20.2%    | 0.65 against 0.75                |
+| `look.years=2`                     | weaker        | 20 of 128, 15.6%  | 10.3–22.9%   | 0.71 against 0.75                |
+| `look.years=3`                     | no difference | 32 of 140, 22.9%  | 16.7–30.5%   | 0.70 against 0.75                |
+| `search.width=1`, `search.depth=1` | weaker        | 19 of 124, 15.3%  | 10.0–22.7%   | 0.64 against 0.76                |
+| `search.width=6`, `search.depth=6` | undecided     | 54 of 200, 27.0%  | 21.3–33.5%   | 0.78 against 0.73                |
+| `opening.amongBest=2`              | undecided     | 44 of 200, 22.0%  | 16.8–28.2%   | 0.67 against 0.73                |
+| `opening.amongBest=5`              | undecided     | 39 of 200, 19.5%  | 14.6–25.5%   | 0.58 against 0.77                |
+
+- **Forecast length** gives the difficulty curve on the principal board: one year 10%, two
+  years 16%, three years level with master's six.
+- **Search** matters only at the bottom. With no turn plan, the best single move each time, the
+  bot is as weak as a two-year forecast. A quarter of the search already plays at full strength,
+  and twice the search gains nothing measurable.
+- **The opening.** Among the best two is level on fresh seeds, so the earlier 31% was chance.
+  Among the best five is a mild handicap again (19.5%, and 15% in the sweep), with the
+  interval just reaching 25%.
+
+## What this means for difficulty
+
+Forecast length is the main dial: one year, two years and master's six are three clearly
+separate strengths. A one-move search is a second handicap about as strong as a two-year
+forecast. A smaller search than master's width 3, depth 4 costs no strength, so the default can
+shrink to save time. The opening is a weak dial, best left alone.
