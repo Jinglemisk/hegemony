@@ -15,7 +15,7 @@ import { getBuilding } from "../game/content";
 import { capitalize } from "../game/core/format";
 import { getOwnedSettlement } from "../game/core/query";
 import { dealEndTurnReason } from "../game/deals";
-import { PLAYER_IDS } from "../game/data";
+import { seatsOf } from "../game/seats";
 import { playerDole } from "../game/ideaRules";
 import { presentUnrestOutcome } from "./effects";
 import type { HappinessContribution } from "../game/rules";
@@ -123,8 +123,9 @@ function termLabel(G: HegemonyState, playerID: PlayerId, term: HappinessContribu
  */
 export function turnsLeftInYear(G: HegemonyState, seat: PlayerId): number {
   if (G.assembly) return 1;
-  const order = PLAYER_IDS.map(
-    (_, index) => PLAYER_IDS[(PLAYER_IDS.indexOf(G.yearOpener) + index) % PLAYER_IDS.length],
+  const seats = seatsOf(G);
+  const order = seats.map(
+    (_, index) => seats[(seats.indexOf(G.yearOpener) + index) % seats.length],
   );
   return order.indexOf(seat) >= order.indexOf(G.currentPlayer) ? 1 : 0;
 }

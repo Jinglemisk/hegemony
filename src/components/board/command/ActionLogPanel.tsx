@@ -3,7 +3,8 @@ import type { HegemonyState, LogEntry, PlayerId } from "../../../game/types";
 import { deedSeat } from "../../../ui/frameSelectors";
 import { withTrueMinus, yearLabel } from "../../../ui/formatters";
 import { namePlaces } from "../../../ui/settlementNames";
-import { PLAYER_GLAZE_LIST } from "../../../ui/playerGlazes";
+import { glazesOf } from "../../../ui/playerGlazes";
+import { seatsOf } from "../../../game/seats";
 import { AnnotatedText } from "../../AnnotatedText";
 import { SeatCoin } from "../../chrome/SeatCoin";
 import { SeatMark } from "../../frame/parts";
@@ -107,7 +108,7 @@ export function ActionLogPanel({ G }: { G: HegemonyState }) {
         >
           <span className="label">All</span>
         </button>
-        {PLAYER_GLAZE_LIST.map(({ id, name }) => (
+        {glazesOf(seatsOf(G)).map(({ id, name }) => (
           <button
             aria-label={`Only ${name}'s deeds`}
             aria-pressed={filter === id}

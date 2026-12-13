@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { CSSProperties, ComponentProps } from "react";
 import { privateMoment } from "../client/controller";
-import { PLAYER_IDS } from "../game/data";
+import { seatsOf } from "../game/seats";
 import type { GameEvents, GameMoves, LocalContext } from "../client/controller";
 import {
   calculateEconomyProjection,
@@ -185,7 +185,7 @@ export function HegemonyBoard({
   onPlayerIDChange,
   isActive: seatActive,
   hotseat,
-  humans = PLAYER_IDS,
+  humans = seatsOf(G),
   dev = {},
   turnTimer,
 }: BoardProps) {

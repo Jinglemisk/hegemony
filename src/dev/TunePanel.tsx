@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./tunePanel.css";
 import { getBuildings, getTerrainDeck } from "../game/content";
-import { PLAYER_IDS } from "../game/data";
+import { seatsOf } from "../game/seats";
 import type { HegemonyState, PlayerId } from "../game/types";
 import { isTyping } from "../ui/keys";
 import { useHudScale } from "../components/chrome/canvas";
@@ -315,7 +315,7 @@ export function TunePanel({ game, resetGame }: { game: HegemonyState; resetGame:
       </p>
 
       <div className="tune-fields">
-        {PLAYER_IDS.map((id) => (
+        {seatsOf(game).map((id) => (
           <label className="tune-field" key={id}>
             <span className="tune-label">{game.players[id].name}</span>
             <select

@@ -1,6 +1,6 @@
 import { getDevCards } from "./content";
 import type { GameContent } from "./content";
-import { PLAYER_IDS } from "./data";
+import { DEFAULT_SEATS, seatsOf } from "./seats";
 import { formatPopName, formatRuleNumber, formatTileLabel } from "./core/format";
 import { totalPops } from "./core/pops";
 import { addLog, getOwnedSettlement, getPlayerName, realmPops } from "./core/query";
@@ -27,10 +27,18 @@ import { watchSeat } from "./seatChange";
  * (riot.ts).
  */
 
+/** A card's copies at a table of `seats`. The content's count is the four-seat deck's;
+ *  the deck scales with the table, each card by n/4, rounded, never below one, so every
+ *  kind stays in it: 26, 33, 40 and 49 cards at two to five seats. Awaiting the owner's
+ *  approval of the numbers (docs/plans/seat-count.md). */
+export function devCardCopies(count: number, seats: number = DEFAULT_SEATS): number {
+  return Math.max(1, Math.round((count * seats) / DEFAULT_SEATS));
+}
+
 /** Each card's copies by stable instance id, `caravan#1` to `caravan#4`, in content order. */
-export function devDeckInstances(content: GameContent): string[] {
+export function devDeckInstances(content: GameContent, seats: number = DEFAULT_SEATS): string[] {
   return getDevCards(content).flatMap((card) =>
-    Array.from({ length: card.count }, (_, copy) => `${card.id}#${copy + 1}`),
+    Array.from({ length: devCardCopies(card.count, seats) }, (_, copy) => `${card.id}#${copy + 1}`),
   );
 }
 
@@ -231,7 +239,7 @@ function choiceReasons(
   play: DevCardPlay,
 ): string[] {
   const { target } = play;
-  if (card.kind === "rival" && !(target && target !== playerID && PLAYER_IDS.includes(target)))
+  if (card.kind === "rival" && !(target && target !== playerID && seatsOf(G).includes(target)))
     return ["Pick a rival."];
 
   const { effect } = card;
@@ -346,7 +354,7 @@ function applyDevEffect(
  *  card, each kind for a choice, each settlement for a pop. */
 function playChoices(G: HegemonyState, playerID: PlayerId, card: DevCard, id: string) {
   const targets =
-    card.kind === "rival" ? PLAYER_IDS.filter((seat) => seat !== playerID) : [undefined];
+    card.kind === "rival" ? seatsOf(G).filter((seat) => seat !== playerID) : [undefined];
   const { effect } = card;
   return targets.flatMap((target): DevCardPlay[] => {
     const play = { card: id, ...(target ? { target } : {}) };

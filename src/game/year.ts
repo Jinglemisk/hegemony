@@ -1,5 +1,5 @@
 import type { HegemonyState, YearCard } from "./types";
-import { PLAYER_IDS } from "./data";
+import { nextSeat, seatsOf } from "./seats";
 import { addLog, getPlayerName } from "./core/query";
 import { applyUnrestTokenChange } from "./happiness";
 import { shuffleWithSeed } from "./core/rng";
@@ -34,7 +34,7 @@ export function revealYearCard(G: HegemonyState) {
   G.activeYearCard = card;
 
   if (card.effect.type === "unrestTokens") {
-    for (const playerID of PLAYER_IDS) {
+    for (const playerID of seatsOf(G)) {
       applyUnrestTokenChange(G, playerID, card.effect.change);
     }
   }
@@ -86,8 +86,7 @@ export function startNewYear(G: HegemonyState) {
 
   // The opener moves on one seat each year, so no seat always plays first. Everyone
   // still plays exactly once a year.
-  const index = PLAYER_IDS.indexOf(G.yearOpener);
-  G.yearOpener = PLAYER_IDS[(index + 1) % PLAYER_IDS.length];
+  G.yearOpener = nextSeat(G, G.yearOpener);
   addLog(G, `Year ${G.year} begins. ${getPlayerName(G, G.yearOpener)} plays first.`, G.yearOpener);
 
   revealYearCard(G);

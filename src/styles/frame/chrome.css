@@ -397,6 +397,9 @@ button.ch-socket[data-state="open"]:hover {
 .ch-coin[data-glaze="kinnabari"] {
   --sc: var(--seat-kinnabari);
 }
+.ch-coin[data-glaze="prasinos"] {
+  --sc: var(--seat-prasinos);
+}
 .ch-coin[data-coin="owl"] {
   --coin-art: url("../../../assets/chrome/coin-damon.webp");
 }
@@ -408,6 +411,9 @@ button.ch-socket[data-state="open"]:hover {
 }
 .ch-coin[data-coin="lion"] {
   --coin-art: url("../../../assets/chrome/coin-kyros.webp");
+}
+.ch-coin[data-coin="epsilon"] {
+  --coin-art: var(--coin-epsilon);
 }
 
 /* ---- the banner: a message that drops from the top bar, notched at its ends -- */

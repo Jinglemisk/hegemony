@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { PLAYER_IDS } from "../../../game/data";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { seatsOf } from "../../../game/seats";
 import type { PlayerId } from "../../../game/types";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { useGameUi } from "../../board/GameUiContext";
@@ -145,7 +145,11 @@ function MenuCard({
   const [scale, setScale] = useTextScale();
 
   return (
-    <Panel className="menu-card" corners={["bl"]}>
+    <Panel
+      className="menu-card"
+      corners={["bl"]}
+      style={{ "--menu-seat-rows": Math.ceil(seatsOf(G).length / 2) } as CSSProperties}
+    >
       <div className="menu-body">
         <ul className="menu-rows">
           {MENU_WINDOWS.map((id) => {
@@ -176,7 +180,7 @@ function MenuCard({
           <h3 className="menu-sec-label">View as</h3>
           {/* Two seats a row; at Large and Largest one, so every name shows whole. */}
           <div className={`menu-seats${scale === "standard" ? "" : " is-rows"}`}>
-            {PLAYER_IDS.map((seat) => {
+            {seatsOf(G).map((seat) => {
               const glaze = PLAYER_GLAZES[seat];
               const acting = seat === currentPlayerId;
               const viewing = seat === viewerId;

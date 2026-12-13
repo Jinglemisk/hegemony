@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../data";
+import { bySeat, seatsOf } from "../seats";
 import type { HegemonyState, PlayerId } from "../types";
 import { getResolutionCard } from "../content";
 import { POLITICIANS } from "./deck";
@@ -41,12 +41,9 @@ function cardPolitician(G: HegemonyState, cardId: string): PoliticianId | null {
 export function politicianStandings(G: HegemonyState): PoliticianStanding[] {
   return POLITICIANS.map((politician) => {
     const authors = steleAuthors(G, politician.id);
-    const authored = PLAYER_IDS.reduce(
-      (all, playerID) => ({
-        ...all,
-        [playerID]: authors.filter((author) => author === playerID).length,
-      }),
-      {} as Record<PlayerId, number>,
+    const authored = bySeat(
+      seatsOf(G),
+      (playerID) => authors.filter((author) => author === playerID).length,
     );
 
     // The sole author of the most stelae is the patron; a tie leaves the politician
@@ -54,7 +51,7 @@ export function politicianStandings(G: HegemonyState): PoliticianStanding[] {
     let patron: PlayerId | null = null;
     let best = 0;
 
-    for (const playerID of PLAYER_IDS) {
+    for (const playerID of seatsOf(G)) {
       if (authored[playerID] > best) {
         best = authored[playerID];
         patron = playerID;

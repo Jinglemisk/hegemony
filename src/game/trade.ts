@@ -4,7 +4,7 @@ import { TRADABLE_MATERIALS } from "./bank";
 import { calculateIncome } from "./economy/income";
 import { standingHappiness } from "./happiness";
 import { getLuxuryGood } from "./content";
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { allocateEntityId } from "./entity";
 import { hasPortBeside, luxuryName, transferLuxury } from "./luxury";
 import { anyRival, endDeal, getDeal, loanOf, makeDeal } from "./deals";
@@ -275,8 +275,8 @@ export function getOffer(G: HegemonyState, offerId: string): TradeOffer | undefi
 }
 
 /** The recipients named, in seat order, or every rival when none is. */
-function recipients(seat: PlayerId, named: readonly PlayerId[]): PlayerId[] {
-  const rivals = PLAYER_IDS.filter((id) => id !== seat);
+function recipients(G: HegemonyState, seat: PlayerId, named: readonly PlayerId[]): PlayerId[] {
+  const rivals = seatsOf(G).filter((id) => id !== seat);
   return named.length === 0 ? rivals : rivals.filter((id) => named.includes(id));
 }
 
@@ -292,7 +292,7 @@ export function getTradeOfferStatus(
   const reasons: string[] = [];
   const window = offerWindowReason(G, seat);
   if (window) reasons.push(window);
-  if (to.some((id) => id === seat || !PLAYER_IDS.includes(id)) || new Set(to).size !== to.length) {
+  if (to.some((id) => id === seat || !seatsOf(G).includes(id)) || new Set(to).size !== to.length) {
     reasons.push("Offer to rivals, each once.");
   }
   const shape = termsReason(G, terms);
@@ -303,7 +303,8 @@ export function getTradeOfferStatus(
     if (asked.some((id) => G.board.luxuries.find((a) => a.id === id)?.owner === seat)) {
       reasons.push("You already hold that good.");
     }
-    for (const id of recipients(seat, to)) reasons.push(...noPortReasons(G, id, terms.give.goods));
+    for (const id of recipients(G, seat, to))
+      reasons.push(...noPortReasons(G, id, terms.give.goods));
   }
   return { can: reasons.length === 0, reasons };
 }
@@ -321,7 +322,7 @@ export function tradeOffer(
   const offer: TradeOffer = {
     id: allocateEntityId(G, "offer"),
     from: seat,
-    to: recipients(seat, to),
+    to: recipients(G, seat, to),
     toTable: to.length === 0,
     terms,
     places,

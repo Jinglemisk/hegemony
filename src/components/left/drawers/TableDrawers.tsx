@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import {
   getNationalIdeas,
   getTakeIdeaStatus,
@@ -207,13 +207,14 @@ export function AgoraDrawer() {
       </div>
       <Band label="Orators" end="stelae under each" />
       <SeatTable
+        seats={seatsOf(G)}
         caption="Orators: the stelae each seat has authored under each"
         rows={politicianStandings(G).map((standing) => ({
           key: standing.politician.id,
           icon: "assembly/politician",
           name: standing.politician.name,
           line: `${standing.politician.creed} ${standing.patron ? `Patron: ${G.players[standing.patron].name}.` : "No patron."}`,
-          values: PLAYER_IDS.map((id) => ({
+          values: seatsOf(G).map((id) => ({
             id,
             value: standing.authored[id],
             held: id === standing.patron,
@@ -227,9 +228,11 @@ export function AgoraDrawer() {
 /** A grid of rows by seat: a coin heads each seat's column, a held cell is marked.
  *  `caption` names the table for a screen reader; each row is named by its first cell. */
 function SeatTable({
+  seats,
   caption,
   rows,
 }: {
+  seats: readonly PlayerId[];
   caption: string;
   rows: ReadonlyArray<{
     key: string;
@@ -247,7 +250,7 @@ function SeatTable({
           <th>
             <span className="visuallyHidden">Name</span>
           </th>
-          {PLAYER_IDS.map((id) => (
+          {seats.map((id) => (
             <th key={id} scope="col">
               <SeatCoin seat={id} size={24} />
             </th>
@@ -363,7 +366,7 @@ function TitleCard({ standing }: { standing: VictoryCardStanding }) {
           </h3>
           <p className="vc-rule">{rule}</p>
           <ul className="vc-counts">
-            {PLAYER_IDS.map((id) => (
+            {seatsOf(G).map((id) => (
               <li className={id === holder ? "is-held" : undefined} key={id}>
                 <SeatCoin seat={id} size={22} />
                 <b>{formatNumber(values[id])}</b>

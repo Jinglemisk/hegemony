@@ -4,13 +4,15 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GameEvents, GameMoves } from "../../../client/controller";
-import { PLAYER_IDS } from "../../../game/data";
+import { seatList } from "../../../game/seats";
 import { scenario } from "../../../game/testing/scenario";
 import { victoryStandings } from "../../../game/victory";
 import type { HegemonyState, PlayerId } from "../../../game/types";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { GameUiProvider } from "../../board/GameUiProvider";
 import { Drawer } from "../Drawer";
+
+const FOUR_SEATS = seatList({});
 
 /**
  * The Victory drawer answers "is anyone about to win", so the one thing worth pinning
@@ -49,7 +51,7 @@ function render(G: HegemonyState) {
           phase: "gameplay",
           isActive: true,
           turnBlocked: null,
-          humans: PLAYER_IDS,
+          humans: FOUR_SEATS,
           moves: {} as GameMoves,
           events: {} as GameEvents,
         }}
@@ -84,7 +86,7 @@ function read(card: HTMLElement) {
   );
   act(() => card.focus());
   return {
-    held: held >= 0 ? PLAYER_IDS[held] : null,
+    held: held >= 0 ? FOUR_SEATS[held] : null,
     frame: card.dataset.held ?? null,
     foot: container.querySelector(".lw-foot")?.textContent ?? "",
   };
@@ -120,13 +122,13 @@ describe("the Victory drawer against the rules", () => {
     const G = scenario()
       .opening()
       .mutate((state) => {
-        state.activeLaws = authoredLaws(PLAYER_IDS[1], ["land-reform"]);
+        state.activeLaws = authoredLaws(FOUR_SEATS[1], ["land-reform"]);
       })
       .build();
 
     const { held, foot } = read(voiceRow(G));
     expect(held).toBeNull();
-    expect(foot).toContain(`${G.players[PLAYER_IDS[1]].name} leads`);
+    expect(foot).toContain(`${G.players[FOUR_SEATS[1]].name} leads`);
   });
 
   it("gives Voice to the sole leader in standing authored Laws", () => {
@@ -134,12 +136,12 @@ describe("the Victory drawer against the rules", () => {
       .opening()
       .mutate((state) => {
         state.activeLaws = [
-          ...authoredLaws(PLAYER_IDS[1], ["land-reform", "public-works"]),
-          ...authoredLaws(PLAYER_IDS[2], ["sacred-fields"]),
+          ...authoredLaws(FOUR_SEATS[1], ["land-reform", "public-works"]),
+          ...authoredLaws(FOUR_SEATS[2], ["sacred-fields"]),
         ];
       })
       .build();
 
-    expect(read(voiceRow(G)).held).toBe(PLAYER_IDS[1]);
+    expect(read(voiceRow(G)).held).toBe(FOUR_SEATS[1]);
   });
 });

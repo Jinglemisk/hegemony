@@ -6,8 +6,7 @@ import type { HegemonyState, HexTile, PlayerId } from "../game/types";
 import { devCardOf } from "../game/devCards";
 import { allocateEntityId } from "../game/entity";
 import { areNeighbours, hexDistance } from "../game/mapTopology";
-import { PLAYER_IDS } from "../game/data";
-import { nextPlayer } from "../game/turn";
+import { nextSeat, seatsOf } from "../game/seats";
 import { happinessLevel } from "../game/happiness";
 import { ideaDraftOrder } from "../game/ideas";
 import { calculateIncome } from "../game/economy/income";
@@ -82,7 +81,7 @@ export type DevScene = { G: HegemonyState; shell?: DevShell };
 export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
   draft: (G) => {
     // Every seat but the last takes its Idea by the bots' scorer.
-    const rngs = createSeatRngs(deriveBotSeed(G.seed));
+    const rngs = createSeatRngs(deriveBotSeed(G.seed), seatsOf(G));
     while (G.phase === "setupIdeas" && G.currentPlayer !== ideaDraftOrder(G).at(-1))
       G = apply(
         G,
@@ -171,12 +170,12 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
     };
   },
   threat: (G) => ({
-    G: threaten(clearFate(G), nextPlayer(G.currentPlayer)),
+    G: threaten(clearFate(G), nextSeat(G, G.currentPlayer)),
     shell: { titlesFrom: G },
   }),
   alarms: (G) => {
     const seat = G.currentPlayer;
-    const rival = nextPlayer(seat);
+    const rival = nextSeat(G, seat);
     const scene = produce(threaten(clearFate(G), rival), (draft) => {
       draft.players[rival].resources.gold = 0;
       Object.assign(draft.players[seat].resources, { gold: 9, stone: 9 });
@@ -184,7 +183,7 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
     return { G: scene };
   },
   race: (G) => ({
-    G: endCurrentTurn(threaten(G, nextPlayer(G.currentPlayer))),
+    G: endCurrentTurn(threaten(G, nextSeat(G, G.currentPlayer))),
     shell: { viewer: G.currentPlayer },
   }),
   "age-end": (G) => {
@@ -218,7 +217,7 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
       draft.players[draft.currentPlayer].resources.influence = 2;
       draft.activeLaws.push({
         cardId: "tenant-rights",
-        author: nextPlayer(draft.currentPlayer),
+        author: nextSeat(draft, draft.currentPlayer),
         enactedYear: draft.year,
         order: draft.lawOrder++,
       });
@@ -236,7 +235,7 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
   },
   trade: (G) => ({
     G: produce(clearFate(G), (draft) => {
-      for (const seat of PLAYER_IDS) {
+      for (const seat of seatsOf(G)) {
         const mine = seat === draft.currentPlayer;
         Object.assign(draft.players[seat].resources, { wood: mine ? 8 : 0, stone: mine ? 0 : 4 });
       }
@@ -245,7 +244,7 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
   // `?dev=trade` with a Caravan and a Raiders in every hand, from an earlier turn.
   "trade-cards": (G) => ({
     G: produce(clearFate(G), (draft) => {
-      for (const seat of PLAYER_IDS) {
+      for (const seat of seatsOf(G)) {
         for (const cardId of ["caravan", "raiders"]) {
           const index = draft.devDrawPile.findIndex((id) => id.startsWith(`${cardId}#`));
           if (index >= 0)
@@ -593,7 +592,7 @@ function starve(initial: HegemonyState, seat: PlayerId): HegemonyState {
 
 /** Starve the next seat and pass the turn to it: its income leaves it two food short. */
 function starveNextSeat(G: HegemonyState): HegemonyState {
-  return endCurrentTurn(starve(G, nextPlayer(G.currentPlayer)));
+  return endCurrentTurn(starve(G, nextSeat(G, G.currentPlayer)));
 }
 
 /** Resolve the sitting that is open, biased toward landing Laws on the board: draw,

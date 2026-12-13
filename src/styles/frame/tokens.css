@@ -493,11 +493,15 @@
   --ember: #f3a14a;
 
   /* ---- seats: each glaze, and its coin (the art is in assets/chrome/) -----------
-     The same four values as src/ui/playerGlazes.ts, which the map reads in TS. */
+     src/ui/playerGlazes.ts reads these for inline styles and the map. Prasinos and
+     the Epsilon coin are the fifth seat's placeholders until the owner picks them:
+     a plain struck coin, drawn here, with the fifth letter on it. */
   --seat-kyanos: #2f5d9e; /* the owl */
   --seat-melas: #2b2420; /* the winged horse */
   --seat-porphyra: #7c4d79; /* the turtle */
   --seat-kinnabari: #a83226; /* the lion */
+  --seat-prasinos: #2e6a4a; /* the fifth seat */
+  --coin-epsilon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='34%25' r='72%25'%3E%3Cstop offset='0' stop-color='%23e6e2da'/%3E%3Cstop offset='1' stop-color='%238a857b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='47' fill='url%28%23g%29'/%3E%3Ccircle cx='50' cy='50' r='39' fill='none' stroke='%236d685f' stroke-width='2' stroke-dasharray='1.5 3.5'/%3E%3Ctext x='51.5' y='69.5' font-family='Georgia,serif' font-size='52' font-weight='700' text-anchor='middle' fill='%23f6f3ec'%3E%26%23917%3B%3C/text%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='52' font-weight='700' text-anchor='middle' fill='%2358534a'%3E%26%23917%3B%3C/text%3E%3C/svg%3E");
   --coin-shine: radial-gradient(circle at 40% 35%, rgb(255 255 255 / 22%), transparent 70%);
   --coin-rim: inset 0 0 0 1px rgb(0 0 0 / 30%), 0 0 0 1px var(--bz-hi), 0 1px 3px rgb(0 0 0 / 55%);
 

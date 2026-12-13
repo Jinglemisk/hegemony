@@ -6,7 +6,7 @@ import { ACTIVE_EFFECT_KINDS } from "../game/activeEffects";
 import { openAssembly } from "../game/assembly";
 import { TEST_OPENING_SETUP } from "../game/config";
 import { createModeDefinition } from "../game/definition";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { transition, type GameCommand } from "../game/legalMoves";
 import { mulberry32 } from "../game/core/rng";
 import { resolveRiot } from "../game/riot";
@@ -20,6 +20,8 @@ import { runGame } from "./runner";
 import { Aggregator, percentiles, snapshotTurn, snapshotsToCsv } from "./telemetry";
 import type { BatchData, BatchReport } from "./telemetry";
 
+const FOUR_SEATS = seatList({});
+
 const TEST_DEFINITION = createModeDefinition("standard").identity;
 
 const META: BatchReport["meta"] = {
@@ -28,6 +30,7 @@ const META: BatchReport["meta"] = {
   policy: "mixed",
   mode: "standard",
   boardLayout: "scenario",
+  seats: 4,
   opening: "policy",
   baseSeed: 42,
   botSeedRule: "test",
@@ -35,7 +38,7 @@ const META: BatchReport["meta"] = {
   definition: TEST_DEFINITION,
   generatedAt: "test",
 };
-const SEATS: Record<PlayerId, string> = {
+const SEATS: Partial<Record<PlayerId, string>> = {
   "0": "civic",
   "1": "slaver",
   "2": "trader",
@@ -93,6 +96,7 @@ function runAggregated(games: number, turns: number) {
     policy: "random",
     mode: "standard",
     boardLayout: "scenario",
+    seats: 4,
     baseSeed: 500,
     opening: "policy",
     botSeedRule: "seed ^ 0x9e3779b9",
@@ -127,7 +131,7 @@ describe("snapshotTurn", () => {
     const snapshot = snapshotTurn(G, 0, 3);
 
     expect(snapshot.turn).toBe(G.turn);
-    for (const playerID of PLAYER_IDS) {
+    for (const playerID of FOUR_SEATS) {
       const player = snapshot.players[playerID];
       expect(player.resources.wood).toBeTypeOf("number");
       expect(player.income.food).toBeTypeOf("number");
@@ -172,6 +176,7 @@ describe("Aggregator", () => {
       policy: "random",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       opening: "policy",
       baseSeed: 42,
       botSeedRule: "test",
@@ -209,6 +214,7 @@ describe("Aggregator", () => {
       policy: "random",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       opening: "fixed",
       baseSeed: 42,
       botSeedRule: "test",
@@ -244,7 +250,7 @@ describe("Aggregator", () => {
     expect(report.terminations.turnCap).toBe(2);
     expect(report.perGame[0].termination).toBe("turnCap");
     expect(report.perGame[0].winner).toBeNull();
-    expect(PLAYER_IDS).toContain(report.perGame[0].leaderAtCap);
+    expect(FOUR_SEATS).toContain(report.perGame[0].leaderAtCap);
     const seats = Object.values(report.results.perSeat);
     const totalWinRate = seats.reduce((sum, seat) => sum + seat.winRate, 0);
     expect(totalWinRate).toBe(0);
@@ -273,7 +279,7 @@ describe("Aggregator", () => {
     expect(report.assembly.voiceHoldersAtEnd.perGame).toBeLessThanOrEqual(1);
     expect(report.assembly.authoredPassLeaderShare.mean).toBeGreaterThanOrEqual(0);
     expect(report.assembly.authoredPassLeaderShare.mean).toBeLessThanOrEqual(1);
-    expect(Object.keys(report.assembly.seats.perSeat)).toEqual(PLAYER_IDS);
+    expect(Object.keys(report.assembly.seats.perSeat)).toEqual(FOUR_SEATS);
     expect(report.assembly.prizesGranted).toEqual(
       expect.objectContaining({
         wood: expect.any(Number),
@@ -301,7 +307,7 @@ describe("Aggregator", () => {
     G.year += 1;
     G.activeYearCard = G.yearDrawPile.shift()!;
     aggregator.onTurnEnd(G);
-    G.assemblyPassedByPlayer = { "0": 4, "1": 2, "2": 1, "3": 0 };
+    G.assemblyPassedByPlayer = { "0": 4, "1": 2, "2": 1, "3": 0 } as Record<PlayerId, number>;
     G.activeLaws = ["land-reform", "public-works"].map((cardId, order) => ({
       cardId,
       author: "0",
@@ -316,6 +322,7 @@ describe("Aggregator", () => {
       policy: "random",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       baseSeed: seed,
       opening: "policy",
       botSeedRule: "seed ^ 0x9e3779b9",
@@ -333,7 +340,7 @@ describe("Aggregator", () => {
     expect(Object.values(report.events.year).reduce((sum, count) => sum + count, 0)).toBe(2);
     expect(report.perGame[0].yearCards).toEqual([played.activeYearCard!.id, G.activeYearCard.id]);
     expect(report.perGame[0].voiceHolder).toBe("0");
-    expect(PLAYER_IDS.map((id) => report.perGame[0].seats[id].authoredPasses)).toEqual([
+    expect(FOUR_SEATS.map((id) => report.perGame[0].seats[id].authoredPasses)).toEqual([
       4, 2, 1, 0,
     ]);
     expect(report.terminations).toEqual({ victoryRace: 1, deckExhausted: 0, turnCap: 0 });
@@ -365,6 +372,7 @@ describe("Aggregator", () => {
       policy: "mixed",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       seatPolicies: { ...seatPolicies },
       baseSeed: seed,
       opening: "policy",
@@ -409,6 +417,7 @@ describe("Aggregator", () => {
       policy: "random",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       baseSeed: seed,
       opening: "policy",
       botSeedRule: "seed ^ 0x9e3779b9",
@@ -431,7 +440,7 @@ describe("Aggregator", () => {
     const lines = csv.split("\n");
 
     // The opening turn plus eight newly opened turns are observed at a turn cap.
-    expect(lines).toHaveLength(1 + 9 * PLAYER_IDS.length);
+    expect(lines).toHaveLength(1 + 9 * FOUR_SEATS.length);
     expect(lines[0].startsWith("game,seed,turn,")).toBe(true);
     // Every row has the same column count as the header.
     const columns = lines[0].split(",").length;
@@ -446,7 +455,7 @@ describe("Aggregator", () => {
     const observe = (aggregator: Aggregator, game: number) => {
       const seed = 700 + game;
       const seats = Object.fromEntries(
-        PLAYER_IDS.map((id, seat) => [id, names[(seat + game) % names.length]]),
+        FOUR_SEATS.map((id, seat) => [id, names[(seat + game) % names.length]]),
       ) as Record<PlayerId, string>;
       const G = runGame({
         seed,
@@ -589,7 +598,7 @@ describe("the Step 11 report fields", () => {
       report.perGame,
       aggregator.finalSnapshots(),
     ).split("\n");
-    expect(lines).toHaveLength(1 + 3 * PLAYER_IDS.length);
+    expect(lines).toHaveLength(1 + 3 * FOUR_SEATS.length);
     expect(lines[0].endsWith(",policy,actingSeat,winner,final,belovedHolder,activeLuxuries")).toBe(
       true,
     );
@@ -717,7 +726,7 @@ describe("the Step 11 report fields", () => {
           G.playerDrawPile.sort(
             (a, b) => Number(harmless.includes(b.id)) - Number(harmless.includes(a.id)),
           );
-          for (const seat of PLAYER_IDS)
+          for (const seat of FOUR_SEATS)
             Object.assign(G.players[seat].resources, {
               wood: 50,
               stone: 0,
@@ -1190,8 +1199,8 @@ describe("trade telemetry", () => {
     );
     game.take("1", accept(sold));
     offer(game, "2", side({ wood: 1 }), side({ stone: 1 }));
-    for (const seat of PLAYER_IDS) game.take(seat, { type: "assemblyPass" });
-    for (const seat of PLAYER_IDS) game.take(seat, { type: "assemblyReady" });
+    for (const seat of FOUR_SEATS) game.take(seat, { type: "assemblyPass" });
+    for (const seat of FOUR_SEATS) game.take(seat, { type: "assemblyReady" });
     const report = game.report();
     const { trade } = report;
 

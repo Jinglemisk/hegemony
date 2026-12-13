@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../data";
+import { SEAT_IDS } from "../data";
 import type {
   HegemonyState,
   LogMoment,
@@ -78,7 +78,7 @@ export function getPlayerName(G: HegemonyState, playerID: PlayerId) {
 }
 
 export function toPlayerId(value: string | null | undefined): PlayerId {
-  return PLAYER_IDS.includes(value as PlayerId) ? (value as PlayerId) : "0";
+  return SEAT_IDS.includes(value as PlayerId) ? (value as PlayerId) : "0";
 }
 
 /** `about` is the seat the line concerns — the one who acted, or the one it was

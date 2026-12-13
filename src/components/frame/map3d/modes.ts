@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import { tradeLean } from "../../../game/trade";
 import type { LeanSide } from "../../../game/trade";
 import { unrestOutcome } from "../../../game/unrest";
@@ -81,7 +81,7 @@ export type MapRealm = {
 
 export function mapRealms(G: HegemonyState): MapRealm[] {
   const threats = victoryThreats(G);
-  return PLAYER_IDS.map((owner) => {
+  return seatsOf(G).map((owner) => {
     const outcome = unrestOutcome(G, owner);
     return {
       owner,

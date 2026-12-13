@@ -291,6 +291,7 @@ describe("feature and content parity manifests", () => {
       policy: "fixture",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       baseSeed: 0,
       opening: "policy",
       botSeedRule: "fixture",

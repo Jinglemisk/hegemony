@@ -627,6 +627,9 @@
 .vc-card[data-held="kinnabari"] {
   --vc-seat: var(--seat-kinnabari);
 }
+.vc-card[data-held="prasinos"] {
+  --vc-seat: var(--seat-prasinos);
+}
 .vc-card.is-lit {
   outline: var(--rule-2) solid var(--ochre);
   outline-offset: var(--rule-2);

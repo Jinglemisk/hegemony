@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { outOfTurnActors } from "./actors";
 import { baseVoteWeight, openAssembly } from "./assembly/assembly";
 import { TEST_OPENING_SETUP } from "./config";
-import { PLAYER_IDS } from "./data";
+import { seatList } from "./seats";
 import { standingHappiness } from "./happiness";
 import { collectInvariantViolations } from "./invariants";
 import { enumerateLegalCommands, transition } from "./legalMoves";
@@ -18,6 +18,8 @@ import { titleHolders } from "./victory";
 import { calculateIncome } from "./economy/income";
 import { realmPops } from "./core/query";
 import type { HegemonyState, PlayerId, Pops, TradeBundle, TradePlaces, TradeTerms } from "./types";
+
+const FOUR_SEATS = seatList({});
 
 // Player trade (rules.md, Trade): offers to the table or named seats,
 // answers out of turn, and the first accept settles: one settlement that rechecks both
@@ -85,13 +87,13 @@ function tableTotals(G: HegemonyState) {
   return Object.fromEntries(
     TRADE_RESOURCES.map((resource) => [
       resource,
-      PLAYER_IDS.reduce((sum, seat) => sum + G.players[seat].resources[resource], 0),
+      FOUR_SEATS.reduce((sum, seat) => sum + G.players[seat].resources[resource], 0),
     ]),
   );
 }
 
 function tablePops(G: HegemonyState) {
-  return PLAYER_IDS.reduce((sum, seat) => {
+  return FOUR_SEATS.reduce((sum, seat) => {
     const pops = realmPops(G, seat);
     return sum + pops.citizens + pops.freemen + pops.slaves;
   }, 0);
@@ -548,7 +550,7 @@ describe("trade in the Assembly's preparation", () => {
 
   /** Every seat still to seal holds its peace. */
   function sealAll(G: HegemonyState) {
-    for (const seat of PLAYER_IDS) G = act(G, seat, { type: "assemblyPass" });
+    for (const seat of FOUR_SEATS) G = act(G, seat, { type: "assemblyPass" });
     return G;
   }
 
@@ -601,7 +603,7 @@ describe("trade in the Assembly's preparation", () => {
     expect(G.assembly?.held["0"]?.card.id).toBe(card);
     G = act(G, "0", { type: "assemblyPropose" });
     for (const seat of ["1", "2", "3"] as const) G = act(G, seat, { type: "assemblyPass" });
-    for (const seat of PLAYER_IDS) G = act(G, seat, { type: "assemblyReady" });
+    for (const seat of FOUR_SEATS) G = act(G, seat, { type: "assemblyReady" });
     expect(G.assembly?.phase).toBe("voting");
     while (G.assembly?.phase === "voting") {
       const voter = G.assembly.activePlayer;

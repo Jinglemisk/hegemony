@@ -4,7 +4,7 @@ import { createGameDefinition, stableDefinitionHash } from "../game/definition";
 import type { GameDefinition } from "../game/definition";
 import { DEFAULT_RULESET, deriveRuleset, mergeRulesetPatches } from "../game/ruleset";
 import type { Ruleset, RulesetPatch } from "../game/ruleset";
-import { PLAYER_IDS } from "../game/data";
+import { SEAT_IDS } from "../game/data";
 import type { BuildingDefinition, PlayerId } from "../game/types";
 import { getTuningPreset, isTuningPresetId } from "./tuningPresets";
 import type { TuningPresetId } from "./tuningPresets";
@@ -126,14 +126,14 @@ export const SEATS_EVENT = "hegemony-dev-seats";
 
 /** Every seat a person by default, as hotseat always was. */
 export function loadSeats(): Record<PlayerId, SeatPlayer> {
-  const seats = Object.fromEntries(PLAYER_IDS.map((id) => [id, "human"])) as Record<
+  const seats = Object.fromEntries(SEAT_IDS.map((id) => [id, "human"])) as Record<
     PlayerId,
     SeatPlayer
   >;
   if (typeof window === "undefined") return seats;
   try {
     const saved = JSON.parse(window.localStorage.getItem(SEATS_KEY) ?? "{}");
-    for (const id of PLAYER_IDS)
+    for (const id of SEAT_IDS)
       if (SEAT_PLAYERS.includes(saved?.[id])) seats[id] = saved[id] as SeatPlayer;
   } catch {
     // Storage unavailable or garbled: everyone plays.

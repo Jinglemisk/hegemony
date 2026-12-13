@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import { ageEndRanking, victoryCardsHeld, victoryStandings } from "../../../game/victory";
 import type { HegemonyState, PlayerId } from "../../../game/types";
 import { numberWord } from "../../../ui/formatters";
@@ -37,7 +37,7 @@ export function GameOverModal({
   // The race's winner leads even on a count others share; the age follows its tally.
   const ranked = tally
     ? tally.rows.map((row) => row.seat)
-    : [...PLAYER_IDS].sort(
+    : [...seatsOf(G)].sort(
         (a, b) =>
           Number(b === winner) - Number(a === winner) ||
           victoryCardsHeld(G, b) - victoryCardsHeld(G, a),

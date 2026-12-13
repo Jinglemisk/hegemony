@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import {
   buildingGround,
   currentVoteWeight,
@@ -482,29 +482,31 @@ function useSections(
   ];
 
   // ---- rivals' settlements, by seat and then by people ----
-  const rivals = PLAYER_IDS.filter((id) => id !== viewerId).flatMap((owner) =>
-    G.board.tiles
-      .flatMap((tile) =>
-        tile.settlements
-          .filter((settlement) => settlement.owner === owner)
-          .map((settlement) => ({ tile, settlement, pops: totalPops(settlement.pops) })),
-      )
-      .sort((a, b) => b.pops - a.pops)
-      .map(({ tile, settlement, pops }): Row => {
-        const name = titleCase(names.get(settlement.id) ?? "Polis");
-        return {
-          key: settlement.id,
-          coin: owner,
-          name,
-          place: true,
-          figure: <span className="num">{pops}</span>,
-          figureWords: `${pops} people`,
-          detail: `${PLAYER_GLAZES[owner].name}’s ${KIND[settlement.kind].toLowerCase()}, ${pops} people.`,
-          selected: tile.id === selectedTileId,
-          onPress: () => on.onPickTile(tile.id),
-        };
-      }),
-  );
+  const rivals = seatsOf(G)
+    .filter((id) => id !== viewerId)
+    .flatMap((owner) =>
+      G.board.tiles
+        .flatMap((tile) =>
+          tile.settlements
+            .filter((settlement) => settlement.owner === owner)
+            .map((settlement) => ({ tile, settlement, pops: totalPops(settlement.pops) })),
+        )
+        .sort((a, b) => b.pops - a.pops)
+        .map(({ tile, settlement, pops }): Row => {
+          const name = titleCase(names.get(settlement.id) ?? "Polis");
+          return {
+            key: settlement.id,
+            coin: owner,
+            name,
+            place: true,
+            figure: <span className="num">{pops}</span>,
+            figureWords: `${pops} people`,
+            detail: `${PLAYER_GLAZES[owner].name}’s ${KIND[settlement.kind].toLowerCase()}, ${pops} people.`,
+            selected: tile.id === selectedTileId,
+            onPress: () => on.onPickTile(tile.id),
+          };
+        }),
+    );
 
   return {
     settle: {

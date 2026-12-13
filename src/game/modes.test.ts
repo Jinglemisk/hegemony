@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { getAuthoredGameContent } from "./content";
 import { createGameDefinition } from "./definition";
 import { takeNationalIdea } from "./ideas";
-import { PLAYER_IDS } from "./data";
+import { seatList } from "./seats";
 import { createInitialState, placeCapital, placeCity, placeColony } from "./rules";
 import { DEFAULT_RULESET, GAME_MODES, deriveRuleset, setupCapitalCount } from "./ruleset";
 import { createInitialStateFromDefinition } from "./state";
 import { advanceSetupTurn } from "./turn";
 import type { HegemonyState, PlayerId, Pops, SettlementKind } from "./types";
+
+const FOUR_SEATS = seatList({});
 
 // Try each tile until a setup placement succeeds. Safe because placeCapital/placeColony
 // validate fully before mutating, so a rejected attempt leaves the state untouched.
@@ -77,7 +79,7 @@ describe("game modes / ruleset seam", () => {
     runSetup(G);
 
     expect(G.phase).toBe("gameplay");
-    for (const id of PLAYER_IDS) {
+    for (const id of FOUR_SEATS) {
       expect(G.players[id].settlements).toHaveLength(2);
     }
   });
@@ -92,7 +94,7 @@ describe("game modes / ruleset seam", () => {
 
     expect(G.phase).toBe("gameplay");
     expect(G.currentPlayer).toBe(G.yearOpener);
-    expect(PLAYER_IDS.flatMap((id) => G.players[id].nationalIdeas)).toEqual([]);
+    expect(FOUR_SEATS.flatMap((id) => G.players[id].nationalIdeas)).toEqual([]);
   });
 
   it("deathmatch setup: the data-driven sequence makes each player place one capital and three colonies", () => {
@@ -100,7 +102,7 @@ describe("game modes / ruleset seam", () => {
     runSetup(G);
 
     expect(G.phase).toBe("gameplay");
-    for (const id of PLAYER_IDS) {
+    for (const id of FOUR_SEATS) {
       expect(G.players[id].settlements).toHaveLength(4);
     }
   });

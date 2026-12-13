@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildBuilding, upgradeColonyToCity } from "./actions";
-import { PLAYER_IDS } from "./data";
+import { seatList } from "./seats";
 import { createModeDefinition } from "./definition";
 import { collectInvariantViolations } from "./invariants";
 import { happinessLevel, standingHappiness } from "./happiness";
@@ -22,6 +22,8 @@ import { beginTurnFor, createGame } from "./turn";
 import { applyUnrestAtTurnEnd, unrestStatus } from "./unrest";
 import { victoryMetricValue } from "./victory";
 import type { EventTableDefinition, HegemonyState, LuxuryAsset, PlayerId } from "./types";
+
+const FOUR_SEATS = seatList({});
 
 // The scripted two-city opening: every player starts gameplay with a capital and a
 // second city already placed, which is what a Port needs (a non-colony settlement).
@@ -94,7 +96,7 @@ describe("the luxury registry", () => {
 
   it("seats 2n − 1 goods for n seats, Silphium among them, on Continental and Archipelago", () => {
     const definition = createModeDefinition("standard");
-    expect(definition.ruleset.economy.luxury.coastalGoods).toBe(2 * PLAYER_IDS.length - 1);
+    expect(definition.ruleset.economy.luxury.coastalGoods).toBe(2 * FOUR_SEATS.length - 1);
     expect(definition.ruleset.economy.luxury.coastalGoods).toBe(7);
 
     for (const board of ["continental", "archipelago"] as const) {
@@ -316,7 +318,7 @@ describe("the Port rule", () => {
       .opening()
       .mutate((draft) => {
         draft.pendingPlayerEvent = null;
-        for (const seat of PLAYER_IDS) fund(draft, seat);
+        for (const seat of FOUR_SEATS) fund(draft, seat);
       })
       .build();
     const good = G.board.luxuries[0];

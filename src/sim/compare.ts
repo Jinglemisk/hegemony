@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import type { DefinitionIdentity, GameDefinition } from "../game/definition";
 import type { GameModeId } from "../game/ruleset";
 import type { PlayerId } from "../game/types";
@@ -8,6 +8,9 @@ import type { Policy } from "./policies";
 import { runGame } from "./runner";
 import { gameDecision } from "./telemetry";
 import type { GameDecision } from "./telemetry";
+
+/** A comparison is one A against three B: the four seats of a default table. */
+const COMPARE_SEATS = seatList({});
 
 /**
  * Is bot A stronger than bot B? A takes one seat and B the other three. Every seed is
@@ -131,7 +134,7 @@ export type CompareTiming = {
 };
 
 /** A's share of the wins if it plays like B. */
-const P0 = 1 / PLAYER_IDS.length;
+const P0 = 1 / COMPARE_SEATS.length;
 const ALPHA = 0.05;
 const BETA = 0.05;
 // Wald's thresholds for a sequential probability ratio test.
@@ -146,7 +149,7 @@ function logLikelihoodRatio(p1: number, wins: number, games: number): number {
 }
 
 function gamesPerSeed(config: CompareConfig): number {
-  return config.boards.length * PLAYER_IDS.length;
+  return config.boards.length * COMPARE_SEATS.length;
 }
 
 /** Whole seeds that fit under the cap. */
@@ -160,7 +163,7 @@ export function comparePlan(config: CompareConfig): CompareGame[][] {
   return Array.from({ length: seedCount(config) }, (_, block) =>
     config.boards
       .flatMap(({ board }) =>
-        (config.sameBot ? [null] : PLAYER_IDS).map((aSeat) => ({ board, aSeat })),
+        (config.sameBot ? [null] : COMPARE_SEATS).map((aSeat) => ({ board, aSeat })),
       )
       .map((game, slot) => ({ block, slot, seed: (config.baseSeed + block) >>> 0, ...game })),
   );
@@ -237,7 +240,7 @@ export function startCompare(config: CompareConfig) {
   const countNextSeed = () => {
     blocks[counted].forEach(({ seed, board, aSeat }, slot) => {
       const { winner, decidedBy, titles } = played[counted][slot]!;
-      for (const seat of aSeat === null ? PLAYER_IDS : [aSeat]) {
+      for (const seat of aSeat === null ? COMPARE_SEATS : [aSeat]) {
         rows.push({ seed, board, aSeat: seat, winner, aWon: winner === seat, decidedBy, titles });
       }
     });
@@ -288,7 +291,7 @@ export function startCompare(config: CompareConfig) {
         round(rows.reduce((sum, row) => sum + pick(row), 0) / rows.length);
       const tallyOf = (keep: (row: CompareRow) => boolean) => tally(rows.filter(keep));
       const allTitles = (row: CompareRow) =>
-        PLAYER_IDS.reduce((sum, seat) => sum + row.titles[seat], 0);
+        COMPARE_SEATS.reduce((sum, seat) => sum + row.titles[seat], 0);
 
       return {
         meta: {
@@ -313,11 +316,11 @@ export function startCompare(config: CompareConfig) {
           config.boards.map(({ board }) => [board, tallyOf((row) => row.board === board)]),
         ),
         perSeat: Object.fromEntries(
-          PLAYER_IDS.map((seat) => [seat, tallyOf((row) => row.aSeat === seat)]),
+          COMPARE_SEATS.map((seat) => [seat, tallyOf((row) => row.aSeat === seat)]),
         ) as Record<PlayerId, CompareTally>,
         titles: {
           a: mean((row) => row.titles[row.aSeat]),
-          b: mean((row) => (allTitles(row) - row.titles[row.aSeat]) / (PLAYER_IDS.length - 1)),
+          b: mean((row) => (allTitles(row) - row.titles[row.aSeat]) / (COMPARE_SEATS.length - 1)),
         },
         perGame: rows,
       };
@@ -366,7 +369,7 @@ export function playCompareGame(table: CompareTable, game: CompareGame): GameOut
     winner: G.phase === "gameOver" ? G.winner : null,
     decidedBy: gameDecision(G),
     titles: Object.fromEntries(
-      PLAYER_IDS.map((seat) => [seat, victoryCardsHeld(G, seat)]),
+      COMPARE_SEATS.map((seat) => [seat, victoryCardsHeld(G, seat)]),
     ) as Record<PlayerId, number>,
   };
 }

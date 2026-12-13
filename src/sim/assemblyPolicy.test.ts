@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { openAssembly } from "../game/assembly";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { enumerateLegalCommands, transition, type GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import { owned, scenario } from "../game/testing/scenario";
@@ -9,12 +9,14 @@ import { masterPolicy } from "./policies";
 import { createSimRng } from "./rng";
 import { Aggregator, snapshotsToCsv } from "./telemetry";
 
+const FOUR_SEATS = seatList({});
+
 it("buys an affordable pivotal coalition, authors Voice and reports the seat's Assembly activity", () => {
   let G = scenario().opening().withResources("0", { influence: 2, gold: 4 }).build();
   G.pendingPlayerEvent = null;
   G.year = 6;
   G.yearOpener = "1";
-  for (const id of PLAYER_IDS)
+  for (const id of FOUR_SEATS)
     for (const tileId of G.players[id].settlements) owned(G, tileId, id).pops.citizens = 0;
   owned(G, G.players["2"].settlements[0], "2").pops.citizens = 1;
   G.activeLaws = [{ cardId: "guild-charter", author: "0", enactedYear: 2, order: G.lawOrder++ }];
@@ -36,7 +38,7 @@ it("buys an affordable pivotal coalition, authors Voice and reports the seat's A
   take("0", { type: "assemblyDraw", politician: "kleistophenes" });
   take("0", { type: "assemblyPropose" });
   for (const id of ["1", "2", "3"] as const) take(id, { type: "assemblyPass" });
-  for (const id of PLAYER_IDS) take(id, { type: "assemblyReady" });
+  for (const id of FOUR_SEATS) take(id, { type: "assemblyReady" });
   take("1", { type: "assemblyVote", yea: true });
   take("2", { type: "assemblyVote", yea: false });
   take("3", { type: "assemblyVote", yea: false });
@@ -63,6 +65,7 @@ it("buys an affordable pivotal coalition, authors Voice and reports the seat's A
     policy: "master",
     mode: "standard",
     boardLayout: "scenario",
+    seats: 4,
     baseSeed: 42,
     opening: "policy",
     botSeedRule: "test",
@@ -97,7 +100,7 @@ it("pays for no votes on a rival's Law it lets through", () => {
   G.pendingPlayerEvent = null;
   G.year = 6;
   G.yearOpener = "1";
-  for (const id of PLAYER_IDS)
+  for (const id of FOUR_SEATS)
     for (const tileId of G.players[id].settlements) owned(G, tileId, id).pops.citizens = 0;
   G.politicianDecks.kleistophenes = [
     "rural-bloc",
@@ -112,7 +115,7 @@ it("pays for no votes on a rival's Law it lets through", () => {
   take("1", { type: "assemblyDraw", politician: "kleistophenes" });
   take("1", { type: "assemblyPropose" });
   for (const id of ["2", "3", "0"] as const) take(id, { type: "assemblyPass" });
-  for (const id of PLAYER_IDS) take(id, { type: "assemblyReady" });
+  for (const id of FOUR_SEATS) take(id, { type: "assemblyReady" });
   take("1", { type: "assemblyVote", yea: true });
   take("2", { type: "assemblyVote", yea: false });
   take("3", { type: "assemblyVote", yea: false });

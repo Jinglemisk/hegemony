@@ -1,6 +1,6 @@
 import { getNationalIdeas, ideaDraftOrder, takeNationalIdea } from "./ideas";
 import { GAME_CONFIG, TEST_OPENING_SETUP } from "./config";
-import { PLAYER_IDS } from "./data";
+import { nextSeat, seatsOf } from "./seats";
 import {
   applyUnrestAtTurnEnd,
   collectIncome,
@@ -37,7 +37,7 @@ import type { GameDefinition } from "./definition";
  * single serializable value and the turn flow can be tested without React.
  */
 
-/** Create a new game in the configured mode. When the dev preload flag is on, run the scripted 4-player setup. */
+/** Create a new game in the configured mode. When the dev preload flag is on, run the scripted setup. */
 export function createGame(
   seed: number,
   ruleset: Ruleset = GAME_MODES[GAME_CONFIG.mode].ruleset,
@@ -70,11 +70,6 @@ export function createGameFromDefinition(
   return G;
 }
 
-export function nextPlayer(playerID: PlayerId): PlayerId {
-  const index = PLAYER_IDS.indexOf(playerID);
-  return PLAYER_IDS[(index + 1) % PLAYER_IDS.length];
-}
-
 /**
  * The seats who act before `seat`'s next turn starts, in order: the seat playing now
  * (unless it is `seat`), then each turn start after it. When the year turns the new
@@ -84,10 +79,10 @@ export function seatsBefore(G: HegemonyState, seat: PlayerId): PlayerId[] {
   const seats: PlayerId[] = G.currentPlayer === seat ? [] : [G.currentPlayer];
   let opener = G.yearOpener;
   let at = G.currentPlayer;
-  for (let guard = 0; guard < PLAYER_IDS.length * 2; guard += 1) {
-    let next = nextPlayer(at);
+  for (let guard = 0; guard < seatsOf(G).length * 2; guard += 1) {
+    let next = nextSeat(G, at);
     if (next === opener) {
-      opener = nextPlayer(opener);
+      opener = nextSeat(G, opener);
       next = opener;
     }
     if (next === seat) break;
@@ -103,7 +98,7 @@ function setupPhaseFor(kind: SettlementKind): Phase {
 
 /**
  * Advance the setup machine one placement. Setup runs in SNAKE order
- * (roadmap-appendix D3c): round 0 goes 0→3, round 1 goes 3→0, and so on — the
+ * (roadmap-appendix D3c): round 0 goes 0→n−1, round 1 goes n−1→0, and so on — the
  * player who picks last in one round picks first in the next. Once every player
  * has placed everything the ruleset's setup list owes, the National Idea draft runs
  * as the snake's next round; gameplay then begins with the year's opener. A game
@@ -115,7 +110,7 @@ export function advanceSetupTurn(G: HegemonyState) {
   const totalRounds = G.ruleset.setup.length;
 
   for (let round = 0; round < totalRounds; round += 1) {
-    const order = round % 2 === 0 ? PLAYER_IDS : [...PLAYER_IDS].reverse();
+    const order = round % 2 === 0 ? seatsOf(G) : [...seatsOf(G)].reverse();
 
     for (const playerID of order) {
       if (G.players[playerID].settlements.length <= round) {
@@ -201,7 +196,7 @@ export function commitTurn(G: HegemonyState): MoveResult {
 export function finishTurn(G: HegemonyState): MoveResult {
   const current = G.currentPlayer;
   returnLoansAtTurnEnd(G, current);
-  let next = nextPlayer(current);
+  let next = nextSeat(G, current);
 
   if (next === G.yearOpener) {
     closeDealsAtYearEnd(G);
@@ -276,6 +271,7 @@ const PRELOAD_IDEAS = [
   "city-pioneers",
   "harbour-planning",
   "frontier-charter",
+  "civic-tradition",
 ] as const;
 
 /** Replay the scripted metropolis+colony opening through the real machine (dev preload). */
@@ -314,6 +310,7 @@ function runPreloadOpeningSetup(G: HegemonyState) {
   }
 
   // The draft is exclusive, so each seat takes a different low-impact Idea.
-  for (const ideaId of PRELOAD_IDEAS) takeNationalIdea(G, G.currentPlayer, ideaId);
+  for (const ideaId of PRELOAD_IDEAS.slice(0, seatsOf(G).length))
+    takeNationalIdea(G, G.currentPlayer, ideaId);
   beginGameplayTurn(G);
 }

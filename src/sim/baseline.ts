@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 
-import { PLAYER_IDS } from "../game/data";
 import { GAME_MODES } from "../game/ruleset";
 import type { CommandRecord, RulesetPatch } from "./io";
 import { POLICIES } from "./policies";
@@ -43,7 +42,7 @@ export function playBaselineGame(game: BaselineGame, patch: RulesetPatch | null)
       game.table === "mixed"
         ? { "0": POLICIES.slaver, "1": POLICIES.civic, "2": POLICIES.trader }
         : undefined,
-    turns: years * PLAYER_IDS.length,
+    turns: years * 4,
     hooks: { onMove: (_G, player, command) => history.push({ player, command }) },
   });
   return createHash("sha256").update(JSON.stringify({ history, state })).digest("hex");
