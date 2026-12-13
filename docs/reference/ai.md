@@ -33,7 +33,7 @@ never changes what is chosen or what the seat's stream draws.
 - `random`: choose a move type uniformly, then a command within that type.
 - `master`: the smart score (class, material, work-slot and luxury values) plus
   standing authored Laws (the political score) and the one-step expansion frontier,
-  searched with a width 3, depth 4 beam within the current turn.
+  searched with a width 2, depth 3 beam within the current turn.
 - `slaver`, `civic`, `trader`: master with the following initial weights.
 
 The stepping-stone bots `greedy`, `smart`, `beam`, `political` and `settler` measured

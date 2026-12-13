@@ -1229,13 +1229,12 @@ function cmdBaseline(flags: Flags) {
 
     const changed = baselineChanges(stored, found);
     if (flags.write) {
-      // Stored in the games' own order, whatever order the workers finished in.
-      writeJson(
-        BASELINE_PATH,
-        Object.fromEntries(
-          BASELINE_GAMES.map((each) => [baselineKey(each), found[baselineKey(each)]]),
-        ),
+      // Stored in the games' own order, whatever order the workers finished in, and
+      // ended with a newline so the stored file passes the format check.
+      const fingerprints = Object.fromEntries(
+        BASELINE_GAMES.map((each) => [baselineKey(each), found[baselineKey(each)]]),
       );
+      writeFileSync(BASELINE_PATH, `${JSON.stringify(fingerprints, null, 2)}\n`);
       console.log(`\nStored ${BASELINE_GAMES.length} fingerprints, ${changed.length} of them new.`);
     } else if (changed.length > 0) {
       console.log(

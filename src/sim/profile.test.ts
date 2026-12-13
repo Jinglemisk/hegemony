@@ -22,7 +22,7 @@ describe("the bots' profiles", () => {
     const master = {
       id: "master",
       look: { years: 6 },
-      search: { width: 3, depth: 4, minGain: 1e-8 },
+      search: { width: 2, depth: 3, minGain: 1e-8 },
       opening: {
         amongBest: 1,
         topTiles: 3,
