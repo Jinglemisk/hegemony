@@ -212,9 +212,8 @@ coast can become a city. (Some modes change the opening — _deathmatch_ places 
 colonies.)
 
 By default the board is the **Archipelago**: islands and groups of islands with sea
-between them, drawn from the game seed, so each game has its own layout. Start the game
-with `?board=continental` in the address bar for one shuffled landmass, or
-`?board=scenario` for the fixed authored layout.
+between them, drawn from the game seed, so each game has its own layout. In the lobby,
+**Continental** deals one shuffled landmass instead, and **Fixed** the authored layout.
 
 ## Taking a turn
 

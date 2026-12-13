@@ -1,5 +1,7 @@
-import { PLAYER_IDS, PLAYER_NAMES } from "../game/data";
+import { PLAYER_IDS } from "../game/data";
 import type { PlayerId } from "../game/types";
+import { COIN_NAMES, GLAZE_IDS, COIN_IDS } from "../lobby/lobby";
+import type { CoinId, GlazeId, MatchSeat } from "../lobby/lobby";
 
 /**
  * Who each seat is, visually. This is the frontend's business, which is why it
@@ -27,16 +29,60 @@ export type PlayerGlaze = {
   /** The seat's blazon: the Greek initial of the PLAYER's name, not the glaze's —
    *  two glazes start with kappa, and the blazon has to stay unique. */
   blazon: string;
+  /** The struck coin's emblem, chosen apart from the glaze in the lobby. */
+  coin: CoinId;
 };
 
 /** No glaze shares a hue with the board: Melichron (honey) left on 2026-10-28, as it read
  *  as the plains' wheat. Every glaze is dark enough for an ivory blazon. */
-export const PLAYER_GLAZES: Record<PlayerId, PlayerGlaze> = {
-  "0": { id: "0", name: PLAYER_NAMES["0"], glaze: "Kyanos", color: "#2f5d9e", blazon: "Δ" },
-  "1": { id: "1", name: PLAYER_NAMES["1"], glaze: "Melas", color: "#2b2420", blazon: "Ν" },
-  "2": { id: "2", name: PLAYER_NAMES["2"], glaze: "Porphyra", color: "#7c4d79", blazon: "Θ" },
-  "3": { id: "3", name: PLAYER_NAMES["3"], glaze: "Kinnabari", color: "#a83226", blazon: "Κ" },
+export const GLAZES: Record<GlazeId, { glaze: string; color: string }> = {
+  kyanos: { glaze: "Kyanos", color: "#2f5d9e" },
+  melas: { glaze: "Melas", color: "#2b2420" },
+  porphyra: { glaze: "Porphyra", color: "#7c4d79" },
+  kinnabari: { glaze: "Kinnabari", color: "#a83226" },
 };
+
+export const COIN_LABELS: Record<CoinId, string> = {
+  owl: "Owl",
+  horse: "Winged horse",
+  turtle: "Turtle",
+  lion: "Lion",
+};
+
+const CLASSIC_BLAZONS = ["Δ", "Ν", "Θ", "Κ"];
+
+/**
+ * The table now playing, by seat. The lobby seats it once, before the board mounts
+ * ({@link seatTheTable}), and it holds for the whole match, so every reader can look a
+ * seat up at render time. Until then it is the classic four: Damon in Kyanos, Nikos in
+ * Melas, Theron in Porphyra, Kyros in Kinnabari.
+ */
+export const PLAYER_GLAZES: Record<PlayerId, PlayerGlaze> = Object.fromEntries(
+  PLAYER_IDS.map((id, i) => [
+    id,
+    {
+      id,
+      name: COIN_NAMES[COIN_IDS[i]],
+      ...GLAZES[GLAZE_IDS[i]],
+      blazon: CLASSIC_BLAZONS[i],
+      coin: COIN_IDS[i],
+    },
+  ]),
+) as Record<PlayerId, PlayerGlaze>;
+
+/** Seat a match's table. Each seat's entry is updated in place, so lists built from
+ *  this table stay current. */
+export function seatTheTable(seats: Record<PlayerId, MatchSeat>): void {
+  for (const id of PLAYER_IDS) {
+    const seat = seats[id];
+    Object.assign(PLAYER_GLAZES[id], {
+      name: seat.name,
+      ...GLAZES[seat.glaze],
+      blazon: seat.blazon,
+      coin: seat.coin,
+    });
+  }
+}
 
 /** The fired colour for a seat. The one call site anything should use for a hex. */
 export function glazeOf(playerId: PlayerId): string {

@@ -24,9 +24,13 @@ In the owner's order.
 4. **3D map, second pass** — built from the graphical audit; the owner's calls on the look
    are open. Plan: [3D map, second pass](plans/map-second-pass.md). The map's current rules
    are in the [presentation contract](reference/frontend-presentation.md#map-presentation).
-5. **Multiplayer lobby, then networked play** — no plan yet. The engine already has the
-   network-shaped boundary (see the architecture contract below); the server, persistence,
-   lobby, seat sessions and reconnect are still to build.
+5. **Multiplayer lobby, then networked play** — the lobby is built and runs locally: seats for
+   people at the screen and bots, custom names, coins and glazes, the board and seed, and the
+   rules down to the island generator, base income, Open length and a turn timer
+   ([architecture](reference/architecture.md#the-lobby)). Two to five seats waits on its
+   plan: [seat count](plans/seat-count.md). Its reducer already takes
+   online members' join, ready and leave. The server (to be hosted on the owner's VPS),
+   persistence, seat sessions, invites, chat and reconnect are still to build; no plan yet.
 
 **Parked:** the [game settings](plans/game-settings.md) setup screen, until card balance is
 done.

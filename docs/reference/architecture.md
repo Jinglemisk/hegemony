@@ -32,6 +32,27 @@ Assembly and future trade negotiation to admit multiple seats safely. `projectFo
 `projectForSpectator` redact private cards, deck order, every RNG stream, and private decisions before
 state reaches a consumer. AI policies receive the same fair player observation vocabulary.
 
+## The lobby
+
+Before a match, the lobby (`src/lobby/`) seats the table and sets the game: who plays each seat
+(a person at the screen, a bot of a level, or someone online), each seat's name, coin and glaze,
+the board and seed, and the rules: start, length (Open included), victory cards to win, luxury
+goods and their placement, base income, and each board's own (the Archipelago's sea reach and island generator limits,
+Continental's colonies per tile and leapfrog). `rulesetPatch` is the one place those choices
+become rules, read by the preview and by match creation. The island limits live in the ruleset's
+optional `archipelago` field, absent in every built-in ruleset, so Classic games, saves and
+scripts keep their definition hashes. The turn timer is a table setting, not a rule: the engine
+never sees it. When a person's turn runs out, the client ends it through the sim's forced end
+(`forceEndTurn`), which answers a pending choice with its first legal option, so the timeout is
+ordinary commands and replays like any turn. It has the engine's shape: one pure
+`reduceLobby(state, actor, command)` that checks the actor's right to each change, so the game
+server can run it unchanged and broadcast the result. The host sets the rules and the host's own
+seats; an online member joins an open seat, dresses only that seat and marks it ready; a changed
+rule clears every ready mark. `matchRecipe` turns the lobby into what match creation takes. Names
+go into the engine state; coin, glaze and blazon are presentation, seated once per match in the
+client's identity table (`seatTheTable`). The browser runs the reducer locally and keeps the host's
+last table per browser; online seats wait for the server.
+
 ## Integrity and compatibility
 
 Post-transition invariants cover settlement indexes, population and transfers, card zones,

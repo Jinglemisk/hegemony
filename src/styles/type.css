@@ -559,3 +559,61 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* The lobby (frame/lobby.css): a seat's name and the board's words at the head tier;
+   the three main rules' names at 16 in Cinzel, their choices at 16; the board's own
+   rules at 15; small caps at the 13 floor. */
+.lb-name,
+.lb-tab {
+  font-size: var(--t-head);
+  line-height: var(--l-head);
+}
+.lb-seat-no,
+.lb-pop-label,
+.lb-fold-title,
+.lb-seed-label,
+.lb-look-held {
+  font-size: var(--t-13);
+  line-height: var(--lh-16);
+}
+.lb-seat-sub,
+.lb-fold-sum,
+.lb-look-name,
+.lb-who-pick span,
+.lb-span-dash {
+  font-size: var(--t-14);
+  line-height: var(--lh-20);
+}
+.lb-row-label,
+.lb-row .lb-word,
+.lb-fold-note,
+.lb-note {
+  font-size: var(--t-15);
+  line-height: var(--lh-20);
+}
+.lb-major-label,
+.lb-who,
+.lb-link,
+.lb-word,
+.lb-board-note,
+.lb-board-warn,
+.lb-why,
+.lb-order,
+.lb-seed-stats,
+.lb-who-pick b,
+.lb-blazon,
+.lb-seed-input,
+.lb-step-n {
+  font-size: var(--t-16);
+  line-height: var(--lh-20);
+}
+.lb-step-btn {
+  font-size: var(--t-20);
+  line-height: 1;
+}
+
+/* The turn timer on End turn: a number in the shell, at 16. */
+.endturn-clock {
+  font-size: var(--t-16);
+  line-height: var(--lh-20);
+}

@@ -59,4 +59,6 @@
 /* The hand and the moments in the Imperator frame: after the sheets they re-skin. */
 @import "./styles/frame/hand.css";
 @import "./styles/frame/moments.css";
+/* The lobby, before the game: its own surface. */
+@import "./styles/frame/lobby.css";
 @import "./styles/responsive.css";

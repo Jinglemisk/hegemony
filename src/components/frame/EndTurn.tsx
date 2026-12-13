@@ -84,6 +84,7 @@ export function EndTurn({
   waitingLabel,
   onEndTurn,
   onCalm,
+  clock = null,
 }: {
   actingId: PlayerId;
   /** Whether the viewer may commit right now (seat, phase and pending events). */
@@ -99,6 +100,8 @@ export function EndTurn({
   waitingLabel?: string;
   onEndTurn: () => void;
   onCalm: (payment: CivicCalmPayment) => void;
+  /** Seconds left on the turn timer, or null when the turn is not timed. */
+  clock?: number | null;
 }) {
   const [confirming, setConfirming] = useState(confirmOpen);
   const { progress, begin, cancel } = useHoldToCommit(
@@ -107,6 +110,17 @@ export function EndTurn({
   );
   const acting = PLAYER_GLAZES[actingId];
   const button = useRef<HTMLButtonElement>(null);
+  const timer =
+    clock === null ? null : (
+      <span
+        aria-label={`${Math.floor(clock / 60)} min ${clock % 60} s left in the turn`}
+        className="endturn-clock"
+        data-low={clock <= 15 || undefined}
+        role="timer"
+      >
+        {Math.floor(clock / 60)}:{String(clock % 60).padStart(2, "0")}
+      </span>
+    );
 
   if (!canEndTurn) {
     return (
@@ -124,6 +138,7 @@ export function EndTurn({
         <span className="kicker endturn-label" data-c="chip">
           {waitingLabel ?? acting.name}
         </span>
+        {timer}
       </div>
     );
   }
@@ -173,6 +188,7 @@ export function EndTurn({
             End turn
           </span>
           {warning ? <span className="endturn-warning">{warning.label}</span> : null}
+          {timer}
         </button>
       </Tooltip>
       {confirming && unrest ? (

@@ -7,12 +7,12 @@ import {
 } from "./content";
 import { createGameDefinition } from "./definition";
 import type { GameDefinition } from "./definition";
-import { generateArchipelago } from "./archipelago";
+import { ARCHIPELAGO_LIMITS, generateArchipelago } from "./archipelago";
 import { deriveBankRates } from "./bank";
 import { createLuxuryAssets } from "./luxury";
 import { devDeckInstances } from "./devCards";
 import { createInitialMap } from "./map";
-import type { BoardLayout, HegemonyState, HexTile, RandomStreams } from "./types";
+import type { BoardLayout, HegemonyState, HexTile, PlayerId, RandomStreams } from "./types";
 import { deriveStreamSeed, expandDeck, shuffleWithSeed } from "./core/rng";
 import { DEFAULT_RULESET } from "./ruleset";
 import type { Ruleset } from "./ruleset";
@@ -65,11 +65,12 @@ export function createInitialState(
 }
 
 /** Create a match pinned to one immutable definition. Browser, sim and replay use this path. */
-export function createInitialStateFromDefinition(
-  definition: GameDefinition,
-  seed: number,
-  boardLayout: BoardLayout = "scenario",
-): HegemonyState {
+/**
+ * The year and event decks and the board a seed deals, in the seed chain's order, and the
+ * chain's state after them. `fallback` says the island generator found no layout within
+ * the game's limits and laid its standby board, which the lobby warns of.
+ */
+export function dealOpening(definition: GameDefinition, seed: number, boardLayout: BoardLayout) {
   const { content, ruleset } = definition;
   let rng = seed >>> 0;
   const years = shuffleWithSeed(expandDeck(getYearCards(content)), rng);
@@ -80,20 +81,39 @@ export function createInitialStateFromDefinition(
   // The one place the layout's name is read: every rule asks the tiles laid here.
   const terrainDeck = getTerrainDeck(content);
   let tiles: HexTile[];
+  let fallback = false;
   if (boardLayout === "continental") {
     const shuffled = shuffleWithSeed(terrainDeck, rng);
     tiles = createInitialMap(shuffled.cards);
     rng = shuffled.state;
   } else if (boardLayout === "archipelago") {
-    const islands = generateArchipelago(rng, terrainDeck);
+    const islands = generateArchipelago(rng, terrainDeck, {
+      ...ARCHIPELAGO_LIMITS,
+      ...ruleset.archipelago,
+    });
     tiles = islands.tiles;
     rng = islands.rng;
+    fallback = islands.fallback;
   } else if (boardLayout === "scenario") {
     tiles = createInitialMap(terrainDeck);
   } else {
     // A legacy script can still carry a retired name; it is rejected, not read as another board.
     throw new Error(`unknown board layout "${String(boardLayout)}"`);
   }
+  return { years, player, tiles, fallback, rng };
+}
+
+export function createInitialStateFromDefinition(
+  definition: GameDefinition,
+  seed: number,
+  boardLayout: BoardLayout = "scenario",
+  /** The names the table chose in the lobby; the classic four otherwise. */
+  names: Record<PlayerId, string> = PLAYER_NAMES,
+): HegemonyState {
+  const { content, ruleset } = definition;
+  const opening = dealOpening(definition, seed, boardLayout);
+  const { years, player, tiles } = opening;
+  let rng = opening.rng;
 
   // Each politician's deck is shuffled from the same seed chain as the event decks, so
   // an assembly four years away is still reproducible from the game's seed alone.
@@ -131,7 +151,7 @@ export function createInitialStateFromDefinition(
         [playerId]: {
           id: playerId,
           nationalIdeas: [],
-          name: PLAYER_NAMES[playerId],
+          name: names[playerId],
           resources: { ...ruleset.startingResources },
           settlements: [],
           collectedThisTurn: false,

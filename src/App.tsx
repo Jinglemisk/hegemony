@@ -1,9 +1,27 @@
 import { useCallback, useState } from "react";
 import { HegemonyBoard } from "./components/HegemonyBoard";
-import { useHegemonyGame } from "./client/controller";
+import { LobbyScreen } from "./components/lobby/LobbyScreen";
+import { isQuickStart, useHegemonyGame } from "./client/controller";
 import { TunePanel } from "./dev/TunePanel";
+import type { MatchRecipe } from "./lobby/lobby";
+import { seatTheTable } from "./ui/playerGlazes";
 
+/** The lobby first, then the game it sets. A dev or test link (`?seed=`, `?dev=`, …)
+ *  skips the lobby and starts the game the URL asks for. */
 export function App() {
+  const [recipe, setRecipe] = useState<MatchRecipe | null>(null);
+  if (recipe || isQuickStart()) return <Game recipe={recipe ?? undefined} />;
+  return (
+    <LobbyScreen
+      onBegin={(next) => {
+        seatTheTable(next.seats);
+        setRecipe(next);
+      }}
+    />
+  );
+}
+
+function Game({ recipe }: { recipe?: MatchRecipe }) {
   const {
     game,
     playerID,
@@ -15,7 +33,8 @@ export function App() {
     isActive,
     hotseat,
     humans,
-  } = useHegemonyGame();
+    turnTimer,
+  } = useHegemonyGame(recipe);
 
   // A remount key for the board. `resetGame` re-rolls the SAME seed with new params for a
   // clean A/B (controller.ts), but `HegemonyBoard` lazily seeds UI state at mount only
@@ -42,6 +61,7 @@ export function App() {
         moves={moves}
         onPlayerIDChange={setPlayerID}
         playerID={playerID}
+        turnTimer={turnTimer}
       />
       {import.meta.env.DEV && game.G.phase !== "setupIdeas" && (
         <TunePanel game={game.G} resetGame={handleReset} />

@@ -31,8 +31,9 @@ Blocked: the setup screen waits until the cards are balanced (see the
 
 Built in the engine and the sim: the length (`victory.years`, 14 by default, `null` for
 Open) and base income (`economy.baseIncome`), with the sim flags `--years N|open` and
-`--board`. The client still picks the mode, board and seed with `?mode=`, `?board=` and
-`?seed=`; there is no setup screen.
+`--board`. The lobby picks the board, seed, start (mode), length (Open included), victory
+cards, luxury goods, base income and each board's own rules; a dev link's `?mode=`, `?board=`
+and `?seed=` skip it. The year opener stays the rotation (owner, 2026-12-13).
 
 ## Open
 

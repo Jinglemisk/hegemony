@@ -218,9 +218,20 @@ const victory: RuleChapter = {
             title can be taken back: each reads what stands on the board now.
           </Note>
           <Note>
-            The game runs <strong>{lastYear(G)}</strong> years (see Years). If the last one passes
-            before anyone holds {victory.cardsToWin}, the player holding the most titles wins. A tie
-            is broken by the realm count: {victory.tiebreak.city} for each city, the capital
+            {victory.years === null ? (
+              <>
+                This game is open: it has no last year, and only the race ends it, with a stop after
+                Year <strong>{lastYear(G)}</strong>. If that year passes before anyone holds{" "}
+                {victory.cardsToWin}, the player holding the most titles wins.
+              </>
+            ) : (
+              <>
+                The game runs <strong>{lastYear(G)}</strong> years (see Years). If the last one
+                passes before anyone holds {victory.cardsToWin}, the player holding the most titles
+                wins.
+              </>
+            )}{" "}
+            A tie is broken by the realm count: {victory.tiebreak.city} for each city, the capital
             included, {victory.tiebreak.colony} for each colony, {victory.tiebreak.building} for
             each building and {victory.tiebreak.good} for each luxury good you own, lent out or not.
             Then population, then seat order.
@@ -854,9 +865,12 @@ const years: RuleChapter = {
             year. The seat that plays first moves on one place each year.
           </Note>
           <Note>
-            The game runs {lastYear(G)} years and the deck holds {countCopies(yearCards)} cards; a
-            longer game shuffles the spent cards back in a year early, so next year&rsquo;s card can
-            show. After the last year the age ends.
+            {G.ruleset.victory.years === null
+              ? `This game is open, stopping after Year ${lastYear(G)}`
+              : `The game runs ${lastYear(G)} years`}{" "}
+            and the deck holds {countCopies(yearCards)} cards; a longer game shuffles the spent
+            cards back in a year early, so next year&rsquo;s card can show. After the last year the
+            age ends.
           </Note>
         </Entry>
         <Entry id={anchor("years", "decks")} title="The decks">
