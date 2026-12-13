@@ -325,7 +325,11 @@ export function TunePanel({ game, resetGame }: { game: HegemonyState; resetGame:
             >
               {SEAT_PLAYERS.map((player) => (
                 <option key={player} value={player}>
-                  {player === "human" ? "Human" : `Bot · ${player}`}
+                  {player === "human"
+                    ? "Human"
+                    : player === "master"
+                      ? "Bot · master (hard)"
+                      : `Bot · ${player}`}
                 </option>
               ))}
             </select>

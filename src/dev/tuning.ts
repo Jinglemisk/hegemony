@@ -104,12 +104,20 @@ export function saveStartAtAssembly(on: boolean): void {
 }
 
 // ── Who plays each seat ──────────────────────────────────────────────────────────────
-// A person, or a bot of a chosen personality (player trade's D4), so one person can play
-// against bots. Like the fast-forward flag it stays out of the tuning map, and out of
+// A person, or a bot: easy, medium, master (the hard level) or a personality (player
+// trade's D4), so one person can play against bots. Like the fast-forward flag it stays out of the tuning map, and out of
 // the match too: the engine does not care who sends a seat's commands. The controller
 // plays the bot seats and follows a change at once.
 
-export const SEAT_PLAYERS = ["human", "master", "slaver", "civic", "trader"] as const;
+export const SEAT_PLAYERS = [
+  "human",
+  "easy",
+  "medium",
+  "master",
+  "slaver",
+  "civic",
+  "trader",
+] as const;
 export type SeatPlayer = (typeof SEAT_PLAYERS)[number];
 
 const SEATS_KEY = "hegemony-dev-seats";
