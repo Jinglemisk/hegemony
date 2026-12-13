@@ -493,7 +493,7 @@
   --ember: #f3a14a;
 
   /* ---- seats: each glaze, and its coin (the art is in assets/chrome/) -----------
-     src/ui/playerGlazes.ts reads these for inline styles and the map. Prasinos and
+     The same values as src/ui/playerGlazes.ts, which the map reads in TS. Prasinos and
      the Epsilon coin are the fifth seat's placeholders until the owner picks them:
      a plain struck coin, drawn here, with the fifth letter on it. */
   --seat-kyanos: #2f5d9e; /* the owl */

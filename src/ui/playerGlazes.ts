@@ -1,6 +1,5 @@
 import { SEAT_IDS } from "../game/data";
 import type { PlayerId } from "../game/types";
-import tokens from "../styles/frame/tokens.css?raw";
 import { COIN_NAMES, GLAZE_IDS, COIN_IDS } from "../lobby/lobby";
 import type { CoinId, GlazeId, MatchSeat } from "../lobby/lobby";
 
@@ -25,8 +24,7 @@ export type PlayerGlaze = {
   name: string;
   /** The glaze's own name — these are real ceramic colours, and the UI says them. */
   glaze: string;
-  /** The fired colour, read from the token table's `--seat-*`; inline styles get it
-   *  through --owner and the map takes it as it is. */
+  /** The fired colour. This table is its only source; CSS gets it through --owner. */
   color: string;
   /** The seat's blazon: the Greek initial of the PLAYER's name, not the glaze's —
    *  two glazes start with kappa, and the blazon has to stay unique. */
@@ -35,27 +33,17 @@ export type PlayerGlaze = {
   coin: CoinId;
 };
 
-/** A glaze's fired colour, from the token table: tokens.css is where colours are defined. */
-function seatColour(glaze: GlazeId): string {
-  const found = new RegExp(`--seat-${glaze}:\\s*(#[0-9a-f]{6})`, "i").exec(tokens);
-  if (!found) throw new Error(`tokens.css has no --seat-${glaze}`);
-  return found[1];
-}
-
 /** No glaze shares a hue with the board: Melichron (honey) left on 2026-10-28, as it read
  *  as the plains' wheat. Every glaze is dark enough for an ivory blazon. Prasinos, a leek
  *  green well off the forest's olive and the sea's teal, is the fifth seat's placeholder
- *  until the owner picks its glaze. */
-const GLAZE_NAMES: Record<GlazeId, string> = {
-  kyanos: "Kyanos",
-  melas: "Melas",
-  porphyra: "Porphyra",
-  kinnabari: "Kinnabari",
-  prasinos: "Prasinos",
+ *  until the owner picks its glaze. The same values are the `--seat-*` tokens. */
+export const GLAZES: Record<GlazeId, { glaze: string; color: string }> = {
+  kyanos: { glaze: "Kyanos", color: "#2f5d9e" },
+  melas: { glaze: "Melas", color: "#2b2420" },
+  porphyra: { glaze: "Porphyra", color: "#7c4d79" },
+  kinnabari: { glaze: "Kinnabari", color: "#a83226" },
+  prasinos: { glaze: "Prasinos", color: "#2e6a4a" },
 };
-export const GLAZES = Object.fromEntries(
-  GLAZE_IDS.map((id) => [id, { glaze: GLAZE_NAMES[id], color: seatColour(id) }]),
-) as Record<GlazeId, { glaze: string; color: string }>;
 
 /** Epsilon is a plain struck coin, the fifth seat's placeholder until its art is picked. */
 export const COIN_LABELS: Record<CoinId, string> = {
