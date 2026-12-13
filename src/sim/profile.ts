@@ -255,9 +255,18 @@ function frozen<T>(value: T): T {
   return Object.freeze(value);
 }
 
-/** The four named bots. `master` is the default profile. */
+/** A difficulty level: master valuing a position by fewer incomes ahead. Against three
+ *  masters on Archipelago, one year wins about 10% of games and two years about 16%,
+ *  where an equal bot wins 25% (docs/reports/simulation/2026-12-12-dial-sweep.md). */
+function level(id: string, years: number): MasterProfile {
+  return { ...MASTER, id, look: { years } };
+}
+
+/** The named bots. `master` is the default profile and the hard level. */
 export const PROFILES = frozen({
   master: MASTER,
+  easy: level("easy", 1),
+  medium: level("medium", 2),
   slaver: personality("slaver", {
     pops: { citizens: 1.5, freemen: 1.5, slaves: 4.5 },
     materials: { food: 0.4, wood: 1, stone: 1, gold: 0.8 },

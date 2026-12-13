@@ -34,6 +34,12 @@ never changes what is chosen or what the seat's stream draws.
 - `master`: the smart score (class, material, work-slot and luxury values) plus
   standing authored Laws (the political score) and the one-step expansion frontier,
   searched with a width 2, depth 3 beam within the current turn.
+- `easy`, `medium`: master valuing a position by one and by two incomes ahead, not six.
+  They are the difficulty levels until the new bot replaces master; master is the hard
+  level. Against three masters on Archipelago, easy wins about 10% of games and medium
+  about 16%, where an equal bot wins 25%
+  ([dial sweep](../reports/simulation/2026-12-12-dial-sweep.md)). The TUNE panel's seat
+  menu offers them.
 - `slaver`, `civic`, `trader`: master with the following initial weights.
 
 The stepping-stone bots `greedy`, `smart`, `beam`, `political` and `settler` measured

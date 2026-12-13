@@ -96,6 +96,8 @@ describe("the bots' profiles", () => {
     });
     expect(PROFILES).toEqual({
       master,
+      easy: { ...master, id: "easy", look: { years: 1 } },
+      medium: { ...master, id: "medium", look: { years: 2 } },
       slaver: personality("slaver", {
         pops: { citizens: 1.5, freemen: 1.5, slaves: 4.5 },
         materials: { food: 0.4, wood: 1, stone: 1, gold: 0.8 },

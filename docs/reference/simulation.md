@@ -151,6 +151,8 @@ Works from any phase — bots will finish a manual setup too. Policies:
     convene in Years 2, 4, 6, 8, 10, 12 and 14; `--turns 56` lets the year deck finish.
   - A plan across turns, general opponent replies and multi-hop route planning remain
     future work.
+- `easy`, `medium` — master valuing a position by one and by two incomes ahead: the
+  difficulty levels, with master as hard (see the AI reference).
 - `slaver`, `civic`, `trader` — the master search and shared political scorer with
   different weights. Those weights apply to placement, Idea picks and purchases,
   economic moves and Assembly choices. See the [weight table](ai.md).

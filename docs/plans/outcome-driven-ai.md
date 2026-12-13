@@ -1,7 +1,7 @@
 ---
 status: active
 phase: "post-v2"
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # Improving the bots
@@ -60,28 +60,20 @@ and Evidence). This file is the queue. How master plays today is in the
 
 ### Phase 0: harness, speed and fixes
 
-In progress. Every later phase is a comparison between two bots, so the tools for that come
-first. Seven PRs, in this order:
+Done (#207 to #214). The bots' deal and vote defects are fixed, dice and each deck draw from
+their own stream, a bot game is about five times faster, master's numbers are in a profile,
+and `compare`, the decision record and `baseline` exist. The
+[dial sweep](../reports/simulation/2026-12-12-dial-sweep.md) measured the first difficulty
+curve, on Archipelago against three masters:
 
-1. **These docs.**
-2. **Three cheap defects in master.** It takes deal terms through a counter although it
-   declines them in an offer. It can buy votes for an item it wants to fail, because the side
-   and the size of a bought vote come from different figures. A seat left holding a deal with
-   a short payment cannot end its turn.
-3. **Random streams.** One per seat for bot choices, one for the dice, one per deck. This
-   lands before any baseline is recorded, because it changes every seed's game.
-4. **Speed.** Record master games on both boards, then add the fast path for tried moves and
-   caches, proven by replaying those games move for move. The target is under 5 seconds a
-   game. A four-master game takes about 31 seconds today and a mixed table about 81. Scoring
-   and forecasting are about half of that, hypothetical transitions about a quarter.
-5. **Master's numbers into a profile.** 104 numbers are written into the code today. Proven
-   by the same replay, with no move changed. Two bots that differ only in their numbers are
-   what the dials and every comparison need.
-6. **The compare command and the decision record.** The command runs paired seeds with seat
-   rotation and early stopping. The record is kept for each decision.
-7. **Freeze master and sweep the dials.** Master becomes the baseline. Seven comparisons:
-   years projected at 1, 2 and 3; the opening from the best 2 and the best 5; the search at
-   half and at a quarter of its size. The result is the first measured difficulty curve.
+- **Years projected is the difficulty dial.** One year wins about 10%, two years about 16%,
+  three years is level with master's six.
+- **Search size is not a dial.** With no turn plan the bot wins 15%. From a quarter of the
+  search to twice it, strength does not change, so master now searches at width 2, depth 3.
+- **The opening is a weak dial.** Picked among the best five spots, the bot wins about 18%.
+
+Until the new bot lands, Easy and Medium are master at one and two years, and Hard is
+master. They are bots on the dev server only.
 
 Master's other defects in trade scoring and the forecast are not patched. That code will be
 deleted, and the new bot is built without them.
@@ -105,8 +97,8 @@ half the game.
 
 ### Phase 4: Easy, Medium and Hard
 
-Three profiles, calibrated by comparisons and by the owner playing them. The owner plays
-again at this gate.
+Three profiles of the new bot, calibrated by comparisons and by the owner playing them.
+Years projected is the first dial to try. The owner plays again at this gate.
 
 ### Later
 
@@ -116,7 +108,8 @@ Lookahead across turns.
 
 - **Engine / backend:** the random streams (a save format change), the fast path for tried
   moves and the card sampler. No rule changes.
-- **Frontend:** master stays the browser's bot until the new bot replaces it. Then the pause
-  between bot actions and a choice of Easy, Medium or Hard.
+- **Frontend:** master stays the browser's bot until the new bot replaces it. Easy and
+  Medium are in the TUNE panel's seat menu today. Then the pause between bot actions and a
+  choice of Easy, Medium or Hard for players.
 - **Simulation & AI:** the compare command, the decision record, the profile and the new
   bot. Replays and small comparisons prove each step; the slow checks stay out of CI.
