@@ -140,7 +140,11 @@
   letter-spacing: var(--track-name);
 }
 .trade-caption {
+  min-width: 0;
+  overflow: hidden;
   color: var(--ink-66);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .trade-x {
   flex: none;

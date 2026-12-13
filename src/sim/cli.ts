@@ -23,8 +23,13 @@ import {
 import type { GameCommand } from "../game/legalMoves";
 import { getAuthoredGameContent } from "../game/content";
 import { createGameDefinition } from "../game/definition";
-import { PLAYER_IDS } from "../game/data";
-import { GAME_MODES, boardRulesetPatch, mergeRulesetPatches } from "../game/ruleset";
+import { SEAT_COUNTS, seatList, seatsOf } from "../game/seats";
+import {
+  GAME_MODES,
+  boardRulesetPatch,
+  mergeRulesetPatches,
+  seatsRulesetPatch,
+} from "../game/ruleset";
 import { lastYear } from "../game/year";
 import type { GameModeId } from "../game/ruleset";
 import { resolveTuning } from "../dev/tuning";
@@ -232,25 +237,31 @@ function parseBoard(flags: Flags, fallback: BoardLayout = "continental"): BoardL
   return board;
 }
 
-/** `--seats slaver,civic,trader,master` → a policy per seat, plus the display names. */
+/** `--seats N` (two to five) or `--seats p0,p1,…`, a policy per seat, whose length is the
+ *  count. Four without the flag. */
+function parseSeatCount(flags: Flags): number {
+  if (flags.seats === undefined) return 4;
+  const value = String(flags.seats);
+  const count = /^\d+$/.test(value) ? Number(value) : value.split(",").length;
+  if (!(SEAT_COUNTS as readonly number[]).includes(count)) {
+    fail(`--seats: a game seats ${SEAT_COUNTS.join(", ")}, not ${count} ("${value}")`);
+  }
+  return count;
+}
+
+/** `--seats slaver,civic,trader,master` → a policy per seat, plus the display names. A
+ *  bare count names no policies. */
 function parseSeats(
   flags: Flags,
 ): { policies: Record<PlayerId, Policy>; names: Record<PlayerId, string> } | null {
-  if (typeof flags.seats !== "string") {
+  if (typeof flags.seats !== "string" || /^\d+$/.test(flags.seats)) {
     return null;
   }
 
   const parts = flags.seats.split(",").map((entry) => entry.trim());
-
-  if (parts.length !== PLAYER_IDS.length) {
-    fail(
-      `--seats needs ${PLAYER_IDS.length} comma-separated policies (got ${parts.length}: "${flags.seats}")`,
-    );
-  }
-
   const policies = {} as Record<PlayerId, Policy>;
   const names = {} as Record<PlayerId, string>;
-  PLAYER_IDS.forEach((id, index) => {
+  seatList({ seats: parseSeatCount(flags) }).forEach((id, index) => {
     policies[id] = resolvePolicy(parts[index]);
     names[id] = policies[id].name;
   });
@@ -259,11 +270,12 @@ function parseSeats(
 }
 
 /** Rotate a per-seat map by `r` seats — seat i takes what sat `r` seats later, so
- *  running r=0..3 sends each policy through every seat exactly once. */
+ *  running r=0..n−1 sends each policy through every seat exactly once. */
 function rotateSeats<T>(base: Record<PlayerId, T>, r: number): Record<PlayerId, T> {
+  const seats = Object.keys(base) as PlayerId[];
   const out = {} as Record<PlayerId, T>;
-  PLAYER_IDS.forEach((id, index) => {
-    out[id] = base[PLAYER_IDS[(index + r) % PLAYER_IDS.length]];
+  seats.forEach((id, index) => {
+    out[id] = base[seats[(index + r) % seats.length]];
   });
   return out;
 }
@@ -272,23 +284,29 @@ function rotateSeats<T>(base: Record<PlayerId, T>, r: number): Record<PlayerId, 
  *  four; four identical seats give one, since every rotation is the same game. */
 function distinctRotations(names: Record<PlayerId, string>): number[] {
   const seen = new Set<string>();
-  return PLAYER_IDS.map((_, r) => r).filter((r) => {
-    const seating = Object.values(rotateSeats(names, r)).join(",");
-    if (seen.has(seating)) return false;
-    seen.add(seating);
-    return true;
-  });
+  return Object.keys(names)
+    .map((_, r) => r)
+    .filter((r) => {
+      const seating = Object.values(rotateSeats(names, r)).join(",");
+      if (seen.has(seating)) return false;
+      seen.add(seating);
+      return true;
+    });
 }
 
 /** `--ruleset-patch p.json` over the board's own settings (Archipelago hops 3 hexes unless
- *  the file sets `placement.seaReach`), with `--years N|open` folded in as the game's
- *  length. Reports and saves record the result. */
+ *  the file sets `placement.seaReach`) and the seat count's (`--seats`: the count and its
+ *  goods), with `--years N|open` folded in as the game's length. Reports and saves record
+ *  the result. */
 function parsePatch(flags: Flags, board: BoardLayout): RulesetPatch | null {
   const file =
     typeof flags["ruleset-patch"] === "string"
       ? (JSON.parse(readFileSync(flags["ruleset-patch"], "utf8")) as RulesetPatch)
       : null;
-  const patch = boardRulesetPatch(board, file);
+  const patch = boardRulesetPatch(
+    board,
+    mergeRulesetPatches(seatsRulesetPatch(parseSeatCount(flags)), file),
+  );
   if (flags.years === undefined) return patch;
   const years = flags.years === "open" ? null : requirePositiveInt(flags.years, "--years");
   return mergeRulesetPatches(patch, { victory: { years } });
@@ -330,8 +348,9 @@ function parseWithoutIdeas(flags: Flags, ideas: { id: string }[]): string[] | nu
     );
   }
   const kept = known.length - new Set(left).size;
-  if (kept > 0 && kept < PLAYER_IDS.length) {
-    fail(`--without-ideas leaves ${kept} Ideas: the draft needs ${PLAYER_IDS.length}, or none`);
+  const seats = parseSeatCount(flags);
+  if (kept > 0 && kept < seats) {
+    fail(`--without-ideas leaves ${kept} Ideas: the draft needs ${seats}, or none`);
   }
   return known.filter((id) => left.includes(id));
 }
@@ -387,7 +406,7 @@ function cmdNew(flags: Flags, file: string) {
     flags["bot-seed"] !== undefined
       ? requireInt(flags["bot-seed"], "--bot-seed")
       : deriveBotSeed(seed);
-  const seatRngs = createSeatRngs(botSeed);
+  const seatRngs = createSeatRngs(botSeed, seatList({ seats: parseSeatCount(flags) }));
   const history: CommandRecord[] = [];
 
   const state = buildNewGame({
@@ -727,12 +746,15 @@ function previewLegalCommand(save: SaveFile, move: GameCommand): EconomyPreview 
 
 function cmdAuto(flags: Flags, file: string) {
   const save = loadGame(file);
+  if (flags.seats !== undefined && parseSeatCount(flags) !== seatsOf(save.state).length) {
+    fail(`--seats: the save seats ${seatsOf(save.state).length}`);
+  }
   const turns = flags.turns !== undefined ? requirePositiveInt(flags.turns, "--turns") : 40;
   const policy = resolvePolicy(typeof flags.policy === "string" ? flags.policy : "random");
   // Continue the save's bot streams by default so command sequences stay reproducible.
   const rngs =
     flags["bot-seed"] !== undefined
-      ? createSeatRngs(requireInt(flags["bot-seed"], "--bot-seed"))
+      ? createSeatRngs(requireInt(flags["bot-seed"], "--bot-seed"), seatsOf(save.state))
       : resumeSeatRngs(save.botRngState);
   const quiet = Boolean(flags.quiet);
 
@@ -797,6 +819,7 @@ function cmdReplay(flags: Flags, file: string) {
         script.botRngState,
         script.seed,
         (script as { version: number }).version === 1,
+        seatsOf(state),
       ),
       history,
       state,
@@ -858,7 +881,7 @@ function cmdBatch(flags: Flags) {
   const turns =
     flags.turns !== undefined
       ? requirePositiveInt(flags.turns, "--turns")
-      : lastYear(definition) * PLAYER_IDS.length;
+      : lastYear(definition) * seatsOf(definition).length;
   const asked = flags.jobs !== undefined ? requirePositiveInt(flags.jobs, "--jobs") : 1;
 
   /** Plays one game into an Aggregator of its own. A game depends on nothing but its
@@ -886,7 +909,7 @@ function cmdBatch(flags: Flags) {
             seed,
             state,
             seatNames ??
-              (Object.fromEntries(PLAYER_IDS.map((id) => [id, policy.name])) as Record<
+              (Object.fromEntries(seatsOf(state).map((id) => [id, policy.name])) as Record<
                 PlayerId,
                 string
               >),
@@ -914,9 +937,9 @@ function cmdBatch(flags: Flags) {
   // first-player advantage; without it, one game per base seed. A rotation that
   // repeats a seating is the same game again, so only the distinct ones run.
   const rotations = seats && rotate ? distinctRotations(seats.names) : [0];
-  if (rotate && rotations.length < PLAYER_IDS.length) {
+  if (rotate && rotations.length < seatsOf(definition).length) {
     console.log(
-      `--rotate: ${rotations.length} of ${PLAYER_IDS.length} seatings differ; each seed plays ${rotations.length === 1 ? "once" : `${rotations.length} games`}.`,
+      `--rotate: ${rotations.length} of ${seatsOf(definition).length} seatings differ; each seed plays ${rotations.length === 1 ? "once" : `${rotations.length} games`}.`,
     );
   }
 
@@ -944,6 +967,7 @@ function cmdBatch(flags: Flags) {
       policy: seats ? "mixed" : policy.name,
       mode,
       boardLayout,
+      seats: seatsOf(definition).length,
       opening,
       seatPolicies: seats ? seats.names : null,
       rotations: rotations.length,
@@ -1082,6 +1106,8 @@ function cmdCompare(flags: Flags) {
     fail("compare needs --a <policy> and --b <policy>");
   }
 
+  // The comparison's tests are one A against three B: four seats only.
+  if (parseSeatCount(flags) !== 4) fail("compare plays four seats; --seats does not apply");
   // The one place a bot is read off the command line.
   const [a, b] = [flags.a, flags.b].map((spec) => resolvePolicy(spec));
   const mode = parseMode(flags);
@@ -1093,7 +1119,7 @@ function cmdCompare(flags: Flags) {
       parsePatch(flags, board),
     );
     // A whole game, as `batch` plays it: one turn a seat a year.
-    const turns = lastYear(definition) * PLAYER_IDS.length;
+    const turns = lastYear(definition) * 4;
     return { board, a, b, mode, patch: rulesetPatch, definition, turns };
   });
 
@@ -1135,7 +1161,7 @@ function cmdCompare(flags: Flags) {
   })();
 
   const seeds = seedCount(config);
-  const perSeed = tables.length * PLAYER_IDS.length;
+  const perSeed = tables.length * 4;
   console.log(
     `Comparing ${config.a} (A) against ${config.b} (B): up to ${seeds * perSeed} games, ` +
       `${seeds} seeds from ${config.baseSeed} with A in each seat on ${tables.map((table) => table.board).join(" and ")}.`,

@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEV_ROTATION_SEEDS, GAME_CONFIG } from "../game/config";
-import { PLAYER_IDS } from "../game/data";
 import { enumerateLegalCommands, transition } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import type { BoardLayout, HegemonyState, Phase, PlayerId } from "../game/types";
 import { createGameFromDefinition } from "../game/turn";
-import { GAME_MODES, boardRulesetPatch, type GameModeId } from "../game/ruleset";
+import {
+  GAME_MODES,
+  boardRulesetPatch,
+  mergeRulesetPatches,
+  seatsRulesetPatch,
+  type GameModeId,
+} from "../game/ruleset";
+import { SEAT_COUNTS, seatsOf } from "../game/seats";
 import { rulesetPatch, type MatchRecipe } from "../lobby/lobby";
 import {
   SEATS_EVENT,
@@ -30,7 +36,7 @@ export type { Phase } from "../game/types";
 
 /** The URL params that start a game at once, past the lobby: every dev and test link
  *  carries one. */
-const QUICK_START_PARAMS = ["seed", "dev", "board", "mode", "setup", "opening"];
+const QUICK_START_PARAMS = ["seed", "dev", "board", "mode", "setup", "opening", "seats"];
 
 export function isQuickStart(): boolean {
   if (typeof window === "undefined") return true;
@@ -42,10 +48,9 @@ export function isQuickStart(): boolean {
  *  table chose. Every person places their own opening; the bots place theirs. */
 function createGameFromRecipe(recipe: MatchRecipe): { G: HegemonyState; shell: DevShell } {
   const definition = resolveTunedDefinition(GAME_MODES[recipe.mode].ruleset, rulesetPatch(recipe));
-  const names = Object.fromEntries(PLAYER_IDS.map((id) => [id, recipe.seats[id].name])) as Record<
-    PlayerId,
-    string
-  >;
+  const names = Object.fromEntries(
+    Object.entries(recipe.table).map(([id, seat]) => [id, seat.name]),
+  ) as Record<PlayerId, string>;
   return {
     G: createGameFromDefinition(definition, recipe.seed, recipe.board, false, names),
     shell: {},
@@ -56,7 +61,8 @@ function createGameFromRecipe(recipe: MatchRecipe): { G: HegemonyState; shell: D
  * URL-driven game options, so a browser session can pick the board and seed without the
  * lobby: `?board=scenario&seed=42` for a quick game on the fixed authored layout,
  * `?board=archipelago` for the islands (with its island hopping of 3 hexes, which the TUNE
- * panel can override), `?mode=fastStart` for the richer treasury, `?setup=manual` to place
+ * panel can override), `?mode=fastStart` for the richer treasury, `?seats=5` for two to five seats,
+ * `?setup=manual` to place
  * the opening towns by hand, `?setup=ideas` to auto-place but keep the Idea picker,
  * `?dev=preload` to replay the fixed scripted placements,
  * `?opening=random` for the old uniform draw instead of policy placement, and
@@ -109,22 +115,30 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
   // board it plays. Existing matches keep their pinned package even if the tuning controls
   // are changed for the next reset.
   const base = GAME_MODES[mode].ruleset;
+  const seatsParam = Number(params?.get("seats"));
+  const seats = (SEAT_COUNTS as readonly number[]).includes(seatsParam)
+    ? seatsRulesetPatch(seatsParam)
+    : null;
 
   if (preload && autoOpening && !keepIdeaPicker) {
     // Fix placement only; Ideas use the same scorer as other quick starts.
+    const definition = resolveTunedDefinition(base, boardRulesetPatch("scenario", seats));
     const G = buildNewGame({
-      definition: resolveTunedDefinition(base, boardRulesetPatch("scenario")),
+      definition,
       seed: matchSeed,
       mode,
       boardLayout: "scenario",
       opening: "fixed",
-      seatRngs: createSeatRngs(deriveBotSeed(matchSeed)),
+      seatRngs: createSeatRngs(deriveBotSeed(matchSeed), seatsOf(definition)),
     });
     return { G, shell: {} };
   }
 
   const seed = pinnedSeed ?? (autoOpening && devAutoOpening ? nextRotationSeed() : matchSeed);
-  const definition = resolveTunedDefinition(base, boardRulesetPatch(boardLayout));
+  const definition = resolveTunedDefinition(
+    base,
+    mergeRulesetPatches(boardRulesetPatch(boardLayout), seats),
+  );
   let G = createGameFromDefinition(definition, seed, boardLayout, false);
 
   if (autoOpening) {
@@ -176,33 +190,31 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
  */
 type Table = { humans: PlayerId[]; bots: Partial<Record<PlayerId, Policy>> };
 
-function readTable(recipe?: MatchRecipe): Table {
+function readTable(match: readonly PlayerId[], recipe?: MatchRecipe): Table {
   if (recipe) {
-    const humans = PLAYER_IDS.filter((id) => recipe.seats[id].bot === null);
+    const humans = match.filter((id) => recipe.table[id].bot === null);
     return {
       humans,
       bots: Object.fromEntries(
-        PLAYER_IDS.filter((id) => !humans.includes(id)).map((id) => [
-          id,
-          resolvePolicy(recipe.seats[id].bot!),
-        ]),
+        match
+          .filter((id) => !humans.includes(id))
+          .map((id) => [id, resolvePolicy(recipe.table[id].bot!)]),
       ),
     };
   }
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   if (params?.get("dev") === "bots") {
     const policy = resolvePolicy(params.get("policy") ?? "master");
-    return { humans: [], bots: Object.fromEntries(PLAYER_IDS.map((id) => [id, policy])) };
+    return { humans: [], bots: Object.fromEntries(match.map((id) => [id, policy])) };
   }
   const seats = import.meta.env.DEV ? loadSeats() : null;
-  const humans = PLAYER_IDS.filter((id) => !seats || seats[id] === "human");
+  const humans = match.filter((id) => !seats || seats[id] === "human");
   return {
     humans,
     bots: Object.fromEntries(
-      PLAYER_IDS.filter((id) => seats && !humans.includes(id)).map((id) => [
-        id,
-        resolvePolicy(seats![id]),
-      ]),
+      match
+        .filter((id) => seats && !humans.includes(id))
+        .map((id) => [id, resolvePolicy(seats![id])]),
     ),
   };
 }
@@ -216,7 +228,7 @@ function readTable(recipe?: MatchRecipe): Table {
  */
 export function privateMoment(
   G: HegemonyState,
-  humans: readonly PlayerId[] = PLAYER_IDS,
+  humans: readonly PlayerId[] = seatsOf(G),
 ): string | null {
   if (G.phase !== "gameplay" || !humans.includes(G.currentPlayer)) return null;
   if (!G.assembly) return `turn:${G.turn}`;
@@ -258,7 +270,7 @@ function autoPlayOpening(
   chooseIdeas: boolean,
 ): HegemonyState {
   let G = initial;
-  const rngs = createSeatRngs(deriveBotSeed(G.seed));
+  const rngs = createSeatRngs(deriveBotSeed(G.seed), seatsOf(G));
   let guard = 0;
 
   while (G.phase !== "gameplay" && (chooseIdeas || G.phase !== "setupIdeas") && guard++ < 64) {
@@ -288,10 +300,11 @@ const BOT_TICK_MS = 250;
  *  their turn, an offer naming them, or the sitting's recap; bots answer at once. */
 function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, table: Table) {
   // One bot stream per seat for a game seed, as `runGame` derives them.
-  const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed)), [G.seed]);
+  const seats = seatsOf(G);
+  const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed), seats), [G.seed, seats]);
 
   useEffect(() => {
-    const bot = PLAYER_IDS.map((id) => table.bots[id]).find(Boolean);
+    const bot = seats.map((id) => table.bots[id]).find(Boolean);
     if (!bot || G.phase === "gameOver") {
       return;
     }
@@ -308,7 +321,7 @@ function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, tabl
       }
     }, BOT_TICK_MS);
     return () => window.clearTimeout(tick);
-  }, [G, table, rngs, setG]);
+  }, [G, table, rngs, setG, seats]);
 }
 
 /** Read-only projection of the turn fields now living on {@link HegemonyState}, kept for the UI's convenience. */
@@ -328,14 +341,15 @@ export function useHegemonyGame(recipe?: MatchRecipe) {
   const create = () => (recipe ? createGameFromRecipe(recipe) : createGameFromUrl());
   const [start, setStart] = useState(create);
   const [G, setG] = useState<HegemonyState>(start.G);
-  const [table, setTable] = useState(() => readTable(recipe));
+  const match = seatsOf(start.G);
+  const [table, setTable] = useState(() => readTable(match, recipe));
   useEffect(() => {
     // The lobby's table is fixed for the match; the TUNE panel reseats a quick start.
     if (recipe) return;
-    const follow = () => setTable(readTable());
+    const follow = () => setTable(readTable(match));
     window.addEventListener(SEATS_EVENT, follow);
     return () => window.removeEventListener(SEATS_EVENT, follow);
-  }, [recipe]);
+  }, [recipe, match]);
   const hotseat = table.humans.length > 0;
   const [playerID, setPlayerID] = useState<PlayerId>(
     () =>

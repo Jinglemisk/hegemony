@@ -13,13 +13,16 @@ import type {
   TileResource,
 } from "./types";
 
-export const PLAYER_IDS: PlayerId[] = ["0", "1", "2", "3"];
+/** Every seat a game may have, in turn order. A match plays the first `ruleset.seats` of
+ *  them: read the match's own list through `seatsOf`, never this one. */
+export const SEAT_IDS: readonly PlayerId[] = ["0", "1", "2", "3", "4"];
 
 export const PLAYER_NAMES: Record<PlayerId, string> = {
   "0": "Damon",
   "1": "Nikos",
   "2": "Theron",
   "3": "Kyros",
+  "4": "Lykos",
 };
 
 /** Food is Step 3's 12. Wood, stone and gold are v1's 20, 10 and 10 scaled by the

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { enumerateLegalCommands, transition } from "../game/legalMoves";
 import type { GameCommand } from "../game/legalMoves";
 import { RESOLUTION_CARDS } from "../game/assembly/deck";
-import { PLAYER_IDS, PLAYER_EVENT_CARDS } from "../game/data";
+import { PLAYER_EVENT_CARDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { projectForPlayer } from "../game/projection";
 import { DEFAULT_RULESET } from "../game/ruleset";
 import { BEFORE_TRADE, owned, scenario } from "../game/testing/scenario";
@@ -36,6 +37,8 @@ import { createGameDefinition } from "../game/definition";
 import { getAuthoredGameContent } from "../game/content";
 import { GAME_MODES, deriveRuleset } from "../game/ruleset";
 import { createInitialStateFromDefinition } from "../game/state";
+
+const FOUR_SEATS = seatList({});
 
 function observe(G: HegemonyState, player = G.currentPlayer) {
   return projectForPlayer(G.definition, G, player);
@@ -745,7 +748,10 @@ describe("master policy", () => {
 describe("Assembly heuristic", () => {
   it("values a ballot item once: own gain, less the best rival gain, plus the leader's loss", () => {
     const G = scenario().build();
-    const before = { "0": 50, "1": 80, "2": 60, "3": 40 };
+    const before = { "0": 50, "1": 80, "2": 60, "3": 40 } as Record<
+      "0" | "1" | "2" | "3" | "4",
+      number
+    >;
     const value = (gains: Partial<typeof before>) =>
       competitiveDelta(before, G, "0", (_state, player) => before[player] + (gains[player] ?? 0));
 
@@ -772,7 +778,7 @@ describe("Assembly heuristic", () => {
       enactedYear: G.year,
       order: G.lawOrder++,
     });
-    for (const id of PLAYER_IDS)
+    for (const id of FOUR_SEATS)
       Object.assign(G.players[id].resources, { influence: 10, gold: 10 });
     expect(voiceHolder(G)).toBeNull();
 
@@ -887,7 +893,7 @@ describe("Assembly heuristic", () => {
     expect(G.assembly?.phase).toBe("proposal");
 
     const me = G.currentPlayer;
-    const rivals = PLAYER_IDS.filter((playerID) => playerID !== me);
+    const rivals = FOUR_SEATS.filter((playerID) => playerID !== me);
     const target = rivals[0];
     for (const rival of rivals) G.players[rival].resources.food = rival === target ? 200 : 0;
     G.assembly!.held[me] = {
@@ -910,7 +916,7 @@ describe("Assembly heuristic", () => {
         .build();
       playUntilAssembly(G);
       const me = G.currentPlayer;
-      for (const id of PLAYER_IDS)
+      for (const id of FOUR_SEATS)
         for (const tileId of G.players[id].settlements) {
           const settlement = owned(G, tileId, id);
           if (settlement.kind !== "colony") continue;
@@ -1047,7 +1053,7 @@ describe("opening placement", () => {
     while (G.phase === "setupCapital") {
       const placed = transition(G.definition, G, G.currentPlayer, {
         type: "placeCapital",
-        tileId: capitals[G.currentPlayer],
+        tileId: capitals[G.currentPlayer as keyof typeof capitals],
         pops: { citizens: 1, freemen: 1, slaves: 2 },
       });
       if (!placed.ok) throw new Error(placed.reasons.join());

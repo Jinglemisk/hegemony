@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import { totalPops } from "../../../game/core/pops";
 import {
   counterOf,
@@ -462,18 +462,24 @@ export function ComposeCard({
 }) {
   const { G, moves } = useGameUi();
   const pick = useTradePick();
-  const rivals = PLAYER_IDS.filter((id) => id !== seat);
+  const rivals = seatsOf(G).filter((id) => id !== seat);
   const [to, setTo] = useState<PlayerId[]>(() => (partner && partner !== seat ? [partner] : []));
   const [sides, setSides] = useState<Sides>({ gives: emptyBundle(), gets: emptyBundle() });
   const [lease, setLease] = useState<LeaseLength>("standing");
   const terms = termsOf(sides, lease);
   const status = getTradeOfferStatus(G, seat, to, terms, firstPlaces(G, seat, sides));
   const names = to.map((id) => G.players[id].name);
+  // Three names of a five-seat table do not fit the line: name the one left out.
+  const left = rivals.filter((id) => !to.includes(id));
   const listed =
-    names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    names.length > 2 && left.length === 1
+      ? null
+      : names.length > 1
+        ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+        : names[0];
   const toggle = (id: PlayerId) => {
     const next = to.includes(id) ? to.filter((other) => other !== id) : [...to, id];
-    setTo(next.length === rivals.length ? [] : PLAYER_IDS.filter((other) => next.includes(other)));
+    setTo(next.length === rivals.length ? [] : seatsOf(G).filter((other) => next.includes(other)));
   };
   const filled = itemsOf(sides.gives).length > 0 && itemsOf(sides.gets).length > 0;
 
@@ -499,7 +505,11 @@ export function ComposeCard({
             );
           })}
           <span className="caption trade-caption">
-            {to.length ? `Only ${listed}` : "The table"}
+            {!to.length
+              ? "The table"
+              : listed
+                ? `Only ${listed}`
+                : `All but ${G.players[left[0]].name}`}
           </span>
         </span>
       </CardHead>

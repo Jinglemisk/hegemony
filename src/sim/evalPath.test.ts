@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { copyForEval } from "../game/evalCopy";
 import { transitionForEval } from "../game/legalMoves";
 import type { HegemonyState } from "../game/types";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { victoryCardsHeld, victoryStandings } from "../game/victory";
 import { randomPolicy } from "./policies";
 import { runGame } from "./runner";
+
+const FOUR_SEATS = seatList({});
 
 /** What a copy may share with its source: what no rule edits in place (evalCopy.ts). */
 const SHARED = [
@@ -65,7 +67,7 @@ describe("the evaluation fast path over a generated game", () => {
 
           expect(sharedPaths(next, copyForEval(next))).toEqual([]);
           const standings = victoryStandings(next);
-          for (const seat of PLAYER_IDS)
+          for (const seat of FOUR_SEATS)
             expect(victoryCardsHeld(next, seat)).toBe(
               standings.filter((standing) => standing.holder === seat).length,
             );

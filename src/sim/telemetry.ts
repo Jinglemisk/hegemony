@@ -14,7 +14,8 @@ import { lawProposalReason, type AssemblyResult } from "../game/assembly";
 import { TRADABLE_MATERIALS } from "../game/bank";
 import type { GameCommand } from "../game/legalMoves";
 import type { DefinitionIdentity } from "../game/definition";
-import { DEV_CARDS, PLAYER_IDS } from "../game/data";
+import { DEV_CARDS } from "../game/data";
+import { seatsOf } from "../game/seats";
 import { atFreeCardLevel, devCardOf } from "../game/devCards";
 import { riotPopNext } from "../game/riot";
 import { standingHappiness } from "../game/happiness";
@@ -122,10 +123,13 @@ export type TurnSnapshot = {
   players: Record<PlayerId, PlayerSnapshot>;
 };
 
+/** The seats a record keys: a snapshot's or a game row's, which hold the match's own. */
+const seatsIn = (record: Partial<Record<PlayerId, unknown>>) => Object.keys(record) as PlayerId[];
+
 export function snapshotTurn(G: HegemonyState, game: number, seed: number): TurnSnapshot {
   const players = {} as Record<PlayerId, PlayerSnapshot>;
 
-  for (const playerID of PLAYER_IDS) {
+  for (const playerID of seatsOf(G)) {
     const player = G.players[playerID];
     const standings = playerStandings(G, playerID);
     const unrest = unrestStatus(G, playerID);
@@ -419,7 +423,7 @@ function emptyTradeCounts(): TradeCounts {
   };
 }
 
-function emptySeatCounts(): Record<PlayerId, SeatCounts> {
+function emptySeatCounts(seats: readonly PlayerId[] = []): Record<PlayerId, SeatCounts> {
   const empty = (): SeatCounts => ({
     reach: {},
     riotYears: [],
@@ -463,7 +467,7 @@ function emptySeatCounts(): Record<PlayerId, SeatCounts> {
     },
     trade: emptyTradeCounts(),
   });
-  return Object.fromEntries(PLAYER_IDS.map((id) => [id, empty()])) as Record<PlayerId, SeatCounts>;
+  return Object.fromEntries(seats.map((id) => [id, empty()])) as Record<PlayerId, SeatCounts>;
 }
 
 /** A seat's stock after a command, less its stock before it. */
@@ -625,10 +629,11 @@ function cut<T>(seatGames: SeatGame[], value: (group: SeatGame[], games: number)
     return value(group, group.length);
   };
   const policies = [...new Set(seatGames.map((seatGame) => seatGame.policy))];
+  const seats = [...new Set(seatGames.map((seatGame) => seatGame.seat))].sort();
   return {
-    total: value(seatGames, seatGames.length / PLAYER_IDS.length),
+    total: value(seatGames, seatGames.length / Math.max(1, seats.length)),
     perSeat: Object.fromEntries(
-      PLAYER_IDS.map((seat) => [seat, over((seatGame) => seatGame.seat === seat)]),
+      seats.map((seat) => [seat, over((seatGame) => seatGame.seat === seat)]),
     ) as Record<PlayerId, T>,
     perPolicy: Object.fromEntries(
       policies.map((name) => [name, over((seatGame) => seatGame.policy === name)]),
@@ -652,19 +657,17 @@ type LandRank = Partial<Record<TradableMaterial, "most" | "least">>;
  *  and the seat whose land made the least, the first in seat order on a tie. A material
  *  every seat made the same of ranks no one. */
 function landRanks(snapshots: TurnSnapshot[]): Record<PlayerId, LandRank> {
-  const ranks = Object.fromEntries(PLAYER_IDS.map((seat) => [seat, {}])) as Record<
-    PlayerId,
-    LandRank
-  >;
+  const seats = seatsIn(snapshots[0]?.players ?? {});
+  const ranks = Object.fromEntries(seats.map((seat) => [seat, {}])) as Record<PlayerId, LandRank>;
   for (const material of TRADABLE_MATERIALS) {
-    const made = PLAYER_IDS.map((seat) =>
+    const made = seats.map((seat) =>
       sum(snapshots, (snapshot) => snapshot.players[seat].income[material]),
     );
     const most = made.indexOf(Math.max(...made));
     const least = made.indexOf(Math.min(...made));
     if (made[most] === made[least]) continue;
-    ranks[PLAYER_IDS[most]][material] = "most";
-    ranks[PLAYER_IDS[least]][material] = "least";
+    ranks[seats[most]][material] = "most";
+    ranks[seats[least]][material] = "least";
   }
   return ranks;
 }
@@ -730,7 +733,7 @@ export type GameRow = GameCounts & {
   /** Heuristic leader when the game was cut off at the cap; null for finished games. */
   leaderAtCap: PlayerId | null;
   /** Which policy sat in each seat this game (mixed-policy tables); absent for uniform runs. */
-  seatPolicies?: Record<PlayerId, string>;
+  seatPolicies?: Partial<Record<PlayerId, string>>;
   /** What decided a finished game; null for a turn-capped one. */
   decidedBy: GameDecision | null;
   /** The titles held by the winner at a victory-race finish; empty for other endings. */
@@ -934,6 +937,8 @@ export type BatchReport = {
     policy: string;
     mode: string;
     boardLayout: BoardLayout;
+    /** The seats each game played (`--seats`): every cut below is over this many. */
+    seats: number;
     /** How setup was placed: the shared placement policy, or the uniform draw. */
     opening: OpeningKind;
     baseSeed: number;
@@ -953,7 +958,7 @@ export type BatchReport = {
     resolvedContentHash?: string | null;
     /** Base seat→policy assignment for a mixed-policy batch (null for a uniform run).
      *  With --rotate the per-game assignment varies; see perGame[].seatPolicies. */
-    seatPolicies?: Record<PlayerId, string> | null;
+    seatPolicies?: Partial<Record<PlayerId, string>> | null;
     /** Seatings played per seed: 1 without --rotate, otherwise the distinct cyclic
      *  rotations of the base seating (4 for four different seats). */
     rotations?: number;
@@ -1291,7 +1296,9 @@ function belovedOf(group: SeatGame[]): BelovedLuxury {
       if (snapshot.belovedHolder !== seat) continue;
       const own = snapshot.players[seat].activeLuxuries;
       const rivals = Math.max(
-        ...PLAYER_IDS.filter((id) => id !== seat).map((id) => snapshot.players[id].activeLuxuries),
+        ...seatsIn(snapshot.players)
+          .filter((id) => id !== seat)
+          .map((id) => snapshot.players[id].activeLuxuries),
       );
       turnsHeld += 1;
       if (own > rivals) sole += 1;
@@ -1537,7 +1544,9 @@ function yearRows(snapshots: TurnSnapshot[], seatGames: SeatGame[]): YearRow[] {
     .sort(([a], [b]) => a - b)
     .map(([year, rows]) => {
       const values = (select: (player: PlayerSnapshot) => number) =>
-        rows.flatMap((row) => PLAYER_IDS.map((playerID) => select(row.players[playerID])));
+        rows.flatMap((row) =>
+          seatsIn(row.players).map((playerID) => select(row.players[playerID])),
+        );
 
       const tierShares: Record<UnrestTier, number> = {
         calm: 0,
@@ -1545,13 +1554,13 @@ function yearRows(snapshots: TurnSnapshot[], seatGames: SeatGame[]): YearRow[] {
         unrest: 0,
         revolt: 0,
       };
-      const seats = rows.length * PLAYER_IDS.length;
+      const seats = rows.reduce((total, row) => total + seatsIn(row.players).length, 0);
       const activeEffectShares = Object.fromEntries(
         ACTIVE_EFFECT_KINDS.map((kind) => [kind, 0]),
       ) as Record<ActiveEffectKind, number>;
 
       for (const row of rows) {
-        for (const playerID of PLAYER_IDS) {
+        for (const playerID of seatsIn(row.players)) {
           tierShares[row.players[playerID].unrestTier] += 1 / seats;
           for (const kind of ACTIVE_EFFECT_KINDS) {
             if (row.players[playerID].activeEffects[kind] > 0) {
@@ -1577,13 +1586,13 @@ function yearRows(snapshots: TurnSnapshot[], seatGames: SeatGame[]): YearRow[] {
 }
 
 function activeEffectsOf(snapshots: TurnSnapshot[]): BatchReport["activeEffects"] {
-  const playerTurns = snapshots.length * PLAYER_IDS.length;
+  const playerTurns = snapshots.reduce((total, row) => total + seatsIn(row.players).length, 0);
   return Object.fromEntries(
     ACTIVE_EFFECT_KINDS.map((kind) => {
       let observations = 0;
       let playerTurnsWithEffect = 0;
       for (const snapshot of snapshots) {
-        for (const playerID of PLAYER_IDS) {
+        for (const playerID of seatsIn(snapshot.players)) {
           const count = snapshot.players[playerID].activeEffects[kind];
           observations += count;
           if (count > 0) {
@@ -1639,7 +1648,7 @@ export class Aggregator {
   private seed = 0;
   private startTurn = 1;
   private lastYear = 0;
-  private gameSeatPolicies: Record<PlayerId, string> | null = null;
+  private gameSeatPolicies: Partial<Record<PlayerId, string>> | null = null;
 
   /** Adds games played apart, one `BatchData` a game. Whatever order they are given
    *  in, they are added in game order: workers finish out of order, and the report
@@ -1653,7 +1662,12 @@ export class Aggregator {
     }
   }
 
-  beginGame(game: number, seed: number, G: HegemonyState, seatPolicies?: Record<PlayerId, string>) {
+  beginGame(
+    game: number,
+    seed: number,
+    G: HegemonyState,
+    seatPolicies?: Partial<Record<PlayerId, string>>,
+  ) {
     this.game = game;
     this.seed = seed;
     this.startTurn = G.turn;
@@ -1664,7 +1678,7 @@ export class Aggregator {
     this.openDraws = new Map();
     this.keptProposals = new Set();
     this.released = new Map();
-    this.seats = emptySeatCounts();
+    this.seats = emptySeatCounts(seatsOf(G));
     this.gameCounts = emptyGameCounts();
     this.gameYearCards = [];
     this.gameShocks = [];
@@ -1695,7 +1709,7 @@ export class Aggregator {
     this.gameSnapshots += 1;
     const { riotThreshold, revoltThreshold } = G.ruleset.economy.unrest;
     const freeLevel = G.ruleset.devCards.freeCardLevel;
-    for (const seat of PLAYER_IDS) {
+    for (const seat of seatsOf(G)) {
       const now = {
         tested: snapshot.players[seat].happiness,
         standing: standingHappiness(G, seat),
@@ -1859,7 +1873,7 @@ export class Aggregator {
   /** A revolt has no command of its own: the turn-end check runs inside another, so it
    *  is read off the engine's counter, in the year the command started in. */
   private countRevolts(before: HegemonyState, G: HegemonyState) {
-    for (const seat of PLAYER_IDS) {
+    for (const seat of seatsOf(G)) {
       for (let revolt = before.players[seat].revolts; revolt < G.players[seat].revolts; revolt++)
         this.seats[seat].revoltYears.push(before.year);
     }
@@ -1933,7 +1947,7 @@ export class Aggregator {
         : move.type === "upgradeColonyToCity"
           ? "displaced"
           : "other";
-    for (const seat of PLAYER_IDS) {
+    for (const seat of seatsOf(G)) {
       const lost = portCount(before, seat) - portCount(G, seat);
       if (lost > 0) this.seats[seat].ports.lost[cause] += lost;
     }
@@ -2063,7 +2077,7 @@ export class Aggregator {
     this.openDraws.clear();
 
     const seats = {} as Record<PlayerId, SeatFacts>;
-    for (const id of PLAYER_IDS) {
+    for (const id of seatsOf(G)) {
       const goodsActive = activeClaims(G, id).length;
       seats[id] = {
         ...this.seats[id],
@@ -2129,7 +2143,7 @@ export class Aggregator {
     const seatGames = games.flatMap((game): SeatGame[] => {
       const own = snapshotsOf.get(game.game) ?? [];
       const land = landRanks(own);
-      return PLAYER_IDS.map((seat) => ({
+      return seatsIn(game.seats).map((seat) => ({
         game,
         seat,
         // Once seats rotate, the personality in a seat changes from game to game.
@@ -2163,7 +2177,9 @@ export class Aggregator {
       (game) => game.voiceHolder !== null && game.winner === game.voiceHolder,
     ).length;
     const authoredPasses = games.map((game) =>
-      PLAYER_IDS.map((id) => game.seats[id].authoredPasses).sort((a, b) => b - a),
+      seatsIn(game.seats)
+        .map((id) => game.seats[id].authoredPasses)
+        .sort((a, b) => b - a),
     );
     const prizesGranted: Resources = { wood: 0, stone: 0, gold: 0, food: 0, influence: 0 };
     for (const game of games) {
@@ -2353,7 +2369,7 @@ export function snapshotsToCsv(
   // The sort is stable: a game's turns stay in order and its last state follows them.
   const ordered = [...snapshots, ...finals].sort((a, b) => a.game - b.game);
   const rows = ordered.flatMap((snapshot) =>
-    PLAYER_IDS.map((playerID) => {
+    seatsIn(snapshot.players).map((playerID) => {
       const player = snapshot.players[playerID];
       const game = gameRows.get(snapshot.game);
       return [

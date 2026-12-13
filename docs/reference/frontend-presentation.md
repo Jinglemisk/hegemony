@@ -180,7 +180,10 @@ The game screen is the Imperator shell: a full-height sidebar of drawers on the 
 (Realm, Ideas, Agora, Trade, Victory, Cards), one docked place panel, the outliner on the
 right (it folds to its own head), the dock with End turn under it, the top bar, and the hand
 tray. One left window is open at a time. Panels are marble or black glaze with bronze
-corners, and each seat is shown as its struck coin. Every spend goes through the confirm bar,
+corners, and each seat is shown as its struck coin. Every surface that lists seats lays out
+for two to five without moving: the lobby keeps five seat slots (a seat out of play is one
+quiet line), the menu's View as takes a third row at five, and the trade composer names the
+one rival left out ("All but Kyros") when three names would not fit its line. Every spend goes through the confirm bar,
 which shows the engine's own before → after numbers (`confirmPreview`); a trade or deal card
 is its own question and shows its after-values instead. Tooltips wait 400 ms on hover, open at
 once on keyboard focus or touch, and only one is ever shown.
@@ -350,7 +353,14 @@ anchored entities.
   same.
 - **No seat shares a hue with the board.** Nikos's seat was Melichron (honey), which read as
   the plains' wheat; since 2026-10-28 it is Melas, the black-figure glaze. Every seat is now
-  dark enough for an ivory blazon.
+  dark enough for an ivory blazon. A fifth seat wears Prasinos, a leek green off the
+  forest's olive and the sea's teal, a placeholder until the owner picks the glaze. The
+  glaze values live in `playerGlazes.ts` (the map reads them in TS) and again as the
+  `--seat-*` tokens.
+- **Eight coins for five seats.** The owl, winged horse, turtle and lion, then the wolf,
+  dolphin, crab and bee (2026-12-14, Codex-made from the first four's source sheet, kept in
+  `hegemony-extras/hegemony-fifth-coin`). A coin names a seat left blank: Lykos, Arion,
+  Karkinos and Melissos for the new four. The picker shows the coins in two rows of four.
 
 **What draws the surfaces.** The land and the sea are drawn in their shaders, not modelled,
 so the tiles stay one draw call and the sea one more:

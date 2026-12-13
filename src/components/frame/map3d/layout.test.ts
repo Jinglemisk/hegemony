@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { PLAYER_IDS } from "../../../game/data";
+import { seatList } from "../../../game/seats";
 import { hexDistance } from "../../../game/mapTopology";
 import { boardRulesetPatch } from "../../../game/ruleset";
 import { scenario } from "../../../game/testing/scenario";
@@ -11,6 +11,8 @@ import { settlementNames } from "../../../ui/settlementNames";
 import { layoutMap } from "./layout";
 import type { Layout, ModelName, Place } from "./layout";
 import { boardShape, mapModel, shapeKey } from "./mapModel";
+
+const FOUR_SEATS = seatList({});
 
 const DECOR: ModelName[] = ["olive", "cypress", "pine", "outcrop", "looseRock", "boulder", "scrub"];
 const FIELDS = [0, 1, 2, 3, 4, 5].map((i) => `field${i}` as ModelName);
@@ -122,7 +124,7 @@ describe("the living map's layout", () => {
     // hopping may have put on another island.
     const sailing = structuredClone(G);
     const tileOf = (id: string) => sailing.board.tiles.find((t) => t.id === id)!;
-    for (const owner of PLAYER_IDS) {
+    for (const owner of FOUR_SEATS) {
       const [from, to] = sailing.players[owner].settlements.map(tileOf);
       const own = (t: HexTile) => t.settlements.find((s) => s.owner === owner)!.id;
       sailing.transfers.push({
@@ -153,7 +155,7 @@ describe("the living map's layout", () => {
 
     const settled = model.tiles.flatMap((t) => t.settlements.map((s) => s.id));
     expect(layout.towns.map((t) => t.settlementId).sort()).toEqual(settled.sort());
-    expect(layout.ships).toHaveLength(PLAYER_IDS.length);
+    expect(layout.ships).toHaveLength(FOUR_SEATS.length);
     for (const ship of layout.ships) {
       // Drawn as the scene draws it; a tile's top reaches 0.955 from its centre.
       const curve = new CatmullRomCurve3(

@@ -2,7 +2,9 @@ import type { Ruleset } from "./ruleset";
 import type { GameDefinition } from "./definition";
 import type { ActiveLaw, AssemblySession, PoliticianId, TallyMonument } from "./assembly/types";
 
-export type PlayerId = "0" | "1" | "2" | "3";
+/** A seat. A match plays the first `ruleset.seats` ids (four when absent), and every
+ *  record keyed by seat holds that match's seats only (`seatsOf`). */
+export type PlayerId = "0" | "1" | "2" | "3" | "4";
 
 /** `oracle` is a cosmetic hole in the map (Delphi): no resource, 0 slots, and it can
  *  never host a settlement, so it can never be a contiguity link — a permanent split

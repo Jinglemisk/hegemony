@@ -42,9 +42,15 @@ npm run sim -- compare --a master --b random --jobs 4        # is bot A stronger
 npm run sim -- new --seed 42 [--mode standard|fastStart|deathmatch]
                   [--ruleset-patch patch.json]
                   [--manual-setup | --opening policy|random|fixed]
-                  [--policy master|slaver|civic|trader] [--seats p0,p1,p2,p3]
+                  [--policy master|slaver|civic|trader] [--seats N | --seats p0,p1,…]
                   [--board continental|archipelago|scenario] [--bot-seed N] [--file path]
 ```
+
+- `--seats N` plays a table of two to five seats on the same board (four by default);
+  `--seats p0,p1,…` names a policy per seat, and its length is the count. The count goes
+  into the ruleset patch with its goods (2n − 1, at most seven), so saves, scripts and
+  reports pin it; a four-seat game adds nothing to the patch. `new`, `auto` and `batch`
+  take it; `auto` refuses a count that is not the save's, and `compare` plays four seats only.
 
 - `--policy` and each `--seats` entry take a bot's name, or a spec that replaces some of
   its numbers: `master:look.years=2:search.width=2` (see `auto`, Policies).
@@ -120,7 +126,7 @@ npm run sim -- auto [--turns 40] [--policy random|master|slaver|civic|trader]
                     [--decisions decisions.jsonl]
 ```
 
-Plays N player-turns (4 players → 4 turns per year) from the current save.
+Plays N player-turns (n seats → n turns per year) from the current save.
 Works from any phase — bots will finish a manual setup too. Policies:
 
 - `random` — uniform by move type, then within type (keeps big move families
@@ -190,8 +196,8 @@ difficulty settings: **docs/reference/ai.md**.
 
 Bot decisions use their own PRNG streams, one per seat (persisted on the save as
 `botRngState`), never the game's dice or decks. Changing one seat's policy never changes
-which cards come up, nor the random numbers the other seats draw. `--bot-seed N` seeds all
-four seats' streams; without it they come from the game seed.
+which cards come up, nor the random numbers the other seats draw. `--bot-seed N` seeds every
+seat's stream; without it they come from the game seed.
 
 `--decisions path.jsonl` appends one JSON object a line for each choice a bot makes, in
 order. `new` takes the flag too and starts the file with the opening's choices; `auto`
@@ -222,7 +228,7 @@ npm run sim -- batch --games 50 [--turns 56] [--policy random|master|slaver|civi
 ```
 
 The default batch cap plays the whole year deck, one player-turn a seat a year: **56
-player-turns** for fourteen years and four seats. Shorter caps are for partial
+player-turns** for fourteen years and four seats, 70 at five. Shorter caps are for partial
 experiments. Endings record `finalYear` and `winningTitles` (the titles held by a race
 winner). Telemetry includes the opening player-turn and excludes a terminal victory
 check with no income. For a full-game gate:
@@ -336,6 +342,8 @@ The report contains:
 - `meta.tuningPresetId` / `meta.resolvedContentHash` — the named preset and stable
   fingerprint of the complete effective content package; manual tune metadata remains
   separate
+- `meta.seats` — the seats every game played; every cut is over that many seats, and
+  `perSeat` lists only them
 - `meta.definition` — the exact ruleset/content versions, hashes, and combined definition
   identity used by every game in the batch
 - `meta.rotations` — seatings played per seed: 1 without `--rotate`, otherwise the

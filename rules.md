@@ -1,6 +1,6 @@
 # Hegemony — How to Play
 
-Hegemony is a strategy game for up to four players, each building a Greek
+Hegemony is a strategy game for two to five players, each building a Greek
 city-state into the dominant power of an island. You gather resources, grow your
 people, found colonies, upgrade them into cities, and raise buildings to
 out-produce your rivals.
@@ -189,6 +189,11 @@ the only way to found another is to make one of them a city, and after three upg
 your cities are all placed.
 
 ## Setting up
+
+A table seats **two to five**, four by default, chosen in the lobby. Every count plays
+the same board, so fewer seats leave more room and five crowd it. Turn order is seat
+order: the snake below, the Idea draft and every year's round go around however many
+seats there are, and the year's opener moves on one seat each year.
 
 Players place a **metropolis** and a **founding colony**, in **snake order** —
 metropolises go around the table one way (first player to last), founding colonies
@@ -390,9 +395,11 @@ offer with yearly lines or a loan.
 ## Development cards
 
 Once per turn, after your event card, pay **2 gold** on the Civic disc (**Buy a card**)
-and draw the top card of the development deck. One deck of **40 cards** serves the
-table; when it runs out, the discards are shuffled into a new pile. If every card is in a hand,
-none can be bought.
+and draw the top card of the development deck. One deck of **40 cards** serves a
+table of four; the deck scales with the seats, each card's copies by n/4, rounded and
+never below one, so 26 cards at two seats, 33 at three and 49 at five (the counts below
+are the four-seat deck's). When the deck runs out, the discards are shuffled into a new
+pile. If every card is in a hand, none can be bought.
 
 **Yields** (20 cards) resolve the moment they are drawn: everyone sees the card, you
 take what it gives, and it goes to the discards. Your settlements are your capital,
@@ -485,7 +492,9 @@ instead of 1. The other three state one fact.
 ## Luxury goods
 
 Seven named goods — Tyrian Dye, Pearls, Coral, Glassware, Incense, Fine Linen,
-Silphium — sit moored off the coast, each at a point shared by **two** coastal
+Silphium — exist. A table gets **2n − 1 of them for n seats**, at most the seven: 3 at
+two seats, 5 at three, all 7 at four and five (the lobby can set another number). They sit
+moored off the coast, each at a point shared by **two** coastal
 tiles. A **Port** raised in a settlement on either tile claims the good; **the first
 Port wins**. Each good is unique: one copy, one owner.
 

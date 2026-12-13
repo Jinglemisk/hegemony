@@ -14,7 +14,7 @@ export function App() {
   return (
     <LobbyScreen
       onBegin={(next) => {
-        seatTheTable(next.seats);
+        seatTheTable(next.table);
         setRecipe(next);
       }}
     />

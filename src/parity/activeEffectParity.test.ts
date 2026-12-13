@@ -20,7 +20,7 @@ import { projectForPlayer } from "../game/projection";
 import { revealYearCard, startNewYear, yearDeckSize } from "../game/year";
 import { BEFORE_TRADE, materialTile, scenario } from "../game/testing/scenario";
 import type { HegemonyState, Pops, YearCard } from "../game/types";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { turnEndUnrest } from "../game/unrest";
 import { masterPolicy, projectPolicyHorizon } from "../sim/policies";
 import { createSimRng } from "../sim/rng";
@@ -35,6 +35,8 @@ import { ConfirmProvider } from "../components/chrome/Confirm";
 import { createCommandEvents, createCommandMoves } from "../client/commandAdapter";
 import { endTurn } from "../game/turn";
 import { resolveRiot } from "../game/riot";
+
+const FOUR_SEATS = seatList({});
 
 const EMPTY_POPS: Pops = { citizens: 0, freemen: 0, slaves: 0 };
 
@@ -158,7 +160,7 @@ describe("canonical active-effect selector", () => {
     revealYearCard(G);
 
     // Nothing is left ticking: the token is the whole effect, and it is board state.
-    expect(PLAYER_IDS.map((playerID) => G.players[playerID].unrestTokens)).toEqual([1, 1, 1, 1]);
+    expect(FOUR_SEATS.map((playerID) => G.players[playerID].unrestTokens)).toEqual([1, 1, 1, 1]);
     expect(getActiveEffects(G, "0").some((effect) => effect.source.id === plague.id)).toBe(false);
   });
 

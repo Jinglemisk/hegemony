@@ -170,7 +170,8 @@ button.alarm-disc {
   display: flex;
   flex-direction: column;
   width: var(--sh-outliner-w);
-  height: calc(var(--u) * 112); /* 448 */
+  /* 448 with two rows of seats to view as; five seats take a third. */
+  height: calc(var(--u) * 112 + (var(--menu-seat-rows, 2) - 2) * (var(--u) * 9 + var(--s-1)));
   overflow: visible;
   border-radius: var(--r-panel) 0 0 var(--r-panel);
 }

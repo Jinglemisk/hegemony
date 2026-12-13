@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveTuning } from "../dev/tuning";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import type { DefinitionIdentity } from "../game/definition";
 import { GAME_MODES, boardRulesetPatch, mergeRulesetPatches } from "../game/ruleset";
 import type { PlayerId } from "../game/types";
@@ -9,6 +9,8 @@ import { comparePlan, playCompareGame, runCompare, seedCount, startCompare } fro
 import type { CompareConfig, CompareGame, GameOutcome } from "./compare";
 import { randomPolicy } from "./policies";
 import { createSimRng } from "./rng";
+
+const FOUR_SEATS = seatList({});
 
 const RULES = { turns: 56, rulesetPatch: null, definition: { id: "test" } as DefinitionIdentity };
 const CONTINENTAL = [{ board: "continental" as const, ...RULES }];
@@ -30,11 +32,11 @@ function config(over: Partial<CompareConfig> = {}): CompareConfig {
 
 /** A finished game: the winner holds three titles and every other seat one. */
 function won(winner: PlayerId): GameOutcome {
-  const titles = Object.fromEntries(PLAYER_IDS.map((seat) => [seat, seat === winner ? 3 : 1]));
+  const titles = Object.fromEntries(FOUR_SEATS.map((seat) => [seat, seat === winner ? 3 : 1]));
   return { winner, decidedBy: "titles", titles: titles as Record<PlayerId, number> };
 }
 
-const seatAfter = (seat: PlayerId) => PLAYER_IDS[(PLAYER_IDS.indexOf(seat) + 1) % 4];
+const seatAfter = (seat: PlayerId) => FOUR_SEATS[(FOUR_SEATS.indexOf(seat) + 1) % 4];
 
 /** Runs the games in order and counts the ones played. */
 function run(over: Partial<CompareConfig>, playGame: (game: CompareGame) => GameOutcome) {
@@ -60,7 +62,7 @@ describe("the plan", () => {
       expect(new Set(games.map((game) => game.seed)).size).toBe(1);
       for (const { board } of BOTH) {
         const seats = games.filter((game) => game.board === board).map((game) => game.aSeat);
-        expect(seats).toEqual(PLAYER_IDS);
+        expect(seats).toEqual(FOUR_SEATS);
       }
     }
   });
@@ -143,7 +145,7 @@ describe("the tests", () => {
 
 describe("the same bot on both sides", () => {
   it("plays each seed once and counts it for all four seats", () => {
-    const winner = (game: CompareGame) => PLAYER_IDS[game.seed % 4];
+    const winner = (game: CompareGame) => FOUR_SEATS[game.seed % 4];
     const short = run({ sameBot: true, cap: 16 }, (game) => {
       expect(game.aSeat).toBeNull();
       return won(winner(game));
@@ -152,7 +154,7 @@ describe("the same bot on both sides", () => {
     expect(short.played).toBe(4);
     expect(short.report.totals).toMatchObject({ games: 16, wins: 4, winRate: 0.25 });
     expect(short.report.verdict).toBe("undecided");
-    expect(short.report.perGame.map((row) => row.aSeat).slice(0, 4)).toEqual(PLAYER_IDS);
+    expect(short.report.perGame.map((row) => row.aSeat).slice(0, 4)).toEqual(FOUR_SEATS);
 
     const long = run({ sameBot: true }, (game) => won(winner(game)));
     expect(long.played).toBe(49);
@@ -165,7 +167,7 @@ describe("games that finish out of order", () => {
   it("give the report the serial run gives", () => {
     // A wins two rotations in four: stronger, well before the cap.
     const playGame = (game: CompareGame) =>
-      won((game.seed + PLAYER_IDS.indexOf(game.aSeat!)) % 2 === 0 ? game.aSeat! : "0");
+      won((game.seed + FOUR_SEATS.indexOf(game.aSeat!)) % 2 === 0 ? game.aSeat! : "0");
     const serial = run({ boards: BOTH }, playGame);
     expect(serial.report.verdict).toBe("stronger");
     expect(serial.played).toBeLessThan(100);

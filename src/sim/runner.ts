@@ -2,6 +2,7 @@ import { produce } from "immer";
 import { enumerateLegalCommands, transition } from "../game/legalMoves";
 import type { GameCommand } from "../game/legalMoves";
 import type { TransitionResult } from "../game/legalMoves";
+import { GAME_MODES, deriveRuleset } from "../game/ruleset";
 import type { GameModeId } from "../game/ruleset";
 import type { GameDefinition } from "../game/definition";
 import { projectForPlayer } from "../game/projection";
@@ -12,7 +13,7 @@ import type { Policy } from "./policies";
 import { createSeatRngs, deriveBotSeed } from "./rng";
 import type { SeatRngs } from "./rng";
 import { buildNewGame } from "./setup";
-import { PLAYER_IDS } from "../game/data";
+import { seatList, seatsOf } from "../game/seats";
 
 /**
  * The bot turn loop. One `playTurn` call advances the game by exactly one turn
@@ -76,7 +77,7 @@ export type PlayTurnOptions = {
  * whose turn it is.
  */
 export function nextActor(G: HegemonyState, humans: ReadonlySet<PlayerId> = new Set()): PlayerId {
-  const answering = PLAYER_IDS.filter((seat) =>
+  const answering = seatsOf(G).filter((seat) =>
     G.offers.some((offer) => offer.to.includes(seat) && !offer.answers[seat]),
   );
   return answering.find((seat) => !humans.has(seat)) ?? answering[0] ?? G.currentPlayer;
@@ -246,7 +247,7 @@ export type RunGameOptions = {
   /** Per-seat policy override for mixed-policy tables; `policy` is the fallback. */
   seatPolicies?: Partial<Record<PlayerId, Policy>>;
   botSeed?: number;
-  /** Player-turns to play after setup (4 players → 4 turns per round). */
+  /** Player-turns to play after setup (n seats → n turns per round). */
   turns: number;
   hooks?: SimHooks;
   trimLogTo?: number;
@@ -267,7 +268,8 @@ export function runGame({
   hooks = {},
   trimLogTo,
 }: RunGameOptions): HegemonyState {
-  const rngs = createSeatRngs(botSeed ?? deriveBotSeed(seed));
+  const ruleset = definition?.ruleset ?? deriveRuleset(GAME_MODES[mode].ruleset, patch ?? {});
+  const rngs = createSeatRngs(botSeed ?? deriveBotSeed(seed), seatList(ruleset));
   let G = buildNewGame({
     seed,
     mode,

@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { settleDealsAtGameEnd } from "./deals";
 import type { HegemonyState, GameOverReason, PlayerId, VictoryMetric } from "./types";
 import { totalPops } from "./core/pops";
@@ -105,13 +105,13 @@ export function victoryStandings(G: HegemonyState): VictoryCardStanding[] {
   return VICTORY_CARDS.map((card) => {
     const minimum = G.ruleset.victory.minimums[card.metric];
     const values = {} as Record<PlayerId, number>;
-    for (const playerID of PLAYER_IDS)
+    for (const playerID of seatsOf(G))
       values[playerID] = victoryMetricValue(G, playerID, card.metric);
 
     let holder: PlayerId | null = null;
     let best = -Infinity;
 
-    for (const playerID of PLAYER_IDS) {
+    for (const playerID of seatsOf(G)) {
       if (values[playerID] > best) {
         best = values[playerID];
         holder = playerID;
@@ -146,7 +146,7 @@ export function victoryCardsHeld(G: HegemonyState, playerID: PlayerId): number {
     const mine = victoryMetricValue(G, playerID, metric);
     if (
       mine >= G.ruleset.victory.minimums[metric] &&
-      PLAYER_IDS.every((other) => other === playerID || victoryMetricValue(G, other, metric) < mine)
+      seatsOf(G).every((other) => other === playerID || victoryMetricValue(G, other, metric) < mine)
     )
       held += 1;
   }
@@ -209,7 +209,7 @@ export function ageEndRanking(G: HegemonyState): {
   rows: TallyRow[];
   decidedBy: "titles" | "realm" | "pops" | "seat";
 } {
-  const rows = PLAYER_IDS.map((seat) => ({
+  const rows = seatsOf(G).map((seat) => ({
     seat,
     titles: victoryCardsHeld(G, seat),
     realm: realmCount(G, seat),
@@ -218,7 +218,7 @@ export function ageEndRanking(G: HegemonyState): {
   const keys = ["titles", "realm", "pops"] as const;
   rows.sort((a, b) => {
     for (const key of keys) if (a[key] !== b[key]) return b[key] - a[key];
-    return PLAYER_IDS.indexOf(a.seat) - PLAYER_IDS.indexOf(b.seat);
+    return seatsOf(G).indexOf(a.seat) - seatsOf(G).indexOf(b.seat);
   });
   const decidedBy = keys.find((key) => rows[0][key] !== rows[1]?.[key]) ?? "seat";
   return { rows, decidedBy };
@@ -253,7 +253,7 @@ export function titleHolders(G: HegemonyState): TitleHolders {
  *  seat order on a tie). */
 function runnerUp(standing: VictoryCardStanding, seat: PlayerId | null) {
   let best: { seat: PlayerId; value: number } | null = null;
-  for (const id of PLAYER_IDS) {
+  for (const id of Object.keys(standing.values) as PlayerId[]) {
     if (id !== seat && (!best || standing.values[id] > best.value))
       best = { seat: id, value: standing.values[id] };
   }
@@ -312,7 +312,7 @@ export function oneTitleShort(G: HegemonyState): VictoryThreat[] {
 function seatsHolding(G: HegemonyState, holds: (count: number) => boolean): VictoryThreat[] {
   if (G.phase !== "gameplay") return [];
   const standings = victoryStandings(G);
-  return PLAYER_IDS.flatMap((seat) => {
+  return seatsOf(G).flatMap((seat) => {
     const held = standings.filter((standing) => standing.holder === seat);
     return holds(held.length)
       ? [

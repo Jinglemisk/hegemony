@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createGame, endTurn, nextPlayer } from "./turn";
+import { createGame, endTurn } from "./turn";
+import { nextSeat } from "./seats";
 import type { HegemonyState } from "./types";
 
 // Opt into the scripted 4-player two-city opening (dev preload, off by default).
@@ -26,9 +27,10 @@ describe("turn machine", () => {
   });
 
   it("wraps the active player 0 -> 1 -> 2 -> 3 -> 0", () => {
-    expect(nextPlayer("0")).toBe("1");
-    expect(nextPlayer("1")).toBe("2");
-    expect(nextPlayer("3")).toBe("0");
+    const G = preloadedGame(1);
+    expect(nextSeat(G, "0")).toBe("1");
+    expect(nextSeat(G, "1")).toBe("2");
+    expect(nextSeat(G, "3")).toBe("0");
   });
 
   it("ends a turn: advances to the next player and increments the turn counter", () => {

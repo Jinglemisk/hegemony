@@ -6,7 +6,7 @@ import type {
   NationalIdeaId,
   NationalIdeaOwnership,
 } from "./ideaTypes";
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { addLog, getOwnedSettlement, getPlayerName } from "./core/query";
 import { canAfford, payCost } from "./core/resources";
 import { MOVE_OK, invalid } from "./core/results";
@@ -38,21 +38,21 @@ export function ideaTakesPop(idea: NationalIdeaDefinition) {
 }
 /**
  * The setup draft's seat order. Placement runs a snake, one round per setup
- * placement (0→3, then 3→0, ...); the draft is the next round of that snake.
+ * placement (0→n−1, then n−1→0, ...); the draft is the next round of that snake.
  */
 export function ideaDraftOrder(G: HegemonyState): PlayerId[] {
-  return G.ruleset.setup.length % 2 === 0 ? [...PLAYER_IDS] : [...PLAYER_IDS].reverse();
+  return G.ruleset.setup.length % 2 === 0 ? [...seatsOf(G)] : [...seatsOf(G)].reverse();
 }
 
 /** The seat holding an Idea, if any. An Idea is held by one seat only. */
 export function ideaHolder(G: HegemonyState, ideaId: NationalIdeaId): PlayerId | null {
-  return PLAYER_IDS.find((id) => G.players[id].nationalIdeas.some((o) => o.id === ideaId)) ?? null;
+  return seatsOf(G).find((id) => G.players[id].nationalIdeas.some((o) => o.id === ideaId)) ?? null;
 }
 
 /** Every held Idea with its holder and how it was taken, for the picker and the rival tooltip. */
 export function ideaHolders(G: HegemonyState) {
   const holders = new Map<NationalIdeaId, NationalIdeaOwnership & { playerID: PlayerId }>();
-  for (const playerID of PLAYER_IDS)
+  for (const playerID of seatsOf(G))
     for (const owned of G.players[playerID].nationalIdeas)
       holders.set(owned.id, { ...owned, playerID });
   return holders;

@@ -495,5 +495,21 @@ refused deal worth less than none, a refused deal that hands Treasurer, cards bo
 played and aimed at the leader, title decisions, Idea picks/purchases, private-information invariance, seat
 routing and telemetry denominators.
 
+**Seat counts.** Every bot reads the match's own seats, so a table of two to five plays
+with no change to the search: rivals are whoever else sits there, and a deal offered to
+every rival is the table at any count. Per-turn compute barely moves with the count. A
+bot's turn, timed as the browser plays it (one `playTurn`, two Archipelago games a count
+and level, on a performance core, 2026-12-13), took in median and worst:
+
+| Seats | Easy        | Medium      | Hard (master) |
+| ----- | ----------- | ----------- | ------------- |
+| 2     | 32 / 147 ms | 24 / 174 ms | 73 / 370 ms   |
+| 3     | 61 / 294    | 61 / 256    | 237 / 923     |
+| 4     | 121 / 1,596 | 86 / 474    | 137 / 1,552   |
+| 5     | 70 / 463    | 66 / 382    | 99 / 610      |
+
+The spread between counts is noise of a few games; what grows with the count is the
+number of bot turns between a person's turns, not the cost of each.
+
 Use the rotated [simulation commands](simulation.md) for full-game evidence.
 Record seeds, definitions, policies and opening type before interpreting balance.

@@ -2,11 +2,12 @@ import {
   ACTION_COSTS,
   DEV_CARD_COST,
   GROW_POP_COSTS,
-  PLAYER_IDS,
+  LUXURY_GOODS,
   SETTLEMENT_RULES,
   STARTING_RESOURCES,
 } from "./data";
 import { PLACEMENT_POP_COUNTS } from "./core/pops";
+import { DEFAULT_SEATS } from "./seats";
 import type { PoliticianId } from "./assembly/types";
 import type { ArchipelagoLimits } from "./archipelago";
 import type {
@@ -290,6 +291,9 @@ export interface Ruleset {
    *  (`ARCHIPELAGO_LIMITS`). Absent in every built-in ruleset, so their hashes, saves and
    *  scripts stay as they were; only the Archipelago reads it. */
   archipelago?: ArchipelagoRules;
+  /** How many seats play, two to five (`seats.ts`). Absent in every built-in ruleset and
+   *  read as four, so four-seat games, saves and scripts keep their definition hashes. */
+  seats?: number;
 }
 
 /** The island generator's limits a game may set. */
@@ -363,7 +367,7 @@ export const DEFAULT_RULESET: Ruleset = {
     // (core/resources `applyIncome`), and turn end settles the shortfall as hunger.
     stockpileFloors: { food: 0, wood: 0, stone: 0, gold: 0, influence: 0 },
     luxury: {
-      coastalGoods: 2 * PLAYER_IDS.length - 1,
+      coastalGoods: defaultGoods(DEFAULT_SEATS),
       randomPlacement: false,
       happinessPerGood: 2,
       needsPort: true,
@@ -399,6 +403,20 @@ export const DEFAULT_RULESET: Ruleset = {
   trade: { enabled: true },
   setup: ["capital", "colony"],
 };
+
+/** The luxury goods a table of `seats` gets unless it chooses otherwise: 2n − 1, capped
+ *  at the goods that exist (owner, 2026-12-13): 3, 5, 7 and 7 for two to five seats. */
+export function defaultGoods(seats: number): number {
+  return Math.min(LUXURY_GOODS.length, 2 * seats - 1);
+}
+
+/** What a seat count brings to the rules: the count and its goods. Null at four, so a
+ *  four-seat game keeps the built-in definition. */
+export function seatsRulesetPatch(seats: number): RulesetPatch | null {
+  return seats === DEFAULT_SEATS
+    ? null
+    : { seats, economy: { luxury: { coastalGoods: defaultGoods(seats) } } };
+}
 
 /** Recursively merge a partial patch onto a base value; arrays and primitives replace, plain objects merge. */
 export type DeepPartial<T> = {

@@ -25,9 +25,31 @@
   flex-direction: column;
   width: calc(var(--u) * 110); /* 440 */
 }
+/* The count: its name over the seats' numerals and coins, its words on the names'
+   column. */
+.lb-count {
+  --lb-label-w: calc(var(--s-6) + var(--s-3) + var(--u) * 15);
+  padding: var(--s-3) var(--s-4) 0;
+}
+.lb-count .lb-row {
+  gap: var(--s-3);
+}
+.lb-count .lb-row-label {
+  color: var(--glaze-ink-66);
+}
+.lb-count .lb-word {
+  color: var(--glaze-ink-66);
+}
+.lb-count .lb-word:hover,
+.lb-count .lb-word[aria-pressed="true"] {
+  color: var(--glaze-ink);
+}
+.lb-count .lb-word[aria-pressed="true"] {
+  border-bottom-color: var(--bz-hi);
+}
 .lb-seats {
   margin: 0;
-  padding: var(--s-4) var(--s-4) 0;
+  padding: var(--s-2) var(--s-4) 0;
   list-style: none;
 }
 .lb-seat {
@@ -41,6 +63,11 @@
 }
 .lb-seat:last-child {
   border-bottom: 0;
+}
+/* A seat out of play: the same slot, one quiet line. */
+.lb-seat-out {
+  grid-column: 2 / -1;
+  color: var(--glaze-ink-66);
 }
 .lb-seat-no {
   color: var(--glaze-ink-66);
@@ -193,6 +220,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* Eight coins: two rows of four, under the glazes' one row of five. */
+.lb-look-coins {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
 }
 .lb-look-pick {
   display: flex;

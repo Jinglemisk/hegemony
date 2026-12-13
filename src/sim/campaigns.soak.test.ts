@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { usesLeft } from "../game/core/query";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { playerDole } from "../game/ideaRules";
 import { BEFORE_TRADE, scenario } from "../game/testing/scenario";
 import { yearDeckSize } from "../game/year";
 import { POLICIES } from "./policies";
 import { runGame } from "./runner";
+
+const FOUR_SEATS = seatList({});
 
 describe("campaign soak", () => {
   it("finishes a mixed personality game without illegal moves or action caps", () => {
@@ -23,7 +25,7 @@ describe("campaign soak", () => {
         "2": POLICIES.trader,
         "3": POLICIES.master,
       },
-      turns: years * PLAYER_IDS.length,
+      turns: years * FOUR_SEATS.length,
       hooks: {
         onForceEndTurn: () => caps++,
         onMove: (state, player, command) => {

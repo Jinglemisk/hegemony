@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openAssembly } from "../game/assembly";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { enumerateLegalCommands, transition, type GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import { BEFORE_TRADE, owned, scenario } from "../game/testing/scenario";
@@ -11,6 +11,8 @@ import { masterPolicy, POLICIES, randomPolicy, type Policy } from "./policies";
 import { createSeatRngs, createSimRng } from "./rng";
 import { playTurn } from "./runner";
 import { buildNewGame } from "./setup";
+
+const FOUR_SEATS = seatList({});
 
 // The module keeps its own code; its functions are watched, to see when a record is built.
 vi.mock(import("./decision"), { spy: true });
@@ -167,7 +169,7 @@ describe("a bot's record of a decision", () => {
     take("0", { type: "assemblyDraw", politician: "kleistophenes" });
     take("0", { type: "assemblyPropose" });
     for (const id of ["1", "2", "3"] as const) take(id, { type: "assemblyPass" });
-    for (const id of PLAYER_IDS) take(id, { type: "assemblyReady" });
+    for (const id of FOUR_SEATS) take(id, { type: "assemblyReady" });
 
     const record = expectOneRecord(ask(masterPolicy, G, "1"), "1", "master");
     expect(record.by).toBe("assembly");

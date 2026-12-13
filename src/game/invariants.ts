@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { getPlayerEventCards, getResolutionCards, getYearCards } from "./content";
 import type { BallotItem, PoliticianId } from "./assembly/types";
 import type { HegemonyState, PlayerId, Pops, Settlement } from "./types";
@@ -61,6 +61,12 @@ export function collectInvariantViolations(
     add("identity.counter", "nextEntityId", "must be a positive safe integer");
   }
 
+  const seats = seatsOf(G);
+  const seatKeys = Object.keys(G.players);
+  if (seatKeys.length !== seats.length || !seats.every((seat) => G.players[seat]?.id === seat)) {
+    add("seats.players", "players", `expected the seats ${seats.join(", ")}`);
+  }
+
   const settlementIds = new Set<string>();
   const settlementById = new Map<string, Settlement>();
   const ownerTileKeys = new Set<string>();
@@ -78,7 +84,7 @@ export function collectInvariantViolations(
       if (settlement.tileId !== tile.id) {
         add("settlement.location", `${path}.tileId`, `expected containing tile ${tile.id}`);
       }
-      if (!PLAYER_IDS.includes(settlement.owner)) {
+      if (!seatsOf(G).includes(settlement.owner)) {
         add("settlement.owner", `${path}.owner`, `unknown player ${settlement.owner}`);
       }
       const ownerTileKey = `${settlement.owner}:${tile.id}`;
@@ -90,13 +96,15 @@ export function collectInvariantViolations(
     }
   }
 
-  const heldIdeas = PLAYER_IDS.flatMap((id) => G.players[id]?.nationalIdeas ?? []).map((i) => i.id);
+  const heldIdeas = seatsOf(G)
+    .flatMap((id) => G.players[id]?.nationalIdeas ?? [])
+    .map((i) => i.id);
   if (new Set(heldIdeas).size !== heldIdeas.length) {
     add("ideas.exclusive", "players.*.nationalIdeas", "an Idea is held by one seat only");
   }
 
   const { purchases } = G.ruleset.ideas;
-  for (const playerID of PLAYER_IDS) {
+  for (const playerID of seatsOf(G)) {
     const ideas = G.players[playerID]?.nationalIdeas;
     if (
       !Array.isArray(ideas) ||
@@ -192,13 +200,13 @@ export function collectInvariantViolations(
       add("transfer.identity", `${path}.id`, "transfer id is missing or duplicated");
     }
     transferIds.add(transfer.id);
-    if (!PLAYER_IDS.includes(transfer.owner)) {
+    if (!seatsOf(G).includes(transfer.owner)) {
       add("transfer.owner", `${path}.owner`, `unknown player ${transfer.owner}`);
     }
     if (!transfer.fromSettlementId || !transfer.toSettlementId) {
       add("transfer.reference", path, "requires stable source and target settlement ids");
     }
-    if (transfer.giver !== undefined && !PLAYER_IDS.includes(transfer.giver)) {
+    if (transfer.giver !== undefined && !seatsOf(G).includes(transfer.giver)) {
       add("transfer.giver", `${path}.giver`, `unknown player ${transfer.giver}`);
     }
     for (const [field, settlementId, owner] of [
@@ -246,7 +254,7 @@ export function collectInvariantViolations(
         add("luxury.reference", `${path}.tileIds`, `claimable tile ${tileId} is not on the board`);
       }
     }
-    if (asset.owner !== null && !PLAYER_IDS.includes(asset.owner)) {
+    if (asset.owner !== null && !seatsOf(G).includes(asset.owner)) {
       add("luxury.owner", `${path}.owner`, `unknown player ${asset.owner}`);
     }
     if (asset.owner !== null && !asset.claimedAtSettlementId) {
@@ -350,8 +358,8 @@ function validateDevCards(
   add: (code: string, path: string, message: string) => void,
   strict: boolean,
 ) {
-  const deck = devDeckInstances(G.definition.content);
-  const held = PLAYER_IDS.flatMap((playerID) =>
+  const deck = devDeckInstances(G.definition.content, seatsOf(G).length);
+  const held = seatsOf(G).flatMap((playerID) =>
     (G.devHands[playerID] ?? []).map((card) => card.id),
   );
   const live = [...G.devDrawPile, ...G.devDiscardPile, ...held];
@@ -432,7 +440,7 @@ function validateOffers(
       offer.to.length === 0 ||
       offer.to.includes(offer.from) ||
       new Set(offer.to).size !== offer.to.length ||
-      !offer.to.every((seat) => PLAYER_IDS.includes(seat))
+      !offer.to.every((seat) => seatsOf(G).includes(seat))
     ) {
       add("offer.recipients", `${path}.to`, "must name distinct rivals");
     }
@@ -459,7 +467,7 @@ function validateDeals(
       add("deal.identity", `${path}.id`, "deal id is missing or duplicated");
     ids.add(deal.id);
     const [a, b] = deal.seats;
-    if (a === b || !PLAYER_IDS.includes(a) || !PLAYER_IDS.includes(b)) {
+    if (a === b || !seatsOf(G).includes(a) || !seatsOf(G).includes(b)) {
       add("deal.seats", `${path}.seats`, "must name two distinct seats");
     }
     const closed = isClosedDeal(deal);
@@ -522,13 +530,13 @@ function validateAssembly(
     add("assembly.calendar", "assembly", "session must belong to the current year");
   }
   if (
-    new Set(session.voteOrder).size !== PLAYER_IDS.length ||
-    !PLAYER_IDS.every((playerID) => session.voteOrder.includes(playerID))
+    new Set(session.voteOrder).size !== seatsOf(G).length ||
+    !seatsOf(G).every((playerID) => session.voteOrder.includes(playerID))
   ) {
     add("assembly.voteOrder", "assembly.voteOrder", "must contain every player exactly once");
   }
 
-  for (const playerID of PLAYER_IDS) {
+  for (const playerID of seatsOf(G)) {
     if (session.held[playerID] && session.proposals[playerID]) {
       add("assembly.cardState", `assembly.held.${playerID}`, "held and proposed cards overlap");
     }

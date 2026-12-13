@@ -255,6 +255,7 @@ function reportOf(G: HegemonyState) {
     policy: "master",
     mode: "standard",
     boardLayout: "scenario",
+    seats: 4,
     opening: "policy",
     baseSeed: 1,
     botSeedRule: "test",

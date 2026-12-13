@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { openAssembly } from "../game/assembly";
-import { PLAYER_IDS } from "../game/data";
+import { seatList } from "../game/seats";
 import { transition } from "../game/legalMoves";
 import { scenario } from "../game/testing/scenario";
 import { emptyBundle } from "../game/trade";
@@ -11,11 +11,13 @@ import { createSeatRngs, readSeatRngStates, resumeSeatRngs, seatRngStates } from
 import type { SeatRngs } from "./rng";
 import { playTurn } from "./runner";
 
+const FOUR_SEATS = seatList({});
+
 const BOT_SEED = 9;
 
 /** The next `count` numbers of every seat's stream. */
 function nextDraws(rngs: SeatRngs, count = 4) {
-  return PLAYER_IDS.map((seat) => Array.from({ length: count }, () => rngs[seat].next()));
+  return FOUR_SEATS.map((seat) => Array.from({ length: count }, () => rngs[seat].next()));
 }
 
 /**
@@ -31,7 +33,7 @@ function sittingDraws(extra: number) {
   openAssembly(G, "0");
 
   const rngs = createSeatRngs(BOT_SEED);
-  const draws: Record<PlayerId, number[]> = { "0": [], "1": [], "2": [], "3": [] };
+  const draws = { "0": [], "1": [], "2": [], "3": [] } as unknown as Record<PlayerId, number[]>;
   const bot = (spare: number): Policy => ({
     name: "random",
     choose: (view, moves, rng) => {
@@ -51,7 +53,7 @@ function sittingDraws(extra: number) {
 describe("bot streams", () => {
   it("gives each seat its own stream from the one bot seed", () => {
     const draws = nextDraws(createSeatRngs(BOT_SEED));
-    expect(new Set(draws.map((seat) => seat.join())).size).toBe(PLAYER_IDS.length);
+    expect(new Set(draws.map((seat) => seat.join())).size).toBe(FOUR_SEATS.length);
     expect(nextDraws(createSeatRngs(BOT_SEED))).toEqual(draws);
     expect(nextDraws(createSeatRngs(BOT_SEED + 1))).not.toEqual(draws);
   });
@@ -75,7 +77,7 @@ describe("bot streams", () => {
     const plain = sittingDraws(0);
     const greedy = sittingDraws(3);
 
-    for (const seat of PLAYER_IDS) expect(plain[seat].length).toBeGreaterThan(1);
+    for (const seat of FOUR_SEATS) expect(plain[seat].length).toBeGreaterThan(1);
     expect(greedy["0"]).not.toEqual(plain["0"]);
     for (const seat of ["1", "2", "3"] as const) expect(greedy[seat]).toEqual(plain[seat]);
   });

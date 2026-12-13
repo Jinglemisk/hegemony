@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAYER_IDS } from "../data";
+import { seatList } from "../seats";
 import { collectIncome } from "../actions";
 import { closeAssembly } from "../turn";
 import { collectInvariantViolations } from "../invariants";
@@ -32,6 +32,8 @@ import {
   wouldPass,
 } from "./assembly";
 import { projectForPlayer } from "../projection";
+
+const FOUR_SEATS = seatList({});
 
 function sitting(year = 2, assembly: Partial<AssemblyRules> = {}) {
   const G = scenario({ patch: { assembly } })
@@ -128,7 +130,7 @@ describe("v2 Assembly", () => {
     G.players["1"].resources.influence = 2;
     propose(G, "frontier-spirit", "1");
     pass(G);
-    for (const id of PLAYER_IDS)
+    for (const id of FOUR_SEATS)
       for (const tile of G.players[id].settlements) owned(G, tile, id).pops.citizens = 0;
     expect(baseVoteWeight(G, "0")).toBe(1);
     G.players["0"].resources.gold = 2;
@@ -228,7 +230,7 @@ describe("The vote as the seats read it", () => {
     const G = sitting();
     propose(G, "guild-charter");
     pass(G);
-    for (const id of PLAYER_IDS)
+    for (const id of FOUR_SEATS)
       for (const tile of G.players[id].settlements) owned(G, tile, id).pops.citizens = 0;
     G.players["1"].resources = { ...G.players["1"].resources, gold: 2, influence: 0 };
     expect(assemblyVote(G, "0", true).ok).toBe(true);
@@ -252,7 +254,7 @@ describe("The vote as the seats read it", () => {
     expect(restCanTurn(G, 1, 2, 1)).toBe(true);
     propose(G, "guild-charter");
     pass(G);
-    for (const id of PLAYER_IDS)
+    for (const id of FOUR_SEATS)
       for (const tile of G.players[id].settlements) owned(G, tile, id).pops.citizens = 0;
     for (const yea of [true, true, false, false])
       expect(assemblyVote(G, G.currentPlayer, yea).ok).toBe(true);
@@ -379,7 +381,7 @@ describe("Repeals first, and a blocked Law is kept", () => {
   it("votes the repeals first, then the Laws and Directives in seat order", () => {
     const G = sitting(6);
     stand(G, "guild-charter", 2);
-    for (const seat of PLAYER_IDS) G.players[seat].resources.influence = 10;
+    for (const seat of FOUR_SEATS) G.players[seat].resources.influence = 10;
     propose(G, "frontier-spirit", "0");
     propose(G, "grain-riot", "1", "2");
     expect(assemblyProposeRepeal(G, "2", "guild-charter").ok).toBe(true);
@@ -506,7 +508,7 @@ describe("Repeals first, and a blocked Law is kept", () => {
     const G = sitting(6, { keptLaws: false });
     stand(G, "tenant-rights", 2);
     stand(G, "guild-charter", 2);
-    for (const seat of PLAYER_IDS) G.players[seat].resources.influence = 20;
+    for (const seat of FOUR_SEATS) G.players[seat].resources.influence = 20;
     propose(G, "sacred-fields");
     propose(G, "festival-calendar", "1");
     expect(assemblyProposeRepeal(G, "2", "guild-charter").ok).toBe(true);

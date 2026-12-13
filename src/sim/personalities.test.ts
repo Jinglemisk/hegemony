@@ -606,6 +606,7 @@ describe("shared personality search", () => {
       policy: "mixed",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       opening: "policy",
       baseSeed: 1,
       botSeedRule: "test",

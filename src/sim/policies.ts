@@ -1,7 +1,7 @@
 import { produce } from "immer";
 import { ideaForEval, playerNationalIdeas } from "../game/ideas";
 import { playerDole, votePurchaseLimit } from "../game/ideaRules";
-import { PLAYER_IDS } from "../game/data";
+import { seatsOf } from "../game/seats";
 import { bankBuy, dole, getBankBuyStatus, getDoleStatus } from "../game/bank";
 import { playerPieces } from "../game/settlement";
 import { YEAR_TERM_COLUMNS, calculateIncome, unfedAtTurnEnd } from "../game/economy/income";
@@ -2741,7 +2741,7 @@ function marketView(G: HegemonyState): HegemonyState {
  *  own turn may be. */
 function ownTurnView(G: HegemonyState, me: PlayerId): HegemonyState {
   const players = { ...G.players };
-  for (const id of PLAYER_IDS) {
+  for (const id of seatsOf(G)) {
     const player = players[id];
     if (id !== me && player.resources.food < 0)
       players[id] = { ...player, resources: { ...player.resources, food: 0 } };
@@ -2952,10 +2952,10 @@ function candidateDeals(needs: Partial<Resources>, spare: Partial<Resources>): T
 
 /** The rivals holding what a deal asks of them: only they could accept it. */
 function dealPayers(G: HegemonyState, me: PlayerId, terms: TradeTerms): PlayerId[] {
-  return PLAYER_IDS.filter((id) => id !== me && tradeShortfalls(G, id, terms.get).length === 0);
+  return seatsOf(G).filter((id) => id !== me && tradeShortfalls(G, id, terms.get).length === 0);
 }
 
-/** The rivals a deal goes to: those who could pay that it hands no title. All three
+/** The rivals a deal goes to: those who could pay that it hands no title. All of them
  *  are the table; none, null. */
 function dealRecipients(
   G: HegemonyState,
@@ -2966,7 +2966,7 @@ function dealRecipients(
   const to = dealPayers(G, me, terms).filter(
     (rival) => !handsTitle(tradeForEval(G, me, rival, terms), holders, rival),
   );
-  return to.length === 0 ? null : to.length === PLAYER_IDS.length - 1 ? [] : to;
+  return to.length === 0 ? null : to.length === seatsOf(G).length - 1 ? [] : to;
 }
 
 /** The offer command for a deal, when the engine takes it. */

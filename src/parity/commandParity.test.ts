@@ -52,6 +52,7 @@ describe("three-axis move parity gate", () => {
       policy: "master",
       mode: "standard",
       boardLayout: "scenario",
+      seats: 4,
       baseSeed: 77,
       opening: "policy",
       botSeedRule: "test",

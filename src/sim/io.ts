@@ -21,6 +21,7 @@ import {
 } from "../game/version";
 import type { RecipeVersions } from "../game/version";
 import { readSeatRngStates } from "./rng";
+import { seatsOf } from "../game/seats";
 import type { SeatRngStates } from "./rng";
 
 export const DEFAULT_SAVE_PATH = ".sim/game.json";
@@ -150,7 +151,12 @@ export function loadGame(path: string): SaveFile {
     definition,
     opening: serialized.opening!,
     boardLayout: serialized.boardLayout ?? state.boardLayout,
-    botRngState: readSeatRngStates(serialized.botRngState, serialized.seed!, formatVersion === 1),
+    botRngState: readSeatRngStates(
+      serialized.botRngState,
+      serialized.seed!,
+      formatVersion === 1,
+      seatsOf(state),
+    ),
     history,
     state,
   };

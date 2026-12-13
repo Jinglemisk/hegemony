@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: active
 phase: "post-v2"
 updated: 2026-12-13
 ---
@@ -9,60 +9,52 @@ updated: 2026-12-13
 ## Outcome
 
 A table of two, three, four or five seats, chosen in the lobby, on the same board. Four stays
-the default. Waits for the owner's review of this plan before any of it is built.
+the default. Steps 1 to 4 are built (PR `feat/seat-count`): the rules are in
+[rules.md](../../rules.md#setting-up), the engine and lobby in
+[architecture](../reference/architecture.md#the-lobby), the sim flag in
+[simulation](../reference/simulation.md#new--start-a-game), bot timing in
+[the AI reference](../reference/ai.md#limits-and-validation). What remains waits on the owner.
+
+## Awaiting the owner
+
+1. **The development deck's numbers** ([Q88](../questions.md#q88--how-many-development-cards-at-two-three-and-five-seats)). Each card's copies scale by n/4, rounded, never below
+   one, so every kind stays in the deck:
+
+   | Card                               | 2 seats | 3 seats | 4 seats | 5 seats |
+   | ---------------------------------- | ------- | ------- | ------- | ------- |
+   | Foraging, Woodcutters, Quarry Gang | 3 each  | 4 each  | 5 each  | 6 each  |
+   | Caravan, Raiders                   | 2 each  | 3 each  | 4 each  | 5 each  |
+   | Settlers, Festival Day             | 2 each  | 2 each  | 3 each  | 4 each  |
+   | Agitators, Informer                | 1 each  | 2 each  | 2 each  | 3 each  |
+   | The seven single cards             | 1 each  | 1 each  | 1 each  | 1 each  |
+   | **Deck**                           | **26**  | **33**  | **40**  | **49**  |
+
+   About ten cards a seat at three to five, thirteen at two, where the single cards keep
+   every kind in. The rule is `devCardCopies` in `src/game/devCards.ts`.
+
+2. **The fifth seat's glaze.** Prasinos (`#2e6a4a`, a leek green off the forest's olive and
+   the sea's teal) is a placeholder. The coins are done: four more (wolf, dolphin, crab,
+   bee), every one open to every seat; the fifth seat starts on the wolf, as Lykos.
+
+3. **Batches per count**, on the owner's word only: whether the victory minimums, the deck
+   numbers above or the goods need tuning at two, three or five seats. Archipelago first.
 
 ## Decided (owner, 2026-12-13)
 
-- Two to five seats.
-- The same board at every count: 36 land tiles and the Oracle. Crowding is part of the count.
-- Luxury goods default to 2n − 1, capped at the seven goods that exist: 3 at two seats, 5 at
-  three, 7 at four and five. The lobby's goods setting can still change it.
-- Victory minimums stay as they are. A batch, on the owner's word, may tune them per count.
-- The fifth seat's coin and glaze: options generated in the existing coins' style (asked
-  before running image generation), the owner picks.
-
-## How it would work
-
-The seat count is a ruleset value, so a game's definition pins it and replays stay exact. A
-four-seat game keeps today's definition hash: the value is absent from the built-in rulesets
-and read as four, the same way the island limits are.
-
-- **The seat list.** `PLAYER_IDS`, a module constant read in 32 engine, sim and client files,
-  becomes the match's own list (`seatsOf(G)`); `PlayerId` widens to five ids. Every loop over
-  seats (income, the year turn, projection, invariants, deals, trade, victory, the Assembly's
-  power, bot observation) reads the match's list.
-- **Order.** Setup snakes over n seats (1 … n, then n … 1); the turn and the year opener
-  rotate over n.
-- **State.** The state schema goes to 34 for the wider seat id; older saves and scripts are
-  rejected as today.
-- **Identity.** The identity table grows to five coins and five glazes; the lobby shows a seat
-  row for each seat in play, the count picked as words ("Seats 2 3 4 5").
-
-## Open questions
-
-1. **Two seats in the Assembly.** Every vote is one against one or unanimous, so a proposal
-   passes only when the other seat agrees (or on a tie, if `tiesPass` is on). Keep that, turn
-   `tiesPass` on at two seats, or give the proposer the tie?
-2. **The development deck at five seats** runs out sooner: keep its size, or add copies?
-3. **Bot cost at five seats.** Master's search scores rival replies; one more rival makes each
-   turn slower. If a browser turn passes about a second, cut the search at five or accept it?
-
-## Order of work
-
-1. Engine: the seat count in the ruleset, the match's seat list, setup and rotation over n;
-   invariant and replay tests at two, three and five seats. No screen yet.
-2. Bots and sim: `--seats N`, telemetry by count, bot timing at five.
-3. The fifth coin and glaze, for the owner to pick.
-4. Frontend at n seats: the lobby's seat rows, outliner, top bar rivals, View as, the
-   chronicle's filters, trade partners, the sitting's rows, the Victory drawer and game over,
-   each checked at five seats for fit with nothing moving.
-5. Batches per count, on the owner's word only.
+- Two to five seats, on the same board (36 land tiles and the Oracle).
+- Luxury goods default to 2n − 1, at most seven; the lobby's goods setting overrides.
+- Victory minimums unchanged at every count.
+- Two-seat Assembly: today's rule stands (a 1–1 tie fails unless `tiesPass` is on).
+- Bots: no change to the search. Per-turn compute barely moves with the count (timed in the
+  AI reference); the human-like pause between bot moves is planned separately.
 
 ## Three-axis parity
 
-- **Engine / backend:** seat count in the ruleset; every seat loop reads the match's list;
-  setup and rotation over n; goods default by count; tests at 2, 3 and 5 seats.
-- **Frontend:** the lobby's count and seat rows; every surface that lists seats laid out for
-  two to five; the fifth coin and glaze on the map and in the shell.
-- **Simulation & AI:** a sim flag per count; bots observe and plan for n rivals; timing at
-  five; batches on the owner's word.
+- **Engine / backend:** built. The count is the ruleset's optional `seats`; every seat loop
+  reads the match's list; setup and rotation over n; goods and deck by count; invariants and
+  byte-for-byte replays at two, three and five seats. Remaining: the deck numbers' approval.
+- **Frontend:** built. The lobby's count and five seat slots; every surface that lists seats
+  checked at five seats, at 1440×900 and 1280×800. Remaining: the fifth coin and glaze art.
+- **Simulation & AI:** built. `--seats N` in the sim, `meta.seats` in reports, bots plan for
+  however many rivals sit; per-turn timing measured. Remaining: batches per count, on the
+  owner's word.

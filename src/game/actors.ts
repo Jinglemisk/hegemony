@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import type { GameCommand } from "./legalMoves";
 import type { HegemonyState, PlayerId } from "./types";
 
@@ -64,7 +64,7 @@ export function eligibleActors(G: HegemonyState): PlayerId[] {
     case "riotDecision":
       return G.pendingRiot ? [G.pendingRiot.playerID] : [];
     case "assemblyProposal":
-      return PLAYER_IDS.filter((playerID) => !G.assembly?.ready[playerID]);
+      return seatsOf(G).filter((playerID) => !G.assembly?.ready[playerID]);
     case "assemblyVote": {
       const actor = G.assembly?.voteOrder[G.assembly.voteIndex];
       return actor ? [actor] : [];
@@ -102,10 +102,12 @@ export function outOfTurnActors(G: HegemonyState): OutOfTurnActor[] {
     for (const seat of offer.to) if (!offer.answers[seat]) allow(seat, "tradeAnswer");
     allow(offer.from, "tradeSettle", "tradeWithdraw");
   }
-  return PLAYER_IDS.filter((seat) => commands.has(seat)).map((seat) => ({
-    seat,
-    commands: [...commands.get(seat)!],
-  }));
+  return seatsOf(G)
+    .filter((seat) => commands.has(seat))
+    .map((seat) => ({
+      seat,
+      commands: [...commands.get(seat)!],
+    }));
 }
 
 /**

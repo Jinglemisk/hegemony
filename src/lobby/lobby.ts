@@ -1,6 +1,7 @@
 import { ARCHIPELAGO_LIMITS } from "../game/archipelago";
-import { PLAYER_IDS } from "../game/data";
-import { DEFAULT_RULESET, GAME_MODES, boardRulesetPatch } from "../game/ruleset";
+import { SEAT_IDS } from "../game/data";
+import { DEFAULT_RULESET, GAME_MODES, boardRulesetPatch, defaultGoods } from "../game/ruleset";
+import { DEFAULT_SEATS, SEAT_COUNTS } from "../game/seats";
 import type { GameModeId, RulesetPatch } from "../game/ruleset";
 import type { BoardLayout, PlayerId, Resource } from "../game/types";
 
@@ -12,7 +13,8 @@ import type { BoardLayout, PlayerId, Resource } from "../game/types";
  * server will run the same function and broadcast the state, so remote seats (join,
  * ready, leave) are already here, waiting for a transport.
  *
- * Seat order is turn order: seat i plays as player i.
+ * Seat order is turn order: seat i plays as player i. The table holds as many seats as
+ * the settings' count, two to five.
  */
 
 /** Who plays a seat. `here`: a person at the host's screen (hotseat). `bot`: the
@@ -20,18 +22,39 @@ import type { BoardLayout, PlayerId, Resource } from "../game/types";
  *  holds it. */
 export type SeatControl = "here" | "bot" | "open" | "remote";
 export type BotLevel = "easy" | "medium" | "master";
-export type CoinId = "owl" | "horse" | "turtle" | "lion";
-export type GlazeId = "kyanos" | "melas" | "porphyra" | "kinnabari";
+/** Eight coins for five seats; the fifth glaze is a placeholder until the owner picks it. */
+export type CoinId = "owl" | "horse" | "turtle" | "lion" | "wolf" | "dolphin" | "crab" | "bee";
+export type GlazeId = "kyanos" | "melas" | "porphyra" | "kinnabari" | "prasinos";
 
-export const COIN_IDS: readonly CoinId[] = ["owl", "horse", "turtle", "lion"];
+/** A new seat takes the first coin no seat holds, so the fifth seat's is the wolf. */
+export const COIN_IDS: readonly CoinId[] = [
+  "owl",
+  "horse",
+  "turtle",
+  "lion",
+  "wolf",
+  "dolphin",
+  "crab",
+  "bee",
+];
 /** The name a seat plays under when none is typed: its coin's own. */
 export const COIN_NAMES: Record<CoinId, string> = {
   owl: "Damon",
   horse: "Nikos",
   turtle: "Theron",
   lion: "Kyros",
+  wolf: "Lykos",
+  dolphin: "Arion",
+  crab: "Karkinos",
+  bee: "Melissos",
 };
-export const GLAZE_IDS: readonly GlazeId[] = ["kyanos", "melas", "porphyra", "kinnabari"];
+export const GLAZE_IDS: readonly GlazeId[] = [
+  "kyanos",
+  "melas",
+  "porphyra",
+  "kinnabari",
+  "prasinos",
+];
 export const BOT_LEVELS: readonly BotLevel[] = ["easy", "medium", "master"];
 export const BOARDS: readonly BoardLayout[] = ["archipelago", "continental", "scenario"];
 export const NAME_MAX = 14;
@@ -59,6 +82,8 @@ export type Span = { min: number; max: number };
 export type LobbySettings = {
   board: BoardLayout;
   seed: number;
+  /** How many seats play, two to five; the table holds that many. */
+  seats: number;
   mode: GameModeId;
   /** The game's length in years; null is Open: the race alone ends it, with the
    *  engine's safety stop at Year 40. */
@@ -86,7 +111,7 @@ export type LobbySettings = {
 
 /** The rules a lobby can change, as the game is designed: Classic. Every value is the
  *  engine's own default. */
-export type LobbyRules = Omit<LobbySettings, "board" | "seed">;
+export type LobbyRules = Omit<LobbySettings, "board" | "seed" | "seats">;
 export const INCOME_RESOURCES: readonly Resource[] = ["wood", "stone", "gold", "food", "influence"];
 export const CLASSIC: LobbyRules = {
   mode: "standard",
@@ -109,6 +134,11 @@ export const CLASSIC: LobbyRules = {
   coloniesPerTile: boardRulesetPatch("continental")?.placement?.maxColoniesPerTile ?? 2,
   leapfrog: DEFAULT_RULESET.placement.coastalLeapfrog,
 };
+
+/** Classic's rules at a table of `seats`: its goods follow the count. */
+export function classicRules(seats: number): LobbyRules {
+  return { ...CLASSIC, goods: defaultGoods(seats) };
+}
 
 /** The values each one-number rule offers; a length of null is Open. */
 export const CHOICES = {
@@ -159,6 +189,7 @@ export function validSettings(settings: LobbySettings): boolean {
     income &&
     spans &&
     BOARDS.includes(settings.board) &&
+    (SEAT_COUNTS as readonly number[]).includes(settings.seats) &&
     Object.hasOwn(GAME_MODES, settings.mode) &&
     Number.isInteger(settings.seed) &&
     settings.seed >= 0 &&
@@ -179,10 +210,11 @@ function sameRule(a: unknown, b: unknown): boolean {
   return Object.keys({ ...left, ...right }).every((key) => left[key] === right[key]);
 }
 
-/** Whether the rules are Classic's. */
+/** Whether the rules are Classic's, at the table's seat count. */
 export function isClassic(settings: LobbySettings): boolean {
-  return (Object.keys(CLASSIC) as Array<keyof LobbyRules>).every((key) =>
-    sameRule(settings[key], CLASSIC[key]),
+  const classic = classicRules(settings.seats);
+  return (Object.keys(classic) as Array<keyof LobbyRules>).every((key) =>
+    sameRule(settings[key], classic[key]),
   );
 }
 
@@ -190,10 +222,12 @@ export function isClassic(settings: LobbySettings): boolean {
  * The ruleset patch the settings make, over the start's own ruleset: the one place the
  * lobby's choices become rules, read by the preview and by match creation alike. A
  * board's rules go in only for that board, and the island limits only when they differ
- * from the generator's, so a Classic game keeps the built-in definition.
+ * from the generator's, and the seat count only when it is not four, so a Classic game
+ * keeps the built-in definition.
  */
 export function rulesetPatch(settings: LobbySettings): RulesetPatch {
   const patch: RulesetPatch = {
+    ...(settings.seats === DEFAULT_SEATS ? {} : { seats: settings.seats }),
     victory: { years: settings.years, cardsToWin: settings.cardsToWin },
     economy: {
       baseIncome: settings.baseIncome,
@@ -248,7 +282,7 @@ export type LobbyResult = { ok: true; state: LobbyState } | { ok: false; reason:
 
 export function defaultLobby(seed: number): LobbyState {
   return {
-    seats: PLAYER_IDS.map((_, i) => ({
+    seats: SEAT_IDS.slice(0, DEFAULT_SEATS).map((_, i) => ({
       control: i === 0 ? "here" : "bot",
       name: "",
       coin: COIN_IDS[i],
@@ -256,8 +290,20 @@ export function defaultLobby(seed: number): LobbyState {
       bot: "medium",
       ready: false,
     })),
-    settings: { board: "archipelago", seed, ...CLASSIC },
+    settings: { board: "archipelago", seed, seats: DEFAULT_SEATS, ...CLASSIC },
   };
+}
+
+/** The table at `count` seats: the last seats leave, or bots join in the first coins and
+ *  glazes no seat holds. */
+function resize(seats: LobbySeat[], count: number): LobbySeat[] {
+  const out = seats.slice(0, count);
+  while (out.length < count) {
+    const coin = COIN_IDS.find((id) => !out.some((seat) => seat.coin === id))!;
+    const glaze = GLAZE_IDS.find((id) => !out.some((seat) => seat.glaze === id))!;
+    out.push({ control: "bot", name: "", coin, glaze, bot: "medium", ready: false });
+  }
+  return out;
 }
 
 /** The name a seat plays under: what was typed, or its coin's name. */
@@ -336,13 +382,27 @@ export function reduceLobby(state: LobbyState, actor: string, command: LobbyComm
     case "settings": {
       if (!host) return fail("Only the host sets the rules.");
       const settings = { ...state.settings, ...command.settings };
+      // The goods follow the seat count unless the table chose its own.
+      const before = state.settings.seats;
+      if (
+        settings.seats !== before &&
+        command.settings.goods === undefined &&
+        state.settings.goods === defaultGoods(before)
+      )
+        settings.goods = defaultGoods(settings.seats);
       if (!validSettings(settings)) return fail("Not a setting the game has.");
+      const leaving = state.seats.findIndex(
+        (seat, i) => i >= settings.seats && seat.control === "remote",
+      );
+      if (leaving >= 0) return fail(`Free ${seatName(state, leaving)}'s seat first.`);
       // A changed rule asks every remote member to agree again.
       return {
         ok: true,
         state: {
           settings,
-          seats: state.seats.map((seat) => (seat.ready ? { ...seat, ready: false } : seat)),
+          seats: resize(state.seats, settings.seats).map((seat) =>
+            seat.ready ? { ...seat, ready: false } : seat,
+          ),
         },
       };
     }
@@ -420,7 +480,7 @@ function greekLetters(name: string): string[] {
 }
 
 /** Each seat's blazon: its name's Greek initial, or the name's next letter when an
- *  earlier seat has it, so the four always differ. */
+ *  earlier seat has it, so they always differ. */
 export function blazons(state: LobbyState): string[] {
   const taken: string[] = [];
   for (let i = 0; i < state.seats.length; i++) {
@@ -444,13 +504,13 @@ export type MatchSeat = {
 };
 
 /** What creating the game needs: the settings and, by player id, each seat. */
-export type MatchRecipe = LobbySettings & { seats: Record<PlayerId, MatchSeat> };
+export type MatchRecipe = LobbySettings & { table: Record<PlayerId, MatchSeat> };
 
 export function matchRecipe(state: LobbyState): MatchRecipe {
   const letters = blazons(state);
   const seats = Object.fromEntries(
     state.seats.map((seat, i) => [
-      PLAYER_IDS[i],
+      SEAT_IDS[i],
       {
         name: seatName(state, i),
         coin: seat.coin,
@@ -461,5 +521,5 @@ export function matchRecipe(state: LobbyState): MatchRecipe {
       },
     ]),
   ) as Record<PlayerId, MatchSeat>;
-  return { ...state.settings, seats };
+  return { ...state.settings, table: seats };
 }

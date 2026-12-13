@@ -100,8 +100,8 @@ describe("lobby", () => {
   it("reorders seats, which reorders the turn", () => {
     const lobby = run(defaultLobby(1), HOST, { type: "order", order: [3, 0, 1, 2] });
     const recipe = matchRecipe(lobby);
-    expect(recipe.seats["0"]).toMatchObject({ name: "Kyros", bot: "medium", coin: "lion" });
-    expect(recipe.seats["1"]).toMatchObject({ name: "Damon", bot: null });
+    expect(recipe.table["0"]).toMatchObject({ name: "Kyros", bot: "medium", coin: "lion" });
+    expect(recipe.table["1"]).toMatchObject({ name: "Damon", bot: null });
     expect(reason(lobby, HOST, { type: "order", order: [0, 0, 1, 2] })).toMatch(/order/);
   });
 });
@@ -152,6 +152,40 @@ describe("lobby rules", () => {
     expect(definitionFor(timed.settings).identity.id).toBe(
       definitionFor(defaultLobby(5).settings).identity.id,
     );
+  });
+
+  it("seats two to five: the table, its goods and the rules follow the count", () => {
+    const five = run(defaultLobby(5), HOST, { type: "settings", settings: { seats: 5 } });
+    expect(five.seats).toHaveLength(5);
+    expect(five.seats[4]).toMatchObject({ control: "bot", coin: "wolf", glaze: "prasinos" });
+    expect(blazons(five)[4]).toBe("Λ");
+    expect(Object.keys(matchRecipe(five).table)).toEqual(["0", "1", "2", "3", "4"]);
+    expect(definitionFor(five.settings).ruleset).toMatchObject({
+      seats: 5,
+      economy: { luxury: { coastalGoods: 7 } },
+    });
+
+    const three = run(five, HOST, { type: "settings", settings: { seats: 3 } });
+    expect(three.seats.map((seat) => seat.coin)).toEqual(["owl", "horse", "turtle"]);
+    expect(three.settings.goods).toBe(5);
+    expect(isClassic(three.settings)).toBe(true);
+    expect(definitionFor(three.settings).ruleset).toMatchObject({
+      seats: 3,
+      economy: { luxury: { coastalGoods: 5 } },
+    });
+
+    // A goods count the table chose stays when the seats change.
+    const chosen = run(three, HOST, { type: "settings", settings: { goods: 6 } });
+    expect(run(chosen, HOST, { type: "settings", settings: { seats: 2 } }).settings.goods).toBe(6);
+
+    expect(reason(three, HOST, { type: "settings", settings: { seats: 6 } })).toMatch(/setting/);
+    expect(reason(three, "ana", { type: "settings", settings: { seats: 4 } })).toMatch(/host/);
+  });
+
+  it("will not drop an online member's seat with the count", () => {
+    let lobby = run(defaultLobby(1), HOST, { type: "control", seat: 3, control: "open" });
+    lobby = run(lobby, "ana", { type: "join", seat: 3, name: "Ana" });
+    expect(reason(lobby, HOST, { type: "settings", settings: { seats: 3 } })).toMatch(/Free Ana/);
   });
 
   it("refuses values the game does not offer", () => {

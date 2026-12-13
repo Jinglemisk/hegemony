@@ -70,4 +70,9 @@ export const TEST_OPENING_SETUP: OpeningSetupPlacement[] = [
     capital: { tileId: "0,2", pops: { citizens: 1, freemen: 2, slaves: 1 } },
     colony: { tileId: "0,-3", pops: { citizens: 0, freemen: 2, slaves: 0 } },
   },
+  {
+    playerID: "4",
+    capital: { tileId: "2,-2", pops: { citizens: 1, freemen: 2, slaves: 1 } },
+    colony: { tileId: "-3,3", pops: { citizens: 0, freemen: 1, slaves: 1 } },
+  },
 ];

@@ -101,7 +101,7 @@ import {
   VOTE_PAYMENTS,
 } from "./assembly";
 import type { PoliticianId, VotePayment } from "./assembly";
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { commandActorEligibility, eligibleActors, outOfTurnActors } from "./actors";
 import {
   counterOf,
@@ -567,7 +567,7 @@ function enumerateAssemblyMoves(G: HegemonyState, playerID: PlayerId): DerivedCo
   const card = held?.card ?? keptLaw(G, playerID);
 
   if (card?.kind === "directive") {
-    for (const target of PLAYER_IDS.filter((rival) => rival !== playerID)) {
+    for (const target of seatsOf(G).filter((rival) => rival !== playerID)) {
       moves.push({ type: "assemblyPropose", target });
     }
   } else if (card && !proposalReason(G, playerID, card)) {

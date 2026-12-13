@@ -2,7 +2,7 @@ import { defaultHungerLeave, resolveHunger } from "./hunger";
 import { describe, expect, it } from "vitest";
 
 import { createInitialState, startNewYear } from "./rules";
-import { PLAYER_IDS } from "./data";
+import { seatList } from "./seats";
 import { owned, scenario } from "./testing/scenario";
 import { createGame, endTurn, seatsBefore } from "./turn";
 import { DEFAULT_RULESET, deriveRuleset } from "./ruleset";
@@ -18,6 +18,8 @@ import {
 } from "./victory";
 import { resolveRiot } from "./riot";
 import type { HegemonyState, PlayerId } from "./types";
+
+const FOUR_SEATS = seatList({});
 
 const SEED = 0xc0ffee;
 
@@ -187,7 +189,7 @@ describe("the year deck is a finite clock", () => {
         owned(draft, draft.players["3"].settlements[0], "3").buildings.push("granary");
       })
       .build();
-    expect(PLAYER_IDS.map((seat) => realmCount(G, seat))).toEqual([5, 5, 5, 6]);
+    expect(FOUR_SEATS.map((seat) => realmCount(G, seat))).toEqual([5, 5, 5, 6]);
     G.year = G.ruleset.victory.years ?? 0;
     const yearBefore = G.year;
 

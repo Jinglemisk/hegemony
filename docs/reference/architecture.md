@@ -15,6 +15,12 @@ Each match pins one immutable `GameDefinition` containing the exact ruleset and 
 identity. Stable entity IDs, schema versions, definition hashes, and the original seed travel
 with save and replay recipes.
 
+A match seats two to five (`ruleset.seats`, four when absent). Every loop over seats, in the
+engine, the bots, the sim and the client, reads the match's own list (`seatsOf`, from
+`src/game/seats.ts`), never a fixed one; a record keyed by seat holds only the match's seats,
+and an invariant checks the players are exactly those. A four-seat state is byte for byte what
+it was before the count existed, so the state schema did not move.
+
 ## One command boundary
 
 Browser, simulator, and replay consumers submit intent-only `GameCommand` values through
@@ -34,14 +40,19 @@ state reaches a consumer. AI policies receive the same fair player observation v
 
 ## The lobby
 
-Before a match, the lobby (`src/lobby/`) seats the table and sets the game: who plays each seat
+Before a match, the lobby (`src/lobby/`) seats the table and sets the game: how many seats (two
+to five, four by default), who plays each seat
 (a person at the screen, a bot of a level, or someone online), each seat's name, coin and glaze,
 the board and seed, and the rules: start, length (Open included), victory cards to win, luxury
 goods and their placement, base income, and each board's own (the Archipelago's sea reach and island generator limits,
 Continental's colonies per tile and leapfrog). `rulesetPatch` is the one place those choices
 become rules, read by the preview and by match creation. The island limits live in the ruleset's
 optional `archipelago` field, absent in every built-in ruleset, so Classic games, saves and
-scripts keep their definition hashes. The turn timer is a table setting, not a rule: the engine
+scripts keep their definition hashes. The seat count is the same kind of field, `seats`, read as
+four when absent and patched in only at another count. The table holds exactly that many seats; a
+smaller count drops the last seats (never an online member's), a larger one adds bots in the free
+coins and glazes, and the goods follow the count (`defaultGoods`, 2n − 1 up to seven) unless the
+table chose its own. The turn timer is a table setting, not a rule: the engine
 never sees it. When a person's turn runs out, the client ends it through the sim's forced end
 (`forceEndTurn`), which answers a pending choice with its first legal option, so the timeout is
 ordinary commands and replays like any turn. It has the engine's shape: one pure

@@ -1,5 +1,5 @@
 import { getActiveEffects } from "../../../game/activeEffects";
-import { PLAYER_IDS } from "../../../game/data";
+import { seatsOf } from "../../../game/seats";
 import { formatPopName, formatRuleNumber, formatTokenChange } from "../../../game/core/format";
 import { getPlayerName } from "../../../game/core/query";
 import type { EventEffect, HegemonyState, PlayerId, YearCard } from "../../../game/types";
@@ -206,7 +206,7 @@ export function cardScenes(G: HegemonyState): CardScene[] {
   if (year)
     add(year.id, { name: year.name, effect: yearly(year), cause: "This year's card", owner: null });
 
-  for (const owner of PLAYER_IDS) {
+  for (const owner of seatsOf(G)) {
     for (const { kind, source, duration, mechanics } of getActiveEffects(G, owner)) {
       const name = source.label;
       const seat = getPlayerName(G, owner);

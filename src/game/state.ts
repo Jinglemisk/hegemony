@@ -1,4 +1,5 @@
-import { PLAYER_IDS, PLAYER_NAMES } from "./data";
+import { PLAYER_NAMES } from "./data";
+import { bySeat, seatList } from "./seats";
 import {
   getAuthoredGameContent,
   getPlayerEventCards,
@@ -107,11 +108,12 @@ export function createInitialStateFromDefinition(
   definition: GameDefinition,
   seed: number,
   boardLayout: BoardLayout = "scenario",
-  /** The names the table chose in the lobby; the classic four otherwise. */
+  /** The names the table chose in the lobby; the classic names otherwise. */
   names: Record<PlayerId, string> = PLAYER_NAMES,
 ): HegemonyState {
   const { content, ruleset } = definition;
   const opening = dealOpening(definition, seed, boardLayout);
+  const seats = seatList(ruleset);
   const { years, player, tiles } = opening;
   let rng = opening.rng;
 
@@ -121,7 +123,7 @@ export function createInitialStateFromDefinition(
   rng = politicians.rng;
   // The development deck is shuffled last in the chain, so a seed lays the same board
   // and deals the same year, event and politician decks as before the deck existed.
-  const devDeck = shuffleWithSeed(devDeckInstances(content), rng);
+  const devDeck = shuffleWithSeed(devDeckInstances(content, seats.length), rng);
   rng = devDeck.state;
 
   // Seat the luxury goods (Phase 4). Uses the initial seed, not the rng chain: the
@@ -145,34 +147,28 @@ export function createInitialStateFromDefinition(
     definition,
     definitionId: definition.identity.id,
     board: { tiles, luxuries },
-    players: PLAYER_IDS.reduce(
-      (players, playerId) => ({
-        ...players,
-        [playerId]: {
-          id: playerId,
-          nationalIdeas: [],
-          name: names[playerId],
-          resources: { ...ruleset.startingResources },
-          settlements: [],
-          collectedThisTurn: false,
-          grownSettlementsThisTurn: [],
-          unrestTokens: 0,
-          popsLostToUnrest: 0,
-          revolts: 0,
-          popsLostToHunger: 0,
-          popsGainedFromEvents: 0,
-          doleUsesThisTurn: 0,
-          calmUsesThisTurn: 0,
-          ladderUsesThisTurn: 0,
-          devCardBoughtThisTurn: false,
-          devCardPlayedThisTurn: false,
-          moveUsedThisTurn: false,
-          buildDiscount: {},
-          incomeSuppressedTurns: 0,
-        },
-      }),
-      {} as HegemonyState["players"],
-    ),
+    players: bySeat(seats, (playerId) => ({
+      id: playerId,
+      nationalIdeas: [],
+      name: names[playerId],
+      resources: { ...ruleset.startingResources },
+      settlements: [],
+      collectedThisTurn: false,
+      grownSettlementsThisTurn: [],
+      unrestTokens: 0,
+      popsLostToUnrest: 0,
+      revolts: 0,
+      popsLostToHunger: 0,
+      popsGainedFromEvents: 0,
+      doleUsesThisTurn: 0,
+      calmUsesThisTurn: 0,
+      ladderUsesThisTurn: 0,
+      devCardBoughtThisTurn: false,
+      devCardPlayedThisTurn: false,
+      moveUsedThisTurn: false,
+      buildDiscount: {},
+      incomeSuppressedTurns: 0,
+    })),
     transfers: [],
     offers: [],
     offersMade: {},
@@ -183,7 +179,7 @@ export function createInitialStateFromDefinition(
     playerDiscardPile: [],
     devDrawPile: devDeck.cards,
     devDiscardPile: [],
-    devHands: { "0": [], "1": [], "2": [], "3": [] },
+    devHands: bySeat(seats, () => []),
     activeYearCard: null,
     lastPlayerEvent: null,
     pendingPlayerEvent: null,
@@ -202,9 +198,9 @@ export function createInitialStateFromDefinition(
     politicianDecks: politicians.decks,
     politicianDiscards: politicians.discards,
     lawOrder: 0,
-    assemblyPassedByPlayer: { "0": 0, "1": 0, "2": 0, "3": 0 },
+    assemblyPassedByPlayer: bySeat(seats, () => 0),
     pendingIsonomiaTarget: null,
-    keptLaws: { "0": null, "1": null, "2": null, "3": null },
+    keptLaws: bySeat(seats, () => null),
     assembliesHeld: 0,
   };
 }

@@ -1,6 +1,7 @@
 import { currentWorkflow } from "./actors";
 import { getLuxuryGood } from "./content";
-import { PLAYER_IDS } from "./data";
+import { SEAT_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { allocateEntityId } from "./entity";
 import { addLog, getPlayerName } from "./core/query";
 import { MOVE_OK, invalid } from "./core/results";
@@ -92,9 +93,10 @@ export function nextIncomeYear(G: HegemonyState, seat: PlayerId): number {
 
 /** A seat's place in a year's order of play. The opener moves on one seat each year. */
 function placeIn(G: HegemonyState, year: number, seat: PlayerId): number {
-  const seats = PLAYER_IDS.length;
-  const opener = PLAYER_IDS.indexOf(G.yearOpener) + (year - G.year);
-  return (((PLAYER_IDS.indexOf(seat) - opener) % seats) + seats) % seats;
+  const order = seatsOf(G);
+  const seats = order.length;
+  const opener = order.indexOf(G.yearOpener) + (year - G.year);
+  return (((order.indexOf(seat) - opener) % seats) + seats) % seats;
 }
 
 /** What a seat takes at its next income: what waits for it, and its partner's line for
@@ -488,7 +490,8 @@ export function dealEndTurnReason(G: HegemonyState): string | null {
     : null;
 }
 
-/** Every seat other than `seat`, for previews that need a partner. */
+/** Every seat other than `seat`, for previews that need a partner: seat 0 or 1, which
+ *  every table has. */
 export function anyRival(seat: PlayerId): PlayerId {
-  return PLAYER_IDS.find((id) => id !== seat)!;
+  return SEAT_IDS.find((id) => id !== seat)!;
 }

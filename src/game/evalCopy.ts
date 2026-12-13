@@ -1,4 +1,4 @@
-import { PLAYER_IDS } from "./data";
+import { SEAT_IDS } from "./data";
 import type {
   HegemonyBoard,
   HegemonyState,
@@ -92,13 +92,13 @@ function copyPlayer(player: PlayerState): PlayerState {
 
 function copyPlayers(players: HegemonyState["players"]): HegemonyState["players"] {
   const copy = { ...players };
-  for (const id of PLAYER_IDS) if (copy[id]) copy[id] = copyPlayer(copy[id]);
+  for (const id of SEAT_IDS) if (copy[id]) copy[id] = copyPlayer(copy[id]);
   return copy;
 }
 
 function copyHands(hands: HegemonyState["devHands"]): HegemonyState["devHands"] {
   const copy = { ...hands };
-  for (const id of PLAYER_IDS) if (copy[id]) copy[id] = copyItems(copy[id], copyFlat);
+  for (const id of SEAT_IDS) if (copy[id]) copy[id] = copyItems(copy[id], copyFlat);
   return copy;
 }
 

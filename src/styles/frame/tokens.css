@@ -493,11 +493,13 @@
   --ember: #f3a14a;
 
   /* ---- seats: each glaze, and its coin (the art is in assets/chrome/) -----------
-     The same four values as src/ui/playerGlazes.ts, which the map reads in TS. */
+     The same values as src/ui/playerGlazes.ts, which the map reads in TS. Prasinos is
+     the fifth seat's placeholder until the owner picks its glaze. */
   --seat-kyanos: #2f5d9e; /* the owl */
   --seat-melas: #2b2420; /* the winged horse */
   --seat-porphyra: #7c4d79; /* the turtle */
   --seat-kinnabari: #a83226; /* the lion */
+  --seat-prasinos: #2e6a4a; /* the fifth seat */
   --coin-shine: radial-gradient(circle at 40% 35%, rgb(255 255 255 / 22%), transparent 70%);
   --coin-rim: inset 0 0 0 1px rgb(0 0 0 / 30%), 0 0 0 1px var(--bz-hi), 0 1px 3px rgb(0 0 0 / 55%);
 

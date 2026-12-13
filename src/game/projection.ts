@@ -4,7 +4,7 @@ import { currentWorkflow, eligibleActors } from "./actors";
 import type { WorkflowKind } from "./actors";
 import type { GameDefinition } from "./definition";
 import { assertStateDefinition } from "./definition";
-import { PLAYER_IDS } from "./data";
+import { seatsOf } from "./seats";
 import { enumerateLegalOptions } from "./legalMoves";
 import type { LegalOption } from "./legalMoves";
 import type { EventCard, HegemonyState, PlayerId, TradePlaces, YearCard } from "./types";
@@ -106,7 +106,7 @@ function redactState(state: HegemonyState, viewer: PlayerId | null): ProjectedGa
     // seat sees its own hand; a rival's hand shows how many cards it holds, never which.
     draft.devDrawPile = draft.devDrawPile.map(() => HIDDEN_DEV_CARD);
     draft.devDiscardPile.sort();
-    for (const playerID of PLAYER_IDS) {
+    for (const playerID of seatsOf(draft)) {
       if (playerID === viewer) continue;
       draft.devHands[playerID] = draft.devHands[playerID].map((held) => ({
         ...held,
@@ -148,7 +148,7 @@ function redactState(state: HegemonyState, viewer: PlayerId | null): ProjectedGa
     }
 
     if (draft.assembly?.phase === "proposal") {
-      for (const playerID of PLAYER_IDS) {
+      for (const playerID of seatsOf(draft)) {
         if (playerID !== viewer) {
           draft.assembly.held[playerID] = null;
           draft.assembly.proposals[playerID] = null;

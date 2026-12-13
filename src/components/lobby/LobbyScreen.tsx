@@ -10,12 +10,13 @@ import {
 import { createBrowserSeed } from "../../client/seed";
 import { resolveTunedDefinition } from "../../dev/tuning";
 import { GAME_MODES, type GameModeId } from "../../game/ruleset";
+import { SEAT_IDS } from "../../game/data";
+import { SEAT_COUNTS } from "../../game/seats";
 import { createInitialStateFromDefinition, dealOpening } from "../../game/state";
 import type { BoardLayout, HegemonyBoard, Resource } from "../../game/types";
 import {
   BOT_LEVELS,
   CHOICES,
-  CLASSIC,
   COIN_IDS,
   COIN_NAMES,
   GLAZE_IDS,
@@ -25,6 +26,7 @@ import {
   NAME_MAX,
   SPAN_LIMITS,
   blazons,
+  classicRules,
   defaultLobby,
   isClassic,
   matchRecipe,
@@ -54,7 +56,7 @@ import { Tooltip } from "../overlays/Tooltip";
 import { BoardPreview } from "./BoardPreview";
 
 const STORE = "hegemony-lobby-v1";
-const ROMAN = ["I", "II", "III", "IV"];
+const ROMAN = ["I", "II", "III", "IV", "V"];
 const BOT_LABEL: Record<BotLevel, string> = { easy: "Easy", medium: "Medium", master: "Hard" };
 const BOARD_WORDS: Record<BoardLayout, { label: string; note: string }> = {
   archipelago: { label: "Archipelago", note: "Islands in groups. Each seed deals a new sea." },
@@ -70,9 +72,10 @@ const setRules = (act: Act, settings: Partial<LobbySettings>) =>
 /* ---- the host's last table, kept per browser ------------------------------- */
 
 function seatsOk(seats: unknown): seats is LobbySeat[] {
-  if (!Array.isArray(seats) || seats.length !== 4) return false;
+  if (!Array.isArray(seats) || !(SEAT_COUNTS as readonly number[]).includes(seats.length))
+    return false;
   const list = seats as LobbySeat[];
-  const unique = (key: "coin" | "glaze") => new Set(list.map((s) => s[key])).size === 4;
+  const unique = (key: "coin" | "glaze") => new Set(list.map((s) => s[key])).size === list.length;
   return (
     list.every(
       (seat) =>
@@ -95,7 +98,12 @@ function loadLobby(): LobbyState {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORE) ?? "null") as Partial<LobbyState>;
     if (!saved || !seatsOk(saved.seats)) return fresh;
-    const settings = { ...fresh.settings, ...saved.settings, seed: fresh.settings.seed };
+    const settings = {
+      ...fresh.settings,
+      ...saved.settings,
+      seed: fresh.settings.seed,
+      seats: saved.seats.length,
+    };
     return {
       seats: saved.seats.map((seat) =>
         seat.control === "open" || seat.control === "remote"
@@ -229,15 +237,36 @@ function tableSummary(lobby: LobbyState): string {
     .join(" · ");
 }
 
+/** The table: its size, then a slot for each of the five seats a game may have. A seat
+ *  out of play keeps its slot as a quiet line, so a count never moves the rows. */
 function TablePanel({ lobby, act }: { lobby: LobbyState; act: (c: LobbyCommand) => void }) {
   const letters = blazons(lobby);
   return (
     <Panel className="lb-table" corners={["tl", "tr", "bl", "br"]} tone="glaze">
       <PanelHead sub={tableSummary(lobby)} title="The table" />
+      <div className="lb-count">
+        <Row label="Seats">
+          <Choice
+            label="Seats"
+            onPick={(seats) => setRules(act, { seats })}
+            options={words(SEAT_COUNTS)}
+            value={lobby.settings.seats}
+          />
+        </Row>
+      </div>
       <ol className="lb-seats">
-        {lobby.seats.map((seat, i) => (
-          <SeatRow act={act} blazon={letters[i]} index={i} key={i} lobby={lobby} />
-        ))}
+        {SEAT_IDS.map((_, i) =>
+          i < lobby.seats.length ? (
+            <SeatRow act={act} blazon={letters[i]} index={i} key={i} lobby={lobby} />
+          ) : (
+            <li className="lb-seat" data-control="out" key={i}>
+              <span aria-hidden="true" className="lb-seat-no">
+                {ROMAN[i]}
+              </span>
+              <span className="lb-seat-out">Not in play</span>
+            </li>
+          ),
+        )}
       </ol>
       <p className="lb-order">
         <span>Seat order is turn order.</span>
@@ -388,7 +417,7 @@ function LookPicker({ lobby, index, act, anchor, onClose }: PickerProps) {
     >
       <div className="lb-pop-body">
         <h3 className="lb-pop-label">Coin</h3>
-        <ul className="lb-look">
+        <ul className="lb-look lb-look-coins">
           {COIN_IDS.map((coin) => (
             <li key={coin}>
               <button
@@ -742,7 +771,7 @@ function RulesPanel({ settings, act }: { settings: LobbySettings; act: Act }) {
             aria-disabled={classic || undefined}
             className="lb-link"
             onClick={() => {
-              if (!classic) set(CLASSIC);
+              if (!classic) set(classicRules(settings.seats));
             }}
             type="button"
           >

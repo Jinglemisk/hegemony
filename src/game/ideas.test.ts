@@ -10,7 +10,7 @@ import {
 } from "./ideas";
 import type { NationalIdeaId, IdeaPopChoice } from "./ideaTypes";
 import { owned, scenario, tile } from "./testing/scenario";
-import { PLAYER_IDS } from "./data";
+import { seatList } from "./seats";
 import { calculateIncome, calculateIncomeBreakdown } from "./economy/income";
 import {
   playerPieces,
@@ -33,6 +33,8 @@ import { getActiveEffects } from "./activeEffects";
 import { createGameDefinition } from "./definition";
 import { getAuthoredGameContent } from "./content";
 import { createInitialStateFromDefinition } from "./state";
+
+const FOUR_SEATS = seatList({});
 
 const pops = { citizens: 0, freemen: 0, slaves: 0 };
 function realm() {
@@ -278,7 +280,7 @@ describe("Idea ownership and acquisition", () => {
       G = result.state;
     }
     expect(G.phase).toBe("gameplay");
-    expect(PLAYER_IDS.map((id) => G.players[id].nationalIdeas.length)).toEqual([1, 1, 1, 1]);
+    expect(FOUR_SEATS.map((id) => G.players[id].nationalIdeas.length)).toEqual([1, 1, 1, 1]);
     // The opener answers the year's first event card, then may buy one of the seven left.
     const event = enumerateLegalCommands(G, G.currentPlayer).find((c) => c.type === "resolveEvent");
     if (event) {

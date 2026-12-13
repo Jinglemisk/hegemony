@@ -1,6 +1,6 @@
 import { votePurchaseLimit } from "../ideaRules";
 import { applyUnrestTokenChange, describeUnrestTokenChange } from "../happiness";
-import { PLAYER_IDS } from "../data";
+import { bySeat, seatsOf } from "../seats";
 import { lastYear } from "../year";
 import type { HegemonyState, PlayerId } from "../types";
 import { addLog, getOwnedSettlement, getPlayerName, getTile, realmPops } from "../core/query";
@@ -73,8 +73,8 @@ export function assemblySittings(G: HegemonyState): number {
 
 /** Turn order for this year — the opener leads, and everyone plays once. */
 function turnOrder(G: HegemonyState): PlayerId[] {
-  const start = PLAYER_IDS.indexOf(G.yearOpener);
-  return PLAYER_IDS.map((_, index) => PLAYER_IDS[(start + index) % PLAYER_IDS.length]);
+  const start = seatsOf(G).indexOf(G.yearOpener);
+  return seatsOf(G).map((_, index) => seatsOf(G)[(start + index) % seatsOf(G).length]);
 }
 
 /** The seat the preparation waits on, in turn order: the first still to seal, then
@@ -128,8 +128,7 @@ function syncAssemblyActor(G: HegemonyState) {
  */
 export function openAssembly(G: HegemonyState, resumePlayer: PlayerId) {
   const order = turnOrder(G);
-  const perSeat = <T>(value: T) =>
-    PLAYER_IDS.reduce((all, id) => ({ ...all, [id]: value }), {} as Record<PlayerId, T>);
+  const perSeat = <T>(value: T) => bySeat(seatsOf(G), () => value);
 
   G.assembly = {
     year: G.year,
@@ -371,7 +370,7 @@ export function proposalReason(
   card: ResolutionCard,
   target?: PlayerId,
 ): string | null {
-  if (card.kind === "directive" && (!target || target === playerID || !PLAYER_IDS.includes(target)))
+  if (card.kind === "directive" && (!target || target === playerID || !seatsOf(G).includes(target)))
     return "Choose one rival for this Directive.";
   if (G.ruleset.assembly.keptLaws && card.kind === "law" && !activeLawIds(G).includes(card.id))
     return null;
