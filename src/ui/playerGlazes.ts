@@ -45,13 +45,15 @@ export const GLAZES: Record<GlazeId, { glaze: string; color: string }> = {
   prasinos: { glaze: "Prasinos", color: "#2e6a4a" },
 };
 
-/** Epsilon is a plain struck coin, the fifth seat's placeholder until its art is picked. */
 export const COIN_LABELS: Record<CoinId, string> = {
   owl: "Owl",
   horse: "Winged horse",
   turtle: "Turtle",
   lion: "Lion",
-  epsilon: "Epsilon",
+  wolf: "Wolf",
+  dolphin: "Dolphin",
+  crab: "Crab",
+  bee: "Bee",
 };
 
 const CLASSIC_BLAZONS = ["Δ", "Ν", "Θ", "Κ", "Λ"];

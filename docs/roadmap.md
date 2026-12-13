@@ -28,7 +28,7 @@ In the owner's order.
    people at the screen and bots, custom names, coins and glazes, the board and seed, and the
    rules down to the island generator, base income, Open length and a turn timer
    ([architecture](reference/architecture.md#the-lobby)), and two to five seats on the same
-   board; the batches per count and the fifth seat's art wait on the owner
+   board; the batches per count and the fifth seat's glaze wait on the owner
    ([seat count](plans/seat-count.md)). Its reducer already takes
    online members' join, ready and leave. The server (to be hosted on the owner's VPS),
    persistence, seat sessions, invites, chat and reconnect are still to build; no plan yet.

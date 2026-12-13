@@ -32,10 +32,9 @@ the default. Steps 1 to 4 are built (PR `feat/seat-count`): the rules are in
    About ten cards a seat at three to five, thirteen at two, where the single cards keep
    every kind in. The rule is `devCardCopies` in `src/game/devCards.ts`.
 
-2. **The fifth seat's coin and glaze.** Shipped as placeholders: the Epsilon coin (a plain
-   struck coin with Ε, drawn in `tokens.css`) and Prasinos (`#2e6a4a`, a leek green off the
-   forest's olive and the sea's teal), with Lykos as the coin's default name. The owner picks
-   the real art; the generated options are asked for before any image generation.
+2. **The fifth seat's glaze.** Prasinos (`#2e6a4a`, a leek green off the forest's olive and
+   the sea's teal) is a placeholder. The coins are done: four more (wolf, dolphin, crab,
+   bee), every one open to every seat; the fifth seat starts on the wolf, as Lykos.
 
 3. **Batches per count**, on the owner's word only: whether the victory minimums, the deck
    numbers above or the goods need tuning at two, three or five seats. Archipelago first.

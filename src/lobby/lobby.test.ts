@@ -157,7 +157,7 @@ describe("lobby rules", () => {
   it("seats two to five: the table, its goods and the rules follow the count", () => {
     const five = run(defaultLobby(5), HOST, { type: "settings", settings: { seats: 5 } });
     expect(five.seats).toHaveLength(5);
-    expect(five.seats[4]).toMatchObject({ control: "bot", coin: "epsilon", glaze: "prasinos" });
+    expect(five.seats[4]).toMatchObject({ control: "bot", coin: "wolf", glaze: "prasinos" });
     expect(blazons(five)[4]).toBe("Λ");
     expect(Object.keys(matchRecipe(five).table)).toEqual(["0", "1", "2", "3", "4"]);
     expect(definitionFor(five.settings).ruleset).toMatchObject({

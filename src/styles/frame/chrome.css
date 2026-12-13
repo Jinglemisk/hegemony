@@ -412,8 +412,17 @@ button.ch-socket[data-state="open"]:hover {
 .ch-coin[data-coin="lion"] {
   --coin-art: url("../../../assets/chrome/coin-kyros.webp");
 }
-.ch-coin[data-coin="epsilon"] {
-  --coin-art: var(--coin-epsilon);
+.ch-coin[data-coin="wolf"] {
+  --coin-art: url("../../../assets/chrome/coin-wolf.webp");
+}
+.ch-coin[data-coin="dolphin"] {
+  --coin-art: url("../../../assets/chrome/coin-dolphin.webp");
+}
+.ch-coin[data-coin="crab"] {
+  --coin-art: url("../../../assets/chrome/coin-crab.webp");
+}
+.ch-coin[data-coin="bee"] {
+  --coin-art: url("../../../assets/chrome/coin-bee.webp");
 }
 
 /* ---- the banner: a message that drops from the top bar, notched at its ends -- */

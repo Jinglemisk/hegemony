@@ -221,6 +221,12 @@
   padding: 0;
   list-style: none;
 }
+/* Eight coins: two rows of four, under the glazes' one row of five. */
+.lb-look-coins {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+}
 .lb-look-pick {
   display: flex;
   flex-direction: column;

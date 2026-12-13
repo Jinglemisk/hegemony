@@ -22,18 +22,31 @@ import type { BoardLayout, PlayerId, Resource } from "../game/types";
  *  holds it. */
 export type SeatControl = "here" | "bot" | "open" | "remote";
 export type BotLevel = "easy" | "medium" | "master";
-/** The fifth coin and glaze are placeholders until the owner picks their art. */
-export type CoinId = "owl" | "horse" | "turtle" | "lion" | "epsilon";
+/** Eight coins for five seats; the fifth glaze is a placeholder until the owner picks it. */
+export type CoinId = "owl" | "horse" | "turtle" | "lion" | "wolf" | "dolphin" | "crab" | "bee";
 export type GlazeId = "kyanos" | "melas" | "porphyra" | "kinnabari" | "prasinos";
 
-export const COIN_IDS: readonly CoinId[] = ["owl", "horse", "turtle", "lion", "epsilon"];
+/** A new seat takes the first coin no seat holds, so the fifth seat's is the wolf. */
+export const COIN_IDS: readonly CoinId[] = [
+  "owl",
+  "horse",
+  "turtle",
+  "lion",
+  "wolf",
+  "dolphin",
+  "crab",
+  "bee",
+];
 /** The name a seat plays under when none is typed: its coin's own. */
 export const COIN_NAMES: Record<CoinId, string> = {
   owl: "Damon",
   horse: "Nikos",
   turtle: "Theron",
   lion: "Kyros",
-  epsilon: "Lykos",
+  wolf: "Lykos",
+  dolphin: "Arion",
+  crab: "Karkinos",
+  bee: "Melissos",
 };
 export const GLAZE_IDS: readonly GlazeId[] = [
   "kyanos",

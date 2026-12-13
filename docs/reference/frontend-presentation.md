@@ -354,9 +354,13 @@ anchored entities.
 - **No seat shares a hue with the board.** Nikos's seat was Melichron (honey), which read as
   the plains' wheat; since 2026-10-28 it is Melas, the black-figure glaze. Every seat is now
   dark enough for an ivory blazon. A fifth seat wears Prasinos, a leek green off the
-  forest's olive and the sea's teal, and the Epsilon coin, a plain struck coin drawn in the
-  token sheet: both placeholders until the owner picks the art. The glazes are defined only
-  as `--seat-*` tokens, which `playerGlazes.ts` reads for inline styles and the map.
+  forest's olive and the sea's teal, a placeholder until the owner picks the glaze. The
+  glaze values live in `playerGlazes.ts` (the map reads them in TS) and again as the
+  `--seat-*` tokens.
+- **Eight coins for five seats.** The owl, winged horse, turtle and lion, then the wolf,
+  dolphin, crab and bee (2026-12-14, Codex-made from the first four's source sheet, kept in
+  `hegemony-extras/hegemony-fifth-coin`). A coin names a seat left blank: Lykos, Arion,
+  Karkinos and Melissos for the new four. The picker shows the coins in two rows of four.
 
 **What draws the surfaces.** The land and the sea are drawn in their shaders, not modelled,
 so the tiles stay one draw call and the sea one more:

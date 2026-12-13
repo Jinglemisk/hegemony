@@ -417,7 +417,7 @@ function LookPicker({ lobby, index, act, anchor, onClose }: PickerProps) {
     >
       <div className="lb-pop-body">
         <h3 className="lb-pop-label">Coin</h3>
-        <ul className="lb-look">
+        <ul className="lb-look lb-look-coins">
           {COIN_IDS.map((coin) => (
             <li key={coin}>
               <button
