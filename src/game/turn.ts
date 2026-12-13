@@ -59,8 +59,9 @@ export function createGameFromDefinition(
   seed: number,
   boardLayout: BoardLayout = GAME_CONFIG.boardLayout,
   preloadOpeningSetup: boolean = GAME_CONFIG.preloadOpeningSetupForTesting,
+  names?: Record<PlayerId, string>,
 ): HegemonyState {
-  const G = createInitialStateFromDefinition(definition, seed, boardLayout);
+  const G = createInitialStateFromDefinition(definition, seed, boardLayout, names);
 
   if (preloadOpeningSetup) {
     runPreloadOpeningSetup(G);

@@ -387,18 +387,26 @@ button.ch-socket[data-state="open"]:hover {
 }
 .ch-coin[data-glaze="kyanos"] {
   --sc: var(--seat-kyanos);
-  --coin-art: url("../../../assets/chrome/coin-damon.webp");
 }
 .ch-coin[data-glaze="melas"] {
   --sc: var(--seat-melas);
-  --coin-art: url("../../../assets/chrome/coin-nikos.webp");
 }
 .ch-coin[data-glaze="porphyra"] {
   --sc: var(--seat-porphyra);
-  --coin-art: url("../../../assets/chrome/coin-theron.webp");
 }
 .ch-coin[data-glaze="kinnabari"] {
   --sc: var(--seat-kinnabari);
+}
+.ch-coin[data-coin="owl"] {
+  --coin-art: url("../../../assets/chrome/coin-damon.webp");
+}
+.ch-coin[data-coin="horse"] {
+  --coin-art: url("../../../assets/chrome/coin-nikos.webp");
+}
+.ch-coin[data-coin="turtle"] {
+  --coin-art: url("../../../assets/chrome/coin-theron.webp");
+}
+.ch-coin[data-coin="lion"] {
   --coin-art: url("../../../assets/chrome/coin-kyros.webp");
 }
 

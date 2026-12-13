@@ -162,9 +162,10 @@ export function playTurn(
   return forceEndTurn(G, hooks);
 }
 
-/** Action cap hit: resolve the event, commit endTurn, then roll any resulting riot
- *  without more insurance. A roll may itself complete the turn. */
-function forceEndTurn(initial: HegemonyState, hooks: SimHooks): HegemonyState {
+/** Action cap hit, or a person's turn timer ran out: resolve the pending choice with the
+ *  first legal option, commit endTurn, then roll any resulting riot without more
+ *  insurance. A roll may itself complete the turn. */
+export function forceEndTurn(initial: HegemonyState, hooks: SimHooks = {}): HegemonyState {
   let G = initial;
   let forcedResolutions = 0;
   const startTurn = G.turn;

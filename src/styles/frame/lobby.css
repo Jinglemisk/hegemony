@@ -1,0 +1,593 @@
+/* ============================================================================
+   The lobby (src/components/lobby): the table on the left, the board on the sea,
+   the rules on the right, Begin where End turn stands in the game. Two panels and
+   no boxes inside them: seats are rows on hairlines, choices are words, pickers
+   open as popovers. Sizes of type live in type.css.
+   ========================================================================== */
+
+.lb-table,
+.lb-rules,
+.lb-begin,
+.lb-board {
+  position: absolute;
+}
+.lb-table,
+.lb-rules,
+.lb-board {
+  top: var(--s-6);
+}
+
+/* ---- the table: seats as rows ---------------------------------------------- */
+.lb-table {
+  bottom: var(--s-6);
+  left: var(--s-6);
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--u) * 110); /* 440 */
+}
+.lb-seats {
+  margin: 0;
+  padding: var(--s-4) var(--s-4) 0;
+  list-style: none;
+}
+.lb-seat {
+  display: grid;
+  /* Fixed columns: what a seat's choice says never moves its name. */
+  grid-template-columns: var(--s-6) calc(var(--u) * 15) minmax(0, 1fr) calc(var(--u) * 38);
+  gap: var(--s-3);
+  align-items: center;
+  min-height: calc(var(--u) * 30); /* 120 */
+  border-bottom: var(--rule) solid var(--bz-hi-25);
+}
+.lb-seat:last-child {
+  border-bottom: 0;
+}
+.lb-seat-no {
+  color: var(--glaze-ink-66);
+  font-family: var(--f-name);
+  font-weight: 600;
+  text-align: center;
+}
+.lb-coin {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 15); /* 60 */
+  height: calc(var(--u) * 15);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-round);
+  background: none;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease-out);
+}
+.lb-coin:hover {
+  filter: var(--hover-glow) var(--hover-lift);
+}
+.lb-coin .lb-coin-face {
+  --coin-d: calc(var(--u) * 14); /* 56 */
+}
+.lb-seat-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.lb-name {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 var(--rule);
+  border: 0;
+  border-bottom: var(--rule) solid transparent;
+  border-radius: 0;
+  color: var(--glaze-ink);
+  background: none;
+  font-family: var(--f-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-shadow: var(--glaze-ink-shadow);
+}
+/* The coin's own name stands in until one is typed: it is the seat's name, so it
+   reads as one. */
+.lb-name::placeholder {
+  color: var(--glaze-ink);
+  opacity: 1;
+}
+.lb-name:hover,
+.lb-name:focus {
+  border-bottom-color: var(--bz-hi-45);
+  outline: none;
+}
+.lb-seat-sub {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+  color: var(--glaze-ink-66);
+  white-space: nowrap;
+}
+.lb-blazon {
+  color: var(--bz-hi);
+  font-family: var(--f-body);
+  font-weight: 700;
+}
+.lb-who {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--hit);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--glaze-ink);
+  background: none;
+  font-family: var(--f-sans);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lb-who:hover,
+.lb-who[aria-expanded="true"] {
+  background: var(--glaze-hover);
+}
+.lb-seat[data-control="bot"] .lb-who {
+  color: var(--glaze-ink-66);
+}
+.lb-caret {
+  width: 0;
+  height: 0;
+  border-top: var(--s-1) solid currentcolor;
+  border-right: var(--s-1) solid transparent;
+  border-left: var(--s-1) solid transparent;
+}
+.lb-order {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  margin: auto 0 0;
+  padding: var(--s-3) var(--s-4) var(--s-4) calc(var(--s-4) + var(--s-6) + var(--s-3));
+  color: var(--glaze-ink-66);
+}
+
+/* A quiet text button: a word, underlined, in the ink of where it sits. */
+.lb-link {
+  min-height: var(--hit);
+  padding: 0 var(--s-1);
+  border: 0;
+  color: inherit;
+  background: none;
+  font-family: var(--f-sans);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--bz-hi-45);
+  text-underline-offset: var(--s-1);
+  cursor: pointer;
+}
+.lb-link:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* ---- the pickers -------------------------------------------------------------- */
+.lb-pop {
+  border-radius: var(--r-panel);
+  color: var(--ink);
+  background: var(--marble);
+  box-shadow: var(--rule-frame), var(--shadow-panel);
+}
+.lb-pop-body {
+  margin: 0;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  list-style: none;
+}
+.lb-pop-label {
+  margin: var(--s-2) 0 var(--s-1);
+  color: var(--ink-72);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.lb-look {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lb-look-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rule);
+  align-items: center;
+  width: calc(var(--u) * 22); /* 88 */
+  padding: var(--s-2) 0;
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+.lb-look-pick .lb-coin-face {
+  --coin-d: var(--ic-48);
+}
+.lb-look-pick:hover {
+  background: var(--ink-07);
+}
+.lb-look-pick[aria-pressed="true"] {
+  background: var(--ink-12);
+}
+.lb-look-held {
+  min-height: var(--lh-16);
+  color: var(--ink-72);
+}
+.lb-who-list {
+  width: calc(var(--u) * 75); /* 300 */
+  padding: var(--s-2);
+}
+.lb-who-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--ink);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.lb-who-pick span {
+  color: var(--ink-72);
+}
+.lb-who-pick:hover:not([aria-disabled="true"]) {
+  background: var(--ink-07);
+}
+.lb-who-pick[aria-pressed="true"] {
+  background: var(--ink-12);
+}
+.lb-who-pick[aria-disabled="true"] {
+  color: var(--ink-66);
+  cursor: default;
+}
+
+/* ---- the board: words over the sea, the deal, the seed ------------------------ */
+.lb-board {
+  right: calc(var(--u) * 102); /* the rules' 360 and two margins */
+  bottom: var(--s-6);
+  left: calc(var(--u) * 122); /* the table's 440 and two margins */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ivory);
+}
+.lb-tabs {
+  display: flex;
+  gap: var(--s-6);
+}
+.lb-tab {
+  min-height: var(--hit-often);
+  padding: 0 var(--s-1);
+  border: 0;
+  border-bottom: var(--rule-2) solid transparent;
+  color: var(--ivory-70);
+  background: none;
+  font-family: var(--f-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-shadow: var(--map-label-shadow);
+  cursor: pointer;
+}
+.lb-tab:hover {
+  color: var(--ivory);
+}
+.lb-tab[aria-pressed="true"] {
+  border-bottom-color: var(--bz-hi);
+  color: var(--ivory);
+}
+.lb-board-note,
+.lb-board-warn {
+  margin: var(--s-2) 0 0;
+  color: var(--ivory-70);
+  white-space: nowrap;
+  text-shadow: var(--map-label-shadow);
+}
+/* Held open when empty, so the warning never pushes the map. */
+.lb-board-warn {
+  min-height: var(--lh-20);
+  margin-top: 0;
+  color: var(--ivory);
+}
+.lb-map {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: var(--s-2) 0 var(--s-4);
+}
+.lb-map-slots {
+  fill: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 700;
+  text-anchor: middle;
+}
+/* Fixed columns, so a longer seed or count never slides the line. */
+.lb-seed {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 46) calc(var(--u) * 26) calc(var(--u) * 50);
+  gap: var(--s-4);
+  align-items: center;
+  text-shadow: var(--map-label-shadow);
+}
+.lb-seed-field {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+}
+.lb-seed-label {
+  color: var(--ivory-70);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.lb-seed-input {
+  width: 100%;
+  padding: 0 0 var(--rule);
+  border: 0;
+  border-bottom: var(--rule) solid var(--ivory-45);
+  border-radius: 0;
+  color: var(--ivory);
+  background: none;
+  font-family: var(--f-name);
+  font-weight: 700;
+}
+.lb-seed-input:focus {
+  border-bottom-color: var(--bz-hi);
+  outline: none;
+}
+.lb-seed-stats {
+  color: var(--ivory-70);
+  white-space: nowrap;
+}
+
+/* ---- the rules: three set large, then three folds --------------------------- */
+.lb-rules {
+  right: var(--s-6);
+  bottom: calc(var(--u) * 30); /* 120: Begin and its line below */
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--u) * 90); /* 360 */
+}
+.lb-rules-body {
+  --lb-label-w: calc(var(--u) * 29); /* 116: every row's name column */
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 0;
+  padding: var(--s-4) calc(var(--u) * 5) 0; /* 20 at the sides */
+  /* It fits at Standard and Large; at Largest the panel keeps its size and scrolls. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.lb-major {
+  display: flex;
+  flex-direction: column;
+}
+.lb-major-label {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--f-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-transform: uppercase;
+}
+/* A note holds the lines its longest text takes, so a shorter one never lifts what
+   follows. Start's: two at Standard and Large, three at Largest (text scale 1.3). To win's
+   is longer: two, three at Large (1.15), four at Largest. */
+.lb-note {
+  min-height: max(
+    calc(var(--lh-20) * 2),
+    calc(var(--lh-20) * (2 + (var(--text-scale) - 1.15) * 6.67))
+  );
+  margin: 0;
+  color: var(--ink-72);
+}
+/* Every row: its name in a fixed first column, its choice starting on the second. */
+.lb-row {
+  display: grid;
+  grid-template-columns: var(--lb-label-w) minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--hit);
+}
+.lb-row-label {
+  display: flex;
+  gap: var(--s-1);
+  align-items: center;
+  color: var(--ink-72);
+  white-space: nowrap;
+}
+.lb-choice {
+  display: flex;
+  gap: 0 var(--s-4);
+  align-items: baseline;
+}
+.lb-row .lb-choice {
+  gap: 0 var(--s-3);
+}
+/* A word's weight never changes: the chosen one is inked and underlined in clay. */
+.lb-word {
+  min-height: var(--hit);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--rule-2) solid transparent;
+  color: var(--ink-72);
+  background: none;
+  font-family: var(--f-body);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lb-word:hover {
+  color: var(--ink);
+}
+.lb-word[aria-pressed="true"] {
+  border-bottom-color: var(--clay);
+  color: var(--ink);
+}
+/* Pulled left by the button's inner margin, so its minus sits on the column the words
+   start on. */
+.lb-span {
+  display: flex;
+  gap: var(--s-1);
+  align-items: center;
+  margin-left: calc(var(--s-3) * -1);
+}
+.lb-step {
+  display: flex;
+  align-items: center;
+}
+.lb-step-btn {
+  width: var(--hit);
+  height: var(--hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-round);
+  color: var(--ink-72);
+  background: none;
+  font-family: var(--f-sans);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lb-step-btn:hover:not([aria-disabled="true"]) {
+  color: var(--ink);
+  background: var(--ink-07);
+}
+.lb-step-btn[aria-disabled="true"] {
+  color: var(--ink-45);
+  cursor: default;
+}
+.lb-step-n {
+  width: var(--s-4);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 700;
+  text-align: center;
+}
+.lb-span-dash {
+  color: var(--ink-72);
+}
+
+/* The folds: one open at a time, in one fixed height (three heads and five rows), so
+   opening one never moves anything outside them. */
+.lb-note-win {
+  min-height: calc(var(--lh-20) * (2 + (var(--text-scale) - 1) * 6.67));
+}
+.lb-folds {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: calc(var(--u) * 67); /* 268 */
+  border-top: var(--rule) solid var(--ink-12);
+}
+.lb-fold {
+  display: flex;
+  flex-direction: column;
+  border-bottom: var(--rule) solid var(--ink-12);
+}
+.lb-fold[data-open] {
+  flex: 1;
+}
+.lb-fold-head {
+  display: grid;
+  grid-template-columns: var(--s-4) auto minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: center;
+  min-height: calc(var(--u) * 8.5); /* 34 */
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.lb-fold-head:hover .lb-fold-title {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-45);
+  text-underline-offset: var(--s-1);
+}
+.lb-fold-caret {
+  justify-self: center;
+  width: 0;
+  height: 0;
+  border-top: var(--s-1) solid transparent;
+  border-bottom: var(--s-1) solid transparent;
+  border-left: var(--s-1) solid currentcolor;
+}
+.lb-fold[data-open] .lb-fold-caret {
+  border-top: var(--s-1) solid currentcolor;
+  border-right: var(--s-1) solid transparent;
+  border-bottom: 0;
+  border-left: var(--s-1) solid transparent;
+}
+.lb-fold-title {
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.lb-fold-sum {
+  overflow: hidden;
+  color: var(--ink-72);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-fold-body {
+  padding: 0 0 var(--s-1);
+}
+.lb-fold-note {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-72);
+}
+.lb-rules-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--s-6) var(--s-3);
+  color: var(--ink);
+}
+.lb-rules-foot .lb-link[aria-disabled="true"] {
+  color: var(--ink-66);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* ---- begin ---------------------------------------------------------------------- */
+.lb-begin {
+  right: var(--s-6);
+  bottom: var(--s-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  align-items: stretch;
+  width: calc(var(--u) * 90);
+}
+.lb-why {
+  min-height: var(--lh-20);
+  margin: 0;
+  overflow: hidden;
+  color: var(--ivory);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--map-label-shadow);
+}
+.lb-begin .tooltipTrigger {
+  display: flex;
+}
+.lb-go {
+  flex: 1;
+  min-height: var(--hit-often);
+}

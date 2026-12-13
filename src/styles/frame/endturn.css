@@ -54,6 +54,23 @@
   text-align: center;
   white-space: nowrap;
 }
+/* The turn timer, on the disc's upper ring: clay in its last fifteen seconds. */
+.endturn-clock {
+  position: absolute;
+  top: 0;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-4);
+  color: var(--ink);
+  background: var(--ivory);
+  box-shadow: inset 0 0 0 var(--rule) var(--clay-deep);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.endturn-clock[data-low] {
+  color: var(--ivory);
+  background: var(--clay-deep);
+}
 .endturn.is-danger .endturn-label {
   color: var(--clay-deep);
 }

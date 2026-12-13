@@ -8,6 +8,7 @@ import {
 } from "./data";
 import { PLACEMENT_POP_COUNTS } from "./core/pops";
 import type { PoliticianId } from "./assembly/types";
+import type { ArchipelagoLimits } from "./archipelago";
 import type {
   BoardLayout,
   GrowablePop,
@@ -285,7 +286,16 @@ export interface Ruleset {
    * colonies. The turn machine derives the setup phase targets from this list.
    */
   setup: SettlementKind[];
+  /** The island generator's limits a table chose in the lobby, over its defaults
+   *  (`ARCHIPELAGO_LIMITS`). Absent in every built-in ruleset, so their hashes, saves and
+   *  scripts stay as they were; only the Archipelago reads it. */
+  archipelago?: ArchipelagoRules;
 }
+
+/** The island generator's limits a game may set. */
+export type ArchipelagoRules = Partial<
+  Pick<ArchipelagoLimits, "islands" | "islandSize" | "groups" | "channelGap">
+>;
 
 /**
  * The baseline ruleset. Tables that already lived in {@link ./data} are referenced

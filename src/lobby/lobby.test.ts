@@ -1,0 +1,166 @@
+import { describe, expect, it } from "vitest";
+import { getAuthoredGameContent } from "../game/content";
+import { createGameDefinition } from "../game/definition";
+import { DEFAULT_RULESET, GAME_MODES, boardRulesetPatch, deriveRuleset } from "../game/ruleset";
+import { dealOpening } from "../game/state";
+import {
+  HOST,
+  blazons,
+  defaultLobby,
+  isClassic,
+  matchRecipe,
+  rulesetPatch,
+  reduceLobby,
+  startBlocker,
+  type LobbyCommand,
+  type LobbyState,
+} from "./lobby";
+
+function run(state: LobbyState, actor: string, ...commands: LobbyCommand[]): LobbyState {
+  return commands.reduce((s, command) => {
+    const result = reduceLobby(s, actor, command);
+    if (!result.ok) throw new Error(result.reason);
+    return result.state;
+  }, state);
+}
+
+const reason = (state: LobbyState, actor: string, command: LobbyCommand) => {
+  const result = reduceLobby(state, actor, command);
+  return result.ok ? null : result.reason;
+};
+
+describe("lobby", () => {
+  it("starts as you against three bots, ready to begin", () => {
+    const lobby = defaultLobby(7);
+    expect(lobby.seats.map((s) => s.control)).toEqual(["here", "bot", "bot", "bot"]);
+    expect(startBlocker(lobby)).toBeNull();
+    expect(blazons(lobby)).toEqual(["Δ", "Ν", "Θ", "Κ"]);
+  });
+
+  it("swaps a coin or glaze with the seat that held it", () => {
+    const lobby = run(defaultLobby(1), HOST, { type: "glaze", seat: 0, glaze: "kinnabari" });
+    expect(lobby.seats[0].glaze).toBe("kinnabari");
+    expect(lobby.seats[3].glaze).toBe("kyanos");
+  });
+
+  it("lets an online guest join an open seat, dress it and ready up, and nothing else", () => {
+    let lobby = run(defaultLobby(1), HOST, { type: "control", seat: 2, control: "open" });
+    expect(startBlocker(lobby)).toBe("A seat is open.");
+    lobby = run(lobby, "ana", { type: "join", seat: 2, name: "Ana" });
+    expect(startBlocker(lobby)).toBe("Waiting for Ana to be ready.");
+
+    expect(reason(lobby, "ana", { type: "name", seat: 0, name: "x" })).toMatch(/not yours/);
+    expect(reason(lobby, "ana", { type: "settings", settings: { years: 6 } })).toMatch(/host/);
+    expect(reason(lobby, HOST, { type: "name", seat: 2, name: "x" })).toMatch(/not yours/);
+
+    lobby = run(
+      lobby,
+      "ana",
+      { type: "coin", seat: 2, coin: "owl" },
+      { type: "ready", ready: true },
+    );
+    expect(lobby.seats[0].coin).toBe("turtle");
+    expect(startBlocker(lobby)).toBeNull();
+    // The host cannot take a guest's pick back.
+    expect(reason(lobby, HOST, { type: "coin", seat: 0, coin: "owl" })).toBe("Ana holds it.");
+  });
+
+  it("asks guests to agree again when a rule changes", () => {
+    let lobby = run(defaultLobby(1), HOST, { type: "control", seat: 1, control: "open" });
+    lobby = run(
+      lobby,
+      "ana",
+      { type: "join", seat: 1, name: "Ana" },
+      { type: "ready", ready: true },
+    );
+    lobby = run(lobby, HOST, { type: "settings", settings: { board: "continental" } });
+    expect(lobby.seats[1].ready).toBe(false);
+  });
+
+  it("frees a guest's seat on leave or by the host", () => {
+    let lobby = run(defaultLobby(1), HOST, { type: "control", seat: 1, control: "open" });
+    lobby = run(lobby, "ana", { type: "join", seat: 1, name: "Ana" });
+    expect(reason(lobby, HOST, { type: "control", seat: 1, control: "bot" })).toMatch(/Free/);
+    lobby = run(lobby, HOST, { type: "free", seat: 1 });
+    expect(lobby.seats[1]).toMatchObject({ control: "open", member: undefined });
+  });
+
+  it("keeps blazons distinct and refuses twin names", () => {
+    const lobby = run(
+      defaultLobby(1),
+      HOST,
+      { type: "name", seat: 0, name: "Kallias" },
+      { type: "name", seat: 3, name: "Kleon" },
+    );
+    expect(blazons(lobby)).toEqual(["Κ", "Ν", "Θ", "Λ"]);
+    const twins = run(lobby, HOST, { type: "name", seat: 1, name: "kallias" });
+    expect(startBlocker(twins)).toBe("Two seats are called kallias.");
+  });
+
+  it("reorders seats, which reorders the turn", () => {
+    const lobby = run(defaultLobby(1), HOST, { type: "order", order: [3, 0, 1, 2] });
+    const recipe = matchRecipe(lobby);
+    expect(recipe.seats["0"]).toMatchObject({ name: "Kyros", bot: "medium", coin: "lion" });
+    expect(recipe.seats["1"]).toMatchObject({ name: "Damon", bot: null });
+    expect(reason(lobby, HOST, { type: "order", order: [0, 0, 1, 2] })).toMatch(/order/);
+  });
+});
+
+describe("lobby rules", () => {
+  const definitionFor = (settings: LobbyState["settings"]) =>
+    createGameDefinition({
+      ruleset: deriveRuleset(GAME_MODES[settings.mode].ruleset, rulesetPatch(settings)),
+      content: getAuthoredGameContent(),
+    });
+
+  it("keeps Classic on the built-in definition, so its games match every other client's", () => {
+    const { settings } = defaultLobby(5);
+    expect(isClassic(settings)).toBe(true);
+    const builtIn = createGameDefinition({
+      ruleset: deriveRuleset(DEFAULT_RULESET, boardRulesetPatch("archipelago")!),
+      content: getAuthoredGameContent(),
+    });
+    expect(definitionFor(settings).identity.id).toBe(builtIn.identity.id);
+  });
+
+  it("deals the islands the table set, and the game is pinned to them", () => {
+    const classic = defaultLobby(5);
+    const fewer = run(classic, HOST, {
+      type: "settings",
+      settings: { islands: { min: 4, max: 5 }, islandSize: { min: 6, max: 8 } },
+    });
+    expect(isClassic(fewer.settings)).toBe(false);
+    const deal = (s: LobbyState["settings"]) =>
+      dealOpening(definitionFor(s), s.seed, s.board).tiles.map((t) => t.id);
+    expect(deal(fewer.settings)).not.toEqual(deal(classic.settings));
+    expect(definitionFor(fewer.settings).ruleset.archipelago?.islands).toEqual({ min: 4, max: 5 });
+  });
+
+  it("puts base income and an Open length into the rules, and the timer nowhere in them", () => {
+    const lobby = run(defaultLobby(5), HOST, {
+      type: "settings",
+      settings: {
+        years: null,
+        turnTimer: 2,
+        baseIncome: { ...defaultLobby(5).settings.baseIncome, food: 1, wood: 2 },
+      },
+    });
+    const { ruleset } = definitionFor(lobby.settings);
+    expect(ruleset.victory.years).toBeNull();
+    expect(ruleset.economy.baseIncome).toMatchObject({ food: 1, wood: 2, gold: 0 });
+    const timed = run(defaultLobby(5), HOST, { type: "settings", settings: { turnTimer: 5 } });
+    expect(definitionFor(timed.settings).identity.id).toBe(
+      definitionFor(defaultLobby(5).settings).identity.id,
+    );
+  });
+
+  it("refuses values the game does not offer", () => {
+    const lobby = defaultLobby(5);
+    expect(reason(lobby, HOST, { type: "settings", settings: { cardsToWin: 9 } })).toMatch(
+      /setting/,
+    );
+    expect(
+      reason(lobby, HOST, { type: "settings", settings: { islands: { min: 8, max: 6 } } }),
+    ).toMatch(/setting/);
+  });
+});

@@ -13,6 +13,7 @@ import type { GameCommand } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
 import type { PlayerId } from "../game/types";
 import { createSeatRngs, deriveBotSeed } from "../sim/rng";
+import { forceEndTurn } from "../sim/runner";
 import { buildNewGame } from "../sim/setup";
 import { HegemonyBoard } from "./HegemonyBoard";
 
@@ -176,4 +177,54 @@ it("seats the Assembly in a modal that folds to a read-only dock and keeps a dra
   const rival = seat === "1" ? "2" : "1";
   act(() => render(rival));
   expect(container.textContent).not.toContain(drawn);
+});
+
+it("ends a person's turn when the lobby's turn timer runs out, settling the pending event", () => {
+  vi.useFakeTimers();
+  let G = buildNewGame({
+    seed: 42,
+    mode: "standard",
+    boardLayout: "scenario",
+    opening: "fixed",
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
+  });
+  // Damon's turn opens on an event card that must be answered before End turn.
+  expect(G.pendingPlayerEvent?.playerID).toBe("0");
+  const turn = G.turn;
+  const dispatch = (command: GameCommand, actor?: PlayerId) => {
+    G = reduceGameCommand(G, actor ?? G.currentPlayer, command);
+    renderBoard();
+  };
+  const moves = createCommandMoves(dispatch);
+  const events = createCommandEvents(dispatch);
+  const turnTimer = {
+    seconds: 2,
+    onExpire: (expired: number) => {
+      if (expired === G.turn) G = forceEndTurn(G);
+      renderBoard();
+    },
+  };
+  function renderBoard() {
+    root.render(
+      <HegemonyBoard
+        G={projectForPlayer(G.definition, structuredClone(G), "0").state}
+        ctx={{ phase: G.phase, currentPlayer: G.currentPlayer, turn: G.turn }}
+        moves={moves}
+        events={events}
+        playerID="0"
+        onPlayerIDChange={() => {}}
+        isActive
+        hotseat={false}
+        humans={["0"]}
+        turnTimer={turnTimer}
+      />,
+    );
+  }
+  act(renderBoard);
+  expect(container.ownerDocument.querySelector(".endturn-clock")?.textContent).toBe("0:02");
+
+  act(() => vi.advanceTimersByTime(3000));
+  expect(G.turn).toBeGreaterThan(turn);
+  expect(G.pendingPlayerEvent?.playerID).not.toBe("0");
+  vi.useRealTimers();
 });

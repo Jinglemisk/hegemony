@@ -10,12 +10,13 @@ Start here. The player guide is [rules.md](../rules.md) at the repository root.
 
 ## Plans
 
-| Plan                                             | Status    | Path                                              |
-| ------------------------------------------------ | --------- | ------------------------------------------------- |
-| [Improving the bots](plans/outcome-driven-ai.md) | `active`  | Bots: one new bot that plays to win beside master |
-| [Development deck](plans/development-deck.md)    | `ready`   | Second pass at the deck and the card system       |
-| [3D map, second pass](plans/map-second-pass.md)  | `active`  | Built; the owner's calls on it are open           |
-| [Game settings](plans/game-settings.md)          | `blocked` | Setup screen, after card balance                  |
+| Plan                                             | Status     | Path                                              |
+| ------------------------------------------------ | ---------- | ------------------------------------------------- |
+| [Improving the bots](plans/outcome-driven-ai.md) | `active`   | Bots: one new bot that plays to win beside master |
+| [Development deck](plans/development-deck.md)    | `ready`    | Second pass at the deck and the card system       |
+| [3D map, second pass](plans/map-second-pass.md)  | `active`   | Built; the owner's calls on it are open           |
+| [Game settings](plans/game-settings.md)          | `blocked`  | Mostly in the lobby; the rest after card balance  |
+| [Seat count](plans/seat-count.md)                | `proposed` | Two to five seats; waits for the owner's review   |
 
 Every file in `docs/plans/` must appear in this table. A plan has frontmatter (`status`:
 proposed, ready, active or blocked; `phase`; `updated`) and a `## Three-axis parity` section

@@ -60,6 +60,7 @@ import { ConfirmHost, ConfirmProvider } from "./chrome/Confirm";
 import { ToastLane } from "./frame/Toasts";
 import { useMomentToasts, useOwnMoment } from "./frame/moments";
 import { TurnNotice } from "./frame/TurnNotice";
+import { useTurnClock } from "./frame/turnClock";
 import { Alarms } from "./frame/Alarms";
 import { dealEndTurnReason } from "../game/deals";
 import { EndTurn } from "./frame/EndTurn";
@@ -98,6 +99,8 @@ type BoardProps = {
   humans?: readonly PlayerId[];
   /** What a `?dev=` scene shows on the first render (the dev server only). */
   dev?: DevShell;
+  /** The lobby's turn timer: a person's turn lasts `seconds`, then `onExpire` ends it. */
+  turnTimer?: { seconds: number; onExpire: (turn: number) => void };
 };
 
 type SetupPlacement = "capital" | "city" | "colony";
@@ -184,6 +187,7 @@ export function HegemonyBoard({
   hotseat,
   humans = PLAYER_IDS,
   dev = {},
+  turnTimer,
 }: BoardProps) {
   // The HUD canvas's scale: the 1440×900 design drawn to fit the screen, times the
   // player's UI scale.
@@ -328,6 +332,16 @@ export function HegemonyBoard({
     if (held === "yearFace") return { kind: "yearCard", reveal: false };
     return null;
   })();
+  // A person's turn is timed from when it begins: in hotseat once its seat has taken
+  // the screen at the turn notice. Assembly proposals are not timed.
+  const timedTurn = privateMoment(G, humans);
+  const clock = useTurnClock(
+    turnTimer && timedTurn?.startsWith("turn:") && (!hotseat || seen.moment === timedTurn)
+      ? timedTurn
+      : null,
+    turnTimer?.seconds ?? null,
+    () => turnTimer?.onExpire(G.turn),
+  );
   const drafting = moment?.kind === "draft";
   const gameUi = useMemo<GameUi>(
     () => ({
@@ -762,6 +776,7 @@ export function HegemonyBoard({
                         waitingLabel={inAssembly ? "Sitting" : undefined}
                         unrest={turnOpen ? turnEndUnrest(G, currentPlayerId) : null}
                         warning={endTurnWarning(G, currentPlayerId)}
+                        clock={clock}
                       />
                     </Dock>
 

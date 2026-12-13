@@ -6,6 +6,7 @@ import { projectForPlayer } from "../game/projection";
 import type { BoardLayout, HegemonyState, Phase, PlayerId } from "../game/types";
 import { createGameFromDefinition } from "../game/turn";
 import { GAME_MODES, boardRulesetPatch, type GameModeId } from "../game/ruleset";
+import { rulesetPatch, type MatchRecipe } from "../lobby/lobby";
 import {
   SEATS_EVENT,
   loadSeats,
@@ -18,7 +19,7 @@ import type { DevShell } from "../dev/scenes";
 import { createBrowserSeed } from "./seed";
 import { choosePlacement, resolvePolicy } from "../sim/policies";
 import type { Policy } from "../sim/policies";
-import { playTurn } from "../sim/runner";
+import { forceEndTurn, playTurn } from "../sim/runner";
 import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
 import { createCommandEvents, createCommandMoves, reduceGameCommand } from "./commandAdapter";
@@ -27,8 +28,32 @@ export type { GameEvents, GameMoves } from "./commandAdapter";
 
 export type { Phase } from "../game/types";
 
+/** The URL params that start a game at once, past the lobby: every dev and test link
+ *  carries one. */
+const QUICK_START_PARAMS = ["seed", "dev", "board", "mode", "setup", "opening"];
+
+export function isQuickStart(): boolean {
+  if (typeof window === "undefined") return true;
+  const params = new URLSearchParams(window.location.search);
+  return QUICK_START_PARAMS.some((name) => params.has(name));
+}
+
+/** A game as the lobby set it: its start, board, seed and rules, and the names the
+ *  table chose. Every person places their own opening; the bots place theirs. */
+function createGameFromRecipe(recipe: MatchRecipe): { G: HegemonyState; shell: DevShell } {
+  const definition = resolveTunedDefinition(GAME_MODES[recipe.mode].ruleset, rulesetPatch(recipe));
+  const names = Object.fromEntries(PLAYER_IDS.map((id) => [id, recipe.seats[id].name])) as Record<
+    PlayerId,
+    string
+  >;
+  return {
+    G: createGameFromDefinition(definition, recipe.seed, recipe.board, false, names),
+    shell: {},
+  };
+}
+
 /**
- * URL-driven game options, so a browser session can pick the board and seed without a
+ * URL-driven game options, so a browser session can pick the board and seed without the
  * lobby: `?board=scenario&seed=42` for a quick game on the fixed authored layout,
  * `?board=archipelago` for the islands (with its island hopping of 3 hexes, which the TUNE
  * panel can override), `?mode=fastStart` for the richer treasury, `?setup=manual` to place
@@ -151,7 +176,19 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
  */
 type Table = { humans: PlayerId[]; bots: Partial<Record<PlayerId, Policy>> };
 
-function readTable(): Table {
+function readTable(recipe?: MatchRecipe): Table {
+  if (recipe) {
+    const humans = PLAYER_IDS.filter((id) => recipe.seats[id].bot === null);
+    return {
+      humans,
+      bots: Object.fromEntries(
+        PLAYER_IDS.filter((id) => !humans.includes(id)).map((id) => [
+          id,
+          resolvePolicy(recipe.seats[id].bot!),
+        ]),
+      ),
+    };
+  }
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   if (params?.get("dev") === "bots") {
     const policy = resolvePolicy(params.get("policy") ?? "master");
@@ -285,16 +322,20 @@ function deriveContext(G: HegemonyState): LocalContext {
   return { currentPlayer: G.currentPlayer, phase: G.phase, turn: G.turn };
 }
 
-export function useHegemonyGame() {
+/** The game the lobby's recipe sets, or, without one, the game the URL asks for. */
+export function useHegemonyGame(recipe?: MatchRecipe) {
   // The dev scene's shell flags follow the game they were built with, reset included.
-  const [start, setStart] = useState(createGameFromUrl);
+  const create = () => (recipe ? createGameFromRecipe(recipe) : createGameFromUrl());
+  const [start, setStart] = useState(create);
   const [G, setG] = useState<HegemonyState>(start.G);
-  const [table, setTable] = useState(readTable);
+  const [table, setTable] = useState(() => readTable(recipe));
   useEffect(() => {
+    // The lobby's table is fixed for the match; the TUNE panel reseats a quick start.
+    if (recipe) return;
     const follow = () => setTable(readTable());
     window.addEventListener(SEATS_EVENT, follow);
     return () => window.removeEventListener(SEATS_EVENT, follow);
-  }, []);
+  }, [recipe]);
   const hotseat = table.humans.length > 0;
   const [playerID, setPlayerID] = useState<PlayerId>(
     () =>
@@ -338,16 +379,31 @@ export function useHegemonyGame() {
   // load's rotation seed, so a re-tune re-rolls the SAME board with new params (clean A/B).
   const resetGame = useMemo(
     () => () => {
-      const next = createGameFromUrl();
+      const next = recipe ? createGameFromRecipe(recipe) : createGameFromUrl();
       setStart(next);
       setG(next.G);
     },
-    [],
+    [recipe],
   );
   // Stable while G is unchanged, so memoized panels that read the turn context don't re-render on unrelated UI state.
   const ctx = useMemo(() => deriveContext(view.state), [view.state]);
 
+  // The lobby's turn timer: when a person's turn runs out it ends as if End turn were
+  // pressed, a pending choice taking its first legal answer (the sim's forced end).
+  const turnTimer = useMemo(
+    () =>
+      recipe?.turnTimer
+        ? {
+            seconds: recipe.turnTimer * 60,
+            onExpire: (turn: number) =>
+              setG((previous) => (previous.turn === turn ? forceEndTurn(previous) : previous)),
+          }
+        : undefined,
+    [recipe],
+  );
+
   return {
+    turnTimer,
     game: { G: view.state, ctx },
     view,
     playerID,

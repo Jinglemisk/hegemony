@@ -36,14 +36,19 @@ const MAX_TOKEN_PIPS = 6;
  *  hover, and the final year has none. */
 function Clock({ G }: { G: HegemonyState }) {
   const year = G.year;
+  // An Open game has no last year to count toward: the clock shows the year alone.
+  const open = G.ruleset.victory.years === null;
   const totalYears = lastYear(G);
   const left = totalYears - year;
   const next = forecastYearCard(G);
+  const count = open
+    ? `Year ${year}, an open game`
+    : `Year ${year} of ${totalYears}, ${left} ${left === 1 ? "year" : "years"} left`;
 
   return (
     <div className="clock" data-c="clock">
       <Tooltip
-        ariaLabel={`Year ${year} of ${totalYears}, ${left} ${left === 1 ? "year" : "years"} left${next ? `. Next year’s card: ${next.name}. ${next.text}` : ""}`}
+        ariaLabel={`${count}${next ? `. Next year’s card: ${next.name}. ${next.text}` : ""}`}
         content={
           next ? (
             <Tip title="Next year">
@@ -57,9 +62,11 @@ function Clock({ G }: { G: HegemonyState }) {
         triggerClassName="year"
       >
         <b className="year-n">Year {toRoman(year)}</b>
-        <span className="year-left">
-          of {toRoman(totalYears)} · {left} left
-        </span>
+        {open ? null : (
+          <span className="year-left">
+            of {toRoman(totalYears)} · {left} left
+          </span>
+        )}
       </Tooltip>
     </div>
   );

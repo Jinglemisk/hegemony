@@ -54,9 +54,10 @@ npm install
 npm run dev
 ```
 
-Open the address Vite prints. URL options: `?board=continental` or `?board=scenario`
-for another map, `?seed=N` to replay a setup, `?dev=bots` to watch bots play. On the
-dev server, the TUNE panel (`?tune`) seats bots and adjusts balance values.
+Open the address Vite prints: the lobby seats the table and sets the game. URL options skip
+it: `?board=continental` or `?board=scenario` for another map, `?seed=N` to replay a setup,
+`?dev=bots` to watch bots play. On the dev server, the TUNE panel (`?tune`) seats bots in a
+quick start and adjusts balance values.
 
 ## Contributing
 
