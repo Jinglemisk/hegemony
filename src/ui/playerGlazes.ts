@@ -56,12 +56,12 @@ export const COIN_LABELS: Record<CoinId, string> = {
   bee: "Bee",
 };
 
-const CLASSIC_BLAZONS = ["Δ", "Ν", "Θ", "Κ", "Λ"];
+const DEFAULT_BLAZONS = ["Δ", "Ν", "Θ", "Κ", "Λ"];
 
 /**
  * The table now playing, by seat. The lobby seats it once, before the board mounts
  * ({@link seatTheTable}), and it holds for the whole match, so every reader can look a
- * seat up at render time. Until then it is the classic table: Damon in Kyanos, Nikos in
+ * seat up at render time. Until then it is the default table: Damon in Kyanos, Nikos in
  * Melas, Theron in Porphyra, Kyros in Kinnabari, and a fifth seat, Lykos in Prasinos.
  */
 export const PLAYER_GLAZES: Record<PlayerId, PlayerGlaze> = Object.fromEntries(
@@ -71,7 +71,7 @@ export const PLAYER_GLAZES: Record<PlayerId, PlayerGlaze> = Object.fromEntries(
       id,
       name: COIN_NAMES[COIN_IDS[i]],
       ...GLAZES[GLAZE_IDS[i]],
-      blazon: CLASSIC_BLAZONS[i],
+      blazon: DEFAULT_BLAZONS[i],
       coin: COIN_IDS[i],
     },
   ]),

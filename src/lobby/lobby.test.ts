@@ -7,7 +7,7 @@ import {
   HOST,
   blazons,
   defaultLobby,
-  isClassic,
+  isDefaultRules,
   matchRecipe,
   rulesetPatch,
   reduceLobby,
@@ -113,9 +113,9 @@ describe("lobby rules", () => {
       content: getAuthoredGameContent(),
     });
 
-  it("keeps Classic on the built-in definition, so its games match every other client's", () => {
+  it("keeps the default rules on the built-in definition, so its games match every other client's", () => {
     const { settings } = defaultLobby(5);
-    expect(isClassic(settings)).toBe(true);
+    expect(isDefaultRules(settings)).toBe(true);
     const builtIn = createGameDefinition({
       ruleset: deriveRuleset(DEFAULT_RULESET, boardRulesetPatch("archipelago")!),
       content: getAuthoredGameContent(),
@@ -124,15 +124,15 @@ describe("lobby rules", () => {
   });
 
   it("deals the islands the table set, and the game is pinned to them", () => {
-    const classic = defaultLobby(5);
-    const fewer = run(classic, HOST, {
+    const defaults = defaultLobby(5);
+    const fewer = run(defaults, HOST, {
       type: "settings",
       settings: { islands: { min: 4, max: 5 }, islandSize: { min: 6, max: 8 } },
     });
-    expect(isClassic(fewer.settings)).toBe(false);
+    expect(isDefaultRules(fewer.settings)).toBe(false);
     const deal = (s: LobbyState["settings"]) =>
       dealOpening(definitionFor(s), s.seed, s.board).tiles.map((t) => t.id);
-    expect(deal(fewer.settings)).not.toEqual(deal(classic.settings));
+    expect(deal(fewer.settings)).not.toEqual(deal(defaults.settings));
     expect(definitionFor(fewer.settings).ruleset.archipelago?.islands).toEqual({ min: 4, max: 5 });
   });
 
@@ -168,7 +168,7 @@ describe("lobby rules", () => {
     const three = run(five, HOST, { type: "settings", settings: { seats: 3 } });
     expect(three.seats.map((seat) => seat.coin)).toEqual(["owl", "horse", "turtle"]);
     expect(three.settings.goods).toBe(5);
-    expect(isClassic(three.settings)).toBe(true);
+    expect(isDefaultRules(three.settings)).toBe(true);
     expect(definitionFor(three.settings).ruleset).toMatchObject({
       seats: 3,
       economy: { luxury: { coastalGoods: 5 } },
