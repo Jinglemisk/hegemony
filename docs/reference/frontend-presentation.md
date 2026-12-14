@@ -123,6 +123,9 @@ face from the engine's typed card, so the face cannot disagree with the rules:
   (two lines held) and, at ceremony size, the voice (two lines held), then the panel,
   which takes the room left, then the foot. Every panel starts at the same place, so a
   long effect never pushes a name up.
+- **The window** holds a black-figure vase painting where a deck has them: year cards,
+  fates and National Ideas (Codex, in the fates' style; sources in hegemony-extras).
+  Laws, Directives, development cards and the riot table show their subject's icon.
 
 A mini card carries no text and is decoration beside a name printed elsewhere. A card is
 a button only where it can be picked (an Idea, a Law armed for repeal).

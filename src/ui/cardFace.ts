@@ -476,6 +476,7 @@ export function ideaCardFace(
   idea: NationalIdeaDefinition,
   ruleset: Ruleset,
   content: GameContent,
+  painting?: string,
 ): CardFace {
   return {
     deck: "idea",
@@ -485,7 +486,7 @@ export function ideaCardFace(
     reach: REACH.you,
     timing: TIMING.now,
     duration: DURATION.good,
-    art: { icon: IDEA_RASTERS[idea.id] },
+    art: painting ? { painting } : { icon: IDEA_RASTERS[idea.id] },
     equation: split(idea.effects.map((effect) => lawRow(effect, ruleset, content))),
     sentence: idea.text,
   };

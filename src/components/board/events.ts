@@ -1,3 +1,4 @@
+import type { NationalIdeaId } from "../../game/ideaTypes";
 import type { EventCard, YearCard } from "../../game/types";
 
 // Existing art stays until Step 14.
@@ -79,4 +80,27 @@ const YEAR_CARD_ART: Record<string, string> = {
 
 export function yearCardArtUrl(card: YearCard): string {
   return YEAR_CARD_ART[card.id] ?? YEAR_CARD_ART["year-drought"];
+}
+
+/** A painting for every National Idea, in the year and fate cards' style. */
+const IDEA_CARD_ART: Record<NationalIdeaId, string> = {
+  "good-harvest": new URL("../../../assets/idea-cards/good-harvest.webp", import.meta.url).href,
+  "public-dole": new URL("../../../assets/idea-cards/public-dole.webp", import.meta.url).href,
+  "urban-planning": new URL("../../../assets/idea-cards/urban-planning.webp", import.meta.url).href,
+  "civic-tradition": new URL("../../../assets/idea-cards/civic-tradition.webp", import.meta.url)
+    .href,
+  "frontier-charter": new URL("../../../assets/idea-cards/frontier-charter.webp", import.meta.url)
+    .href,
+  "new-settlers": new URL("../../../assets/idea-cards/new-settlers.webp", import.meta.url).href,
+  "city-pioneers": new URL("../../../assets/idea-cards/city-pioneers.webp", import.meta.url).href,
+  "slave-colonies": new URL("../../../assets/idea-cards/slave-colonies.webp", import.meta.url).href,
+  "harbour-planning": new URL("../../../assets/idea-cards/harbour-planning.webp", import.meta.url)
+    .href,
+  "treasury-grant": new URL("../../../assets/idea-cards/treasury-grant.webp", import.meta.url).href,
+  "assembly-brokers": new URL("../../../assets/idea-cards/assembly-brokers.webp", import.meta.url)
+    .href,
+};
+
+export function ideaCardArtUrl(id: NationalIdeaId): string {
+  return IDEA_CARD_ART[id];
 }

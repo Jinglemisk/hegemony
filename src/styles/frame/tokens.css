@@ -96,8 +96,6 @@
   --tip-w: calc(var(--u) * 72); /* 288 */
   --fillet: var(--s-4); /* the concave join of the consult strip and the bar */
   --board-gap: 8px; /* = --s-2; clearance between the island and the chrome, read by the fit */
-  --ideas-w: calc(var(--u) * 256); /* 1024: six Idea cards to a row */
-  --draft-w: calc(var(--u) * 60); /* 240: the draft order beside the Idea cards */
 
   /* The realm sheet: a fixed box whose top-right corner is one large
      quarter-circle. Its edge is one path from the screen's left edge to the

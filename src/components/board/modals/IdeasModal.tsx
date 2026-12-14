@@ -24,6 +24,7 @@ import { EffectLine } from "../../EffectLine";
 import { GameCard } from "../../cards/GameCard";
 import { useConfirm } from "../../chrome/confirmContext";
 import { SpendDetail } from "../../chrome/confirmDetail";
+import { ideaCardArtUrl } from "../events";
 import { useGameUi } from "../GameUiContext";
 import { Chips, Ico, SeatMark } from "../../frame/parts";
 import { ModalShell } from "./ModalShell";
@@ -135,8 +136,8 @@ export function IdeasModal({
     }
   };
 
-  // The setup page owns the viewport and is gated as a layout; the purchase sheet
-  // is a dialog over the frame and, like the fate card, carries no `data-c`.
+  // The setup draft is gated as a layout; the purchase sheet, like the fate card,
+  // carries no `data-c`.
   const gate = (name: string) => (setup ? { "data-c": name } : {});
   const rows = (
     <div className={`ideas-list${draftDone ? " is-view" : ""}`} {...gate("ideas-list")}>
@@ -187,7 +188,7 @@ export function IdeasModal({
                     ? "is-taken"
                     : undefined
               }
-              face={ideaCardFace(idea, G.ruleset, G.definition.content)}
+              face={ideaCardFace(idea, G.ruleset, G.definition.content, ideaCardArtUrl(idea.id))}
               size="hand"
             />
             <span className="idea-hold">
@@ -289,63 +290,58 @@ export function IdeasModal({
     <ModalShell
       backdropClassName="ideas-backdrop ideas-setup"
       className="ideas-modal"
-      framed={false}
       labelledBy="ideas-heading"
       onDismiss={draftDone ? onClose : undefined}
     >
-      <div className="draft">
-        <div className="draft-main">
-          <header className="ideas-heading" data-c="ideas-heading">
-            <span className="kicker">Setup · the draft</span>
-            <h2 className="name" id="ideas-heading">
-              {acting ? <SeatMark playerID={acting} /> : null}
-              {draftDone
-                ? `${acting ? G.players[acting].name : "The last seat"} took ${ideas.find((i) => i.id === fresh)?.name ?? "an Idea"}`
-                : `${G.players[currentPlayerId].name} · take a National Idea`}
-            </h2>
-            <p>
-              <Prose>
-                {draftDone
-                  ? `The draft is done. The Ideas left can be bought in play for ${formatNumber(influenceCost)} influence.`
-                  : "Seats pick in turn. A taken Idea is gone for everyone else."}
-              </Prose>
-            </p>
-          </header>
-          {rows}
-          <footer className="ideas-footer" data-c="ideas-footer">
-            {draftDone ? (
-              <>
+      <header className="ideas-heading" data-c="ideas-heading">
+        <span className="kicker">Setup · the draft</span>
+        <h2 className="name" id="ideas-heading">
+          {acting ? <SeatMark playerID={acting} /> : null}
+          {draftDone
+            ? `${acting ? G.players[acting].name : "The last seat"} took ${ideas.find((i) => i.id === fresh)?.name ?? "an Idea"}`
+            : `${G.players[currentPlayerId].name} · take a National Idea`}
+        </h2>
+        <p>
+          <Prose>
+            {draftDone
+              ? `The draft is done. The Ideas left can be bought in play for ${formatNumber(influenceCost)} influence.`
+              : "Seats pick in turn. A taken Idea is gone for everyone else."}
+          </Prose>
+        </p>
+      </header>
+      <DraftOrder G={G} draftDone={draftDone} />
+      {rows}
+      <footer className="ideas-footer" data-c="ideas-footer">
+        {draftDone ? (
+          <>
+            <span className="ideas-legend">
+              <Prose>Year I’s card comes next.</Prose>
+            </span>
+            <button className="btn name is-primary" onClick={onClose} type="button">
+              Turn the first year
+            </button>
+          </>
+        ) : (
+          <>
+            {settlerPicker ??
+              (selectedIdea ? (
                 <span className="ideas-legend">
-                  <Prose>Year I’s card comes next.</Prose>
+                  <Prose>{selectedIdea.name}</Prose> · {effectLines(selectedIdea)}
                 </span>
-                <button className="btn name is-primary" onClick={onClose} type="button">
-                  Turn the first year
-                </button>
-              </>
-            ) : (
-              <>
-                {settlerPicker ??
-                  (selectedIdea ? (
-                    <span className="ideas-legend">
-                      <Prose>{selectedIdea.name}</Prose> · {effectLines(selectedIdea)}
-                    </span>
-                  ) : null)}
-                <ActionButton
-                  blockedReason={takeReason}
-                  className="btn name is-primary"
-                  data-idea-confirm
-                  enabled={Boolean(choice)}
-                  heading={selectedIdea ? `Take ${selectedIdea.name}` : "Take an Idea"}
-                  onClick={commit}
-                >
-                  {selectedIdea ? `Take ${selectedIdea.name}` : "Take an Idea"}
-                </ActionButton>
-              </>
-            )}
-          </footer>
-        </div>
-        <DraftOrder G={G} draftDone={draftDone} />
-      </div>
+              ) : null)}
+            <ActionButton
+              blockedReason={takeReason}
+              className="btn name is-primary"
+              data-idea-confirm
+              enabled={Boolean(choice)}
+              heading={selectedIdea ? `Take ${selectedIdea.name}` : "Take an Idea"}
+              onClick={commit}
+            >
+              {selectedIdea ? `Take ${selectedIdea.name}` : "Take an Idea"}
+            </ActionButton>
+          </>
+        )}
+      </footer>
     </ModalShell>
   );
 }
@@ -357,7 +353,7 @@ function DraftOrder({ G, draftDone }: { G: HegemonyState; draftDone: boolean }) 
   const nextIndex = draft.findIndex((seat) => seat.state === "choosing") + 1;
   return (
     <section aria-labelledby="draft-order-heading" className="draft-order" data-c="draft-order">
-      <h3 className="kicker" id="draft-order-heading">
+      <h3 className="visuallyHidden" id="draft-order-heading">
         Draft order
       </h3>
       <ol>

@@ -198,13 +198,10 @@
   background: var(--bz-dk-12);
 }
 
-/* The Idea purchase over the table, and the draft that takes the whole screen. */
+/* The Idea draft and purchase over the table. */
 .ch-moment.ideas-modal {
   overflow: visible;
   max-height: none;
-  background: var(--marble);
-}
-.modalBackdrop.ideas-setup {
   background: var(--marble);
 }
 
