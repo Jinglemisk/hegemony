@@ -1,43 +1,29 @@
 /* ============================================================================
    National Ideas: the setup draft and the in-play purchase
    ========================================================================== */
-/* Setup owns the viewport, like the map frame: the open draft is one paper page
-   with its order strip beside the rows, no sea well or dialog plate. The in-play
-   purchase keeps a scrim. */
+/* The draft and the purchase are one framed dialog over the board's scrim: the
+   draft adds its order strip above the cards. Everything sits on the centre line. */
 .modalBackdrop.ideas-backdrop {
   z-index: var(--z-takeover);
   align-items: center;
   padding: var(--s-6);
 }
-/* Top-aligned: a centred page lands its edges off the 4px grid at some heights. */
-.modalBackdrop.ideas-setup {
-  align-items: flex-start;
-  background: var(--bone);
-}
 .ideas-modal {
   width: 100%;
-  max-width: var(--ideas-w);
+  max-width: calc(var(--card-hand) * 6 + var(--s-3) * 5 + var(--s-6) * 2);
   min-height: 0;
   padding: var(--s-6);
   max-height: 100%;
   overflow-y: auto;
   background: var(--ivory);
 }
-.ideas-setup .ideas-modal {
-  max-width: calc(var(--ideas-w) + var(--s-8) + var(--draft-w));
-  padding: 0;
-  background: none;
-}
-.draft {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--draft-w);
-  gap: var(--s-8);
-}
 .ideas-heading {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--s-1);
   margin-bottom: var(--s-4);
+  text-align: center;
 }
 .ideas-heading h2,
 .ideas-title h2 {
@@ -68,12 +54,17 @@
   min-height: var(--hit);
   padding: 0 var(--s-4);
 }
-/* The Ideas as hand-size cards, six to a row, each with its holder's mark under it. */
+/* The Ideas as hand-size cards, six to a row and the short row centred, each with
+   its holder's mark under it. */
 .ideas-list {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, var(--card-hand)));
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--s-4) var(--s-3);
+}
+.ideas-list > * {
+  flex: 0 1 var(--card-hand);
+  min-width: 0;
 }
 .ideas-list .gc-hand {
   --gc-w: 100%;
@@ -187,13 +178,12 @@
 .ideas-footer {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   gap: var(--s-4);
   margin-top: var(--s-4);
 }
 .ideas-legend {
-  flex: 1;
   min-width: 0;
   color: var(--ink-66);
   line-height: var(--lh-20);
@@ -210,16 +200,15 @@
 .ideas-footer .btn:hover {
   box-shadow: none;
 }
-/* The draft order: who took what, who is choosing, who is next. */
+/* The draft order, a strip of seats under the heading: who took what, who is
+   choosing, who is next. */
 .draft-order {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding-top: var(--s-2);
+  margin-bottom: var(--s-4);
 }
 .draft-order ol {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
@@ -230,7 +219,7 @@
   grid-template-columns: var(--s-4) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s-2);
-  padding: var(--s-2) var(--s-3);
+  padding: var(--s-1) var(--s-3);
   background: var(--ivory);
   box-shadow: inset 0 0 0 var(--rule) var(--ink-12);
 }
@@ -243,7 +232,8 @@
 }
 .draft-who {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: var(--s-2);
   min-width: 0;
 }
 .draft-what {
@@ -257,12 +247,6 @@
   color: var(--clay-ink);
 }
 @media (max-width: 760px) {
-  .draft {
-    grid-template-columns: 1fr;
-  }
-  .ideas-list {
-    grid-template-columns: repeat(3, minmax(0, var(--card-hand)));
-  }
   .idea-target {
     flex-basis: 100%;
     flex-wrap: wrap;

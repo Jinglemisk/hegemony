@@ -5,7 +5,7 @@ import { POP_GLYPHS } from "../../../ui/iconRegistry";
 import { Icon } from "../../../ui/icons/Icon";
 
 /**
- * The three-row pop allocator (citizens / freemen / slaves), shared by every
+ * The three-column pop allocator (citizens / freemen / slaves), shared by every
  * dialog that asks "which pops?" — setup placement, city upgrade, move pops.
  * Promoted out of PopulationModals by R5; it was private there, so each new
  * caller had to import from a 700-line file to reach it.
