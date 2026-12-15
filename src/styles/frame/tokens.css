@@ -377,7 +377,7 @@
   --sh-sit-foot: 88px; /* … and its foot: one row of seat chips, two lines each at Largest */
   --sh-confirm-w: 680px; /* the confirm bar over the board's centre … */
   --sh-confirm-h: 120px; /* … one height at every text size, sized for Largest */
-  --sh-compose-h: 312px; /* the trade composer: one height, its rows scroll */
+  --sh-compose-h: 340px; /* the trade composer: one height, its rows scroll */
   --sh-deal-h: 406px; /* an open offer and a standing deal: one height, their bodies scroll */
   --sh-threat-h: 320px; /* the three-titles card: its head and three whole rows */
   --sh-pill-h: 92px; /* the Assembly's pill, minimised under the alarms */

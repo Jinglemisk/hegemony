@@ -286,7 +286,7 @@
 
 /* ---- the floating cards: the trade composer, an offer, a standing deal, three
    titles, End turn's riot warning. Marble in the frame with a bronze corner on
-   each corner, settling into place; their heads are glaze, their chips plaques. */
+   each corner, settling into place; their heads are glaze, their buttons plaques. */
 :is(.trade-pop .trade-card, .threat-panel, .endturn-confirm) {
   border-radius: var(--r-panel);
   color: var(--ink);
@@ -378,21 +378,15 @@
   box-shadow: var(--knob-rim);
   filter: var(--hover-glow);
 }
-.trade-card :is(.trade-chip, .trade-pick, .trade-add, .trade-lease-pick .btn) {
+.trade-card :is(.trade-pick, .trade-lease-pick .btn) {
   border-radius: var(--r-panel);
   background: var(--plaque);
   box-shadow: var(--plaque-rim);
 }
-.trade-card .trade-chip.is-changed {
-  box-shadow:
-    inset 0 0 0 var(--rule-2) var(--clay),
-    var(--plaque-rim);
-}
-.trade-card :is(.trade-pick, .trade-add):hover:not([aria-disabled="true"]) {
+.trade-card .trade-pick:hover:not([aria-disabled="true"]) {
   box-shadow: var(--plaque-rim);
   filter: var(--hover-glow);
 }
-.trade-card .trade-add.is-open,
 .trade-card .trade-lease-pick .btn.is-on {
   color: var(--glaze-ink);
   background: var(--glaze);
