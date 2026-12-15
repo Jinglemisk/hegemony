@@ -2,7 +2,7 @@
 
 Status: living reference for the implemented frontend.
 
-Last updated: 2026-11-23.
+Last updated: 2026-12-16.
 
 This contract defines how the frontend explains gameplay mechanics without creating a
 second rules engine. Engine selectors, action statuses, and content manifests are the
@@ -267,7 +267,8 @@ no 2D board and no fallback: without WebGL the game does not load. The map reads
 and the engine's selectors through one pure projection (`mapModel`), so it cannot disagree
 with the rules. The map mode is shell view state and changes nothing in the game.
 
-The canvas is only a picture. Each tile is a real HTML button over the scene, clipped to
+The canvas is only a picture, under everything and shared with the lobby (see "The lobby's
+islands and the opening shot"). Each tile is a real HTML button over the scene, clipped to
 the hex as drawn, whose accessible name follows the mode, and each luxury good's name is a
 button too. The other labels are HTML that stays upright at any angle and takes no pointer,
 so a label never eats a tile's click. That keeps clicks, focus, screen readers, popover
@@ -495,6 +496,42 @@ The owner's map calls of 2026-11-23:
   0.72, and if it still meets a name it is hidden until the view gives it room.
 - **The Oracle stands tall**, about two and a half times its old height (deeper steps, long
   columns, the same roof), so the island's one sanctuary reads from the overview.
+
+## The lobby's islands and the opening shot
+
+The lobby shows the real board: the one the game will open on, in the game's own 3D world,
+behind the whole screen (owner, 2026-12-15: the flat preview looked generic). Begin is one
+continuous shot of about three seconds: the panels leave, clouds close over the islands, the
+camera falls through them, and the game's panels arrive around the same islands.
+
+- **One world for the page.** One WebGL renderer, canvas and scene serve the lobby, the shot
+  and the game, and live as long as the page. A second renderer would have to compile its
+  shaders and upload the board in the middle of the shot. So a screen never takes the scene
+  down; it lays its board and runs its own draw loop, one loop at a time. During the shot
+  the opening owns the loop and the game's map waits, laid out, until it is given the picture
+  on a view it chose itself, which is why nothing jumps.
+- **The lobby draws what a player will see.** Its map is given the projected state, not the
+  engine's, because the trees are placed from the seed the map is shown and players are never
+  shown the real one.
+- **The badges stay on.** Each tile wears the game's own badge (its slots and resource) and
+  each luxury good its icon, always, because they are what a player weighs a deal by (owner,
+  2026-12-16). They come up with their tiles. They are a little smaller than in the game,
+  and a good's disc lies under them, so the islands still show and no number is hidden.
+- **A new deal** sinks the old islands and raises the new ones, tile by tile from the middle.
+  The next board is worked out in slices while the old one goes under. A newer deal takes
+  over at any point, so fast clicks end on the last board. A board type has one scale, so no
+  deal resizes the islands, and no choice moves anything else.
+- **Cost goes where it cannot be seen.** The game is rendered in slices while the clouds
+  close, laid out only once they hide the board, its panels one frame before its labels. The
+  board itself is not drawn while nothing of it shows. On a GPU that falls behind, the clouds
+  are marched at a lower resolution rather than dropping frames.
+- **Nothing happens in the air.** Until the shot lands no moment, caption or bot acts, and the
+  game is inert. Focus then goes to the map, or to the moment that opens. Any key or click
+  after the first half second runs the rest through in under half a second. The pointer still
+  rests where Begin was, so it points at nothing until it moves; a tooltip would open by
+  itself otherwise.
+- **Where nothing moves** (reduced motion, no GPU) a short fade covers a cut. A quick-start
+  link has no lobby and no shot.
 
 ## Assembly presentation
 

@@ -22,11 +22,11 @@ import type { Layout } from "./layout";
 import type { BoardShape, MapModel } from "./mapModel";
 import type { MapMode } from "./modes";
 import type { Plates } from "./plates";
-import { BONE, GLAZE, SEA, glazeOf } from "./palette";
+import { BONE, SEA, glazeOf, landColour, mix } from "./palette";
 import { REACT_MS, reactionTo } from "./reactions";
 import type { Reaction } from "./reactions";
-import { createScene } from "./scene";
 import type { Border, Ring } from "./scene";
+import { theWorld } from "./world";
 import { floatSpots, freeSpot, meets, settleRealmNames } from "./crowd";
 import type { Box, RealmName } from "./crowd";
 import { nextTileInDirection } from "./tileTip";
@@ -55,9 +55,6 @@ const EDGE_SPEED = 900;
 /** How far south of its tile's centre a plate stands close in, in world units: the middle
  *  of the lane the layout keeps clear for it (`labelClear`). */
 const PLATE_LANE = 0.5;
-/** How far each terrain's glaze is drawn toward bone: enough to sit together, not so much
- *  that plains, hills and mountains are one tan. */
-const TO_BONE = 0.34;
 type Point2 = { x: number; y: number };
 /** A hex's drawn width, flat side to flat side, in world units; and the distance from a
  *  tile's centre to its neighbour's. */
@@ -78,17 +75,6 @@ export type Marks = {
   /** While the Realm drawer is open: the viewing seat's tiles, framed like the pick. */
   framed: ReadonlySet<string> | null;
 };
-
-/** Mix two colours channel by channel, as the prototype does. */
-function mix(a: number, b: number, k: number) {
-  let out = 0;
-  for (const shift of [16, 8, 0]) {
-    const x = (a >> shift) & 255;
-    const y = (b >> shift) & 255;
-    out |= Math.round(x + (y - x) * k) << shift;
-  }
-  return out;
-}
 
 /** A colour's own grey: its luminance in every channel. */
 function grey(c: number) {
@@ -140,12 +126,11 @@ export function createRuntime({
   /** The player moved the map: anything anchored to a tile's old position is stale. */
   onViewChange: () => void;
 }) {
-  // The canvas is made here, not by React: a WebGL context lost on unmount must not
-  // be handed to the next mount (StrictMode mounts twice).
-  const canvas = document.createElement("canvas");
-  canvas.className = "lm-canvas";
-  stage.prepend(canvas);
-  const scene = createScene(canvas, shape);
+  const world = theWorld();
+  const { scene } = world;
+  scene.setShape(shape);
+  // A game begun in the lobby opens under its clouds: the shot draws until it lands here.
+  let held = world.shot !== null;
   const cellIndex = new Map(shape.cells.map((cell, i) => [cell.id, i]));
 
   let frame: Frame = { W: 0, H: 0, cx: 0, cy: 0, zFit: 1 };
@@ -227,7 +212,8 @@ export function createRuntime({
     Object.assign(goal, cam, { anchor: null });
     scene.resize(W, H);
     camDirty = true;
-    kick();
+    if (held && stage.dataset.laid !== undefined) land();
+    else kick();
     return true;
   }
 
@@ -239,7 +225,7 @@ export function createRuntime({
    *  in Political flat in that glaze at every zoom, the land nobody holds greyed. */
   function wash(tile: MapModel["tiles"][number]) {
     const [lead] = tile.settlements;
-    const land = mix(GLAZE[tile.terrain], BONE, TO_BONE);
+    const land = landColour(tile.terrain);
     if (!lead) return mode === "political" ? mix(land, grey(land), UNHELD) : land;
     return mix(land, glazeOf(lead.owner), mode === "political" ? 1 : overview);
   }
@@ -329,6 +315,10 @@ export function createRuntime({
   // ---- the HTML layers --------------------------------------------------------------
   /** Place the labels; with `shipsOnly`, only the chips that follow a ship. */
   function placeLabels(v: View, html: Record<string, number>, shipsOnly = false) {
+    // New badges are measured together: one by one, each would lay the page out again.
+    const unmeasured = placed.filter((L) => L.far && L.w20 === undefined);
+    for (const L of unmeasured) L.el.style.fontSize = "20px";
+    for (const L of unmeasured) L.w20 = L.el.offsetWidth || undefined;
     for (const L of placed) {
       if (shipsOnly && L.ship === undefined) continue;
       const alpha = L.keys.reduce((n, k) => n * (html[k] ?? 1), 1);
@@ -626,7 +616,6 @@ export function createRuntime({
   let onScreen = true;
   let raf = 0;
   let last = 0;
-  let clock = 0;
   let moving = false;
   /** Whether this placing may choose the floating labels' spots: the first one, and the
    *  one `REST_MS` after the camera stops. */
@@ -679,7 +668,7 @@ export function createRuntime({
 
   function draw(now: number) {
     raf = 0;
-    if (!frame.W || !model) return;
+    if (!frame.W || !model || held) return;
     // Nothing but the sea and its life is moving: wait for the next 30th of a second.
     const still =
       !camDirty &&
@@ -699,7 +688,6 @@ export function createRuntime({
     const dt = last ? (now - last) / 1000 : 1 / 60;
     last = now;
     const live = ambient() && ready;
-    if (live) clock += Math.min(0.05, dt);
     // The camera covers about a quarter of the way to its goal each 60th of a second,
     // however fast the frames come.
     const rate = reduceMotion.matches ? 1 : 1 - Math.pow(0.76, Math.min(0.25, dt) * 60);
@@ -722,7 +710,7 @@ export function createRuntime({
       }
     }
     scene.setView(v);
-    if (live) scene.animate(clock);
+    if (live) scene.animate(Math.min(0.05, dt));
     else scene.rest();
     if (camDirty) {
       camDirty = false;
@@ -747,6 +735,21 @@ export function createRuntime({
     if (stage.dataset.ready === undefined) stage.dataset.ready = "";
     if (moving || live || reaction || edge.x || edge.y) kick();
     else last = 0;
+  }
+
+  /** Everything but the picture, done while the clouds still cover it; then the shot is
+   *  told the view to end on, and gives the picture over there. */
+  function land() {
+    paint();
+    coloursDirty = false;
+    placeHtml(viewOf(cam, frame));
+    world.shot?.land(viewOf(cam, frame), () => {
+      if (!live) return;
+      held = false;
+      stage.dataset.ready = "";
+      camDirty = true;
+      kick();
+    });
   }
 
   // ---- reactions: what changed on the board arrives, over a few frames ------------------
@@ -1052,12 +1055,17 @@ export function createRuntime({
         started = true;
         fit();
         // The warm-up draws the opening view, so nothing in it is culled unbuilt.
-        scene.setView(viewOf(cam, frame));
-        void scene.prepare().then(() => {
+        if (!held) scene.setView(viewOf(cam, frame));
+        void world.ready().then(() => {
           if (!live) return;
           ready = true;
           camDirty = true;
-          kick();
+          if (!held) return kick();
+          // The labels join the page a frame after the panels, so no one frame lays both out.
+          raf = requestAnimationFrame(() => {
+            stage.dataset.laid = "";
+            land();
+          });
         });
       });
     },
@@ -1159,8 +1167,7 @@ export function createRuntime({
       seen.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       reduceMotion.removeEventListener("change", kick);
-      scene.dispose();
-      canvas.remove();
+      settle();
     },
   };
 }

@@ -1,0 +1,152 @@
+/* ============================================================================
+   The opening (map3d/opening.ts): the lobby's panels leave, the shot falls
+   through the clouds, and the game's panels arrive around the board it finds.
+   Only transforms and opacity move, so the 3D frame under them never waits.
+   ========================================================================== */
+
+/* The lobby under the same lamp as the game's map (map3d.css), and under its panels. */
+.lobby::before,
+.lobby::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lobby::before {
+  background: radial-gradient(
+    ellipse 75% 70% at 52% 48%,
+    transparent 55%,
+    var(--sea-vignette) 100%
+  );
+}
+/* Where nothing moves, the sea's own colour covers the cut. */
+.lobby::after {
+  background: var(--sea-deep);
+  opacity: 0;
+}
+
+.lb-arrows b {
+  font-family: var(--f-sans);
+}
+.lb-arrows i {
+  font-family: var(--f-body);
+}
+.lb-arrows s {
+  font-family: var(--f-name);
+}
+
+/* ---- the lobby leaves: each panel the way it came, the words where they stand ---- */
+.lobby.is-leaving::before,
+.lobby.is-leaving .lb-board > * {
+  opacity: 0;
+  transition: opacity var(--dur-settle) ease-out;
+}
+.lobby.is-leaving .lb-table,
+.lobby.is-leaving .lb-rules,
+.lobby.is-leaving .lb-begin {
+  transition: translate 460ms cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+.lobby.is-leaving .lb-table {
+  translate: -112% 0;
+}
+.lobby.is-leaving .lb-rules {
+  translate: 115% 0;
+  transition-delay: 50ms;
+}
+.lobby.is-leaving .lb-begin {
+  translate: 0 170%;
+}
+
+/* ---- the game arrives: each panel from the edge it lives on ----------------------- */
+.game:not([data-stage="landed"]) .living-map,
+.game[data-stage="covered"] .hud-canvas > * {
+  opacity: 0;
+}
+/* Laid out a frame after the panels (runtime.ts), so neither makes a long frame. */
+.game[data-stage="covered"] .living-map:not([data-laid]) > * {
+  display: none;
+}
+.game[data-stage="landed"] .living-map {
+  transition: opacity var(--dur-unroll) ease-out;
+}
+.game[data-stage="sighted"] .hud-canvas > *,
+.game[data-stage="sighted"] .hud-top > *,
+.game[data-dealt][data-stage="landed"] .map-caption {
+  animation: arrive 620ms var(--ease-out) backwards;
+}
+.game[data-stage="sighted"] .hud-canvas > .hud-top {
+  animation: none;
+}
+.game[data-stage="sighted"] .hud-top > * {
+  --from: 0 -120%;
+}
+.game[data-stage="sighted"] .lw-side {
+  --from: -110% 0;
+  animation-delay: 80ms;
+}
+.game[data-stage="sighted"] .rd-outl {
+  --from: 108% 0;
+  animation-delay: 80ms;
+}
+.game[data-stage="sighted"] .rd-dock {
+  --from: 0 108%;
+  animation-delay: 160ms;
+}
+.game[data-dealt][data-stage="landed"] .map-caption {
+  --from: 0 -60%;
+  --shows: 0;
+}
+@keyframes arrive {
+  from {
+    translate: var(--from, 0 0);
+    opacity: var(--shows, 1);
+  }
+}
+
+/* Over everything until the pointer moves (App.tsx). */
+.resting {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dev);
+}
+
+/* ---- nothing moves: a fade to the sea and back -------------------------------------
+   The duration tokens are zero under reduced motion; a fade is not a movement. */
+@keyframes lift {
+  from {
+    opacity: 1;
+  }
+}
+.world[data-still] ~ #root .lobby.is-leaving::after {
+  opacity: 1;
+  transition: opacity 220ms linear;
+}
+.game[data-dealt]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dev);
+  background: var(--sea-deep);
+  opacity: 0;
+  pointer-events: none;
+}
+.world[data-still] ~ #root .game[data-stage="landed"]::after {
+  animation: lift 260ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby.is-leaving::after {
+    opacity: 1;
+    transition: opacity 220ms linear;
+  }
+  .lobby.is-leaving :is(.lb-table, .lb-rules, .lb-begin, .lb-board > *) {
+    translate: none;
+    opacity: 0;
+    transition: opacity 220ms linear;
+  }
+  .game[data-stage="landed"]::after {
+    animation: lift 260ms linear;
+  }
+  .game[data-dealt] :is(.hud-canvas, .hud-top) > * {
+    animation: none;
+  }
+}

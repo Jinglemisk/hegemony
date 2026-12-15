@@ -333,16 +333,29 @@
   color: var(--ivory);
 }
 .lb-map {
+  position: relative;
   flex: 1;
   width: 100%;
   min-height: 0;
   margin: var(--s-2) 0 var(--s-4);
 }
-.lb-map-slots {
-  fill: var(--ink);
-  font-family: var(--f-body);
-  font-weight: 700;
-  text-anchor: middle;
+/* The board's badges (map3d.css), in the panels' px. Each is its own layer, unseen until
+   its tile is up, so following the camera's sway paints nothing. */
+.lb-marks {
+  --lab: var(--t-13);
+  overflow: visible;
+}
+.lb-marks > * {
+  opacity: 0;
+  pointer-events: none;
+  will-change: translate, opacity;
+}
+/* A good's disc is small and under the badges: beside a tile, it never hides a number. */
+.lb-marks > .lm-moor {
+  --good: 1.9em;
+}
+.lb-marks > .lm-tag {
+  z-index: var(--z-lift);
 }
 /* Fixed columns, so a longer seed or count never slides the line. */
 .lb-seed {

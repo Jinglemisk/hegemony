@@ -72,10 +72,11 @@ export const tiltAt = (t: number) =>
     ? TILT_FIT * smooth(0, T_FIT, t)
     : TILT_FIT + (TILT_MAX - TILT_FIT) * smooth(T_FIT, 1, t);
 
-export function viewOf(cam: Cam, frame: Frame): View {
+/** The camera's view; the zoom sets the tilt, unless a shot sets its own. */
+export function viewOf(cam: Cam, frame: Frame, tilt?: number): View {
   const f = frame.H / 2 / Math.tan(FOV / 2);
   const t = detailAt(cam.z, frame.zFit);
-  const phi = tiltAt(t);
+  const phi = tilt ?? tiltAt(t);
   return {
     ...cam,
     ...frame,

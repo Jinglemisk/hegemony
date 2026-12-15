@@ -47,7 +47,7 @@ the board and seed, and the rules: start, length (Open included), victory cards 
 goods and their placement, base income, and each board's own (the Archipelago's two word presets, islands and spread, each binding
 the generator's limits and the sea reach to numbers measured on generated boards;
 Continental's colonies per tile and leapfrog). `rulesetPatch` is the one place those choices
-become rules, read by the preview and by match creation. The island limits live in the ruleset's
+become rules, read by the lobby's board and by match creation. The island limits live in the ruleset's
 optional `archipelago` field, absent in every built-in ruleset, so default games, saves and
 scripts keep their definition hashes. The seat count is the same kind of field, `seats`, read as
 four when absent and patched in only at another count. The table holds exactly that many seats; a

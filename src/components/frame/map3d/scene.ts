@@ -43,7 +43,7 @@ import { groundMaterial, terrainIndex } from "./ground";
 import { walkAt } from "./life";
 import type { BoardShape } from "./mapModel";
 import type { CircleModel } from "./sceneLayout";
-import { createTemplates, disposeTemplate, groundGeometry, laneGeometry } from "./models";
+import { createTemplates, groundGeometry, laneGeometry } from "./models";
 import type { Template } from "./models";
 import {
   BONE,
@@ -62,7 +62,10 @@ import {
   VASE_BLACK,
 } from "./palette";
 import type { MaterialName } from "./palette";
+import { createClouds } from "./clouds";
+import type { Clouds } from "./clouds";
 import { createNoise } from "./noise";
+import { createRise } from "./rise";
 import { createPaintings } from "./paintings";
 import { createSea } from "./sea";
 
@@ -217,7 +220,10 @@ const LINE_SHARE = 1.25 / 120;
 export type Ring = { x: number; y: number; inner: boolean; colour: number; arrives?: boolean };
 export type Border = { x: number; y: number; side: number; colour: number; arrives?: boolean };
 
-export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
+/** Room for any board's tiles: the meshes that follow them are made once, for every board. */
+const TILES_MAX = 96;
+
+export function createScene(canvas: HTMLCanvasElement) {
   // The look is the prototype's, drawn with three.js r128 defaults: colours as given,
   // no colour management, and lights as bright as the old (legacy) lighting made them.
   ColorManagement.enabled = false;
@@ -246,50 +252,45 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   sun.position.set(-6, 10, -5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  const reach = shape.half - 1.5;
-  Object.assign(sun.shadow.camera, {
-    left: -reach,
-    right: reach,
-    top: reach,
-    bottom: -reach,
-    near: 1,
-    far: 30,
-  });
-  sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.04;
   scene.add(sun);
 
-  const disposables: { dispose(): void }[] = [];
-  const own = <T extends { dispose(): void }>(thing: T) => {
-    disposables.push(thing);
-    return thing;
-  };
+  /** The board now laid, and how far it has come out of the sea. */
+  let shape: BoardShape | null = null;
+  const rise = createRise();
+
+  const weather = createClouds(renderer, sun.position);
 
   // Three tone steps, like the icons' three-stop gradients.
-  const ramp = own(new DataTexture(new Uint8Array(LIGHT.ramp), 3, 1, RedFormat));
+  const ramp = new DataTexture(new Uint8Array(LIGHT.ramp), 3, 1, RedFormat);
   ramp.minFilter = ramp.magFilter = NearestFilter;
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;
-  const toon = (color: number) => own(new MeshToonMaterial({ color, gradientMap: ramp }));
+  const onLand = <T extends Material>(material: T) => {
+    material.onBeforeCompile = rise.patch;
+    return material;
+  };
+  const toon = (color: number) => onLand(new MeshToonMaterial({ color, gradientMap: ramp }));
   // What keeps a material of its own; the rest are a model's body (see `createTemplates`).
   const materials = {
     owner: toon(MATERIAL.owner),
     townSoil: toon(MATERIAL.townSoil),
     pathSoil: toon(MATERIAL.pathSoil),
-    flame: own(new MeshBasicMaterial({ color: GLOW.flame })),
-    flameCore: own(new MeshBasicMaterial({ color: GLOW.flameCore })),
-    ember: own(new MeshBasicMaterial({ color: GLOW.ember })),
-    emberCore: own(new MeshBasicMaterial({ color: GLOW.emberCore })),
+    flame: new MeshBasicMaterial({ color: GLOW.flame }),
+    flameCore: new MeshBasicMaterial({ color: GLOW.flameCore }),
+    ember: new MeshBasicMaterial({ color: GLOW.ember }),
+    emberCore: new MeshBasicMaterial({ color: GLOW.emberCore }),
     // A model's materials are the colours in its corners.
-    body: own(new MeshToonMaterial({ gradientMap: ramp, vertexColors: true })),
+    body: onLand(new MeshToonMaterial({ gradientMap: ramp, vertexColors: true })),
   } satisfies Partial<Record<MaterialName | "body", Material>>;
   // The vase-black keyline: back faces pushed out along smoothed normals, by as much as
   // the line is wide on screen at that depth, so it is as wide at every zoom and under
   // every instance's scale.
-  const keyline = own(new MeshBasicMaterial({ color: VASE_BLACK, side: BackSide }));
+  const keyline = new MeshBasicMaterial({ color: VASE_BLACK, side: BackSide });
   const line = { value: 0 };
   keyline.onBeforeCompile = (shader) => {
+    rise.patch(shader);
     shader.uniforms.uLine = line;
     shader.vertexShader = `uniform float uLine;
       ${shader.vertexShader.replace(
@@ -313,7 +314,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     const key = `${name}|${layer}`;
     let clone = clones.get(key);
     if (!clone) {
-      clone = own(base.clone());
+      clone = base.clone();
       clone.onBeforeCompile = base.onBeforeCompile;
       clone.transparent = true;
       clone.userData.base = base.opacity;
@@ -323,96 +324,80 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     return clone;
   };
 
-  const noise = own(createNoise());
-  const sea = createSea(shape, noise);
-  disposables.push(sea);
+  const noise = createNoise();
+  const sea = createSea(noise, rise);
   scene.add(sea.mesh);
 
   // The tiles: one instanced prism, coloured per tile. It reaches below the sea so
   // the coast's walls meet the water without a seam.
-  const hexGeo = own(
-    new CylinderGeometry(R_TOP, R_TOP, H_TILE + 0.08, 6, 1).translate(
-      0,
-      (H_TILE + 0.08) / 2 - 0.08,
-      0,
-    ),
+  const hexGeo = new CylinderGeometry(R_TOP, R_TOP, H_TILE + 0.08, 6, 1).translate(
+    0,
+    (H_TILE + 0.08) / 2 - 0.08,
+    0,
   );
   const land = toon(0xffffff);
   const paintings = createPaintings();
-  own(paintings.texture);
   const painted = paintings.load();
-  groundMaterial(land, { coast: sea.field, noise, shape, paintings });
-  const tiles = own(new InstancedMesh(hexGeo, land, shape.cells.length));
+  groundMaterial(land, {
+    coast: sea.uniforms.uSdf,
+    half: sea.uniforms.uHalf,
+    noise,
+    paintings,
+    rise,
+  });
+  const tiles = new InstancedMesh(hexGeo, land, TILES_MAX);
   // Each tile's terrain, how far it wears its owner's paint and how far the year's card has
   // left it barren (drought, wildfire, flood, by its terrain); and, while it changes
   // hands, the colour it had and how much of it is left to cover (1: nothing to cover).
-  const tileLook = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 3), 3);
-  const tileFrom = new InstancedBufferAttribute(new Float32Array(shape.cells.length * 4), 4);
+  const tileLook = new InstancedBufferAttribute(new Float32Array(TILES_MAX * 3), 3);
+  const tileFrom = new InstancedBufferAttribute(new Float32Array(TILES_MAX * 4), 4);
   hexGeo.setAttribute("aTerrain", tileLook);
   hexGeo.setAttribute("aFrom", tileFrom);
   const m4 = new Matrix4();
   const colour = new Color();
-  shape.cells.forEach((cell, i) => {
-    tiles.setMatrixAt(i, m4.makeTranslation(cell.x, 0, cell.y));
-    tiles.setColorAt(i, colour.set(BONE));
-    tileLook.setXYZ(i, terrainIndex(cell.terrain), 0, 0);
-    tileFrom.setW(i, 1);
-  });
+  tiles.setColorAt(0, colour.set(BONE));
   tiles.receiveShadow = true;
   tiles.castShadow = true;
   tiles.frustumCulled = false;
   scene.add(tiles);
 
   // The engraved rule round each tile's top.
-  const rule: number[] = [];
-  for (const cell of shape.cells) {
-    for (let i = 0; i < 6; i++) {
-      const a0 = (60 * i - 30) * DEG;
-      const a1 = (60 * i + 30) * DEG;
-      const h = H_TILE + 0.003;
-      rule.push(cell.x + Math.cos(a0) * R_TOP, h, cell.y + Math.sin(a0) * R_TOP);
-      rule.push(cell.x + Math.cos(a1) * R_TOP, h, cell.y + Math.sin(a1) * R_TOP);
-    }
-  }
-  const ruleGeo = own(new BufferGeometry());
-  ruleGeo.setAttribute("position", new Float32BufferAttribute(rule, 3));
-  scene.add(
-    new LineSegments(
-      ruleGeo,
-      own(new LineBasicMaterial({ color: INK, transparent: true, opacity: 0.35 })),
-    ),
-  );
+  const ruleGeo = new BufferGeometry();
+  ruleGeo.setAttribute("position", new Float32BufferAttribute(new Float32Array(TILES_MAX * 36), 3));
+  const ruleMat = new LineBasicMaterial({ color: INK, transparent: true, opacity: 0.35 });
+  ruleMat.onBeforeCompile = rise.patch;
+  const rules = new LineSegments(ruleGeo, ruleMat);
+  rules.frustumCulled = false;
+  scene.add(rules);
 
   // The rings: hexagonal bands lying on the tops.
   const ringGeo = (ri: number, ro: number) =>
-    own(new RingGeometry(ri, ro, 6, 1, Math.PI / 2).rotateX(-Math.PI / 2));
+    new RingGeometry(ri, ro, 6, 1, Math.PI / 2).rotateX(-Math.PI / 2);
   // They lie a hair over the top and paint in order, so the pick covers a candidate
   // and the keyboard's focus covers the pick.
-  const flat = (color: number) => own(new MeshBasicMaterial({ color, depthWrite: false }));
+  const flat = (color: number) => new MeshBasicMaterial({ color, depthWrite: false });
   const edgeRing = ringGeo(R_TOP - 0.075, R_TOP);
   // The keyboard's focus is two-tone, an ochre band inside an ink one, so it reads on
   // every wash: alone, the ochre all but vanished on the ochre seat's Political tiles.
   const focusInk = new Mesh(ringGeo(R_TOP - 0.12, R_TOP), flat(INK));
   const focusOchre = new Mesh(ringGeo(R_TOP - 0.09, R_TOP - 0.03), flat(OCHRE));
-  const owners = own(
-    new InstancedMesh(ringGeo(R_OWN - 0.04, R_OWN + 0.04), flat(0xffffff), shape.cells.length * 2),
+  const owners = new InstancedMesh(
+    ringGeo(R_OWN - 0.04, R_OWN + 0.04),
+    flat(0xffffff),
+    TILES_MAX * 2,
   );
-  const candidates = own(new InstancedMesh(edgeRing, flat(OCHRE), shape.cells.length));
+  const candidates = new InstancedMesh(edgeRing, flat(OCHRE), TILES_MAX);
   // While a placement is hovered: where colonies could be founded from it, a faded fill
   // under the candidates' rings.
-  const reachFill = own(
-    new InstancedMesh(
-      own(new CircleGeometry(R_TOP, 6, Math.PI / 2).rotateX(-Math.PI / 2)),
-      own(
-        new MeshBasicMaterial({
-          color: FRAME.bright,
-          transparent: true,
-          opacity: 0.55,
-          depthWrite: false,
-        }),
-      ),
-      shape.cells.length,
-    ),
+  const reachFill = new InstancedMesh(
+    new CircleGeometry(R_TOP, 6, Math.PI / 2).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({
+      color: FRAME.bright,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    }),
+    TILES_MAX,
   );
   // The pick's frame: a gold band between ink keylines, wider than the frame the Realm
   // drawer puts on its seat's own tiles, so the pick stays the one that stands out. The
@@ -425,13 +410,13 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     ] as const;
   const [framedInkGeo, framedGoldGeo] = frameAt(0.018, 0.09);
   const [pickInkGeo, pickGoldGeo] = frameAt(0.022, 0.13);
-  const framedInk = own(new InstancedMesh(framedInkGeo, flat(INK), shape.cells.length));
-  const framedGold = own(new InstancedMesh(framedGoldGeo, gold, shape.cells.length));
+  const framedInk = new InstancedMesh(framedInkGeo, flat(INK), TILES_MAX);
+  const framedGold = new InstancedMesh(framedGoldGeo, gold, TILES_MAX);
   // Political's realm borders: a band inside each owned tile's side that faces another
   // realm, open land or the sea. One segment, turned to each side by its instance.
   const r0 = R_TOP - 0.1 / Math.cos(30 * DEG);
   const corner = (r: number, a: number) => [r * Math.cos(a * DEG), H_TILE, r * Math.sin(a * DEG)];
-  const sideGeo = own(new BufferGeometry());
+  const sideGeo = new BufferGeometry();
   sideGeo.setAttribute(
     "position",
     new Float32BufferAttribute(
@@ -442,7 +427,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   sideGeo.setIndex([0, 2, 1, 0, 3, 2]);
   const borderMat = flat(0xffffff);
   borderMat.side = DoubleSide;
-  const borders = own(new InstancedMesh(sideGeo, borderMat, shape.cells.length * 6));
+  const borders = new InstancedMesh(sideGeo, borderMat, TILES_MAX * 6);
   owners.frustumCulled = candidates.frustumCulled = borders.frustumCulled = false;
   reachFill.frustumCulled = false;
   framedInk.frustumCulled = framedGold.frustumCulled = false;
@@ -551,7 +536,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   /** How far the board's reaction has come, eased: 1 when nothing is arriving. */
   let eased = 1;
   /** How barren each tile is to be, and was as the reaction began. */
-  let woeTo = shape.cells.map(() => 0);
+  let woeTo: number[] = [];
   let woeFrom = woeTo;
   const poseWoe = () => {
     if (woeFrom === woeTo) return;
@@ -590,7 +575,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   let pulsed: readonly { x: number; y: number }[] = [];
   const pulseMat = flat(FRAME.bright);
   pulseMat.transparent = true;
-  const pulses = own(new InstancedMesh(ringGeo(R_TOP - 0.11, R_TOP), pulseMat, shape.cells.length));
+  const pulses = new InstancedMesh(ringGeo(R_TOP - 0.11, R_TOP), pulseMat, TILES_MAX);
   pulses.count = 0;
   pulses.frustumCulled = false;
   pulses.renderOrder = 10;
@@ -865,7 +850,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   // dashes are cut in the geometry, so the lines share the rules' shader: a new one
   // would compile mid-game, in one long frame.
   const routeLine = (color: number, opacity: number, layer: string, dash: number, gap: number) => {
-    const mat = own(new LineBasicMaterial({ color, transparent: true }));
+    const mat = new LineBasicMaterial({ color, transparent: true });
     mat.opacity = mat.userData.base = opacity;
     layered.set(layer, [...(layered.get(layer) ?? []), mat]);
     const line = new LineSegments(new BufferGeometry(), mat);
@@ -894,7 +879,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
 
   // Smoke, rising and drifting east as it swells: a city's hearths, thin; a riot's, dark,
   // from both its torches over each of the realm's cities; and a card's fire, darkest.
-  const smokeGeo = own(new SphereGeometry(1, 8, 6));
+  const smokeGeo = new SphereGeometry(1, 8, 6);
   type Plume = {
     puffs: number;
     /** Rounds a second. */
@@ -907,7 +892,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     vents: readonly { x: number; z: number }[];
   };
   const plume = (color: number, opacity: number, layer: string, spec: Plume) => {
-    const mat = own(new MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
+    const mat = new MeshBasicMaterial({ color, transparent: true, depthWrite: false });
     mat.opacity = mat.userData.base = opacity;
     layered.set(layer, [...(layered.get(layer) ?? []), mat]);
     const n = spec.puffs;
@@ -961,7 +946,6 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         rise(time);
         mesh.visible = shown;
       },
-      dispose: () => mesh.dispose(),
     };
   };
   const hearths = plume(SMOKE.hearth, 0.3, "lifeAmb", {
@@ -1014,17 +998,14 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   };
 
   // The Oracle's vapour: seven puffs rising from the tripod, close in.
-  const oracles = shape.cells.filter((cell) => cell.terrain === "oracle");
-  const vapourMat = own(
-    new MeshBasicMaterial({ color: VAPOUR, transparent: true, depthWrite: false }),
-  );
+  let oracles: BoardShape["cells"] = [];
+  const ORACLES_MAX = 8;
+  const vapourMat = new MeshBasicMaterial({ color: VAPOUR, transparent: true, depthWrite: false });
   vapourMat.opacity = vapourMat.userData.base = 0.2;
   layered.set("landmarkVapour", [vapourMat]);
   const PUFFS = 7;
-  const vapour = own(
-    new InstancedMesh(own(new SphereGeometry(1, 8, 6)), vapourMat, oracles.length * PUFFS || 1),
-  );
-  vapour.count = oracles.length * PUFFS;
+  const vapour = new InstancedMesh(new SphereGeometry(1, 8, 6), vapourMat, ORACLES_MAX * PUFFS);
+  vapour.count = 0;
   vapour.frustumCulled = false;
   vapour.userData.layer = "landmarkVapour";
   scene.add(vapour);
@@ -1047,7 +1028,6 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     });
     vapour.instanceMatrix.needsUpdate = true;
   };
-  steam(0);
 
   // The towns' worn ground and lanes: one mesh each, for every town.
   const ground = new Mesh(groundGeometry([]), layerMat("townSoil", "terrain"));
@@ -1069,12 +1049,58 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   let laidOut = "";
   let peopled = "";
   let time = 0;
-  let disposed = false;
   const ray = new Raycaster();
   const ndc = new Vector2();
 
   return {
     software,
+    /** Lay another board: its coast, tiles and light. Nothing is compiled for it, so it
+     *  costs a few ms; its models come with its layout. */
+    setShape(next: BoardShape) {
+      if (next.key === shape?.key) return;
+      shape = next;
+      rise.setShape(shape);
+      sea.setShape(shape);
+      const reach = shape.half - 1.5;
+      Object.assign(sun.shadow.camera, {
+        left: -reach,
+        right: reach,
+        top: reach,
+        bottom: -reach,
+        near: 1,
+        far: 30,
+      });
+      sun.shadow.camera.updateProjectionMatrix();
+      const rule = ruleGeo.getAttribute("position");
+      let at = 0;
+      shape.cells.forEach((cell, i) => {
+        tiles.setMatrixAt(i, m4.makeTranslation(cell.x, 0, cell.y));
+        tileLook.setXYZ(i, terrainIndex(cell.terrain), 0, 0);
+        tileFrom.setXYZW(i, 0, 0, 0, 1);
+        for (let side = 0; side < 6; side++)
+          for (const a of [(60 * side - 30) * DEG, (60 * side + 30) * DEG])
+            rule.setXYZ(
+              at++,
+              cell.x + Math.cos(a) * R_TOP,
+              H_TILE + 0.003,
+              cell.y + Math.sin(a) * R_TOP,
+            );
+      });
+      tiles.count = shape.cells.length;
+      ruleGeo.setDrawRange(0, at);
+      tiles.instanceMatrix.needsUpdate = true;
+      tileLook.needsUpdate = tileFrom.needsUpdate = rule.needsUpdate = true;
+      woeFrom = woeTo = shape.cells.map(() => 0);
+      oracles = shape.cells.filter((cell) => cell.terrain === "oracle");
+      vapour.count = oracles.length * PUFFS;
+      steam(time);
+      laidOut = peopled = "";
+      renderer.shadowMap.needsUpdate = true;
+    },
+    /** How far the islands have come out of the sea, 0 to 1 (see rise.ts). */
+    setRise(k: number) {
+      rise.uniforms.uRise.value = k;
+    },
     /** Point the camera as the view says; the target sits at the frame's (cx, cy). */
     setView(v: View) {
       seen = v;
@@ -1087,8 +1113,12 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       camera.lookAt(v.tx, 0, v.ty);
     },
     resize(W: number, H: number) {
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      const size = renderer.getSize(new Vector2());
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      if (size.x === W && size.y === H && renderer.getPixelRatio() === ratio) return;
+      renderer.setPixelRatio(ratio);
       renderer.setSize(W, H, false);
+      weather.resize(canvas.width, canvas.height);
     },
     /** Each tile's colour, and how far it is its owner's paint, in the shape's order. */
     setTileColours(colours: readonly number[], paint: readonly number[]) {
@@ -1257,7 +1287,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       riots.from(layout.riots, time);
       for (const kind of SMOKES) smokes[kind].from(layout.smokes[kind], time);
       // With reactions on, a drought or the like sets in and lifts; else it is there at once.
-      const woe = shape.cells.map((cell) => Number(layout.barren.has(cell.id)));
+      const woe = shape!.cells.map((cell) => Number(layout.barren.has(cell.id)));
       if (woe.some((to, k) => to !== woeTo[k])) {
         woeFrom = woe.map((_, k) => tileLook.getZ(k));
         woeTo = woe;
@@ -1310,8 +1340,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     /** The ambient clock: the sea's waves, the swell, the wind, the walkers, the ships,
      *  the boats and gulls, the laurel, the smoke, the Oracle's vapour and the frames'
      *  gold. */
-    animate(seconds: number) {
-      time = seconds;
+    animate(dt: number) {
+      const seconds = (time += dt);
       breathe(seconds);
       sea.uniforms.uTime.value = seconds;
       steer(seconds);
@@ -1340,13 +1370,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
      */
     async prepare() {
       await painted;
-      if (disposed) return;
       // Where the GPU says when a program is linked, wait for that; elsewhere the
       // fence below covers the compile too.
       if (renderer.extensions.has("KHR_parallel_shader_compile"))
         await renderer.compileAsync(scene, camera);
       else renderer.compile(scene, camera);
-      if (disposed) return;
       const restore: (() => void)[] = [];
       scene.traverse((o) => {
         if (!o.visible) {
@@ -1366,6 +1394,8 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       });
       renderer.render(scene, camera);
       for (const undo of restore) undo();
+      // Without a GPU no clouds are ever drawn (see opening.ts).
+      if (!software) await weather.prepare();
       // The warm-up drew every layer's shadow; draw them again as the bands show them.
       renderer.shadowMap.needsUpdate = true;
       const gl = renderer.getContext();
@@ -1385,25 +1415,23 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
         poll();
       });
     },
-    render() {
-      if (renderer.shadowMap.needsUpdate && culled()) standFields();
-      renderer.render(scene, camera);
+    /** Draw the board, under clouds while a game opens. */
+    render(clouds?: Clouds) {
+      // At the thick of them the board is hidden whole, and drawing it would be wasted.
+      if (!clouds || clouds.veil < 1) {
+        if (renderer.shadowMap.needsUpdate && culled()) standFields();
+        renderer.render(scene, camera);
+      }
+      if (clouds) weather.render(clouds, camera);
     },
+    /** Clouds that cost less, where the frames come late. */
+    coarsenClouds: weather.coarsen,
+    /** Only a hot reload of this module ends the scene: it lives as long as the page. */
     dispose() {
-      disposed = true;
-      for (const thing of disposables) thing.dispose();
-      for (const model of models) dropMeshes(model);
-      for (const tpl of Object.values(templates)) disposeTemplate(tpl);
-      moveRoutes.line.geometry.dispose();
-      tradeRoutes.line.geometry.dispose();
-      hearths.dispose();
-      riots.dispose();
-      for (const kind of SMOKES) smokes[kind].dispose();
-      ground.geometry.dispose();
-      lanes.geometry.dispose();
-      sun.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },
   };
 }
+
+export type MapScene = ReturnType<typeof createScene>;

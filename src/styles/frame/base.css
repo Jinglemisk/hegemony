@@ -1,15 +1,26 @@
 /* ============================================================================
    Base: the sea, and the primitives every surface of the frame spends
    ========================================================================== */
-/* ---- base: the frame is the sea; everything else floats over it ---------- */
+/* ---- base: everything floats over the sea ---------------------------------- */
+/* The one 3D world (map3d/world.ts), under every screen: the lobby's islands and the
+   game's are the same picture. Out of the page until it is warm, so its first draw is
+   never composited; the page's own sea stands in. */
+.world {
+  position: fixed;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+.world[data-ready] {
+  display: block;
+}
 .frame {
   position: fixed;
   inset: 0;
   /* clip, not hidden: focus can never scroll the frame and shift the chrome. */
   overflow: clip;
   color: var(--ink);
-  background: var(--sea)
-    radial-gradient(ellipse at 60% 40%, var(--sea-lit) 0%, var(--sea) 50%, var(--sea-deep) 100%);
   font: var(--t-body) / var(--l-body) var(--f-body);
 }
 /* The frame's own controls take their colour from where they sit. */

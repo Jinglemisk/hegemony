@@ -8,8 +8,8 @@ import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
  */
 
 /** Each terrain's glaze; a tile is drawn part of the way from its glaze to bone
- *  (the runtime's `wash`), under its ground pattern. */
-export const GLAZE: Record<Terrain, number> = {
+ *  (`landColour`), under its ground pattern. */
+const GLAZE: Record<Terrain, number> = {
   plains: 0xd8be73,
   forest: 0x75824a,
   hill: 0xc08243,
@@ -17,6 +17,21 @@ export const GLAZE: Record<Terrain, number> = {
   oracle: 0xede4cd,
 };
 export const BONE = 0xe2d4b6;
+
+/** Mix two colours channel by channel, as the prototype does. */
+export function mix(a: number, b: number, k: number) {
+  let out = 0;
+  for (const shift of [16, 8, 0]) {
+    const x = (a >> shift) & 255;
+    const y = (b >> shift) & 255;
+    out |= Math.round(x + (y - x) * k) << shift;
+  }
+  return out;
+}
+
+/** The land's own colour, unsettled: its glaze drawn toward bone, enough to sit together,
+ *  not so much that plains, hills and mountains are one tan. */
+export const landColour = (terrain: Terrain) => mix(GLAZE[terrain], BONE, 0.34);
 export const INK = 0x241910;
 export const OCHRE = 0xd98a35;
 /** The pick's frame, and the Realm drawer's own tiles': a bright white gold that
@@ -74,6 +89,8 @@ export const LIGHT = {
   ground: [0.36, 0.3, 0.24],
   ramp: [128, 190, 255],
 } as const;
+/** A cloud in that sun and out of it: the land's warm light, and the sea's cool air. */
+export const CLOUD = { lit: [1.0, 0.972, 0.91], dim: [0.6, 0.71, 0.76] } as const;
 export const LIT_TOP = [0.96, 0.905, 0.798] as const;
 
 /** The Painted bronze materials at their middle stops, plus quiet ground tones for

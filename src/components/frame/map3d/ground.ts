@@ -1,9 +1,9 @@
 import { Color } from "three";
 import type { MeshToonMaterial, Texture } from "three";
 import type { Terrain } from "../../../game/types";
-import type { BoardShape } from "./mapModel";
 import type { createPaintings } from "./paintings";
 import { GROUND } from "./palette";
+import type { Rise } from "./rise";
 
 /**
  * The land's surface: a painting on each tile's top, chosen by its terrain, and sand where
@@ -26,21 +26,24 @@ export function groundMaterial(
   material: MeshToonMaterial,
   {
     coast,
+    half,
     noise,
-    shape,
     paintings,
+    rise,
   }: {
-    coast: Texture;
+    /** The sea's coast field and its reach, shared: a new board changes both at once. */
+    coast: { value: Texture | null };
+    half: { value: number };
     noise: Texture;
-    shape: BoardShape;
     paintings: ReturnType<typeof createPaintings>;
+    rise: Rise;
   },
 ) {
   const uniforms = {
     ...paintings.uniforms,
-    uCoast: { value: coast },
+    uCoast: coast,
     uNoise: { value: noise },
-    uHalf: { value: shape.half },
+    uHalf: half,
     ...Object.fromEntries(
       Object.entries(GROUND).map(([name, colour]) => [
         `u${name[0].toUpperCase()}${name.slice(1)}`,
@@ -49,6 +52,7 @@ export function groundMaterial(
     ),
   };
   material.onBeforeCompile = (shader) => {
+    rise.patch(shader);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `
       // The terrain, how far the tile wears its owner's paint, and how far the year's card

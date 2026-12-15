@@ -102,6 +102,8 @@ type BoardProps = {
   dev?: DevShell;
   /** The lobby's turn timer: a person's turn lasts `seconds`, then `onExpire` ends it. */
   turnTimer?: { seconds: number; onExpire: (turn: number) => void };
+  /** The shot from the lobby is still in the air: no moment opens until it lands. */
+  opening?: boolean;
 };
 
 type SetupPlacement = "capital" | "city" | "colony";
@@ -189,6 +191,7 @@ export function HegemonyBoard({
   humans = seatsOf(G),
   dev = {},
   turnTimer,
+  opening = false,
 }: BoardProps) {
   // The HUD canvas's scale: the 1440×900 design drawn to fit the screen, times the
   // player's UI scale.
@@ -315,6 +318,7 @@ export function HegemonyBoard({
   // end; then the turn notice before a private moment; behind it the seat's hunger and
   // fate card, the Assembly, and last the year card reopened from its alarm.
   const moment = ((): Moment | null => {
+    if (opening) return null;
     if (G.phase === "setupIdeas") return { kind: "draft", done: false };
     if (held === "draftRead") return { kind: "draft", done: true };
     if (decision?.source === "riotDecision" || held === "riotResult") return { kind: "riot" };
@@ -557,6 +561,13 @@ export function HegemonyBoard({
     return () => window.removeEventListener("keydown", handleKey);
   }, [toggleWindow]);
 
+  // Landed from the lobby, the keyboard is on the map, unless a moment has taken it.
+  const [wasOpening] = useState(opening);
+  useEffect(() => {
+    if (wasOpening && !opening && document.activeElement === document.body)
+      document.querySelector<HTMLElement>(".living-map")?.focus({ preventScroll: true });
+  }, [wasOpening, opening]);
+
   const handleTileAction = useCallback(
     (tileId: string) => {
       setSelectedTileId(tileId);
@@ -692,7 +703,7 @@ export function HegemonyBoard({
                       />
                     </div>
 
-                    {caption ? (
+                    {caption && !opening ? (
                       <div className="map-caption" role="status" title={caption}>
                         {caption}
                       </div>

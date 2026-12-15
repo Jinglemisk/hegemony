@@ -298,14 +298,19 @@ const BOT_TICK_MS = 250;
 /** The bot seats play through the same `playTurn` the headless batch uses, one turn per
  *  tick, so the shell renders a real bot game. A tick stops where a person must act: on
  *  their turn, an offer naming them, or the sitting's recap; bots answer at once. */
-function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, table: Table) {
+function useBotTable(
+  G: HegemonyState,
+  setG: (next: HegemonyState) => void,
+  table: Table,
+  held: boolean,
+) {
   // One bot stream per seat for a game seed, as `runGame` derives them.
   const seats = seatsOf(G);
   const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed), seats), [G.seed, seats]);
 
   useEffect(() => {
     const bot = seats.map((id) => table.bots[id]).find(Boolean);
-    if (!bot || G.phase === "gameOver") {
+    if (!bot || held || G.phase === "gameOver") {
       return;
     }
 
@@ -321,7 +326,7 @@ function useBotTable(G: HegemonyState, setG: (next: HegemonyState) => void, tabl
       }
     }, BOT_TICK_MS);
     return () => window.clearTimeout(tick);
-  }, [G, table, rngs, setG, seats]);
+  }, [G, table, rngs, setG, seats, held]);
 }
 
 /** Read-only projection of the turn fields now living on {@link HegemonyState}, kept for the UI's convenience. */
@@ -335,8 +340,9 @@ function deriveContext(G: HegemonyState): LocalContext {
   return { currentPlayer: G.currentPlayer, phase: G.phase, turn: G.turn };
 }
 
-/** The game the lobby's recipe sets, or, without one, the game the URL asks for. */
-export function useHegemonyGame(recipe?: MatchRecipe) {
+/** The game the lobby's recipe sets, or, without one, the game the URL asks for. While
+ *  `opening`, the players have not reached the board yet, and the bots wait for them. */
+export function useHegemonyGame(recipe?: MatchRecipe, opening = false) {
   // The dev scene's shell flags follow the game they were built with, reset included.
   const create = () => (recipe ? createGameFromRecipe(recipe) : createGameFromUrl());
   const [start, setStart] = useState(create);
@@ -387,7 +393,7 @@ export function useHegemonyGame(recipe?: MatchRecipe) {
       }),
     [],
   );
-  useBotTable(G, setG, table);
+  useBotTable(G, setG, table, opening);
   const view = useMemo(() => projectForPlayer(G.definition, G, playerID), [G, playerID]);
   // Rebuild the whole game from URL + current dev tuning overrides. Reuses this page
   // load's rotation seed, so a re-tune re-rolls the SAME board with new params (clean A/B).

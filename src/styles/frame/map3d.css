@@ -14,7 +14,6 @@
   inset: 0;
   z-index: var(--z-sea);
   overflow: clip;
-  background: var(--sea-deep);
   touch-action: none;
   user-select: none;
   cursor: grab;
@@ -38,12 +37,8 @@
   );
   pointer-events: none;
 }
-/* Nothing shows until the first frame is drawn: no labels over an empty sea. The
-   canvas is out of the page meanwhile, so its warm-up draw is never composited. */
-.living-map:not([data-ready]) > .lm-canvas {
-  display: none;
-}
-.living-map:not([data-ready]) > :not(.lm-canvas) {
+/* Nothing shows until the first frame is drawn: no labels over an empty sea. */
+.living-map:not([data-ready]) > * {
   visibility: hidden;
 }
 /* The map's own focus mark is drawn over the canvas: an outline would sit under it. */
@@ -76,14 +71,6 @@
 .frame:has(.pp) .living-map:focus-visible::after {
   left: calc(var(--sh-place-w) * var(--k) + var(--ring-at));
 }
-.lm-canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* One button per tile, clipped to its hex as drawn. The ring the scene draws is
    its only mark: selected, candidate or the keyboard's focus. */
 .lm-tiles {
