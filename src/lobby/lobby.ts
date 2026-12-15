@@ -150,8 +150,8 @@ export const INCOME_CHOICES = [0, 1, 2] as const;
  * The Archipelago's presets, in words, each binding the numbers behind it. Measured on
  * 400 generated boards a setting (owner, 2026-12-15): every pair below lays its own board,
  * not the standby one, at least 99 times in 100, and the best start a seat is left with
- * stays within about a quarter of the first pick's at four seats, under a third at five. The land is the terrain deck whatever
- * the preset, so more islands are smaller islands.
+ * stays within about a quarter of the first pick's at four seats, under a third at five.
+ * The land is the terrain deck whatever the preset, so more islands are smaller islands.
  *
  * Two numbers are no longer offered. A channel of one sea cell is a gap inside a group, so
  * groups can never form and every game got the standby board; a channel of three failed
