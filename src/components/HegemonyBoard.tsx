@@ -15,6 +15,7 @@ import type { GameEvents, GameMoves, LocalContext } from "../client/controller";
 import {
   calculateEconomyProjection,
   canPlaceColonyOnTile,
+  colonyReachFrom,
   claimableLuxuriesAt,
   getBuildBuildingStatus,
   getActiveEffects,
@@ -398,6 +399,21 @@ export function HegemonyBoard({
         : [],
     [ctx.phase, G, currentPlayerId],
   );
+  // While a settlement is placed (a setup city or colony, or a colony founded in play),
+  // hovering a tile it may go on shows where colonies could be founded from there.
+  const reachFrom = useMemo(() => {
+    if (isSetup) {
+      const placement: SetupPlacement =
+        ctx.phase === "setupCapital" ? "capital" : ctx.phase === "setupCity" ? "city" : "colony";
+      return (tileId: string) =>
+        setupRefusal(G, viewerId, placement, tileId)
+          ? []
+          : colonyReachFrom(G, viewerId, tileId, "setup");
+    }
+    if (mapSelection.selection?.mode.kind !== "foundColony") return undefined;
+    const sites = mapSelection.candidateTileIds;
+    return (tileId: string) => (sites.includes(tileId) ? colonyReachFrom(G, viewerId, tileId) : []);
+  }, [isSetup, ctx.phase, G, viewerId, mapSelection.selection, mapSelection.candidateTileIds]);
   const pendingSetupCopy =
     ctx.phase === "setupCapital"
       ? "Select a tile for your metropolis — never adjacent to another city"
@@ -726,6 +742,7 @@ export function HegemonyBoard({
                     // the mode stays armed, so the next click re-opens it in place.
                     onViewChange={() => setMapSelectionTarget(null)}
                     placementActive={Boolean(mapSelection.selection) || ctx.phase === "setupColony"}
+                    reachFrom={reachFrom}
                     selectedTileId={selectedTileId}
                   />
                 </Suspense>

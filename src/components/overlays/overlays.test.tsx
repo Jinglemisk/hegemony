@@ -15,7 +15,7 @@ import { EndTurn } from "../frame/EndTurn";
 import { MechanicsDetails } from "../MechanicsDetails";
 import { ModalShell } from "../board/modals/ModalShell";
 import { Popover } from "./Popover";
-import { TIP_LOCK_MS, TIP_OPEN_MS } from "./tipTiming";
+import { TIP_GRACE_MS, TIP_LOCK_MS, TIP_OPEN_MS } from "./tipTiming";
 import { Tooltip } from "./Tooltip";
 
 let container: HTMLDivElement;
@@ -203,6 +203,43 @@ describe("Tooltip", () => {
     move(dole, granary);
     act(() => vi.advanceTimersByTime(TIP_OPEN_MS));
     expect(tips().map((tip) => tip.textContent)).toEqual(["Food"]);
+  });
+
+  it("keeps a locked tip while the pointer is on its card or back on its trigger", () => {
+    vi.useFakeTimers();
+    act(() => {
+      root.render(
+        <Tooltip content={<span data-term="resources">Food</span>}>
+          <button type="button">Granary</button>
+        </Tooltip>,
+      );
+    });
+    const granary = container.querySelector("button")!;
+    const tip = () => document.body.querySelector<HTMLElement>("[role=tooltip]");
+    const move = (from: Element | null, to: Element) =>
+      act(() => {
+        from?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: to }));
+        to.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, relatedTarget: from }));
+      });
+
+    move(document.body, granary);
+    act(() => vi.advanceTimersByTime(TIP_OPEN_MS));
+    act(() => vi.advanceTimersByTime(TIP_LOCK_MS));
+    const card = tip()!;
+    expect(card.classList.contains("is-locked")).toBe(true);
+
+    // Onto the card, past the grace: it stays.
+    move(granary, card);
+    act(() => vi.advanceTimersByTime(TIP_GRACE_MS * 2));
+    expect(tip()).not.toBeNull();
+    // Back on the trigger, past the grace: it stays.
+    move(card, granary);
+    act(() => vi.advanceTimersByTime(TIP_GRACE_MS * 2));
+    expect(tip()).not.toBeNull();
+    // Off both: it closes after the grace.
+    move(granary, document.body);
+    act(() => vi.advanceTimersByTime(TIP_GRACE_MS));
+    expect(tip()).toBeNull();
   });
 
   it("supports a block trigger without nesting block content inside a span", () => {

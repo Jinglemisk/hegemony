@@ -73,6 +73,8 @@ export type Marks = {
   focus: string | null;
   /** While a placement asks for a tile: the answers. The rest recede. */
   candidates: ReadonlySet<string> | null;
+  /** While a placement is hovered: the tiles colonies could be founded on from it. */
+  reach: ReadonlySet<string> | null;
   /** While the Realm drawer is open: the viewing seat's tiles, framed like the pick. */
   framed: ReadonlySet<string> | null;
 };
@@ -152,7 +154,7 @@ export function createRuntime({
   let model: MapModel | null = null;
   let mode: MapMode = "terrain";
   let plateSize: Plates["size"] = "small";
-  let marks: Marks = { selected: null, focus: null, candidates: null, framed: null };
+  let marks: Marks = { selected: null, focus: null, candidates: null, reach: null, framed: null };
   let placed: Placed[] = [];
   let tileEls: (HTMLElement | undefined)[] = [];
   let camDirty = true;
@@ -310,6 +312,7 @@ export function createRuntime({
     };
     scene.setMarks({
       candidates: [...(marks.candidates ?? [])].flatMap((id) => at(id) ?? []),
+      reach: [...(marks.reach ?? [])].flatMap((id) => at(id) ?? []),
       framed: [...(marks.framed ?? [])].flatMap((id) => at(id) ?? []),
       selected: at(marks.selected),
       focus: at(marks.focus),
@@ -319,6 +322,8 @@ export function createRuntime({
     else delete stage.dataset.focusRing;
     if (marks.framed?.size) stage.dataset.framed = String(marks.framed.size);
     else delete stage.dataset.framed;
+    if (marks.reach?.size) stage.dataset.reach = String(marks.reach.size);
+    else delete stage.dataset.reach;
   }
 
   // ---- the HTML layers --------------------------------------------------------------

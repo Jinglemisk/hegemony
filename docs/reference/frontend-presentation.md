@@ -467,6 +467,11 @@ The owner's other map calls of 2026-10-27:
   capital in Political, in place of the realm's name. Without that, in the overview a
   colony's name waits for the close level, and on a small screen every name does. Economy
   draws no plates, and a pick leaves it so.
+- **A placement shows its reach** (owner, 2026-12-15). While a settlement is placed, a
+  setup city or colony or a colony founded in play, hovering a tile it may go on washes
+  the tiles a colony could be founded on from there alone, in pale gold: its neighbours,
+  and on the coast the shores within the board's sea reach. The engine's
+  `colonyReachFrom` runs the founding rule itself, so the wash cannot disagree with it.
 - **The compass is a button.** A click returns to the opening view, as 0 does; its tooltip
   names Q and E for turning and 0 for the reset. It is a real button with a label, so the
   keyboard reaches it, and it has no turn arrows. Without it a mouse player had no way back.
