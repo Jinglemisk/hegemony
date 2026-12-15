@@ -1,4 +1,7 @@
 import {
+  Suspense,
+  lazy,
+  memo,
   useEffect,
   useMemo,
   useRef,
@@ -11,6 +14,7 @@ import { createBrowserSeed } from "../../client/seed";
 import { resolveTunedDefinition } from "../../dev/tuning";
 import { GAME_MODES, type GameModeId } from "../../game/ruleset";
 import { SEAT_IDS } from "../../game/data";
+import { projectForPlayer } from "../../game/projection";
 import { SEAT_COUNTS } from "../../game/seats";
 import { createInitialStateFromDefinition, dealOpening } from "../../game/state";
 import type { BoardLayout, HegemonyBoard, Resource } from "../../game/types";
@@ -53,7 +57,10 @@ import { Panel, PanelHead } from "../chrome/Panel";
 import { Ico, Tip, TipBody } from "../frame/parts";
 import { Popover } from "../overlays/Popover";
 import { Tooltip } from "../overlays/Tooltip";
-import { BoardPreview } from "./BoardPreview";
+import type { OpeningCues } from "../frame/map3d/opening";
+
+/** The map loads on its own, so three.js stays out of the main bundle. */
+const LobbyMap = lazy(() => import("./LobbyMap"));
 
 const STORE = "hegemony-lobby-v1";
 const ROMAN = ["I", "II", "III", "IV", "V"];
@@ -134,7 +141,16 @@ function shuffled(count: number): number[] {
  * by the host (src/lobby/lobby.ts), the same transition the game server will run. No
  * choice resizes anything: panels, columns and the map's scale are fixed.
  */
-export function LobbyScreen({ onBegin }: { onBegin: (recipe: MatchRecipe) => void }) {
+export const LobbyScreen = memo(function LobbyScreen({
+  onBegin,
+  leaving,
+  cues,
+}: {
+  onBegin: (recipe: MatchRecipe) => void;
+  /** The game has begun: the panels go, and the map flies into it. */
+  leaving: boolean;
+  cues: OpeningCues;
+}) {
   const k = useHudScale();
   const [lobby, setLobby] = useState(loadLobby);
   const act: Act = (command) =>
@@ -157,17 +173,23 @@ export function LobbyScreen({ onBegin }: { onBegin: (recipe: MatchRecipe) => voi
     () => resolveTunedDefinition(GAME_MODES[settings.mode].ruleset, rulesetPatch(settings)),
     [settings],
   );
-  const { dealt, fallback } = useMemo(
-    () => ({
-      dealt: createInitialStateFromDefinition(definition, seed, board).board,
-      fallback: dealOpening(definition, seed, board).fallback,
-    }),
-    [definition, seed, board],
-  );
+  // As a player sees it: the map draws its trees from what the game's own map is given.
+  const { dealt, fallback } = useMemo(() => {
+    const opening = dealOpening(definition, seed, board);
+    const G = createInitialStateFromDefinition(definition, seed, board, undefined, opening);
+    return {
+      dealt: projectForPlayer(definition, G, SEAT_IDS[0]).state,
+      fallback: opening.fallback,
+    };
+  }, [definition, seed, board]);
   const blocker = startBlocker(lobby);
 
   return (
-    <main className="frame lobby" style={{ "--k": k } as CSSProperties}>
+    <main
+      className={`frame lobby${leaving ? " is-leaving" : ""}`}
+      inert={leaving}
+      style={{ "--k": k } as CSSProperties}
+    >
       <HudCanvas>
         <TablePanel act={act} lobby={lobby} />
         <section aria-label="The board" className="lb-board">
@@ -190,10 +212,24 @@ export function LobbyScreen({ onBegin }: { onBegin: (recipe: MatchRecipe) => voi
               ? "No island layout fits these limits, so the game lays its standby board."
               : ""}
           </p>
-          <BoardPreview board={dealt} label={`The ${board} board for seed ${seed}`} />
-          <SeedLine act={act} board={dealt} seed={seed} />
+          <Suspense fallback={<div className="lb-map" />}>
+            <LobbyMap
+              G={dealt}
+              cues={cues}
+              label={`The ${board} board for seed ${seed}`}
+              leaving={leaving}
+            />
+          </Suspense>
+          <SeedLine act={act} board={dealt.board} seed={seed} />
         </section>
         <RulesPanel act={act} settings={settings} />
+        {/* The arrows the game's panels print are in none of our faces. The browser takes
+            20 ms to find one that has them, so it looks here, not as the game arrives. */}
+        <span aria-hidden="true" className="visuallyHidden lb-arrows">
+          <b>▸▲</b>
+          <i>▸▲</i>
+          <s>▸▲</s>
+        </span>
         <div className="lb-begin">
           <p className="lb-why" aria-live="polite">
             {blocker ?? ""}
@@ -218,7 +254,7 @@ export function LobbyScreen({ onBegin }: { onBegin: (recipe: MatchRecipe) => voi
       </HudCanvas>
     </main>
   );
-}
+});
 
 /* ---- the table --------------------------------------------------------------- */
 

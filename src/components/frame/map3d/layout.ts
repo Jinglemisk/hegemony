@@ -268,7 +268,8 @@ type Item = {
 /** What a tile's placement is built from: fixed for a match, so made once. */
 type TileSeed = {
   resources: Point[];
-  town: TownPoint[];
+  /** Made when a town first stands on the tile. */
+  town: TownPoint[] | null;
   /** The noise lattice's values, by cell. */
   lattice: Map<number, number>;
   /** The phase of the town's outline. */
@@ -322,12 +323,12 @@ function decor(seed: number) {
     if (known) return known;
     const made: TileSeed = {
       resources: [],
-      town: [],
+      town: null,
       lattice: new Map(),
       edge: hash01(`edge:${t.id}`),
     };
     cache.tiles.set(t.id, made);
-    const { resources, town } = made;
+    const { resources } = made;
     const r = rng(seed, `candidates:${t.id}`);
     const grid = new Map<number, Point[]>();
     const crowded = (x: number, z: number, spacing: number) => {
@@ -372,6 +373,12 @@ function decor(seed: number) {
       resources.push(p);
       grid.set(cellOf(x, z), [...(grid.get(cellOf(x, z)) ?? []), p]);
     }
+    return made;
+  }
+  function townPoints(t: Tile): TownPoint[] {
+    const seeded = tileSeed(t);
+    if (seeded.town) return seeded.town;
+    const town: TownPoint[] = (seeded.town = []);
     const b = rng(seed, `town-candidates:${t.id}`);
     for (let i = 0; i < 3000; i++) {
       const x = (b() - 0.5) * 1.15;
@@ -384,7 +391,7 @@ function decor(seed: number) {
         continue;
       town.push({ x, z, key: `${t.id}:b${town.length}`, jitter: b() });
     }
-    return made;
+    return town;
   }
 
   /** A town's fixed, noncircular boundary. Growth scales the outline, never rerolls it. */
@@ -426,8 +433,8 @@ function decor(seed: number) {
     for (const [building, distance, radius] of specs) {
       const off = (p: TownPoint) => Math.abs(Math.hypot(p.x - c.x, p.z - c.z) - distance);
       const pick = (clear: typeof used) =>
-        tileSeed(t)
-          .town.filter(
+        townPoints(t)
+          .filter(
             (q) =>
               (!side || q.x * side > 0.1) &&
               Math.hypot(q.x - c.x, q.z - c.z) > core + radius * 0.64 &&
@@ -747,6 +754,20 @@ function portBearing(
     (p, q) => (own.length ? 0 : outward(q) - outward(p)) || nearGood(q) - nearGood(p),
   );
   return at === undefined ? null : { a: (at * Math.PI) / 3, good, at };
+}
+
+/**
+ * The slow part of a layout, a tile at a time: what each tile's decor is picked from,
+ * worked out once for a seed. Run over the frames before it, it leaves `layoutMap` a few
+ * ms of work where it would take sixty.
+ */
+export function* decorSteps(tiles: readonly Tile[], seed: number) {
+  const d = decor(seed);
+  for (const t of tiles) {
+    if (t.terrain === "hill") d.tileSeed(t);
+    else if (t.terrain !== "oracle") d.inventoryFor(t, null);
+    yield;
+  }
 }
 
 export function layoutMap(model: MapModel, seed: number): Layout {

@@ -1,27 +1,70 @@
-import { useCallback, useState } from "react";
+import { Activity, memo, startTransition, useCallback, useEffect, useState } from "react";
 import { HegemonyBoard } from "./components/HegemonyBoard";
 import { LobbyScreen } from "./components/lobby/LobbyScreen";
 import { isQuickStart, useHegemonyGame } from "./client/controller";
 import { TunePanel } from "./dev/TunePanel";
+import type { OpeningCues } from "./components/frame/map3d/opening";
 import type { MatchRecipe } from "./lobby/lobby";
 import { seatTheTable } from "./ui/playerGlazes";
+
+/**
+ * Where the opening shot is (map3d/opening.ts). `leaving`: the lobby's panels go and the
+ * clouds close in. `covered`: nothing of the board shows, and the game is laid behind it.
+ * `sighted`: the islands are back and the game's panels arrive. `landed`: the game.
+ */
+type Stage = "lobby" | "leaving" | "covered" | "sighted" | "landed";
 
 /** The lobby first, then the game it sets. A dev or test link (`?seed=`, `?dev=`, …)
  *  skips the lobby and starts the game the URL asks for. */
 export function App() {
-  const [recipe, setRecipe] = useState<MatchRecipe | null>(null);
-  if (recipe || isQuickStart()) return <Game recipe={recipe ?? undefined} />;
+  const [stage, setStage] = useState<Stage>(() => (isQuickStart() ? "landed" : "lobby"));
+  const [recipe, setRecipe] = useState<MatchRecipe>();
+  // Both screens hold still through the shot: only the stage they stand on changes.
+  const [cues] = useState<OpeningCues>(() => ({
+    onCovered: () => setStage("covered"),
+    onSighted: () => setStage("sighted"),
+    onLanded: () => setStage("landed"),
+  }));
+  // The game arrives under a pointer still resting where Begin was: until it moves, it
+  // points at nothing, so no tooltip opens by itself over the first moment.
+  const [resting, setResting] = useState(false);
+  const landed = stage === "landed";
+  useEffect(() => {
+    if (!resting || !landed) return;
+    const wake = () => setResting(false);
+    if (!window.matchMedia("(hover: hover)").matches) return wake();
+    window.addEventListener("pointermove", wake);
+    return () => window.removeEventListener("pointermove", wake);
+  }, [resting, landed]);
+  const begin = useCallback((next: MatchRecipe) => {
+    setStage("leaving");
+    setResting(true);
+    seatTheTable(next.table);
+    // Drawn in slices while the clouds close, out of the page until they have.
+    startTransition(() => setRecipe(next));
+  }, []);
+
   return (
-    <LobbyScreen
-      onBegin={(next) => {
-        seatTheTable(next.table);
-        setRecipe(next);
-      }}
-    />
+    <>
+      {!landed ? <LobbyScreen cues={cues} leaving={stage !== "lobby"} onBegin={begin} /> : null}
+      {recipe || landed ? (
+        <Activity mode={stage === "leaving" ? "hidden" : "visible"}>
+          <div
+            className="game"
+            data-dealt={recipe ? "" : undefined}
+            data-stage={stage}
+            inert={!landed}
+          >
+            <Game opening={!landed} recipe={recipe} />
+          </div>
+        </Activity>
+      ) : null}
+      {resting ? <div className="resting" /> : null}
+    </>
   );
 }
 
-function Game({ recipe }: { recipe?: MatchRecipe }) {
+const Game = memo(function Game({ recipe, opening }: { recipe?: MatchRecipe; opening: boolean }) {
   const {
     game,
     playerID,
@@ -34,7 +77,7 @@ function Game({ recipe }: { recipe?: MatchRecipe }) {
     hotseat,
     humans,
     turnTimer,
-  } = useHegemonyGame(recipe);
+  } = useHegemonyGame(recipe, opening);
 
   // A remount key for the board. `resetGame` re-rolls the SAME seed with new params for a
   // clean A/B (controller.ts), but `HegemonyBoard` lazily seeds UI state at mount only
@@ -60,12 +103,13 @@ function Game({ recipe }: { recipe?: MatchRecipe }) {
         isActive={isActive}
         moves={moves}
         onPlayerIDChange={setPlayerID}
+        opening={opening}
         playerID={playerID}
         turnTimer={turnTimer}
       />
-      {import.meta.env.DEV && game.G.phase !== "setupIdeas" && (
+      {import.meta.env.DEV && !opening && game.G.phase !== "setupIdeas" && (
         <TunePanel game={game.G} resetGame={handleReset} />
       )}
     </>
   );
-}
+});

@@ -48,6 +48,8 @@ import type { MapMode, MapRealm } from "./modes";
 
 /** The board's shape: fixed for a match, so the scene builds it once. */
 export type BoardShape = {
+  /** Its `shapeKey`: the same key, the same shape. */
+  key: string;
   cells: { id: string; x: number; y: number; terrain: Terrain; seaSides: number[] }[];
   /** The farthest tile centre from the origin: the camera's target stays inside it. */
   reach: number;
@@ -81,6 +83,7 @@ export function boardShape(key: string): BoardShape {
   }));
   const extent = Math.max(...cells.map((c) => Math.max(Math.abs(c.x), Math.abs(c.y)))) + 1;
   return {
+    key,
     cells,
     reach: Math.max(...cells.map((c) => Math.hypot(c.x, c.y))),
     // Three units of open water past the island carry the surf and its waves.

@@ -11,6 +11,8 @@ import type { Texture } from "three";
 import { clamp } from "./camera";
 import type { BoardShape } from "./mapModel";
 import { SEA } from "./palette";
+import { RISE_GLSL } from "./rise";
+import type { Rise } from "./rise";
 
 /**
  * The sea: one plane and one shader. Its depth, shadow and surf read a distance field of
@@ -26,7 +28,14 @@ const DENSITY = 256 / 18;
 
 /** The signed distance to the coast, sampled on a square about the origin: negative
  *  on land, stored as (d + 0.5) / 3 so −0.5 … 2.5 fills a byte. */
-export function coastField(shape: BoardShape) {
+type CoastField = { key: string; data: Uint8Array<ArrayBuffer>; n: number };
+/** The last board's, kept for the sea to lay. */
+let baked: CoastField | null = null;
+
+/** Bake a board's field, a tile at a time, so a board dealt while another is showing can
+ *  be worked out over a few frames. */
+export function* coastSteps(shape: BoardShape): Generator<void, void> {
+  if (baked?.key === shape.key) return;
   const n = Math.min(512, Math.ceil(2 * shape.half * DENSITY));
   const at = (i: number) => -shape.half + ((i + 0.5) * 2 * shape.half) / n;
   /** The texels within `r` of the box [x0, x1] × [y0, y1], as index ranges. */
@@ -60,6 +69,7 @@ export function coastField(shape: BoardShape) {
   }
   const d2 = new Float64Array(n * n).fill(Infinity);
   for (const cell of shape.cells) {
+    yield;
     for (const side of cell.seaSides) {
       const a0 = (60 * side - 30) * DEG;
       const a1 = (60 * side + 30) * DEG;
@@ -76,7 +86,8 @@ export function coastField(shape: BoardShape) {
       );
       for (let j = j0; j <= j1; j++) {
         for (let i = i0; i <= i1; i++) {
-          const [px, py] = [at(i), at(j)];
+          const px = at(i);
+          const py = at(j);
           const u = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy), 0, 1);
           const dx = px - ax - u * vx;
           const dy = py - ay - u * vy;
@@ -85,28 +96,28 @@ export function coastField(shape: BoardShape) {
       }
     }
   }
+  yield;
   const data = new Uint8Array(n * n);
   for (let k = 0; k < n * n; k++) {
     const d = Math.sqrt(d2[k]);
     data[k] = clamp(((land[k] ? -d : d) + 0.5) / 3, 0, 1) * 255;
   }
-  return { data, n };
+  baked = { key: shape.key, data, n };
 }
 
-/** One field per board: a remount (StrictMode's, or a new view of the same game) reuses it. */
-const fields = new WeakMap<BoardShape, ReturnType<typeof coastField>>();
+function coastField(shape: BoardShape): CoastField {
+  for (const step of coastSteps(shape)) void step;
+  return baked!;
+}
 
-export function createSea(shape: BoardShape, noise: Texture) {
-  const { data, n } = fields.get(shape) ?? coastField(shape);
-  fields.set(shape, { data, n });
-  const field = new DataTexture(data, n, n, RedFormat);
-  field.minFilter = field.magFilter = LinearFilter;
-  field.needsUpdate = true;
+export function createSea(noise: Texture, rise: Rise) {
   const uniforms = {
+    ...rise.uniforms,
     uTime: { value: 0 },
-    uSdf: { value: field },
+    /** The coast field and its reach, which the ground reads too. */
+    uSdf: { value: null as DataTexture | null },
     uNoise: { value: noise },
-    uHalf: { value: shape.half },
+    uHalf: { value: 1 },
     uLit: { value: new Color(SEA.lit) },
     uShelf: { value: new Color(SEA.shelf) },
     uSea: { value: new Color(SEA.sea) },
@@ -129,10 +140,18 @@ export function createSea(shape: BoardShape, noise: Texture) {
       uniform vec3 uLit; uniform vec3 uShelf; uniform vec3 uSea; uniform vec3 uDeep;
       uniform vec3 uShallow; uniform vec3 uFoam; uniform vec3 uGrout;
       varying vec2 vW;
+      ${RISE_GLSL}
       float coast(vec2 p) {
         vec2 uv = (p + uHalf) / (2.0 * uHalf);
         if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return 2.5;
-        return texture2D(uSdf, uv).r * 3.0 - 0.5;
+        float d = texture2D(uSdf, uv).r * 3.0 - 0.5;
+        // Land still under the sea is open water that pales as it nears the surface, and is
+        // land only once its tile has broken it.
+        if (uRise < 1.0) {
+          float up = risen(d < 0.0 ? hexOf(p) : p);
+          d = mix(2.5, d, up * up);
+        }
+        return d;
       }
       void main() {
         float d = coast(vW);
@@ -166,6 +185,12 @@ export function createSea(shape: BoardShape, noise: Texture) {
         float surge = 0.05 + 0.055 * alive + 0.022 * sin(uTime * 1.3 + swell.r * 9.0);
         float contact = (1.0 - smoothstep(surge * 0.45, surge, dw + (swell.g - 0.5) * 0.07))
           * (0.55 + 0.45 * alive);
+        if (uRise < 1.0) {
+          // The water a tile throws off as it comes through.
+          float up = risen(vW);
+          float churn = smoothstep(0.6, 0.86, up) * (1.0 - smoothstep(0.93, 1.0, up));
+          contact = max(contact, churn * (1.0 - smoothstep(0.05, 0.6, dw + (swell.g - 0.5) * 0.5)));
+        }
         col = mix(col, uFoam, clamp(max(contact, bands * 0.6), 0.0, 0.94));
         // Sparse glints on open water, adrift with the swell.
         vec4 glint = texture2D(uNoise, vW * vec2(0.5, 0.95) + vec2(uTime * 0.009, uTime * 0.005));
@@ -182,12 +207,14 @@ export function createSea(shape: BoardShape, noise: Texture) {
   return {
     mesh,
     uniforms,
-    /** The coast field, which the ground reads too. */
-    field,
-    dispose() {
-      mesh.geometry.dispose();
-      material.dispose();
-      field.dispose();
+    setShape(shape: BoardShape) {
+      const { data, n } = coastField(shape);
+      const field = new DataTexture(data, n, n, RedFormat);
+      field.minFilter = field.magFilter = LinearFilter;
+      field.needsUpdate = true;
+      uniforms.uSdf.value?.dispose();
+      uniforms.uSdf.value = field;
+      uniforms.uHalf.value = shape.half;
     },
   };
 }

@@ -34,25 +34,31 @@ export type FitInput = {
 /** The free centre for hex size `s`, or null when no position clears the chrome. */
 function centreAt(s: number, input: FitInput): [number, number] | null {
   const { width: W, height: H, gap: M, exclusions } = input;
-  const boxes = input.boxesAt(s);
+  const boxes = input.boxesAt(s).map((box) => box.map((v) => v * s));
   const minOf = (i: number) => Math.min(...boxes.map((box) => box[i]));
   const maxOf = (i: number) => Math.max(...boxes.map((box) => box[i]));
-  const cyMin = Math.ceil(-minOf(2) * s + M);
-  const cyMax = Math.floor(H - maxOf(3) * s - M);
+  const cyMin = Math.ceil(-minOf(2) + M);
+  const cyMax = Math.floor(H - maxOf(3) - M);
+  const lo = Math.ceil(-minOf(0) + M);
+  const hi = Math.floor(W - maxOf(1) - M);
 
-  if (cyMin > cyMax) {
-    return null;
-  }
-
-  const lo = Math.ceil(-minOf(0) * s + M);
-  const hi = Math.floor(W - maxOf(1) * s - M);
-
-  if (lo > hi) {
+  if (cyMin > cyMax || lo > hi) {
     return null;
   }
 
   const mid = Math.round((cyMin + cyMax) / 2);
   const want = Math.min(hi, Math.max(lo, W / 2));
+
+  // Every horizontal band of centres that would put a box on a piece of chrome, and the
+  // heights of the centre it holds for. Worked out once: the search below is the cost.
+  const bands = boxes.flatMap(([x0, x1, y0, y1]) =>
+    exclusions.map((rect) => ({
+      top: rect.top - M - y1,
+      bottom: rect.bottom + M - y0,
+      from: rect.left - M - x1,
+      to: rect.right + M - x0,
+    })),
+  );
 
   for (let d = 0; d <= cyMax - cyMin; d += 1) {
     for (const cy of d ? [mid - d, mid + d] : [mid]) {
@@ -60,32 +66,23 @@ function centreAt(s: number, input: FitInput): [number, number] | null {
         continue;
       }
 
-      // Every horizontal band of centres that would put a box on a piece of chrome.
-      const bans: Array<[number, number]> = [];
-
-      for (const [x0, x1, y0, y1] of boxes) {
-        for (const rect of exclusions) {
-          if (cy + y0 * s < rect.bottom + M && cy + y1 * s > rect.top - M) {
-            bans.push([rect.left - M - x1 * s, rect.right + M - x0 * s]);
-          }
+      // Step out of each band the centre is in, left and right of where it wants to be,
+      // until it is in none.
+      const bans = bands.filter((band) => cy > band.top && cy < band.bottom);
+      const clear = (step: -1 | 1) => {
+        let c = want;
+        for (let ban; c >= lo && c <= hi; c = step < 0 ? Math.floor(ban.from) : Math.ceil(ban.to)) {
+          ban = bans.find((band) => c > band.from && c < band.to);
+          if (!ban) return c;
         }
-      }
+        return null;
+      };
+      const left = clear(-1);
+      const right = clear(1);
 
-      const candidates = [want, ...bans.flat().map(Math.ceil), ...bans.flat().map(Math.floor)];
-      let best: number | null = null;
-
-      for (const c of candidates) {
-        if (c < lo || c > hi || bans.some(([a, b]) => c > a && c < b)) {
-          continue;
-        }
-
-        if (best === null || Math.abs(c - want) < Math.abs(best - want)) {
-          best = c;
-        }
-      }
-
-      if (best !== null) {
-        return [best, cy];
+      if (left !== null || right !== null) {
+        const nearer = left === null || (right !== null && right - want < want - left);
+        return [nearer ? right! : left!, cy];
       }
     }
   }

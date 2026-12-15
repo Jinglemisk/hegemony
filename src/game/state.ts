@@ -110,9 +110,10 @@ export function createInitialStateFromDefinition(
   boardLayout: BoardLayout = "scenario",
   /** The names the table chose in the lobby; the default names otherwise. */
   names: Record<PlayerId, string> = PLAYER_NAMES,
+  /** The same definition, seed and board already dealt, where the caller has it. */
+  opening: ReturnType<typeof dealOpening> = dealOpening(definition, seed, boardLayout),
 ): HegemonyState {
   const { content, ruleset } = definition;
-  const opening = dealOpening(definition, seed, boardLayout);
   const seats = seatList(ruleset);
   const { years, player, tiles } = opening;
   let rng = opening.rng;

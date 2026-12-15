@@ -61,4 +61,6 @@
 @import "./styles/frame/moments.css";
 /* The lobby, before the game: its own surface. */
 @import "./styles/frame/lobby.css";
+/* The shot from the lobby into the game: over both. */
+@import "./styles/frame/opening.css";
 @import "./styles/responsive.css";

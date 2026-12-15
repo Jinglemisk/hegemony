@@ -1033,11 +1033,6 @@ export function createTemplates(): Record<ModelName, Template> {
   };
 }
 
-export function disposeTemplate(tpl: Template) {
-  for (const [, geo] of tpl.meshes) geo.dispose();
-  tpl.outline?.dispose();
-}
-
 /** The towns' worn ground: each clearing and building lobe, a fan round its centre. */
 export function groundGeometry(towns: readonly Town[]) {
   const pos: number[] = [];
