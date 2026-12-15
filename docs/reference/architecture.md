@@ -44,7 +44,8 @@ Before a match, the lobby (`src/lobby/`) seats the table and sets the game: how 
 to five, four by default), who plays each seat
 (a person at the screen, a bot of a level, or someone online), each seat's name, coin and glaze,
 the board and seed, and the rules: start, length (Open included), victory cards to win, luxury
-goods and their placement, base income, and each board's own (the Archipelago's sea reach and island generator limits,
+goods and their placement, base income, and each board's own (the Archipelago's two word presets, islands and spread, each binding
+the generator's limits and the sea reach to numbers measured on generated boards;
 Continental's colonies per tile and leapfrog). `rulesetPatch` is the one place those choices
 become rules, read by the preview and by match creation. The island limits live in the ruleset's
 optional `archipelago` field, absent in every built-in ruleset, so default games, saves and

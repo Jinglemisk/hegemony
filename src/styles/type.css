@@ -579,8 +579,7 @@
 .lb-seat-sub,
 .lb-fold-sum,
 .lb-look-name,
-.lb-who-pick span,
-.lb-span-dash {
+.lb-who-pick span {
   font-size: var(--t-14);
   line-height: var(--lh-20);
 }
@@ -602,14 +601,9 @@
 .lb-seed-stats,
 .lb-who-pick b,
 .lb-blazon,
-.lb-seed-input,
-.lb-step-n {
+.lb-seed-input {
   font-size: var(--t-16);
   line-height: var(--lh-20);
-}
-.lb-step-btn {
-  font-size: var(--t-20);
-  line-height: 1;
 }
 
 /* The turn timer on End turn: a number in the shell, at 16. */

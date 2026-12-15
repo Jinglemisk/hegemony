@@ -298,7 +298,7 @@ export interface Ruleset {
 
 /** The island generator's limits a game may set. */
 export type ArchipelagoRules = Partial<
-  Pick<ArchipelagoLimits, "islands" | "islandSize" | "groups" | "channelGap">
+  Pick<ArchipelagoLimits, "islands" | "islandSize" | "islandsPerGroup" | "groups">
 >;
 
 /**
