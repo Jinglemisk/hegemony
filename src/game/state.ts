@@ -108,7 +108,7 @@ export function createInitialStateFromDefinition(
   definition: GameDefinition,
   seed: number,
   boardLayout: BoardLayout = "scenario",
-  /** The names the table chose in the lobby; the classic names otherwise. */
+  /** The names the table chose in the lobby; the default names otherwise. */
   names: Record<PlayerId, string> = PLAYER_NAMES,
 ): HegemonyState {
   const { content, ruleset } = definition;

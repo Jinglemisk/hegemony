@@ -26,9 +26,9 @@ import {
   NAME_MAX,
   SPAN_LIMITS,
   blazons,
-  classicRules,
+  defaultRules,
   defaultLobby,
-  isClassic,
+  isDefaultRules,
   matchRecipe,
   reduceLobby,
   rulesetPatch,
@@ -92,7 +92,7 @@ function seatsOk(seats: unknown): seats is LobbySeat[] {
 
 /** The last table this browser set, with a fresh seed; online seats come back as bots,
  *  since no one holds them after a reload. A rule saved by an older lobby, or no longer
- *  offered, falls back to Classic's. */
+ *  offered, falls back to the default. */
 function loadLobby(): LobbyState {
   const fresh = defaultLobby(createBrowserSeed());
   try {
@@ -596,13 +596,13 @@ function incomeSummary(income: Record<Resource, number>): string {
  * first and its choices on one column.
  */
 function RulesPanel({ settings, act }: { settings: LobbySettings; act: Act }) {
-  const classic = isClassic(settings);
+  const defaults = isDefaultRules(settings);
   const [fold, setFold] = useState<Fold>("board");
   const set = (patch: Partial<LobbySettings>) => setRules(act, patch);
   const board = BOARD_WORDS[settings.board].label;
   return (
     <Panel className="lb-rules" corners={["tl", "tr", "bl", "br"]}>
-      <PanelHead sub={classic ? "Classic" : "Changed from Classic"} title="The rules" />
+      <PanelHead sub={defaults ? "Default" : "Changed from default"} title="The rules" />
       <div className="lb-rules-body">
         <section aria-label="Start" className="lb-major">
           <h3 className="lb-major-label">Start</h3>
@@ -760,22 +760,22 @@ function RulesPanel({ settings, act }: { settings: LobbySettings; act: Act }) {
       <footer className="lb-rules-foot">
         <Tooltip
           content={
-            <Tip title="Back to Classic">
+            <Tip title="Back to default">
               <TipBody>
-                {classic ? "These are Classic's rules." : "Every rule as designed."}
+                {defaults ? "These are the default rules." : "Every rule as designed."}
               </TipBody>
             </Tip>
           }
         >
           <button
-            aria-disabled={classic || undefined}
+            aria-disabled={defaults || undefined}
             className="lb-link"
             onClick={() => {
-              if (!classic) set(classicRules(settings.seats));
+              if (!defaults) set(defaultRules(settings.seats));
             }}
             type="button"
           >
-            Back to Classic
+            Back to default
           </button>
         </Tooltip>
       </footer>

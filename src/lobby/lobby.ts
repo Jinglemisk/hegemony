@@ -109,11 +109,11 @@ export type LobbySettings = {
   leapfrog: boolean;
 };
 
-/** The rules a lobby can change, as the game is designed: Classic. Every value is the
+/** The rules a lobby can change, as the game is designed: the defaults. Every value is the
  *  engine's own default. */
 export type LobbyRules = Omit<LobbySettings, "board" | "seed" | "seats">;
 export const INCOME_RESOURCES: readonly Resource[] = ["wood", "stone", "gold", "food", "influence"];
-export const CLASSIC: LobbyRules = {
+export const DEFAULT_RULES: LobbyRules = {
   mode: "standard",
   years: DEFAULT_RULESET.victory.years,
   turnTimer: 0,
@@ -135,9 +135,9 @@ export const CLASSIC: LobbyRules = {
   leapfrog: DEFAULT_RULESET.placement.coastalLeapfrog,
 };
 
-/** Classic's rules at a table of `seats`: its goods follow the count. */
-export function classicRules(seats: number): LobbyRules {
-  return { ...CLASSIC, goods: defaultGoods(seats) };
+/** The default rules at a table of `seats`: its goods follow the count. */
+export function defaultRules(seats: number): LobbyRules {
+  return { ...DEFAULT_RULES, goods: defaultGoods(seats) };
 }
 
 /** The values each one-number rule offers; a length of null is Open. */
@@ -210,11 +210,11 @@ function sameRule(a: unknown, b: unknown): boolean {
   return Object.keys({ ...left, ...right }).every((key) => left[key] === right[key]);
 }
 
-/** Whether the rules are Classic's, at the table's seat count. */
-export function isClassic(settings: LobbySettings): boolean {
-  const classic = classicRules(settings.seats);
-  return (Object.keys(classic) as Array<keyof LobbyRules>).every((key) =>
-    sameRule(settings[key], classic[key]),
+/** Whether the rules are the defaults, at the table's seat count. */
+export function isDefaultRules(settings: LobbySettings): boolean {
+  const defaults = defaultRules(settings.seats);
+  return (Object.keys(defaults) as Array<keyof LobbyRules>).every((key) =>
+    sameRule(settings[key], defaults[key]),
   );
 }
 
@@ -222,7 +222,7 @@ export function isClassic(settings: LobbySettings): boolean {
  * The ruleset patch the settings make, over the start's own ruleset: the one place the
  * lobby's choices become rules, read by the preview and by match creation alike. A
  * board's rules go in only for that board, and the island limits only when they differ
- * from the generator's, and the seat count only when it is not four, so a Classic game
+ * from the generator's, and the seat count only when it is not four, so a game on the default rules
  * keeps the built-in definition.
  */
 export function rulesetPatch(settings: LobbySettings): RulesetPatch {
@@ -290,7 +290,7 @@ export function defaultLobby(seed: number): LobbyState {
       bot: "medium",
       ready: false,
     })),
-    settings: { board: "archipelago", seed, seats: DEFAULT_SEATS, ...CLASSIC },
+    settings: { board: "archipelago", seed, seats: DEFAULT_SEATS, ...DEFAULT_RULES },
   };
 }
 
