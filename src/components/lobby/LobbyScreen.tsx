@@ -24,7 +24,6 @@ import {
   INCOME_CHOICES,
   INCOME_RESOURCES,
   NAME_MAX,
-  SPAN_LIMITS,
   blazons,
   defaultRules,
   defaultLobby,
@@ -43,7 +42,8 @@ import {
   type LobbySettings,
   type LobbyState,
   type MatchRecipe,
-  type Span,
+  type IslandsPreset,
+  type SpreadPreset,
 } from "../../lobby/lobby";
 import { COIN_LABELS, GLAZES } from "../../ui/playerGlazes";
 import { useHudScale } from "../chrome/canvas";
@@ -572,10 +572,23 @@ const RESOURCE_LABEL: Record<Resource, string> = {
 
 type Fold = "board" | "goods" | "income";
 
+const ISLAND_WORDS: { value: IslandsPreset; label: string }[] = [
+  { value: "few", label: "Large" },
+  { value: "mixed", label: "Mixed" },
+  { value: "many", label: "Small" },
+];
+const SPREAD_WORDS: { value: SpreadPreset; label: string }[] = [
+  { value: "close", label: "Close" },
+  { value: "moderate", label: "Moderate" },
+  { value: "wide", label: "Wide" },
+];
+const wordOf = <T,>(words: { value: T; label: string }[], value: T) =>
+  words.find((word) => word.value === value)!.label;
+
 function boardSummary(settings: LobbySettings): string {
   if (settings.board === "archipelago") {
-    const { islands, islandSize } = settings;
-    return `${islands.min}–${islands.max} islands of ${islandSize.min}–${islandSize.max}`;
+    const islands = wordOf(ISLAND_WORDS, settings.islands);
+    return `${islands} islands, ${wordOf(SPREAD_WORDS, settings.spread).toLowerCase()} spread`;
   }
   if (settings.board === "continental")
     return `${settings.coloniesPerTile} per tile · leapfrog ${settings.leapfrog ? "on" : "off"}`;
@@ -662,23 +675,20 @@ function RulesPanel({ settings, act }: { settings: LobbySettings; act: Act }) {
           >
             {settings.board === "archipelago" ? (
               <>
-                <Row label="Sea reach, hexes">
+                <Row label="Islands">
                   <Choice
-                    label="Sea reach, hexes"
-                    onPick={(seaReach) => set({ seaReach })}
-                    options={words(CHOICES.seaReach)}
-                    value={settings.seaReach}
+                    label="Islands"
+                    onPick={(islands) => set({ islands })}
+                    options={ISLAND_WORDS}
+                    value={settings.islands}
                   />
                 </Row>
-                <SpanRow field="islands" label="Islands" set={set} settings={settings} />
-                <SpanRow field="islandSize" label="Island size" set={set} settings={settings} />
-                <SpanRow field="groups" label="Island groups" set={set} settings={settings} />
-                <Row label="Channel, hexes">
+                <Row label="Spread">
                   <Choice
-                    label="Channel between groups, hexes"
-                    onPick={(channel) => set({ channel })}
-                    options={words(CHOICES.channel)}
-                    value={settings.channel}
+                    label="Spread"
+                    onPick={(spread) => set({ spread })}
+                    options={SPREAD_WORDS}
+                    value={settings.spread}
                   />
                 </Row>
               </>
@@ -830,78 +840,6 @@ function Row({ label, icon, children }: { label: string; icon?: string; children
       </span>
       {children}
     </div>
-  );
-}
-
-/** A span's two ends, each stepped down or up, never past the other or its limit. */
-function SpanRow({
-  label,
-  field,
-  settings,
-  set,
-}: {
-  label: string;
-  field: keyof typeof SPAN_LIMITS;
-  settings: LobbySettings;
-  set: (patch: Partial<LobbySettings>) => void;
-}) {
-  const span = settings[field];
-  const limit = SPAN_LIMITS[field];
-  const step = (end: keyof Span, by: number) =>
-    set({ [field]: { ...span, [end]: span[end] + by } });
-  const end = (key: keyof Span, low: number, high: number) => (
-    <span className="lb-step">
-      <StepButton
-        disabled={span[key] <= low}
-        label={`${label}, ${key === "min" ? "fewest" : "most"}: less`}
-        onClick={() => step(key, -1)}
-        sign="−"
-      />
-      <output className="lb-step-n">{span[key]}</output>
-      <StepButton
-        disabled={span[key] >= high}
-        label={`${label}, ${key === "min" ? "fewest" : "most"}: more`}
-        onClick={() => step(key, 1)}
-        sign="+"
-      />
-    </span>
-  );
-  return (
-    <Row label={label}>
-      <span aria-label={label} className="lb-span" role="group">
-        {end("min", limit.min, span.max)}
-        <span aria-hidden="true" className="lb-span-dash">
-          to
-        </span>
-        {end("max", span.min, limit.max)}
-      </span>
-    </Row>
-  );
-}
-
-function StepButton({
-  sign,
-  label,
-  disabled,
-  onClick,
-}: {
-  sign: string;
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      aria-disabled={disabled || undefined}
-      aria-label={label}
-      className="lb-step-btn"
-      onClick={() => {
-        if (!disabled) onClick();
-      }}
-      type="button"
-    >
-      {sign}
-    </button>
   );
 }
 

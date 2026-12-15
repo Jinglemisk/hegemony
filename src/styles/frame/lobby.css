@@ -470,49 +470,6 @@
   border-bottom-color: var(--clay);
   color: var(--ink);
 }
-/* Pulled left by the button's inner margin, so its minus sits on the column the words
-   start on. */
-.lb-span {
-  display: flex;
-  gap: var(--s-1);
-  align-items: center;
-  margin-left: calc(var(--s-3) * -1);
-}
-.lb-step {
-  display: flex;
-  align-items: center;
-}
-.lb-step-btn {
-  width: var(--hit);
-  height: var(--hit);
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-round);
-  color: var(--ink-72);
-  background: none;
-  font-family: var(--f-sans);
-  font-weight: 700;
-  cursor: pointer;
-}
-.lb-step-btn:hover:not([aria-disabled="true"]) {
-  color: var(--ink);
-  background: var(--ink-07);
-}
-.lb-step-btn[aria-disabled="true"] {
-  color: var(--ink-45);
-  cursor: default;
-}
-.lb-step-n {
-  width: var(--s-4);
-  color: var(--ink);
-  font-family: var(--f-body);
-  font-weight: 700;
-  text-align: center;
-}
-.lb-span-dash {
-  color: var(--ink-72);
-}
-
 /* The folds: one open at a time, in one fixed height (three heads and five rows), so
    opening one never moves anything outside them. */
 .lb-note-win {

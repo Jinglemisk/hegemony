@@ -1,4 +1,5 @@
 import { ARCHIPELAGO_LIMITS } from "../game/archipelago";
+import type { ArchipelagoLimits } from "../game/archipelago";
 import { SEAT_IDS } from "../game/data";
 import { DEFAULT_RULESET, GAME_MODES, boardRulesetPatch, defaultGoods } from "../game/ruleset";
 import { DEFAULT_SEATS, SEAT_COUNTS } from "../game/seats";
@@ -97,13 +98,9 @@ export type LobbySettings = {
   /** Luxury goods on the coasts, and whether they are seated at random. */
   goods: number;
   randomGoods: boolean;
-  /** The Archipelago's: how far a colony sails, and the island generator's limits. */
-  seaReach: number;
-  islands: Span;
-  islandSize: Span;
-  groups: Span;
-  /** Sea cells between two island groups. */
-  channel: number;
+  /** The Archipelago's two word presets: how its land is cut, and how far apart it lies. */
+  islands: IslandsPreset;
+  spread: SpreadPreset;
   /** Continental's: colonies one tile holds, and founding on any coast. */
   coloniesPerTile: number;
   leapfrog: boolean;
@@ -126,11 +123,8 @@ export const DEFAULT_RULES: LobbyRules = {
   ) as Record<Resource, number>,
   goods: DEFAULT_RULESET.economy.luxury.coastalGoods,
   randomGoods: DEFAULT_RULESET.economy.luxury.randomPlacement,
-  seaReach: boardRulesetPatch("archipelago")?.placement?.seaReach ?? 3,
-  islands: ARCHIPELAGO_LIMITS.islands,
-  islandSize: ARCHIPELAGO_LIMITS.islandSize,
-  groups: ARCHIPELAGO_LIMITS.groups,
-  channel: ARCHIPELAGO_LIMITS.channelGap.min,
+  islands: "mixed",
+  spread: "moderate",
   coloniesPerTile: boardRulesetPatch("continental")?.placement?.maxColoniesPerTile ?? 2,
   leapfrog: DEFAULT_RULESET.placement.coastalLeapfrog,
 };
@@ -146,20 +140,56 @@ export const CHOICES = {
   turnTimer: [0, 1, 2, 5],
   cardsToWin: [2, 3, 4],
   goods: [3, 4, 5, 6, 7],
-  seaReach: [2, 3, 4],
-  channel: [1, 2, 3],
   coloniesPerTile: [1, 2],
 } as const satisfies Partial<Record<keyof LobbyRules, readonly (number | null)[]>>;
 
 /** What base income each resource may take. */
 export const INCOME_CHOICES = [0, 1, 2] as const;
 
-/** How far each span's ends may go. */
-export const SPAN_LIMITS = {
-  islands: { min: 4, max: 12 },
-  islandSize: { min: 2, max: 8 },
-  groups: { min: 2, max: 5 },
-} as const satisfies Partial<Record<keyof LobbyRules, Span>>;
+/**
+ * The Archipelago's presets, in words, each binding the numbers behind it. Measured on
+ * 400 generated boards a setting (owner, 2026-12-15): every pair below lays its own board,
+ * not the standby one, at least 99 times in 100, and the best start a seat is left with
+ * stays within about a quarter of the first pick's at four seats, under a third at five.
+ * The land is the terrain deck whatever the preset, so more islands are smaller islands.
+ *
+ * Two numbers are no longer offered. A channel of one sea cell is a gap inside a group, so
+ * groups can never form and every game got the standby board; a channel of three failed
+ * on up to a third of seeds. A sea reach of two cannot cross the two-cell channel: every
+ * group is cut off, and the start gap doubles.
+ */
+export type IslandsPreset = "few" | "mixed" | "many";
+export type SpreadPreset = "close" | "moderate" | "wide";
+export const ISLAND_PRESETS: Record<
+  IslandsPreset,
+  Pick<ArchipelagoLimits, "islands" | "islandSize" | "islandsPerGroup">
+> = {
+  few: {
+    islands: { min: 4, max: 6 },
+    islandSize: { min: 5, max: 9 },
+    islandsPerGroup: { min: 1, max: 2 },
+  },
+  mixed: {
+    islands: ARCHIPELAGO_LIMITS.islands,
+    islandSize: ARCHIPELAGO_LIMITS.islandSize,
+    islandsPerGroup: ARCHIPELAGO_LIMITS.islandsPerGroup,
+  },
+  many: {
+    islands: { min: 9, max: 12 },
+    islandSize: { min: 2, max: 5 },
+    islandsPerGroup: { min: 3, max: 4 },
+  },
+};
+/** Close: fewer groups and a four-hex sail, so a coast reaches half again as many shores.
+ *  Wide: more groups round the board, a little less reach from each coast. */
+export const SPREAD_PRESETS: Record<SpreadPreset, { groups: Span; seaReach: number }> = {
+  close: { groups: { min: 2, max: 3 }, seaReach: 4 },
+  moderate: {
+    groups: ARCHIPELAGO_LIMITS.groups,
+    seaReach: boardRulesetPatch("archipelago")?.placement?.seaReach ?? 3,
+  },
+  wide: { groups: { min: 4, max: 5 }, seaReach: 3 },
+};
 
 /** Whether settings are ones the lobby can set: a known board and start, offered values,
  *  spans in order and within their limits. */
@@ -172,22 +202,11 @@ export function validSettings(settings: LobbySettings): boolean {
     INCOME_RESOURCES.every((resource) =>
       (INCOME_CHOICES as readonly number[]).includes(settings.baseIncome[resource]),
     );
-  const spans = (Object.keys(SPAN_LIMITS) as Array<keyof typeof SPAN_LIMITS>).every((key) => {
-    const span = settings[key];
-    const limit = SPAN_LIMITS[key];
-    return (
-      Boolean(span) &&
-      Number.isInteger(span.min) &&
-      Number.isInteger(span.max) &&
-      limit.min <= span.min &&
-      span.min <= span.max &&
-      span.max <= limit.max
-    );
-  });
   return (
     offered &&
     income &&
-    spans &&
+    Object.hasOwn(ISLAND_PRESETS, settings.islands) &&
+    Object.hasOwn(SPREAD_PRESETS, settings.spread) &&
     BOARDS.includes(settings.board) &&
     (SEAT_COUNTS as readonly number[]).includes(settings.seats) &&
     Object.hasOwn(GAME_MODES, settings.mode) &&
@@ -198,8 +217,6 @@ export function validSettings(settings: LobbySettings): boolean {
     typeof settings.leapfrog === "boolean"
   );
 }
-
-const sameSpan = (a: Span, b: Span) => a.min === b.min && a.max === b.max;
 
 /** Two values of a rule: numbers and words compare as they are, a span or the base
  *  income key by key. */
@@ -235,21 +252,10 @@ export function rulesetPatch(settings: LobbySettings): RulesetPatch {
     },
   };
   if (settings.board === "archipelago") {
-    patch.placement = { seaReach: settings.seaReach };
-    const channelGap = { min: settings.channel, max: settings.channel };
-    const limits = ARCHIPELAGO_LIMITS;
-    if (
-      !sameSpan(settings.islands, limits.islands) ||
-      !sameSpan(settings.islandSize, limits.islandSize) ||
-      !sameSpan(settings.groups, limits.groups) ||
-      !sameSpan(channelGap, limits.channelGap)
-    ) {
-      patch.archipelago = {
-        islands: settings.islands,
-        islandSize: settings.islandSize,
-        groups: settings.groups,
-        channelGap,
-      };
+    const spread = SPREAD_PRESETS[settings.spread];
+    patch.placement = { seaReach: spread.seaReach };
+    if (settings.islands !== DEFAULT_RULES.islands || settings.spread !== DEFAULT_RULES.spread) {
+      patch.archipelago = { ...ISLAND_PRESETS[settings.islands], groups: spread.groups };
     }
   }
   if (settings.board === "continental") {

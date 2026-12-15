@@ -127,13 +127,26 @@ describe("lobby rules", () => {
     const defaults = defaultLobby(5);
     const fewer = run(defaults, HOST, {
       type: "settings",
-      settings: { islands: { min: 4, max: 5 }, islandSize: { min: 6, max: 8 } },
+      settings: { islands: "few", spread: "close" },
     });
     expect(isDefaultRules(fewer.settings)).toBe(false);
     const deal = (s: LobbyState["settings"]) =>
       dealOpening(definitionFor(s), s.seed, s.board).tiles.map((t) => t.id);
     expect(deal(fewer.settings)).not.toEqual(deal(defaults.settings));
-    expect(definitionFor(fewer.settings).ruleset.archipelago?.islands).toEqual({ min: 4, max: 5 });
+    const { ruleset } = definitionFor(fewer.settings);
+    expect(ruleset.archipelago?.islands).toEqual({ min: 4, max: 6 });
+    expect(ruleset.placement.seaReach).toBe(4);
+  });
+
+  it("lays every island preset's own board, not the standby one", () => {
+    for (const islands of ["few", "mixed", "many"] as const)
+      for (const spread of ["close", "moderate", "wide"] as const) {
+        const settings = { ...defaultLobby(0).settings, islands, spread };
+        const standby = Array.from({ length: 20 }, (_, seed) => seed * 7919).filter(
+          (seed) => dealOpening(definitionFor(settings), seed, "archipelago").fallback,
+        );
+        expect(standby.length, `${islands} islands, ${spread} spread`).toBeLessThanOrEqual(1);
+      }
   });
 
   it("puts base income and an Open length into the rules, and the timer nowhere in them", () => {
@@ -193,8 +206,8 @@ describe("lobby rules", () => {
     expect(reason(lobby, HOST, { type: "settings", settings: { cardsToWin: 9 } })).toMatch(
       /setting/,
     );
-    expect(
-      reason(lobby, HOST, { type: "settings", settings: { islands: { min: 8, max: 6 } } }),
-    ).toMatch(/setting/);
+    expect(reason(lobby, HOST, { type: "settings", settings: { spread: "far" as never } })).toMatch(
+      /setting/,
+    );
   });
 });
