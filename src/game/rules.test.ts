@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  colonyReachFrom,
   buildBuilding,
   canPlaceColonyOnTile,
   createInitialState,
@@ -214,6 +215,19 @@ describe("island hopping (placement.seaReach)", () => {
     play.phase = "gameplay";
     expect(canPlaceColonyOnTile(play, "0", tile(play, "-3,0")).can).toBe(true);
     expect(canPlaceColonyOnTile(play, "0", tile(play, "0,-3")).can).toBe(true);
+  });
+
+  it("shows a spot's colony reach on its own, before anything is placed", () => {
+    const state = withReach(2);
+    // The coast sails two hexes along the shore; inland reaches only its neighbours,
+    // the oracle at 0,1 excepted.
+    const coast = colonyReachFrom(state, "0", "3,0", "setup");
+    expect(coast).toContain("3,-2");
+    expect(coast).not.toContain("3,-3");
+    expect(coast).not.toContain("3,0");
+    expect(colonyReachFrom(state, "0", "0,0", "setup").sort()).toEqual(
+      ["1,0", "1,-1", "0,-1", "-1,0", "-1,1"].sort(),
+    );
   });
 });
 

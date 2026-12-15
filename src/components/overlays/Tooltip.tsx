@@ -193,6 +193,8 @@ export function Tooltip({
           if (!pressedRef.current && keyboardFocus(event.target)) setOpen(true);
         }}
         onMouseEnter={() => {
+          // Back from a locked card: the card's close waits on the trigger again.
+          cancelClose();
           if (pressedRef.current || open) return;
           cancelOpen();
           openTimer.current = window.setTimeout(() => setOpen(true), TIP_OPEN_MS);

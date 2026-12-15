@@ -237,8 +237,8 @@ export function canPlaceColonyOnTile(
     );
   }
 
-  if (G.ruleset.placement.colonyContiguity && G.players[playerID].settlements.length > 0) {
-    const held = settled ?? settledTiles(G, playerID);
+  const held = settled ?? settledTiles(G, playerID);
+  if (G.ruleset.placement.colonyContiguity && held.length > 0) {
     const contiguous = isContiguousForPlayer(G, playerID, tile, held);
     const bySea =
       context === "setup"
@@ -265,6 +265,26 @@ export function canPlaceColonyOnTile(
 
   status.can = status.reasons.length === 0;
   return status;
+}
+
+/**
+ * Where a settlement on `tileId` would let the player found colonies, by itself: the
+ * tiles {@link canPlaceColonyOnTile} accepts with that tile as the whole realm. The map
+ * shows it while a placement is hovered, so it is the founding rule, not a copy of it.
+ */
+export function colonyReachFrom(
+  G: HegemonyState,
+  playerID: PlayerId,
+  tileId: string,
+  context: "gameplay" | "setup" = "gameplay",
+): string[] {
+  const from = G.board.tiles.find((tile) => tile.id === tileId);
+  if (!from) return [];
+  return G.board.tiles
+    .filter(
+      (tile) => tile.id !== tileId && canPlaceColonyOnTile(G, playerID, tile, context, [from]).can,
+    )
+    .map((tile) => tile.id);
 }
 
 export function playerHasMovablePop(G: HegemonyState, playerID: PlayerId) {

@@ -55,6 +55,9 @@ type BoardProps = {
   framedSeat?: PlayerId | null;
   highlightTileIds?: readonly string[];
   placementActive?: boolean;
+  /** While a settlement is being placed: where colonies could be founded from a tile,
+   *  shown faded while that tile is hovered. Empty for a tile the placement refuses. */
+  reachFrom?: (tileId: string) => readonly string[];
   onTileAction: (tileId: string) => void;
   /** A click on the sea, not on a tile or a mooring. */
   onBackgroundAction?: () => void;
@@ -584,6 +587,7 @@ function LivingMap({
   framedSeat = null,
   highlightTileIds,
   placementActive = false,
+  reachFrom,
   onTileAction,
   onBackgroundAction,
   onMooringAction,
@@ -626,6 +630,11 @@ function LivingMap({
     if (!rect) setHover(null);
     else if (!runtime.current?.isMoving()) setHover({ tileId: realm.home!, rect, hint: realm });
   };
+  const hoveredTile = hover && !hover.hint ? hover.tileId : null;
+  const reach = useMemo(
+    () => (hoveredTile && reachFrom ? new Set(reachFrom(hoveredTile)) : null),
+    [hoveredTile, reachFrom],
+  );
   const [mark, setMark] = useState<SceneHover | null>(null);
   const onMark = (next: SceneHover | null) => {
     if (next && runtime.current?.isMoving()) return;
@@ -696,8 +705,14 @@ function LivingMap({
   }, [shape, hud]);
 
   useLayoutEffect(() => {
-    runtime.current?.setMarks({ selected: selectedTileId, focus: focusRing, candidates, framed });
-  }, [shape, selectedTileId, focusRing, candidates, framed]);
+    runtime.current?.setMarks({
+      selected: selectedTileId,
+      focus: focusRing,
+      candidates,
+      reach,
+      framed,
+    });
+  }, [shape, selectedTileId, focusRing, candidates, reach, framed]);
 
   // A pick (from the map, a drawer or the outliner) eases the camera until the place is
   // clear of the chrome that opens for it (the place panel, the sidebar: anything marked

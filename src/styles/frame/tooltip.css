@@ -25,9 +25,10 @@
 .sharedTooltip.map-tip {
   z-index: var(--z-map-tip);
 }
-/* Locked, only its underlined terms take the pointer: the card never swallows a
-   press meant for the control under it. */
-.sharedTooltip.is-locked [data-term]:not([data-term-open]) {
+/* Locked, the whole card takes the pointer (owner, 2026-12-15): the pointer may leave
+   the trigger for any part of the card and the card stays until the pointer leaves it.
+   Unlocked, it lets every press through to the control under it. */
+.sharedTooltip.is-locked {
   pointer-events: auto;
 }
 @keyframes sharedOverlayIn {

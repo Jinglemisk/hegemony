@@ -2,6 +2,7 @@ import {
   BackSide,
   BufferGeometry,
   CatmullRomCurve3,
+  CircleGeometry,
   Color,
   ColorManagement,
   CylinderGeometry,
@@ -397,6 +398,22 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     new InstancedMesh(ringGeo(R_OWN - 0.04, R_OWN + 0.04), flat(0xffffff), shape.cells.length * 2),
   );
   const candidates = own(new InstancedMesh(edgeRing, flat(OCHRE), shape.cells.length));
+  // While a placement is hovered: where colonies could be founded from it, a faded fill
+  // under the candidates' rings.
+  const reachFill = own(
+    new InstancedMesh(
+      own(new CircleGeometry(R_TOP, 6, Math.PI / 2).rotateX(-Math.PI / 2)),
+      own(
+        new MeshBasicMaterial({
+          color: FRAME.bright,
+          transparent: true,
+          opacity: 0.55,
+          depthWrite: false,
+        }),
+      ),
+      shape.cells.length,
+    ),
+  );
   // The pick's frame: a gold band between ink keylines, wider than the frame the Realm
   // drawer puts on its seat's own tiles, so the pick stays the one that stands out. The
   // gold breathes (see `animate`); one material, so every frame breathes together.
@@ -427,12 +444,13 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   borderMat.side = DoubleSide;
   const borders = own(new InstancedMesh(sideGeo, borderMat, shape.cells.length * 6));
   owners.frustumCulled = candidates.frustumCulled = borders.frustumCulled = false;
+  reachFill.frustumCulled = false;
   framedInk.frustumCulled = framedGold.frustumCulled = false;
   // Colour every instanced mesh now: a colour attribute added later is a new shader
   // program, compiled mid-game in one long frame.
   owners.setColorAt(0, colour);
   borders.setColorAt(0, colour);
-  owners.count = candidates.count = borders.count = 0;
+  owners.count = candidates.count = borders.count = reachFill.count = 0;
   framedInk.count = framedGold.count = 0;
   const pickInk = new Mesh(pickInkGeo, flat(INK));
   const pickGold = new Mesh(pickGoldGeo, gold);
@@ -442,6 +460,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
   [
     owners,
     borders,
+    reachFill,
     candidates,
     framedInk,
     framedGold,
@@ -450,7 +469,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     focusInk,
     focusOchre,
   ].forEach((ring, i) => (ring.renderOrder = i + 1));
-  scene.add(owners, borders, candidates, framedInk, framedGold, selected, focus);
+  scene.add(owners, borders, reachFill, candidates, framedInk, framedGold, selected, focus);
   const goldBright = new Color(FRAME.bright);
   const goldDeep = new Color(FRAME.deep);
   /** The frames' gold at a moment: white gold, a slow breath toward the deeper gold
@@ -1129,6 +1148,7 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
     },
     setMarks(marks: {
       candidates: readonly { x: number; y: number }[];
+      reach: readonly { x: number; y: number }[];
       framed: readonly { x: number; y: number }[];
       selected: { x: number; y: number } | null;
       focus: { x: number; y: number } | null;
@@ -1138,6 +1158,11 @@ export function createScene(canvas: HTMLCanvasElement, shape: BoardShape) {
       );
       candidates.count = marks.candidates.length;
       candidates.instanceMatrix.needsUpdate = true;
+      marks.reach.forEach((c, i) =>
+        reachFill.setMatrixAt(i, m4.makeTranslation(c.x, H_TILE + 0.004, c.y)),
+      );
+      reachFill.count = marks.reach.length;
+      reachFill.instanceMatrix.needsUpdate = true;
       for (const mesh of [framedInk, framedGold]) {
         marks.framed.forEach((c, i) =>
           mesh.setMatrixAt(i, m4.makeTranslation(c.x, H_TILE + 0.0055, c.y)),
