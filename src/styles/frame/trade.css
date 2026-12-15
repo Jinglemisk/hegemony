@@ -212,6 +212,13 @@
   gap: var(--s-2);
   min-width: 0;
 }
+/* The side's name and its "+", together at the top: the rows below may scroll. */
+.trade-colhead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--s-8);
+}
 .trade-label {
   color: var(--ink);
   font-weight: 700;
@@ -275,11 +282,9 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: calc(var(--s-8) + var(--s-1)); /* a knob and its rim */
+  height: var(--s-8);
   padding: 0 2px 0 var(--s-1);
-  border-radius: var(--s-4);
-  background: var(--ivory);
-  box-shadow: inset 0 0 0 var(--rule) var(--ink-30);
+  border-radius: var(--r-panel);
 }
 .trade-chip.is-changed {
   box-shadow: inset 0 0 0 var(--rule-2) var(--clay);
@@ -288,7 +293,7 @@
   opacity: 0.55;
 }
 .trade-n {
-  min-width: 10px;
+  min-width: 2.4ch; /* two figures, so a step never moves its buttons */
   padding: 0 2px;
   text-align: center;
 }
@@ -299,29 +304,47 @@
 .trade-was s {
   color: var(--ink-63);
 }
-/* The steppers are the house knob at 32: a chip is a knob's height and a little. */
-.trade-chip .trade-step {
-  width: var(--s-8);
-  min-width: var(--s-8);
-  height: var(--s-8);
-  min-height: var(--s-8);
+/* The steppers are the house knob drawn at 20 in a 32 target: the goods and their
+   counts lead, the buttons follow. */
+:is(.trade-chip .trade-step, .trade-add) {
+  position: relative;
+  isolation: isolate;
+  width: var(--hit);
+  height: var(--hit);
+  background: none;
+  box-shadow: none;
   letter-spacing: 0;
 }
+:is(.trade-step, .trade-add)::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: var(--z-under);
+  border-radius: inherit;
+  background: var(--knob);
+  box-shadow: var(--knob-rim);
+}
+.trade-chip .trade-step[aria-disabled="true"]::before {
+  background: var(--bz-dk-12);
+  box-shadow: inset 0 0 0 var(--rule) var(--bz-dk-30);
+}
 .trade-add {
-  width: var(--s-8);
-  height: var(--s-8);
-  border: 1.5px dashed var(--ink-45);
+  padding: 0;
+  border: 0;
   border-radius: var(--r-round);
-  color: var(--ink-66);
-  background: transparent;
-  --name-size: var(--t-20);
-  --name-lh: var(--lh-24);
+  color: var(--bz-dk);
+  --name-size: var(--t-14);
+  --name-lh: var(--lh-16);
   cursor: pointer;
 }
-.trade-add:hover,
+.trade-add:hover {
+  filter: var(--hover-glow) var(--hover-lift);
+}
 .trade-add.is-open {
-  border: var(--rule-2) solid var(--clay);
-  color: var(--clay);
+  color: var(--glaze-ink);
+}
+.trade-add.is-open::before {
+  background: var(--glaze);
 }
 /* It hangs below its "+", placed against the card (OfferCard sets top and left), over
    the card's rule and corners, so neither the scrolling body nor the frame hides it. */

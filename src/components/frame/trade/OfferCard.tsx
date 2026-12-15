@@ -136,7 +136,7 @@ function Column({
         className={`trade-chip${n === 0 ? " is-zero" : ""}${before !== n ? " is-changed" : ""}`}
         key={itemKey(item)}
       >
-        <Ico path={itemIcon(item)} size="chip" />
+        <Ico path={itemIcon(item)} size="ui" />
         {edit && !isGood(item) ? (
           <Knob
             className="trade-step"
@@ -147,7 +147,7 @@ function Column({
             −
           </Knob>
         ) : null}
-        <b className="stat num trade-n">{isGood(item) ? name : n}</b>
+        <b className="stat-lg num trade-n">{isGood(item) ? name : n}</b>
         <span className="visuallyHidden">
           {isGood(item) ? "" : ` ${name}`}
           {item.kind === "yearly" ? " every year" : item.kind === "lent" ? " on loan" : ""}
@@ -189,19 +189,8 @@ function Column({
 
   return (
     <div className="trade-col">
-      <span className="caps trade-label">{label}</span>
-      {rows.map((row) => {
-        const here = items.filter((item) => rowOf(item) === row);
-        return (
-          <div className="trade-line" key={row}>
-            {labelled ? <span className="caption trade-line-label">{ROW_LABEL[row]}</span> : null}
-            <div className="trade-chips">
-              {here.length ? here.map(chip) : <span className="caption trade-none">—</span>}
-            </div>
-          </div>
-        );
-      })}
-      <div className="trade-chips">
+      <div className="trade-colhead">
+        <span className="caps trade-label">{label}</span>
         {edit && edit.picks.length > 0 ? (
           <button
             aria-expanded={picking}
@@ -260,6 +249,17 @@ function Column({
           </span>
         ) : null}
       </div>
+      {rows.map((row) => {
+        const here = items.filter((item) => rowOf(item) === row);
+        return (
+          <div className="trade-line" key={row}>
+            {labelled ? <span className="caption trade-line-label">{ROW_LABEL[row]}</span> : null}
+            <div className="trade-chips">
+              {here.length ? here.map(chip) : <span className="caption trade-none">—</span>}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
