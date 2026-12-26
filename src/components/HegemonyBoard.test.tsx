@@ -228,3 +228,140 @@ it("ends a person's turn when the lobby's turn timer runs out, settling the pend
   expect(G.pendingPlayerEvent?.playerID).not.toBe("0");
   vi.useRealTimers();
 });
+
+it("shows a persistent post-game action bar after Inspect the board and reopens results", () => {
+  const start = buildNewGame({
+    seed: 42,
+    mode: "standard",
+    boardLayout: "scenario",
+    opening: "fixed",
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
+  });
+  const G = structuredClone(start);
+  G.phase = "gameOver";
+  G.winner = "0";
+  G.gameOverReason = "victoryRace";
+  G.pendingPlayerEvent = null;
+
+  const dispatch = () => {};
+  const moves = createCommandMoves(dispatch);
+  const events = createCommandEvents(dispatch);
+  const onRematch = vi.fn();
+  const onReplaySeed = vi.fn();
+  const onReturnToLobby = vi.fn();
+
+  act(() => {
+    root.render(
+      <HegemonyBoard
+        G={projectForPlayer(G.definition, G, "0").state}
+        ctx={{ phase: G.phase, currentPlayer: G.currentPlayer, turn: G.turn }}
+        moves={moves}
+        events={events}
+        playerID="0"
+        onPlayerIDChange={() => {}}
+        onRematch={onRematch}
+        onReplaySeed={onReplaySeed}
+        onReturnToLobby={onReturnToLobby}
+        isActive={false}
+        hotseat
+      />,
+    );
+  });
+
+  const button = (name: string) =>
+    [...container.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!;
+
+  // GameOverModal starts open with all three in-app post-game actions plus Inspect the board.
+  expect(container.querySelector('[role="dialog"] h2')?.textContent).toContain("You rule");
+  expect(container.querySelector('[data-c="postgame-bar"]')).toBeNull();
+  expect(button("Rematch (Same Table, New Seed)")).toBeDefined();
+  expect(button("Replay Seed")).toBeDefined();
+  expect(button("Return to Lobby")).toBeDefined();
+  expect(container.querySelector(".endturn-label")?.textContent).toBe("Ended");
+
+  // Dismissing to inspect the board mounts the persistent post-game bar.
+  act(() => button("Inspect the board").click());
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  const bar = container.querySelector('[data-c="postgame-bar"]')!;
+  expect(bar).not.toBeNull();
+  expect(bar.textContent).toContain("Match Ended");
+
+  // Bar actions trigger Rematch, Return to Lobby, and reopen GameOverModal.
+  act(() => button("Rematch").click());
+  expect(onRematch).toHaveBeenCalledTimes(1);
+  act(() => button("Return to Lobby").click());
+  expect(onReturnToLobby).toHaveBeenCalledTimes(1);
+
+  act(() => button("View Results").click());
+  expect(container.querySelector('[role="dialog"] h2')?.textContent).toContain("You rule");
+  expect(container.querySelector('[data-c="postgame-bar"]')).toBeNull();
+
+  act(() => button("Replay Seed").click());
+  expect(onReplaySeed).toHaveBeenCalledTimes(1);
+});
+
+it("confirms Restart Match and Return to Lobby from the in-game Menu", () => {
+  const start = buildNewGame({
+    seed: 42,
+    mode: "standard",
+    boardLayout: "scenario",
+    opening: "fixed",
+    seatRngs: createSeatRngs(deriveBotSeed(42)),
+  });
+  const G = structuredClone(start);
+  G.pendingPlayerEvent = null;
+
+  const dispatch = () => {};
+  const moves = createCommandMoves(dispatch);
+  const events = createCommandEvents(dispatch);
+  const onReplaySeed = vi.fn();
+  const onReturnToLobby = vi.fn();
+
+  act(() => {
+    root.render(
+      <HegemonyBoard
+        G={projectForPlayer(G.definition, G, "0").state}
+        ctx={{ phase: G.phase, currentPlayer: G.currentPlayer, turn: G.turn }}
+        matchSeed={42}
+        moves={moves}
+        events={events}
+        playerID="0"
+        onPlayerIDChange={() => {}}
+        onReplaySeed={onReplaySeed}
+        onReturnToLobby={onReturnToLobby}
+        isActive
+        hotseat
+      />,
+    );
+  });
+
+  const button = (name: string) =>
+    [...container.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!;
+
+  // Open Menu -> Restart Match -> Cancel leaves match alone.
+  act(() => container.querySelector<HTMLButtonElement>('[data-c="menu-btn"]')!.click());
+  act(() => button("Restart Match").click());
+  const restartConfirm = container.querySelector('[role="alertdialog"]')!;
+  expect(restartConfirm.textContent).toContain("Restart this match");
+  expect(restartConfirm.textContent).toContain("seed 42");
+  act(() => button("Cancel").click());
+  expect(onReplaySeed).not.toHaveBeenCalled();
+
+  // Open Menu -> Restart Match -> Confirm triggers replay callback.
+  act(() => container.querySelector<HTMLButtonElement>('[data-c="menu-btn"]')!.click());
+  act(() => button("Restart Match").click());
+  act(() => {
+    container.querySelector<HTMLButtonElement>('[role="alertdialog"] .ch-lacquer')!.click();
+  });
+  expect(onReplaySeed).toHaveBeenCalledTimes(1);
+
+  // Open Menu -> Return to Lobby -> Confirm triggers return callback.
+  act(() => container.querySelector<HTMLButtonElement>('[data-c="menu-btn"]')!.click());
+  act(() => button("Return to Lobby").click());
+  const lobbyConfirm = container.querySelector('[role="alertdialog"]')!;
+  expect(lobbyConfirm.textContent).toContain("Return to the lobby?");
+  act(() => {
+    container.querySelector<HTMLButtonElement>('[role="alertdialog"] .ch-lacquer')!.click();
+  });
+  expect(onReturnToLobby).toHaveBeenCalledTimes(1);
+});

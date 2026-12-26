@@ -874,14 +874,24 @@
 }
 
 .tabletFoot.ageActs {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.ageActs .agePrimary {
+  width: 100%;
+  padding: 14px var(--s-6);
+}
+
+.ageSecondary {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--s-3);
 }
 
-.ageActs .ceremonyCommit {
-  width: auto;
-  padding: 15px var(--s-8);
+.ageSecondary .ghostVerb {
+  padding: 11px var(--s-4);
 }
 
 .ageCards {

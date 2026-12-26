@@ -19,11 +19,17 @@ const scene = vi.hoisted(() => ({
   laid: [] as string[],
   views: [] as unknown[],
   risen: 0,
+  cleared: 0,
   setShape: (shape: BoardShape) => void scene.laid.push(shape.key),
   setView: (view: unknown) => void scene.views.push(view),
   setRise: (k: number) => void (scene.risen = k),
   setLayout: () => false,
   setTileColours: () => undefined,
+  setOwnerRings: () => void scene.cleared++,
+  setBorders: () => void scene.cleared++,
+  setMarks: () => void scene.cleared++,
+  setTint: () => void scene.cleared++,
+  react: () => void scene.cleared++,
   applyLayers: () => undefined,
   resize: () => undefined,
   animate: () => undefined,
@@ -60,6 +66,7 @@ beforeEach(() => {
   world.shot = null;
   reduced = scene.software = false;
   scene.laid = [];
+  scene.cleared = 0;
   frames = [];
   now = 1000;
   vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
@@ -159,5 +166,11 @@ it("cuts behind the page's fade where nothing moves", async () => {
   expect(told).toEqual(["covered"]);
   world.shot!.land(landing, () => undefined);
   expect(told).toEqual(["covered", "sighted", "landed"]);
+  opening.dispose();
+});
+
+it("clears match-only 3D overlays when laying a lobby board", async () => {
+  const { opening } = await open();
+  expect(scene.cleared).toBeGreaterThanOrEqual(5);
   opening.dispose();
 });

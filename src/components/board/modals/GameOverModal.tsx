@@ -4,7 +4,8 @@ import type { HegemonyState, PlayerId } from "../../../game/types";
 import { numberWord } from "../../../ui/formatters";
 import { TIEBREAK_RASTERS } from "../../../ui/iconRegistry";
 import { Prose } from "../../AnnotatedText";
-import { Ico } from "../../frame/parts";
+import { Ico, Tip, TipBody } from "../../frame/parts";
+import { Tooltip } from "../../overlays/Tooltip";
 import { ModalShell } from "./ModalShell";
 import { SeatCoin } from "../../chrome/SeatCoin";
 
@@ -13,17 +14,25 @@ import { SeatCoin } from "../../chrome/SeatCoin";
  * or the year deck ran out and the tally resolved (the age). A tablet in the `rite`
  * weather, worded for the winner when the viewer won and by name otherwise. Every
  * seat shows its titles; after the age, one line names the tiebreak that decided
- * it. Blocking with no Escape: the player leaves through "Inspect the board", or
- * starts a new game.
+ * it. Blocking with no Escape: the player leaves through "Inspect the board" (with a
+ * persistent action bar to return), starts a rematch or replay, or returns to the lobby.
  */
 export function GameOverModal({
   G,
   viewerId,
+  matchSeed,
   onInspectBoard,
+  onRematch,
+  onReplaySeed,
+  onReturnToLobby,
 }: {
   G: HegemonyState;
   viewerId: PlayerId;
+  matchSeed?: number;
   onInspectBoard: () => void;
+  onRematch?: () => void;
+  onReplaySeed?: () => void;
+  onReturnToLobby?: () => void;
 }) {
   const winner = G.winner;
 
@@ -108,16 +117,68 @@ export function GameOverModal({
       ) : null}
 
       <footer className="tabletFoot ageActs">
-        <button className="ghostVerb verb" onClick={onInspectBoard} type="button">
-          Inspect the board
-        </button>
-        <button
-          className="ceremonyCommit verb verb-lg"
-          onClick={() => window.location.assign(window.location.pathname)}
-          type="button"
-        >
-          New game
-        </button>
+        {onRematch ? (
+          <Tooltip
+            content={
+              <Tip title="Rematch">
+                <TipBody>Start a fresh match with the same table and rules on a new seed.</TipBody>
+              </Tip>
+            }
+          >
+            <button
+              className="ceremonyCommit verb verb-lg agePrimary"
+              onClick={onRematch}
+              type="button"
+            >
+              Rematch (Same Table, New Seed)
+            </button>
+          </Tooltip>
+        ) : null}
+        <div className="ageSecondary">
+          <Tooltip
+            content={
+              <Tip title="Inspect the board">
+                <TipBody>
+                  Lay this tablet aside and explore the finished map. You can reopen it at any time.
+                </TipBody>
+              </Tip>
+            }
+          >
+            <button className="ghostVerb verb" onClick={onInspectBoard} type="button">
+              Inspect the board
+            </button>
+          </Tooltip>
+          {onReplaySeed ? (
+            <Tooltip
+              content={
+                <Tip title="Replay Seed">
+                  <TipBody>
+                    Restart from the beginning on{" "}
+                    {matchSeed !== undefined ? `seed ${matchSeed}` : "the same seed"} with the same
+                    table and rules.
+                  </TipBody>
+                </Tip>
+              }
+            >
+              <button className="ghostVerb verb" onClick={onReplaySeed} type="button">
+                Replay Seed
+              </button>
+            </Tooltip>
+          ) : null}
+          {onReturnToLobby ? (
+            <Tooltip
+              content={
+                <Tip title="Return to Lobby">
+                  <TipBody>Return to the lobby with your current table and rules kept.</TipBody>
+                </Tip>
+              }
+            >
+              <button className="ghostVerb verb" onClick={onReturnToLobby} type="button">
+                Return to Lobby
+              </button>
+            </Tooltip>
+          ) : null}
+        </div>
       </footer>
     </ModalShell>
   );

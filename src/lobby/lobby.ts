@@ -529,3 +529,34 @@ export function matchRecipe(state: LobbyState): MatchRecipe {
   ) as Record<PlayerId, MatchSeat>;
   return { ...state.settings, table: seats };
 }
+
+/** Reconstruct a valid lobby configuration from an active match recipe so returning to
+ *  the lobby preserves every seat, coin, glaze, bot level, board and rule in-app. */
+export function lobbyFromRecipe(recipe: MatchRecipe): LobbyState {
+  const { table, ...settings } = recipe;
+  const seats: LobbySeat[] = SEAT_IDS.slice(0, settings.seats).map((id, i) => {
+    const seat = table[id];
+    const coin = seat?.coin ?? COIN_IDS[i];
+    const glaze = seat?.glaze ?? GLAZE_IDS[i];
+    const resolvedName = seat?.name ?? COIN_NAMES[coin];
+    return {
+      control: seat?.bot ? "bot" : "here",
+      name: resolvedName === COIN_NAMES[coin] ? "" : resolvedName.slice(0, NAME_MAX),
+      coin,
+      glaze,
+      bot: seat?.bot ?? "medium",
+      ...(seat?.member ? { member: seat.member } : {}),
+      ready: false,
+    };
+  });
+  return { seats, settings };
+}
+
+/** Deal a fresh seed for a rematch that is guaranteed to differ from the current match's seed. */
+export function nextRematchSeed(currentSeed: number, rollSeed: () => number): number {
+  let candidate = rollSeed() >>> 0;
+  for (let tries = 0; candidate === currentSeed && tries < 8; tries++) {
+    candidate = rollSeed() >>> 0;
+  }
+  return candidate === currentSeed ? (currentSeed + 1) >>> 0 : candidate;
+}

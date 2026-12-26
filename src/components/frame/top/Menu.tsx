@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { seatsOf } from "../../../game/seats";
 import type { PlayerId } from "../../../game/types";
+import { toRoman } from "../../../ui/formatters";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
 import { useGameUi } from "../../board/GameUiContext";
 import { Panel } from "../../chrome/Panel";
 import { UI_SCALE, useUiScale } from "../../chrome/canvas";
+import { useConfirm } from "../../chrome/confirmContext";
 import { Plaque } from "../../chrome/controls";
 import { SeatCoin } from "../../chrome/SeatCoin";
 import { useTextScale } from "../../chrome/textScale";
@@ -65,18 +67,64 @@ function UiScaleSlider() {
 
 /**
  * The menu at the bar's right end: a bronze plaque that drops a card with the
- * windows (Codex, Costs, Plates), the hotseat's View as, the UI scale and the Text size.
+ * windows (Codex, Costs, Plates), the hotseat's View as, the UI scale, the Text size
+ * and the match session controls (Restart Match, Return to Lobby).
  */
 export function Menu({
   windows,
   onViewAs,
+  matchSeed,
+  onRestartMatch,
+  onReturnToLobby,
 }: {
   windows: MenuWindows;
   /** Take another seat's view: the hotseat's switch. */
   onViewAs: (seat: PlayerId) => void;
+  /** The host's match seed (redacted to 0 on projected G). */
+  matchSeed?: number;
+  /** Restart this match from the beginning on the current seed. */
+  onRestartMatch?: () => void;
+  /** Leave this match and return cleanly to the lobby in-app. */
+  onReturnToLobby?: () => void;
 }) {
+  const { G } = useGameUi();
+  const ask = useConfirm();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+
+  const handleRestartMatch = onRestartMatch
+    ? () => {
+        setOpen(false);
+        const ended = G.phase === "gameOver";
+        const seedPhrase = matchSeed !== undefined ? `seed ${matchSeed}` : "the same seed";
+        ask({
+          icon: "events/end-turn",
+          question: "Restart this match from the beginning?",
+          detail: ended
+            ? `Starts a fresh match on ${seedPhrase} with the same table.`
+            : `Progress in Year ${toRoman(G.year)} will be lost. The match will restart on ${seedPhrase} with the same table.`,
+          verb: "Restart Match",
+          onYes: onRestartMatch,
+        });
+      }
+    : undefined;
+
+  const handleReturnToLobby = onReturnToLobby
+    ? () => {
+        setOpen(false);
+        if (G.phase === "gameOver") {
+          onReturnToLobby();
+          return;
+        }
+        ask({
+          icon: "settlements/seal",
+          question: "Return to the lobby?",
+          detail: `Progress in Year ${toRoman(G.year)} will be lost. Your current table and rules will be kept in the lobby.`,
+          verb: "Return to Lobby",
+          onYes: onReturnToLobby,
+        });
+      }
+    : undefined;
 
   return (
     <>
@@ -84,7 +132,8 @@ export function Menu({
         content={
           <Tip title="Menu">
             <TipBody>
-              Codex, Costs and Plates as windows you can move, View as, UI scale, Text size.
+              Codex, Costs and Plates as windows you can move, View as, UI scale, Text size and
+              match controls.
             </TipBody>
           </Tip>
         }
@@ -116,6 +165,8 @@ export function Menu({
           slot
         >
           <MenuCard
+            onRestartMatch={handleRestartMatch}
+            onReturnToLobby={handleReturnToLobby}
             onViewAs={(seat) => {
               onViewAs(seat);
               setOpen(false);
@@ -136,21 +187,26 @@ function MenuCard({
   openWindows,
   onWindow,
   onViewAs,
+  onRestartMatch,
+  onReturnToLobby,
 }: {
   openWindows: MenuWindows["open"];
   onWindow: MenuWindows["show"];
   onViewAs: (seat: PlayerId) => void;
+  onRestartMatch?: () => void;
+  onReturnToLobby?: () => void;
 }) {
   const { G, viewerId, currentPlayerId } = useGameUi();
   const [scale, setScale] = useTextScale();
+  const hasMatchControls = Boolean(onRestartMatch || onReturnToLobby);
 
   return (
     <Panel
-      className="menu-card"
+      className={`menu-card${hasMatchControls ? " has-match" : ""}`}
       corners={["bl"]}
       style={{ "--menu-seat-rows": Math.ceil(seatsOf(G).length / 2) } as CSSProperties}
     >
-      <div className="menu-body">
+      <div className="menu-body ch-scroll-fade">
         <ul className="menu-rows">
           {MENU_WINDOWS.map((id) => {
             const face = WINDOW_FACE[id];
@@ -218,6 +274,23 @@ function MenuCard({
             ))}
           </div>
         </section>
+        {hasMatchControls ? (
+          <section aria-label="Match" className="menu-sec">
+            <h3 className="menu-sec-label">Match</h3>
+            <div className="menu-match">
+              {onRestartMatch ? (
+                <Plaque className="menu-match-btn" onClick={onRestartMatch}>
+                  Restart Match
+                </Plaque>
+              ) : null}
+              {onReturnToLobby ? (
+                <Plaque className="menu-match-btn" onClick={onReturnToLobby}>
+                  Return to Lobby
+                </Plaque>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
       </div>
     </Panel>
   );

@@ -8,7 +8,9 @@ import {
   blazons,
   defaultLobby,
   isDefaultRules,
+  lobbyFromRecipe,
   matchRecipe,
+  nextRematchSeed,
   rulesetPatch,
   reduceLobby,
   startBlocker,
@@ -103,6 +105,47 @@ describe("lobby", () => {
     expect(recipe.table["0"]).toMatchObject({ name: "Kyros", bot: "medium", coin: "lion" });
     expect(recipe.table["1"]).toMatchObject({ name: "Damon", bot: null });
     expect(reason(lobby, HOST, { type: "order", order: [0, 0, 1, 2] })).toMatch(/order/);
+  });
+
+  it("round-trips a match recipe back to the lobby with custom seats and rules intact", () => {
+    const custom = run(
+      defaultLobby(777),
+      HOST,
+      {
+        type: "settings",
+        settings: {
+          board: "continental",
+          seats: 3,
+          mode: "fastStart",
+          years: 12,
+          turnTimer: 2,
+          cardsToWin: 4,
+        },
+      },
+      { type: "name", seat: 0, name: "Athena" },
+      { type: "coin", seat: 0, coin: "dolphin" },
+      { type: "glaze", seat: 0, glaze: "porphyra" },
+      { type: "bot", seat: 1, level: "master" },
+      { type: "control", seat: 2, control: "here" },
+    );
+    const recipe = matchRecipe(custom);
+    const restored = lobbyFromRecipe(recipe);
+    expect(restored.seats).toHaveLength(3);
+    expect(restored.seats[0]).toMatchObject({
+      control: "here",
+      name: "Athena",
+      coin: "dolphin",
+      glaze: "porphyra",
+    });
+    expect(restored.seats[1]).toMatchObject({ control: "bot", bot: "master" });
+    expect(restored.seats[2]).toMatchObject({ control: "here", name: "" });
+    expect(restored.settings).toEqual(custom.settings);
+    expect(matchRecipe(restored)).toEqual(recipe);
+  });
+
+  it("deals a distinct seed for a rematch even when the RNG collides", () => {
+    expect(nextRematchSeed(42, () => 99)).toBe(99);
+    expect(nextRematchSeed(42, () => 42)).toBe(43);
   });
 });
 

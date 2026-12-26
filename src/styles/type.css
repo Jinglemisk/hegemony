@@ -611,3 +611,13 @@
   font-size: var(--t-16);
   line-height: var(--lh-20);
 }
+
+/* The persistent post-game action bar (frame/top.css). */
+.postgame-kicker {
+  font-size: var(--t-13);
+  line-height: var(--lh-16);
+}
+.postgame-winner {
+  font-size: var(--t-16);
+  line-height: var(--lh-20);
+}
