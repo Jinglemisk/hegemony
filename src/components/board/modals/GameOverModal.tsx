@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from "react";
 import { seatsOf } from "../../../game/seats";
 import { playerStandings } from "../../../game/score";
 import {
@@ -11,10 +12,11 @@ import type { HegemonyState, PlayerId } from "../../../game/types";
 import { formatSignedNumber, numberWord, toRoman } from "../../../ui/formatters";
 import { TIEBREAK_RASTERS } from "../../../ui/iconRegistry";
 import { Prose } from "../../AnnotatedText";
+import { Plaque } from "../../chrome/controls";
+import { SeatCoin } from "../../chrome/SeatCoin";
 import { Ico, Tip, TipBody } from "../../frame/parts";
 import { Tooltip } from "../../overlays/Tooltip";
 import { ModalShell } from "./ModalShell";
-import { SeatCoin } from "../../chrome/SeatCoin";
 
 const HEGEMON_VICTORY_ART = new URL(
   "../../../../assets/chrome/hegemon-victory.webp",
@@ -23,9 +25,10 @@ const HEGEMON_VICTORY_ART = new URL(
 
 /**
  * The end of the game: someone opened their turn holding enough titles (the race),
- * or the year deck ran out and the tally resolved (the age). A classical victory tablet
- * led by the Hegemon coronation artwork, the winner's proclamation underneath, and a
- * vertical stack of every realm's points, held titles, and final standings.
+ * or the year deck ran out and the tally resolved (the age). Led by the Hegemon
+ * coronation artwork and proclamation over a horizontal row of player cards; toggling
+ * "More details" smoothly collapses the artwork while extending each player column
+ * vertically into a full side-by-side post-game ledger.
  */
 export function GameOverModal({
   G,
@@ -44,6 +47,7 @@ export function GameOverModal({
   onReplaySeed?: () => void;
   onReturnToLobby?: () => void;
 }) {
+  const [detailed, setDetailed] = useState(false);
   const winner = G.winner;
 
   if (!winner) {
@@ -70,7 +74,7 @@ export function GameOverModal({
     <ModalShell
       backdropClassName="tabletScrim"
       ceremony="rite"
-      className="ceremonyTablet ageEnd"
+      className={`ceremonyTablet ageEnd${detailed ? " is-detailed" : ""}`}
       labelledBy="game-over-title"
     >
       <div className="ageTopBand">
@@ -80,15 +84,19 @@ export function GameOverModal({
       </div>
 
       <div className="ageBody ch-scroll-fade">
-        <figure className="ageHero">
-          <img
-            alt="Classical Greek illustration of the Hegemon crowned with laurel beneath an Ionic temple overlooking the Aegean islands"
-            className="ageHeroArt"
-            height={1024}
-            src={HEGEMON_VICTORY_ART}
-            width={1536}
-          />
-        </figure>
+        <div aria-hidden={detailed} className="ageHeroStage">
+          <div className="ageHeroClip">
+            <figure className="ageHero">
+              <img
+                alt="Classical Greek illustration of the Hegemon crowned with laurel beneath an Ionic temple overlooking the Aegean islands"
+                className="ageHeroArt"
+                height={1024}
+                src={HEGEMON_VICTORY_ART}
+                width={1536}
+              />
+            </figure>
+          </div>
+        </div>
 
         <header className="ageProclamation">
           <h2 className="display display-xl ageHeadline" id="game-over-title">
@@ -104,25 +112,48 @@ export function GameOverModal({
           </p>
         </header>
 
-        <ol aria-label="Final standings" className="ageStandings">
+        <div className="ageStandingsBar">
+          <span className="label ageStandingsHeading">Final Standings</span>
+          <Plaque
+            aria-expanded={detailed}
+            className="ageDetailToggle"
+            onClick={() => setDetailed((open) => !open)}
+          >
+            <span>{detailed ? "Less details" : "More details"}</span>
+            <span aria-hidden="true" className="ageToggleArrow">
+              {detailed ? "▴" : "▾"}
+            </span>
+          </Plaque>
+        </div>
+
+        <ol
+          aria-label="Final standings"
+          className="ageStandings"
+          style={{ "--age-seats": ranked.length } as CSSProperties}
+        >
           {ranked.map((id, index) => {
             const held = standings.filter((standing) => standing.holder === id);
             const realm = realmCount(G, id);
             const summary = playerStandings(G, id);
+            const citizens = victoryMetricValue(G, id, "citizens");
             const gold = victoryMetricValue(G, id, "gold");
             const happiness = victoryMetricValue(G, id, "happiness");
             const laws = victoryMetricValue(G, id, "voice");
+            const luxuries = G.board.luxuries.filter((asset) => asset.owner === id).length;
+            const ideas = G.players[id].nationalIdeas.length;
             const isViewer = id === viewerId;
 
             return (
               <li className={id === winner ? "ageSeat ageSeatCrowned" : "ageSeat"} key={id}>
-                <div className="ageSeatHead">
-                  <span className="ageRank num stat">{index + 1}</span>
-                  <SeatCoin seat={id} size={32} />
-                  <span className="ageSeatName">
-                    <b className="title">{name(id)}</b>
+                <div className="ageSeatSummary">
+                  <div className="ageSeatTop">
+                    <span className="ageRank num stat">#{index + 1}</span>
                     {isViewer ? <span className="ageYouTag">You</span> : null}
-                  </span>
+                  </div>
+                  <div className="ageSeatIdentity">
+                    <SeatCoin seat={id} size={32} />
+                    <b className="title ageSeatName">{name(id)}</b>
+                  </div>
                   <div className="ageScores">
                     <span className="ageTitleTotal">
                       <Ico path="victory/laurel" size="ui" />
@@ -145,75 +176,89 @@ export function GameOverModal({
                       </span>
                     </Tooltip>
                   </div>
-                </div>
-
-                <div className="ageTitles caption">
-                  {held.length ? (
-                    held.map(({ card }) => (
-                      <span className="ageTitle" key={card.id}>
-                        <Ico path={`victory/${card.id}`} size="ui" />
-                        {card.shortName ?? card.name}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="ageNoTitles">
-                      <Prose links={false}>No titles held</Prose>
-                    </span>
-                  )}
-                </div>
-
-                <dl aria-label={`${name(id)} totals`} className="ageMetrics">
-                  <div className="ageMetric">
-                    <dt className="visuallyHidden">Cities</dt>
-                    <dd className="num">
-                      <Ico path="settlements/city" size="ui" />
-                      <span>
-                        {summary.cities} {summary.cities === 1 ? "city" : "cities"}
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="ageMetric">
-                    <dt className="visuallyHidden">Colonies</dt>
-                    <dd className="num">
-                      <Ico path="settlements/colony" size="ui" />
-                      <span>
-                        {summary.colonies} {summary.colonies === 1 ? "colony" : "colonies"}
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="ageMetric">
-                    <dt className="visuallyHidden">Population</dt>
-                    <dd className="num">
-                      <Ico path="pops/crowd" size="ui" />
-                      <span>{summary.pops} pops</span>
-                    </dd>
-                  </div>
-                  <div className="ageMetric">
-                    <dt className="visuallyHidden">Gold</dt>
-                    <dd className="num">
-                      <Ico path="resources/gold" size="ui" />
-                      <span>{gold} gold</span>
-                    </dd>
-                  </div>
-                  <div className="ageMetric">
-                    <dt className="visuallyHidden">Happiness</dt>
-                    <dd className="num">
-                      <Ico path="resources/happiness" size="ui" />
-                      <span>{formatSignedNumber(happiness)}</span>
-                    </dd>
-                  </div>
-                  {laws > 0 ? (
-                    <div className="ageMetric">
-                      <dt className="visuallyHidden">Standing Laws</dt>
-                      <dd className="num">
-                        <Ico path="assembly/law" size="ui" />
-                        <span>
-                          {laws} {laws === 1 ? "law" : "laws"}
+                  <div className="ageTitles caption">
+                    {held.length ? (
+                      held.map(({ card }) => (
+                        <span className="ageTitle" key={card.id}>
+                          <Ico path={`victory/${card.id}`} size="ui" />
+                          <span>{card.shortName ?? card.name}</span>
                         </span>
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
+                      ))
+                    ) : (
+                      <span className="ageNoTitles">No titles</span>
+                    )}
+                  </div>
+                </div>
+
+                <div aria-hidden={!detailed} className="ageDetailStage">
+                  <div className="ageDetailClip">
+                    <dl aria-label={`${name(id)} breakdown`} className="ageDetailList">
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="settlements/city" size="ui" />
+                          <span>Cities</span>
+                        </dt>
+                        <dd className="num">{summary.cities}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="settlements/colony" size="ui" />
+                          <span>Colonies</span>
+                        </dt>
+                        <dd className="num">{summary.colonies}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="pops/crowd" size="ui" />
+                          <span>Pops</span>
+                        </dt>
+                        <dd className="num">{summary.pops}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="pops/citizens" size="ui" />
+                          <span>Citizens</span>
+                        </dt>
+                        <dd className="num">{citizens}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="resources/gold" size="ui" />
+                          <span>Gold</span>
+                        </dt>
+                        <dd className="num">{gold}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="resources/happiness" size="ui" />
+                          <span>Happiness</span>
+                        </dt>
+                        <dd className="num">{formatSignedNumber(happiness)}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="resources/luxury" size="ui" />
+                          <span>Luxuries</span>
+                        </dt>
+                        <dd className="num">{luxuries}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="assembly/law" size="ui" />
+                          <span>Laws</span>
+                        </dt>
+                        <dd className="num">{laws}</dd>
+                      </div>
+                      <div className="ageDetailRow">
+                        <dt>
+                          <Ico path="assembly/national-idea" size="ui" />
+                          <span>Ideas</span>
+                        </dt>
+                        <dd className="num">{ideas}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
               </li>
             );
           })}

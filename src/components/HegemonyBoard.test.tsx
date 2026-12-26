@@ -271,12 +271,22 @@ it("shows a persistent post-game action bar after Inspect the board and reopens 
   const button = (name: string) =>
     [...container.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!;
 
-  // GameOverModal starts open with the centerpiece artwork, winner headline, vertical stats, and all actions.
+  // GameOverModal starts open with the centerpiece artwork, winner headline, horizontal standings, and all actions.
   const modal = container.querySelector('[role="dialog"]')!;
   expect(modal.querySelector(".ageHeroArt")).not.toBeNull();
+  expect(modal.querySelector(".ageHeroStage")?.getAttribute("aria-hidden")).toBe("false");
   expect(modal.querySelector("h2")?.textContent).toContain("Damon rules the Hegemony");
   expect(modal.querySelector(".ageStandings")?.textContent).toContain("pts");
   expect(container.querySelector('[data-c="postgame-bar"]')).toBeNull();
+
+  // Clicking "More details" collapses the artwork and extends each player column vertically; collapsing restores it.
+  act(() => button("More details▾").click());
+  expect(modal.classList.contains("is-detailed")).toBe(true);
+  expect(modal.querySelector(".ageHeroStage")?.getAttribute("aria-hidden")).toBe("true");
+  expect(modal.querySelector(".ageDetailStage")?.getAttribute("aria-hidden")).toBe("false");
+  act(() => button("Less details▴").click());
+  expect(modal.classList.contains("is-detailed")).toBe(false);
+  expect(modal.querySelector(".ageHeroStage")?.getAttribute("aria-hidden")).toBe("false");
   expect(button("Rematch (Same Table, New Seed)")).toBeDefined();
   expect(button("Replay Seed")).toBeDefined();
   expect(button("Return to Lobby")).toBeDefined();

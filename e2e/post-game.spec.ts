@@ -33,6 +33,18 @@ test("post-game Inspect the board shows persistent action bar and supports reope
   expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(modal.getByRole("heading")).toContainText("rules the Hegemony");
   await expect(modal.locator(".ageStandings")).toContainText("pts");
+
+  // Expanding More details smoothly collapses the photograph and extends player columns vertically.
+  await modal.getByRole("button", { name: /More details/ }).click();
+  await expect(modal).toHaveClass(/is-detailed/);
+  await expect(modal.getByRole("button", { name: /Less details/ })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await modal.getByRole("button", { name: /Less details/ }).click();
+  await expect(modal).not.toHaveClass(/is-detailed/);
+  await expect(hero).toBeVisible();
+
   await expect(modal.getByRole("button", { name: "Rematch (Same Table, New Seed)" })).toBeVisible();
   await expect(modal.getByRole("button", { name: "Replay Seed" })).toBeVisible();
   await expect(modal.getByRole("button", { name: "Return to Lobby" })).toBeVisible();
