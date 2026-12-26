@@ -9,10 +9,23 @@ import { Ico, Tip, TipBody } from "./parts";
  * bar, centred: the seat's coin, the kicker and at most two lines of what happened
  * (one at Largest text); its tooltip says it whole. A press puts it away.
  */
-export function ToastLane({ toast, onDismiss }: { toast: Toast | null; onDismiss: () => void }) {
+export function ToastLane({
+  toast,
+  onDismiss,
+  underBotBanner = false,
+}: {
+  toast: Toast | null;
+  onDismiss: () => void;
+  /** Shifts the lane under the live AI-turn banner so the two never overlap. */
+  underBotBanner?: boolean;
+}) {
   if (!toast) return null;
   return (
-    <div aria-live="polite" className="toast-lane" data-c="toast-lane">
+    <div
+      aria-live="polite"
+      className={`toast-lane${underBotBanner ? " is-under-bot" : ""}`}
+      data-c="toast-lane"
+    >
       <Tooltip
         content={
           <Tip title={toast.kicker}>

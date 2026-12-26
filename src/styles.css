@@ -53,6 +53,8 @@
 @import "./styles/frame/right.css";
 /* The left window: the sidebar, its drawers and the place panel. */
 @import "./styles/frame/left.css";
+/* Turn banners: overhauled setup placement and live AI-turn narration. */
+@import "./styles/frame/banners.css";
 @import "./styles/sitting.css";
 /* The top's floating parts, after the sitting: they place its minimised pill. */
 @import "./styles/frame/top.css";
