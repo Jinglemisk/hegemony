@@ -271,8 +271,11 @@ it("shows a persistent post-game action bar after Inspect the board and reopens 
   const button = (name: string) =>
     [...container.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!;
 
-  // GameOverModal starts open with all three in-app post-game actions plus Inspect the board.
-  expect(container.querySelector('[role="dialog"] h2')?.textContent).toContain("You rule");
+  // GameOverModal starts open with the centerpiece artwork, winner headline, vertical stats, and all actions.
+  const modal = container.querySelector('[role="dialog"]')!;
+  expect(modal.querySelector(".ageHeroArt")).not.toBeNull();
+  expect(modal.querySelector("h2")?.textContent).toContain("Damon rules the Hegemony");
+  expect(modal.querySelector(".ageStandings")?.textContent).toContain("pts");
   expect(container.querySelector('[data-c="postgame-bar"]')).toBeNull();
   expect(button("Rematch (Same Table, New Seed)")).toBeDefined();
   expect(button("Replay Seed")).toBeDefined();
@@ -293,7 +296,9 @@ it("shows a persistent post-game action bar after Inspect the board and reopens 
   expect(onReturnToLobby).toHaveBeenCalledTimes(1);
 
   act(() => button("View Results").click());
-  expect(container.querySelector('[role="dialog"] h2')?.textContent).toContain("You rule");
+  expect(container.querySelector('[role="dialog"] h2')?.textContent).toContain(
+    "Damon rules the Hegemony",
+  );
   expect(container.querySelector('[data-c="postgame-bar"]')).toBeNull();
 
   act(() => button("Replay Seed").click());

@@ -612,12 +612,22 @@
   line-height: var(--lh-20);
 }
 
-/* The persistent post-game action bar (frame/top.css). */
-.postgame-kicker {
+/* The persistent post-game action bar (frame/top.css) and victory modal stack. */
+.postgame-kicker,
+.ageYouTag,
+.ageRealmPts {
   font-size: var(--t-13);
   line-height: var(--lh-16);
+}
+.ageMetrics {
+  font-size: var(--t-14);
+  line-height: var(--lh-20);
 }
 .postgame-winner {
   font-size: var(--t-16);
   line-height: var(--lh-20);
+}
+.ageHeadline.display.display-xl {
+  font-size: var(--t-28);
+  line-height: 1.15;
 }

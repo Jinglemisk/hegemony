@@ -28,6 +28,11 @@ test("post-game Inspect the board shows persistent action bar and supports reope
 
   const modal = page.getByRole("dialog");
   await expect(modal).toBeVisible();
+  const hero = modal.locator(".ageHeroArt");
+  await expect(hero).toBeVisible();
+  expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(modal.getByRole("heading")).toContainText("rules the Hegemony");
+  await expect(modal.locator(".ageStandings")).toContainText("pts");
   await expect(modal.getByRole("button", { name: "Rematch (Same Table, New Seed)" })).toBeVisible();
   await expect(modal.getByRole("button", { name: "Replay Seed" })).toBeVisible();
   await expect(modal.getByRole("button", { name: "Return to Lobby" })).toBeVisible();

@@ -161,10 +161,11 @@
   color: var(--clay-ink);
 }
 
-/* The game's end: no longer a chamfered tablet; the frame holds it. */
+/* The game's end: no longer a chamfered tablet; the frame holds it, and its body
+   scrolls inside while keeping the bronze corners intact. */
 .ch-moment.ceremonyTablet {
   overflow: visible;
-  max-height: none;
+  max-height: calc(var(--vh) - var(--s-8));
 }
 
 /* The turn notice and a card pick's handover. */

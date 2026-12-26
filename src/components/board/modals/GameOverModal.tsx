@@ -1,7 +1,14 @@
 import { seatsOf } from "../../../game/seats";
-import { ageEndRanking, victoryCardsHeld, victoryStandings } from "../../../game/victory";
+import { playerStandings } from "../../../game/score";
+import {
+  ageEndRanking,
+  realmCount,
+  victoryCardsHeld,
+  victoryMetricValue,
+  victoryStandings,
+} from "../../../game/victory";
 import type { HegemonyState, PlayerId } from "../../../game/types";
-import { numberWord } from "../../../ui/formatters";
+import { formatSignedNumber, numberWord, toRoman } from "../../../ui/formatters";
 import { TIEBREAK_RASTERS } from "../../../ui/iconRegistry";
 import { Prose } from "../../AnnotatedText";
 import { Ico, Tip, TipBody } from "../../frame/parts";
@@ -9,13 +16,16 @@ import { Tooltip } from "../../overlays/Tooltip";
 import { ModalShell } from "./ModalShell";
 import { SeatCoin } from "../../chrome/SeatCoin";
 
+const HEGEMON_VICTORY_ART = new URL(
+  "../../../../assets/chrome/hegemon-victory.webp",
+  import.meta.url,
+).href;
+
 /**
  * The end of the game: someone opened their turn holding enough titles (the race),
- * or the year deck ran out and the tally resolved (the age). A tablet in the `rite`
- * weather, worded for the winner when the viewer won and by name otherwise. Every
- * seat shows its titles; after the age, one line names the tiebreak that decided
- * it. Blocking with no Escape: the player leaves through "Inspect the board" (with a
- * persistent action bar to return), starts a rematch or replay, or returns to the lobby.
+ * or the year deck ran out and the tally resolved (the age). A classical victory tablet
+ * led by the Hegemon coronation artwork, the winner's proclamation underneath, and a
+ * vertical stack of every realm's points, held titles, and final standings.
  */
 export function GameOverModal({
   G,
@@ -49,7 +59,8 @@ export function GameOverModal({
     : [...seatsOf(G)].sort(
         (a, b) =>
           Number(b === winner) - Number(a === winner) ||
-          victoryCardsHeld(G, b) - victoryCardsHeld(G, a),
+          victoryCardsHeld(G, b) - victoryCardsHeld(G, a) ||
+          realmCount(G, b) - realmCount(G, a),
       );
   const you = winner === viewerId;
   const name = (seat: PlayerId) => G.players[seat].name;
@@ -62,35 +73,81 @@ export function GameOverModal({
       className="ceremonyTablet ageEnd"
       labelledBy="game-over-title"
     >
-      <header className="tabletHead">
-        <span className="tabletKicker label">
-          {raced ? "The race is won" : "The age has ended"}
+      <div className="ageTopBand">
+        <span className="ageTopKicker label">
+          {raced ? "The race is won" : "The age has ended"} · Year {toRoman(G.year)}
         </span>
-        <h2 className="display display-xl" id="game-over-title">
-          {you ? "You rule" : `${name(winner)} rules`} the Hegemony
-        </h2>
-        <p className="tabletVoice body-em">
-          <Prose links={false}>
-            {raced
-              ? `${you ? "You opened your" : `${name(winner)} opened their`} turn holding ${toWin} titles.`
-              : "The last year has passed. Most titles wins."}
-          </Prose>
-        </p>
-      </header>
+      </div>
 
-      <ol className="ageStandings">
-        {ranked.map((id, index) => {
-          const held = standings.filter((standing) => standing.holder === id);
-          return (
-            <li className={id === winner ? "ageSeat ageSeatCrowned" : "ageSeat"} key={id}>
-              <span className="ageRank num stat">{index + 1}</span>
-              <SeatCoin seat={id} size={32} />
-              <span className="ageWho">
-                <b className="title">
-                  {name(id)}
-                  {id === viewerId ? <span className="visuallyHidden">, you</span> : null}
-                </b>
-                <span className="ageTitles caption">
+      <div className="ageBody ch-scroll-fade">
+        <figure className="ageHero">
+          <img
+            alt="Classical Greek illustration of the Hegemon crowned with laurel beneath an Ionic temple overlooking the Aegean islands"
+            className="ageHeroArt"
+            height={1024}
+            src={HEGEMON_VICTORY_ART}
+            width={1536}
+          />
+        </figure>
+
+        <header className="ageProclamation">
+          <h2 className="display display-xl ageHeadline" id="game-over-title">
+            <SeatCoin seat={winner} size={32} />
+            <span>{name(winner)} rules the Hegemony</span>
+          </h2>
+          <p className="tabletVoice body-em">
+            <Prose links={false}>
+              {raced
+                ? `${you ? "You opened your" : `${name(winner)} opened their`} turn holding ${toWin} titles.`
+                : "The last year has passed. Most titles wins."}
+            </Prose>
+          </p>
+        </header>
+
+        <ol aria-label="Final standings" className="ageStandings">
+          {ranked.map((id, index) => {
+            const held = standings.filter((standing) => standing.holder === id);
+            const realm = realmCount(G, id);
+            const summary = playerStandings(G, id);
+            const gold = victoryMetricValue(G, id, "gold");
+            const happiness = victoryMetricValue(G, id, "happiness");
+            const laws = victoryMetricValue(G, id, "voice");
+            const isViewer = id === viewerId;
+
+            return (
+              <li className={id === winner ? "ageSeat ageSeatCrowned" : "ageSeat"} key={id}>
+                <div className="ageSeatHead">
+                  <span className="ageRank num stat">{index + 1}</span>
+                  <SeatCoin seat={id} size={32} />
+                  <span className="ageSeatName">
+                    <b className="title">{name(id)}</b>
+                    {isViewer ? <span className="ageYouTag">You</span> : null}
+                  </span>
+                  <div className="ageScores">
+                    <span className="ageTitleTotal">
+                      <Ico path="victory/laurel" size="ui" />
+                      <b className="ageCards num stat-lg">{held.length}</b>
+                      <span className="ageScoreUnit caption">
+                        {held.length === 1 ? "title" : "titles"}
+                      </span>
+                    </span>
+                    <Tooltip
+                      content={
+                        <Tip title="Realm points">
+                          <TipBody>
+                            Tiebreak total: cities, colonies, buildings and owned luxury goods.
+                          </TipBody>
+                        </Tip>
+                      }
+                    >
+                      <span className="ageRealmPts num" tabIndex={0}>
+                        {realm} pts
+                      </span>
+                    </Tooltip>
+                  </div>
+                </div>
+
+                <div className="ageTitles caption">
                   {held.length ? (
                     held.map(({ card }) => (
                       <span className="ageTitle" key={card.id}>
@@ -99,22 +156,76 @@ export function GameOverModal({
                       </span>
                     ))
                   ) : (
-                    <Prose links={false}>no titles held</Prose>
+                    <span className="ageNoTitles">
+                      <Prose links={false}>No titles held</Prose>
+                    </span>
                   )}
-                </span>
-              </span>
-              <span className="ageCards num stat-lg">{held.length}</span>
-            </li>
-          );
-        })}
-      </ol>
+                </div>
 
-      {tally && tally.decidedBy !== "titles" ? (
-        <p className="ageTiebreak body">
-          <Ico path={TIEBREAK_RASTERS[tally.decidedBy]} size="ui" />
-          {tiebreakLine(tally, viewerId, name)}
-        </p>
-      ) : null}
+                <dl aria-label={`${name(id)} totals`} className="ageMetrics">
+                  <div className="ageMetric">
+                    <dt className="visuallyHidden">Cities</dt>
+                    <dd className="num">
+                      <Ico path="settlements/city" size="ui" />
+                      <span>
+                        {summary.cities} {summary.cities === 1 ? "city" : "cities"}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="ageMetric">
+                    <dt className="visuallyHidden">Colonies</dt>
+                    <dd className="num">
+                      <Ico path="settlements/colony" size="ui" />
+                      <span>
+                        {summary.colonies} {summary.colonies === 1 ? "colony" : "colonies"}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="ageMetric">
+                    <dt className="visuallyHidden">Population</dt>
+                    <dd className="num">
+                      <Ico path="pops/crowd" size="ui" />
+                      <span>{summary.pops} pops</span>
+                    </dd>
+                  </div>
+                  <div className="ageMetric">
+                    <dt className="visuallyHidden">Gold</dt>
+                    <dd className="num">
+                      <Ico path="resources/gold" size="ui" />
+                      <span>{gold} gold</span>
+                    </dd>
+                  </div>
+                  <div className="ageMetric">
+                    <dt className="visuallyHidden">Happiness</dt>
+                    <dd className="num">
+                      <Ico path="resources/happiness" size="ui" />
+                      <span>{formatSignedNumber(happiness)}</span>
+                    </dd>
+                  </div>
+                  {laws > 0 ? (
+                    <div className="ageMetric">
+                      <dt className="visuallyHidden">Standing Laws</dt>
+                      <dd className="num">
+                        <Ico path="assembly/law" size="ui" />
+                        <span>
+                          {laws} {laws === 1 ? "law" : "laws"}
+                        </span>
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </li>
+            );
+          })}
+        </ol>
+
+        {tally && tally.decidedBy !== "titles" ? (
+          <p className="ageTiebreak body">
+            <Ico path={TIEBREAK_RASTERS[tally.decidedBy]} size="ui" />
+            {tiebreakLine(tally, viewerId, name)}
+          </p>
+        ) : null}
+      </div>
 
       <footer className="tabletFoot ageActs">
         {onRematch ? (
