@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useOptionalMusic } from "../../audio/context";
 import { createBrowserSeed } from "../../client/seed";
 import { resolveTunedDefinition } from "../../dev/tuning";
 import { GAME_MODES, type GameModeId } from "../../game/ruleset";
@@ -54,6 +55,7 @@ import { useHudScale } from "../chrome/canvas";
 import { Lacquer } from "../chrome/controls";
 import { HudCanvas } from "../chrome/HudCanvas";
 import { Panel, PanelHead } from "../chrome/Panel";
+import { MusicToggle } from "../frame/music/MusicControl";
 import { Ico, Tip, TipBody } from "../frame/parts";
 import { Popover } from "../overlays/Popover";
 import { Tooltip } from "../overlays/Tooltip";
@@ -152,12 +154,24 @@ export const LobbyScreen = memo(function LobbyScreen({
   cues: OpeningCues;
 }) {
   const k = useHudScale();
+  const music = useOptionalMusic();
   const [lobby, setLobby] = useState(loadLobby);
   const act: Act = (command) =>
     setLobby((previous) => {
       const result = reduceLobby(previous, HOST, command);
       return result.ok ? result.state : previous;
     });
+  const musicEngine = music?.engine;
+  useEffect(() => {
+    if (!musicEngine || leaving) return;
+    musicEngine.syncGameplay({
+      mood: "lobby",
+      ducked: false,
+      duckReason: null,
+      stingerKey: null,
+      stingerTone: null,
+    });
+  }, [musicEngine, leaving]);
   useEffect(() => {
     try {
       window.localStorage.setItem(STORE, JSON.stringify(lobby));
@@ -193,6 +207,9 @@ export const LobbyScreen = memo(function LobbyScreen({
       <HudCanvas>
         <TablePanel act={act} lobby={lobby} />
         <section aria-label="The board" className="lb-board">
+          <div className="lb-music-slot">
+            <MusicToggle slotPopover={false} />
+          </div>
           <div className="lb-tabs" role="group" aria-label="Board">
             {(Object.keys(BOARD_WORDS) as BoardLayout[]).map((id) => (
               <button

@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "note": "Drop any .mp3, .ogg, .wav, .m4a, .flac, or .webm file into assets/music/<mood>/ — Hegemony discovers it automatically. Edit this file only to override titles, moods, gain trim, or enabled state.",
+  "tracks": {
+    "lobby/01-aegean-dawn.mp3": {
+      "title": "Aegean Dawn",
+      "moods": [
+        "lobby"
+      ],
+      "instruments": "Kithara, Lyre & Low Gut Drone",
+      "durationSec": 58,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "lobby/02-harbour-of-delos.mp3": {
+      "title": "Harbour of Delos",
+      "moods": [
+        "lobby"
+      ],
+      "instruments": "Kithara, Lyre & Soft Aulos",
+      "durationSec": 57,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "peace/01-olive-groves.mp3": {
+      "title": "Olive Groves",
+      "moods": [
+        "peace"
+      ],
+      "instruments": "Lyre, Kithara & Pastoral Aulos",
+      "durationSec": 59,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "peace/02-marble-and-salt.mp3": {
+      "title": "Marble and Salt",
+      "moods": [
+        "peace"
+      ],
+      "instruments": "Kithara, Lyre & Brushed Tympanon",
+      "durationSec": 57,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "peace/03-terracotta-noon.mp3": {
+      "title": "Terracotta Noon",
+      "moods": [
+        "peace"
+      ],
+      "instruments": "Solo Kithara & Warm Drone",
+      "durationSec": 52,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "assembly/01-bema-counsel.mp3": {
+      "title": "Counsel at the Bema",
+      "moods": [
+        "assembly"
+      ],
+      "instruments": "Dual Aulos, Kithara & Civic Tympanon",
+      "durationSec": 54,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "assembly/02-ostraka-and-oaths.mp3": {
+      "title": "Ostraka and Oaths",
+      "moods": [
+        "assembly"
+      ],
+      "instruments": "Kithara Ostinato, Lyre & 7/8 Tympanon",
+      "durationSec": 54,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "crisis/01-smoke-over-the-agora.mp3": {
+      "title": "Smoke Over the Agora",
+      "moods": [
+        "crisis"
+      ],
+      "instruments": "Low Drone, Phrygian Kithara, Tympanon & Plaintive Aulos",
+      "durationSec": 55,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "crisis/02-empty-granaries.mp3": {
+      "title": "Empty Granaries",
+      "moods": [
+        "crisis"
+      ],
+      "instruments": "Low Kithara, Gut Drone & Dry Tympanon",
+      "durationSec": 52,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "threat/01-three-crowns.mp3": {
+      "title": "Three Crowns",
+      "moods": [
+        "threat"
+      ],
+      "instruments": "Driving Kithara, Urgent Aulos & 5/8 Tympanon",
+      "durationSec": 54,
+      "gainDb": 0,
+      "enabled": true
+    },
+    "threat/02-final-archon.mp3": {
+      "title": "The Final Archon",
+      "moods": [
+        "threat"
+      ],
+      "instruments": "Relentless Kithara, Low Strings, Aulos & Frame Drum",
+      "durationSec": 52,
+      "gainDb": 0,
+      "enabled": true
+    }
+  }
+}

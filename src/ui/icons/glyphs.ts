@@ -320,6 +320,31 @@ export const GLYPHS = {
   minus: [p("M5 12h14")],
   search: [c(10.5, 10.5, 6), p("M15 15l5.5 5.5")],
   pin: [p("M12 21.5c4-5 6-8.4 6-11.5a6 6 0 1 0-12 0c0 3.1 2 6.5 6 11.5z"), c(12, 10, 2.2)],
+
+  /* ── Music & score (AUD-01) ─────────────────────────────────────────────────
+     The Greek kithara/lyre as the score's own mark, plus crisp transport and
+     volume controls on the same 24×24 stroke grid. */
+  lyre: [
+    p("M6.5 6.5h11"),
+    p("M7.5 6.5c-2 2.4-2.2 6 .5 8.5M16.5 6.5c2 2.4 2.2 6-.5 8.5"),
+    p("M7.5 15c0 3 2 5 4.5 5s4.5-2 4.5-5z"),
+    p("M10 6.5V15M12 6.5V15M14 6.5V15"),
+  ],
+  lyreOff: [
+    p("M7.5 6.5c-2 2.4-2.2 6 .5 8.5M16.5 6.5c2 2.4 2.2 6-.5 8.5"),
+    p("M7.5 15c0 3 2 5 4.5 5s4.5-2 4.5-5z"),
+    p("M12 6.5V15"),
+    SLASH,
+  ],
+  play: [p("M8 5.5 19 12 8 18.5z")],
+  pause: [p("M8 5.5v13M16 5.5v13")],
+  prevTrack: [p("M6.5 6v12M17.5 6.5 9.5 12l8 5.5z")],
+  nextTrack: [p("M6.5 6.5 14.5 12l-8 5.5zM17.5 6v12")],
+  volume: [
+    p("M4.5 9.5H8l4.5-3.5v12L8 14.5H4.5z"),
+    p("M15.5 9a4 4 0 0 1 0 6M18 6.8a7 7 0 0 1 0 10.4"),
+  ],
+  volumeMute: [p("M4.5 9.5H8l4.5-3.5v12L8 14.5H4.5z"), p("M15.5 9.5l5 5M20.5 9.5l-5 5")],
 } as const satisfies Record<string, readonly GlyphShape[]>;
 
 export type GlyphId = keyof typeof GLYPHS;
