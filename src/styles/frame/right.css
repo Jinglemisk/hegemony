@@ -208,10 +208,48 @@
   color: var(--lacquer-ink);
   background: var(--lacquer);
   box-shadow: var(--lacquer-rim);
+  transition: transform var(--dur-press) ease-out;
 }
 .rd-end .endturn:hover .endturn-disc {
   background: var(--lacquer);
   filter: var(--hover-glow);
+}
+.rd-end .endturn.is-held .endturn-disc {
+  background:
+    conic-gradient(var(--bz-hi-45) calc(var(--hold) * 1turn), transparent 0), var(--lacquer);
+  box-shadow: var(--lacquer-rim), var(--seal-glow);
+  transform: scale(0.96);
+}
+/* Radial hold bar around the lacquer rim: sweeps clockwise from 12 o'clock. */
+.endturn-ring {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-press) ease-out;
+}
+.rd-end .endturn.is-held .endturn-ring,
+.rd-end .endturn.is-hint .endturn-ring {
+  opacity: 1;
+}
+.endturn-ring-track {
+  fill: none;
+  stroke: var(--bz-dk-30);
+  stroke-width: 5;
+}
+.endturn-ring-fill {
+  fill: none;
+  stroke: var(--bz-hi);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--ember));
+}
+.rd-end .endturn.is-hint .endturn-label,
+.rd-end .endturn.is-held .endturn-label {
+  color: var(--clay-ink);
 }
 .rd-end .endturn-disc .ico {
   filter: brightness(1.6) saturate(0.4);
