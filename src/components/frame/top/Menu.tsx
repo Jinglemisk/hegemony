@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BOT_SPEED_OPTIONS, useBotSpeed } from "../../../client/botPace";
 import { seatsOf } from "../../../game/seats";
 import type { PlayerId } from "../../../game/types";
 import { PLAYER_GLAZES } from "../../../ui/playerGlazes";
@@ -85,8 +84,7 @@ export function Menu({
         content={
           <Tip title="Menu">
             <TipBody>
-              Codex, Costs and Plates as windows you can move, View as, UI scale, Text size, AI
-              pace.
+              Codex, Costs and Plates as windows you can move, View as, UI scale, Text size.
             </TipBody>
           </Tip>
         }
@@ -145,7 +143,6 @@ function MenuCard({
 }) {
   const { G, viewerId, currentPlayerId } = useGameUi();
   const [scale, setScale] = useTextScale();
-  const [botSpeed, setBotSpeed] = useBotSpeed();
 
   return (
     <Panel
@@ -216,20 +213,6 @@ function MenuCard({
           <div className="menu-sizes" role="group" aria-label="Text size">
             {TEXT_SIZES.map(({ scale: option, label }) => (
               <Plaque aria-pressed={scale === option} key={option} onClick={() => setScale(option)}>
-                {label}
-              </Plaque>
-            ))}
-          </div>
-        </section>
-        <section aria-label="AI pace" className="menu-sec">
-          <h3 className="menu-sec-label">AI pace</h3>
-          <div className="menu-sizes" role="group" aria-label="AI pace">
-            {BOT_SPEED_OPTIONS.map(({ speed, label }) => (
-              <Plaque
-                aria-pressed={botSpeed === speed}
-                key={speed}
-                onClick={() => setBotSpeed(speed)}
-              >
                 {label}
               </Plaque>
             ))}

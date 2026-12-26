@@ -1,25 +1,17 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { GameCommand } from "../game/legalMoves";
 import type { HegemonyState, PlayerId } from "../game/types";
 import { titleChanges, titleHolders } from "../game/victory";
 import { isTyping } from "../ui/keys";
 
 /**
- * AI turn pacing: how long each bot beat lingers on screen, the player's persistent
- * speed choice (`normal` / `fast` / `instant`), and the hold-Space speed-up hotkey.
+ * AI turn pacing: how long each bot beat lingers on screen, plus the hold-Space
+ * speed-up hotkey.
  *
  * Timing keeps every 3D card scene (Fate cards, Raiders, Agitators) and map reaction
  * (foundings, buildings, upgrades, title grabs) visible long enough to read before the
- * next action or turn begins, while letting veterans accelerate on demand.
+ * next action or turn begins, while letting players accelerate on demand by holding Space.
  */
-export type BotSpeed = "normal" | "fast" | "instant";
-
-export const BOT_SPEED_OPTIONS: ReadonlyArray<{ speed: BotSpeed; label: string }> = [
-  { speed: "normal", label: "Normal" },
-  { speed: "fast", label: "Fast" },
-  { speed: "instant", label: "Instant" },
-];
-
 export type BotBeatKind =
   | "opening"
   | "tradeAnswer"
@@ -32,91 +24,31 @@ export type BotBeatKind =
   | "assemblyQuick"
   | "turnEnd";
 
-const DELAYS: Record<BotSpeed, Record<BotBeatKind, number>> = {
-  normal: {
-    opening: 380,
-    tradeAnswer: 180,
-    cardScene: 1150,
-    major: 950,
-    placement: 950,
-    build: 700,
-    routine: 520,
-    assembly: 520,
-    assemblyQuick: 260,
-    turnEnd: 360,
-  },
-  fast: {
-    opening: 140,
-    tradeAnswer: 80,
-    cardScene: 420,
-    major: 360,
-    placement: 360,
-    build: 260,
-    routine: 200,
-    assembly: 200,
-    assemblyQuick: 100,
-    turnEnd: 120,
-  },
-  instant: {
-    opening: 30,
-    tradeAnswer: 20,
-    cardScene: 90,
-    major: 75,
-    placement: 75,
-    build: 55,
-    routine: 40,
-    assembly: 40,
-    assemblyQuick: 25,
-    turnEnd: 25,
-  },
+const NORMAL_DELAYS: Record<BotBeatKind, number> = {
+  opening: 380,
+  tradeAnswer: 180,
+  cardScene: 1150,
+  major: 950,
+  placement: 950,
+  build: 700,
+  routine: 520,
+  assembly: 520,
+  assemblyQuick: 260,
+  turnEnd: 360,
 };
 
-const STORAGE_KEY = "hegemony.botSpeed";
-const VALID_SPEEDS = new Set<BotSpeed>(["normal", "fast", "instant"]);
-const listeners = new Set<() => void>();
-
-let current: BotSpeed | null = null;
-
-function stored(): BotSpeed | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY) as BotSpeed | null;
-    return value && VALID_SPEEDS.has(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function read(): BotSpeed {
-  return (current ??= stored() ?? "normal");
-}
-
-export function setBotSpeed(speed: BotSpeed): void {
-  current = speed;
-  try {
-    localStorage.setItem(STORAGE_KEY, speed);
-  } catch {
-    // Private mode or blocked storage: the choice holds for this visit only.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-/** Cycle Normal → Fast → Instant → Normal for one-click banner toggles. */
-export function nextBotSpeed(speed: BotSpeed): BotSpeed {
-  return speed === "normal" ? "fast" : speed === "fast" ? "instant" : "normal";
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** Persistent AI pace preference, synced across every consumer (banner, Menu, controller). */
-export function useBotSpeed(): [BotSpeed, (speed: BotSpeed) => void] {
-  const speed = useSyncExternalStore(subscribe, read, () => "normal" as BotSpeed);
-  return [speed, setBotSpeed];
-}
+const BOOSTED_DELAYS: Record<BotBeatKind, number> = {
+  opening: 30,
+  tradeAnswer: 20,
+  cardScene: 90,
+  major: 75,
+  placement: 75,
+  build: 55,
+  routine: 40,
+  assembly: 40,
+  assemblyQuick: 25,
+  turnEnd: 25,
+};
 
 /** Classify how long a bot's just-executed step should linger so the player reads it. */
 export function classifyBotBeat(
@@ -181,16 +113,10 @@ export function classifyBotBeat(
   }
 }
 
-/** Milliseconds to hold after `kind` at the active pace (or under Space speed-up). */
-export function beatDelayMs(
-  kind: BotBeatKind,
-  speed: BotSpeed,
-  boosted: boolean,
-  nextIsHuman = false,
-): number {
+/** Milliseconds to hold after `kind` at normal pace or under Space speed-up. */
+export function beatDelayMs(kind: BotBeatKind, boosted: boolean, nextIsHuman = false): number {
   if (kind === "turnEnd" && nextIsHuman) return 0;
-  const effective: BotSpeed = boosted ? "instant" : speed;
-  return DELAYS[effective][kind];
+  return boosted ? BOOSTED_DELAYS[kind] : NORMAL_DELAYS[kind];
 }
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -200,9 +126,9 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Hold Space while bots are acting to accelerate them to instant pace. Ignored while
- * typing, while a modal dialog owns the screen, or when an interactive control holds focus
- * so Space still activates buttons as expected.
+ * Hold Space while bots are acting to accelerate them. Ignored while typing, while a
+ * modal dialog owns the screen, or when an interactive control holds focus so Space
+ * still activates buttons as expected.
  */
 export function useSpaceBoost(active: boolean): boolean {
   const [held, setHeld] = useState(false);

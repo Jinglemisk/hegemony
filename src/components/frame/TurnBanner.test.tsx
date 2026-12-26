@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { createGame } from "../../game/turn";
@@ -46,41 +46,15 @@ describe("TurnBanner", () => {
     if (!res.ok) return;
     G = res.state;
 
-    // Now seat 1 (bot) is next: banner adapts to announce John's placement with icons + pace button.
-    const setSpeed = vi.fn();
-    const botTurn: BotTurnState = {
-      active: true,
-      actor: "1",
-      deed: null,
-      boosted: false,
-      speed: "normal",
-      setSpeed,
-      hasBots: true,
-    };
+    // Now seat 1 (bot) is next: banner adapts to announce John's placement with icons.
     const afterBotNext = mount(
-      <SetupBanner
-        botTurn={botTurn}
-        currentPlayerId="1"
-        G={G}
-        humans={["0"]}
-        phase="setupCapital"
-        setupWhy={null}
-      />,
+      <SetupBanner currentPlayerId="1" G={G} humans={["0"]} phase="setupCapital" setupWhy={null} />,
     );
     const expected = `John placed a Metropolis on the tile ${woodTile.slots} Wood`;
     expect(afterBotNext.container.textContent).toContain(expected);
-    // Both Metropolis and Wood received inline painted icons.
     expect(afterBotNext.container.querySelectorAll("img.richIcon").length).toBeGreaterThanOrEqual(
       2,
     );
-
-    // One-click pace toggle cycles Normal -> Fast.
-    const paceBtn = afterBotNext.container.querySelector<HTMLButtonElement>('[data-c="bot-pace"]');
-    expect(paceBtn).not.toBeNull();
-    act(() => {
-      paceBtn!.click();
-    });
-    expect(setSpeed).toHaveBeenCalledWith("fast");
     afterBotNext.unmount();
 
     // In hotseat (multiple humans), the next human sees John's placement AND their own prompt.
@@ -100,9 +74,8 @@ describe("TurnBanner", () => {
     afterHumanNext.unmount();
   });
 
-  it("renders BotTurnBanner with live rival deed, icons, and pace toggle", () => {
+  it("renders BotTurnBanner with live rival deed and icons", () => {
     const G = createGame(42, undefined, "scenario", true);
-    const setSpeed = vi.fn();
     const botTurn: BotTurnState = {
       active: true,
       actor: "1",
@@ -115,8 +88,6 @@ describe("TurnBanner", () => {
         major: true,
       },
       boosted: false,
-      speed: "normal",
-      setSpeed,
       hasBots: true,
     };
 
@@ -124,12 +95,6 @@ describe("TurnBanner", () => {
     expect(view.container.textContent).toContain(`${G.players["1"].name} · Fate card`);
     expect(view.container.textContent).toContain("Granary Rats: -2 Food");
     expect(view.container.querySelectorAll("img.richIcon").length).toBeGreaterThanOrEqual(1);
-    const paceBtn = view.container.querySelector<HTMLButtonElement>('[data-c="bot-pace"]');
-    expect(paceBtn?.textContent).toBe("1×");
-    act(() => {
-      paceBtn!.click();
-    });
-    expect(setSpeed).toHaveBeenCalledWith("fast");
     view.unmount();
   });
 });

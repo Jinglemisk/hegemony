@@ -1,66 +1,11 @@
 import type { CSSProperties } from "react";
 import type { BotTurnState } from "../../client/controller";
-import { nextBotSpeed } from "../../client/botPace";
-import type { BotSpeed } from "../../client/botPace";
 import type { HegemonyState, PlayerId } from "../../game/types";
 import { latestSetupPlacement, setupPromptSentence, setupWaitingSentence } from "../../ui/botDeeds";
 import { PLAYER_GLAZES } from "../../ui/playerGlazes";
 import { Prose } from "../AnnotatedText";
 import { SeatCoin } from "../chrome/SeatCoin";
-import { Tooltip } from "../overlays/Tooltip";
-import { Ico, Tip, TipBody } from "./parts";
-
-const SPEED_LABEL: Record<BotSpeed, string> = {
-  normal: "1×",
-  fast: "2×",
-  instant: "Skip",
-};
-
-const SPEED_NAME: Record<BotSpeed, string> = {
-  normal: "Normal",
-  fast: "Fast",
-  instant: "Instant",
-};
-
-/** Compact one-click AI pace toggle shared by the setup and live rival banners. */
-function PaceToggle({
-  speed,
-  boosted,
-  onCycle,
-}: {
-  speed: BotSpeed;
-  boosted: boolean;
-  onCycle: () => void;
-}) {
-  const next = nextBotSpeed(speed);
-  const active = boosted || speed !== "normal";
-  const label = boosted ? "Fast" : SPEED_LABEL[speed];
-
-  return (
-    <Tooltip
-      content={
-        <Tip title="AI pace">
-          <TipBody>
-            {boosted
-              ? "Holding Space to speed through rival turns."
-              : `AI pace is ${SPEED_NAME[speed]}. Click for ${SPEED_NAME[next]}, or hold Space while rivals act.`}
-          </TipBody>
-        </Tip>
-      }
-    >
-      <button
-        aria-label={`AI pace: ${boosted ? "Fast (Space held)" : SPEED_NAME[speed]}. Switch to ${SPEED_NAME[next]}`}
-        aria-pressed={active}
-        className={`banner-pace${active ? " is-fast" : ""}`}
-        data-c="bot-pace"
-        onClick={onCycle}
-        type="button"
-      >
-        <span className="banner-pace-tag">{label}</span>
-      </button>
-    </Tooltip>
-  );
-}
+import { Ico } from "./parts";
 
 /**
  * Overhauled settlement placement banner during setup (`setupCapital`, `setupCity`,
@@ -74,20 +19,17 @@ export function SetupBanner({
   currentPlayerId,
   humans,
   setupWhy,
-  botTurn,
 }: {
   G: HegemonyState;
   phase: "setupCapital" | "setupCity" | "setupColony";
   currentPlayerId: PlayerId;
   humans: readonly PlayerId[];
   setupWhy: string | null;
-  botTurn?: BotTurnState;
 }) {
   const latest = latestSetupPlacement(G);
   const currentName = G.players[currentPlayerId].name;
   const isHumanTurn = humans.includes(currentPlayerId);
   const multiHuman = humans.length > 1;
-  const showPace = Boolean(botTurn?.hasBots && !isHumanTurn);
 
   // While a bot is placing (or right after a seat placed and a bot is next), feature
   // the seat who just placed so the player clearly sees who took which tile.
@@ -135,21 +77,13 @@ export function SetupBanner({
           <Prose links={false}>{mainText}</Prose>
         </span>
       </div>
-      {showPace && botTurn ? (
-        <PaceToggle
-          boosted={botTurn.boosted}
-          onCycle={() => botTurn.setSpeed(nextBotSpeed(botTurn.speed))}
-          speed={botTurn.speed}
-        />
-      ) : null}
     </div>
   );
 }
 
 /**
- * Non-intrusive live AI-turn banner during gameplay: names the currently acting rival,
- * narrates their latest deed in real time with painted icons, and offers one-click speed
- * control plus hold-Space feedback.
+ * Non-intrusive live AI-turn banner during gameplay: names the currently acting rival
+ * and narrates their latest deed in real time with painted icons.
  */
 export function BotTurnBanner({
   G,
@@ -210,11 +144,6 @@ export function BotTurnBanner({
         </span>
       </div>
       {icon ? <Ico className="turn-banner-icon" path={icon} size="ui" /> : null}
-      <PaceToggle
-        boosted={botTurn.boosted}
-        onCycle={() => botTurn.setSpeed(nextBotSpeed(botTurn.speed))}
-        speed={botTurn.speed}
-      />
     </div>
   );
 }

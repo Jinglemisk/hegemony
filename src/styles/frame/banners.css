@@ -21,7 +21,7 @@
   color: var(--ink);
   background: var(--marble);
   box-shadow: var(--rule-frame), var(--shadow-banner);
-  pointer-events: auto;
+  pointer-events: none;
   animation: ch-banner var(--dur-drop) var(--ease-out);
 }
 
@@ -30,13 +30,14 @@
 .frame .map-caption.turn-banner.is-setup {
   top: calc(var(--sh-top-h) + var(--s-2));
   left: calc(var(--sh-card-x) + var(--sh-card-w) + var(--s-4));
+  grid-template-columns: auto minmax(0, 1fr);
   width: var(--sh-toast-w);
   max-width: var(--sh-toast-w);
   padding: var(--s-1) var(--s-3);
   overflow: visible;
   white-space: normal;
   text-overflow: clip;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .turn-banner.is-warn {
@@ -51,11 +52,6 @@
     inset 0 0 0 2px var(--bz-hi),
     var(--rule-frame),
     var(--shadow-banner);
-}
-
-/* Gameplay AI-turn banner holds a deed icon beside the pace toggle when present. */
-.bot-banner {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
 .turn-banner-coin {
@@ -128,35 +124,4 @@
   .turn-banner-dot {
     animation: none;
   }
-}
-
-/* Compact pace control on the banner: meets the 32px hit floor and keeps AA contrast. */
-.banner-pace {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: calc(var(--u) * 12);
-  min-height: var(--hit);
-  padding: 0 var(--s-2);
-  border: 0;
-  border-radius: var(--r-panel);
-  color: var(--ink);
-  background: var(--plaque);
-  box-shadow: var(--plaque-rim);
-  font-family: var(--f-sans);
-  font-weight: 700;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.banner-pace:hover {
-  filter: var(--hover-glow);
-}
-
-.banner-pace.is-fast,
-.banner-pace[aria-pressed="true"] {
-  color: var(--glaze-ink);
-  background: var(--glaze);
-  box-shadow: var(--pressed-rim);
 }

@@ -784,7 +784,6 @@ export function HegemonyBoard({
                         ctx.phase === "setupCity" ||
                         ctx.phase === "setupColony") ? (
                       <SetupBanner
-                        botTurn={botTurn}
                         currentPlayerId={currentPlayerId}
                         G={G}
                         humans={humans}

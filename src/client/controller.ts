@@ -29,8 +29,8 @@ import { forceEndTurn, nextActor, stepBot, waitsOnHumans } from "../sim/runner";
 import type { BotTurnProgress } from "../sim/runner";
 import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
-import { beatDelayMs, classifyBotBeat, useBotSpeed, useSpaceBoost } from "./botPace";
-import type { BotBeatKind, BotSpeed } from "./botPace";
+import { beatDelayMs, classifyBotBeat, useSpaceBoost } from "./botPace";
+import type { BotBeatKind } from "./botPace";
 import { describeBotDeed } from "../ui/botDeeds";
 import type { BotDeed } from "../ui/botDeeds";
 import { createCommandEvents, createCommandMoves, reduceGameCommand } from "./commandAdapter";
@@ -298,7 +298,7 @@ function autoPlayOpening(
   return G;
 }
 
-/** Live status of paced bot turns, surfaced to the AI-turn banner and speed controls. */
+/** Live status of paced bot turns, surfaced to the AI-turn banner. */
 export type BotTurnState = {
   /** A bot seat is currently acting (or waiting its next beat). */
   active: boolean;
@@ -308,10 +308,6 @@ export type BotTurnState = {
   deed: BotDeed | null;
   /** True while the player is holding Space to accelerate bot beats. */
   boosted: boolean;
-  /** Active persistent AI pace setting. */
-  speed: BotSpeed;
-  /** Change the persistent AI pace setting. */
-  setSpeed: (speed: BotSpeed) => void;
   /** True when at least one seat at the table is a bot. */
   hasBots: boolean;
 };
@@ -319,8 +315,7 @@ export type BotTurnState = {
 /** The bot seats play through the same `stepBot` engine boundary as the headless batch,
  *  one command per paced beat so every 3D card scene (Fate cards, Raiders, Agitators),
  *  map reaction, setup placement, and title grab stays visible long enough to read.
- *  Stepping pauses where a person must act, and accelerates immediately when the player
- *  picks Fast/Instant AI pace or holds Space. */
+ *  Stepping pauses where a person must act, and accelerates immediately while Space is held. */
 function useBotTable(
   G: HegemonyState,
   setG: (next: HegemonyState) => void,
@@ -332,7 +327,6 @@ function useBotTable(
   const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed), seats), [G.seed, seats]);
   const humansSet = useMemo(() => new Set(table.humans), [table.humans]);
   const hasBots = useMemo(() => seats.some((id) => Boolean(table.bots[id])), [seats, table.bots]);
-  const [speed, setSpeed] = useBotSpeed();
   const [lastDeed, setLastDeed] = useState<BotDeed | null>(null);
 
   const bot = seats.map((id) => table.bots[id]).find(Boolean);
@@ -371,7 +365,7 @@ function useBotTable(
       beatRef.current = { kind: initialKind, startedAt: performance.now() };
     }
 
-    const targetMs = beatDelayMs(beatRef.current.kind, speed, boosted, false);
+    const targetMs = beatDelayMs(beatRef.current.kind, boosted, false);
     const elapsed = performance.now() - beatRef.current.startedAt;
     const waitMs = Math.max(0, targetMs - elapsed);
 
@@ -400,7 +394,7 @@ function useBotTable(
     }, waitMs);
 
     return () => window.clearTimeout(tick);
-  }, [G, bot, botActive, table.bots, humansSet, rngs, setG, speed, boosted]);
+  }, [G, bot, botActive, table.bots, humansSet, rngs, setG, boosted]);
 
   const pendingActor = botActive ? nextActor(G, humansSet) : null;
   const visibleDeed =
@@ -411,8 +405,6 @@ function useBotTable(
     actor: visibleDeed?.actor ?? pendingActor,
     deed: visibleDeed,
     boosted,
-    speed,
-    setSpeed,
     hasBots,
   };
 }
