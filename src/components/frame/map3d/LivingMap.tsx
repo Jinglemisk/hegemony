@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import type { HegemonyState, PlayerId } from "../../../game/types";
+import type { HegemonyState, MaterialResource, PlayerId } from "../../../game/types";
 import type { LeanSide } from "../../../game/trade";
 import { RESOURCE_LABELS, formatSignedNumber } from "../../../ui/formatters";
 import { BUILDING_RASTERS, LUXURY_GOOD_RASTERS, RESOURCE_RASTERS } from "../../../ui/iconRegistry";
@@ -118,12 +118,35 @@ function Plate({ tile, asked, hint }: { tile: MapTile; asked: boolean; hint?: Re
  *  above shows (Land Reform: food everywhere): then Economy's readout names it. */
 const worksOther = (tile: MapTile) => tile.resource !== null && tile.resource !== tile.land;
 
-/** Economy's slot readout, "output / free": what the worked slots make a turn, signed,
- *  and the slots neither built on nor worked. */
-function Readout({ output, free }: { output: number; free: number }) {
+/** Economy's slot readout on a settled tile: what its worked slots produce a turn
+ *  (signed, paired with its resource icon when active) and its remaining open slots
+ *  (marked by an open-slot ring pip), separated by a hairline rule rather than `/` so
+ *  it never collides with `X/Y` capacity ratios in the top bar and Outliner. */
+function Readout({
+  output,
+  free,
+  resource,
+  showResource = false,
+}: {
+  output: number;
+  free: number;
+  resource: MaterialResource | null;
+  showResource?: boolean;
+}) {
+  const active = output > 0;
   return (
-    <span className="rd">
-      {formatSignedNumber(output)} / {free}
+    <span className={`rd${active ? " is-active" : " is-idle"}`}>
+      <span className={`rd-yield${active ? " pos" : " is-zero"}`}>
+        {active ? formatSignedNumber(output) : "0"}
+        {(active || showResource) && resource ? (
+          <img alt="" className="rd-res" src={rasterIcon(RESOURCE_RASTERS[resource])} />
+        ) : null}
+      </span>
+      <span aria-hidden="true" className="rd-sep" />
+      <span className={`rd-free${free === 0 ? " is-full" : ""}`}>
+        <i aria-hidden="true" className="rd-pip" />
+        {free}
+      </span>
     </span>
   );
 }
@@ -134,15 +157,21 @@ function Readout({ output, free }: { output: number; free: number }) {
  *  as they cross. Two colonies sharing the tile share the card, a block each, in the
  *  order of their icons on the badge. */
 function EcoCards({ tile }: { tile: MapTile }) {
+  const producing = tile.settlements.some((s) => s.worksFor > 0);
+  const stateClass = producing ? " is-producing" : " is-idle";
   const slots = (s: MapSettlement) => (
     <span className="row">
-      {worksOther(tile) ? icon(RESOURCE_RASTERS[tile.resource!]) : null}
-      <Readout free={s.open} output={s.worksFor} />
+      <Readout
+        free={s.open}
+        output={s.worksFor}
+        resource={tile.resource}
+        showResource={worksOther(tile)}
+      />
     </span>
   );
   return (
     <>
-      <div className="lm-eco compact">
+      <div className={`lm-eco compact${stateClass}`}>
         {tile.settlements.map((s, i) => (
           <Fragment key={s.id}>
             {i ? <hr /> : null}
@@ -150,7 +179,7 @@ function EcoCards({ tile }: { tile: MapTile }) {
           </Fragment>
         ))}
       </div>
-      <div className="lm-eco full">
+      <div className={`lm-eco full${stateClass}`}>
         {tile.settlements.map((s, i) => {
           const net = RESOURCE_ORDER.filter((k) => s.net[k]);
           return (
@@ -182,13 +211,20 @@ function EcoCards({ tile }: { tile: MapTile }) {
   );
 }
 
-/** Economy's card on an open tile: what its slots make (nothing yet) over its free
- *  slots. */
+/** Economy's card on an open tile: visually quiet and distinct from settled cards,
+ *  showing its free slots with the same open-slot pip used on settled readouts so
+ *  players learn the notation on first glance without reading the legend. */
 function EcoEmpty({ tile }: { tile: MapTile }) {
   return (
     <div className="lm-eco empty">
-      {worksOther(tile) && tile.perSlave ? icon(RESOURCE_RASTERS[tile.resource!]) : null}
-      <Readout free={tile.slots} output={0} />
+      {worksOther(tile) && tile.perSlave ? (
+        <img alt="" className="rd-res" src={rasterIcon(RESOURCE_RASTERS[tile.resource!])} />
+      ) : null}
+      <span className="rd-open">
+        <i aria-hidden="true" className="rd-pip" />
+        <span className="rd-count">{tile.slots}</span>
+        <span className="rd-word">free</span>
+      </span>
     </div>
   );
 }
