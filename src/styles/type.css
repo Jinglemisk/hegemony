@@ -627,3 +627,18 @@
   font-size: var(--t-15);
   line-height: var(--lh-20);
 }
+
+/* Turn banners (setup placement & live AI-turn banner): kicker at 13, last
+   placement at 14, live deed or prompt at 15. */
+.turn-banner-kicker {
+  font-size: var(--t-13);
+  line-height: var(--lh-16);
+}
+.turn-banner-last {
+  font-size: var(--t-14);
+  line-height: var(--lh-20);
+}
+.turn-banner-body {
+  font-size: var(--t-15);
+  line-height: var(--lh-20);
+}

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Policy, PolicyId } from "./policies";
 import { randomPolicy } from "./policies";
 import { createSeatRngs } from "./rng";
-import { playTurn, runGame } from "./runner";
+import { playTurn, runGame, stepBot } from "./runner";
+import type { BotTurnProgress } from "./runner";
 import { scenario } from "../game/testing/scenario";
 
 // Several full games per test; the policy opening costs ~0.4 s of placement search per
@@ -222,5 +223,40 @@ describe("action cap", () => {
     if (next.pendingPlayerEvent) {
       expect(next.pendingPlayerEvent.playerID).toBe(next.currentPlayer);
     }
+  });
+});
+
+describe("stepBot", () => {
+  it("matches playTurn byte-for-byte across multiple turns including intermediate scenes", () => {
+    const start = runGame({ seed: 17, mode: "standard", policy: randomPolicy, turns: 2 });
+    const wholeRngs = createSeatRngs(99);
+    let whole = start;
+    for (let i = 0; i < 6; i += 1) {
+      whole = playTurn(whole, randomPolicy, wholeRngs);
+    }
+
+    const steppedRngs = createSeatRngs(99);
+    let stepped = start;
+    let progress: BotTurnProgress | null = null;
+    const commands: string[] = [];
+    let guard = 0;
+    while (stepped.turn < whole.turn && stepped.phase !== "gameOver" && guard++ < 400) {
+      const step = stepBot(stepped, randomPolicy, steppedRngs, progress);
+      expect(step).not.toBeNull();
+      commands.push(step!.command.type);
+      stepped = step!.state;
+      progress = step!.progress;
+    }
+
+    // Multiple commands were exposed individually before the turns ended.
+    expect(commands.length).toBeGreaterThan(6);
+    expect(JSON.stringify(stepped)).toBe(JSON.stringify(whole));
+  });
+
+  it("stops immediately when a human seat must act", () => {
+    const G = runGame({ seed: 11, mode: "standard", policy: randomPolicy, turns: 1 });
+    const humans = new Set([G.currentPlayer]);
+    const step = stepBot(G, randomPolicy, createSeatRngs(5), null, {}, { humans });
+    expect(step).toBeNull();
   });
 });

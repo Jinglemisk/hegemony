@@ -13,7 +13,7 @@ import { useOptionalMusic } from "../audio/context";
 import { deriveGameplayAudio } from "../audio/mood";
 import { privateMoment } from "../client/controller";
 import { seatsOf } from "../game/seats";
-import type { GameEvents, GameMoves, LocalContext } from "../client/controller";
+import type { BotTurnState, GameEvents, GameMoves, LocalContext } from "../client/controller";
 import {
   calculateEconomyProjection,
   canPlaceColonyOnTile,
@@ -62,7 +62,9 @@ import { HudCanvas } from "./chrome/HudCanvas";
 import { isNarrow, useHudScale } from "./chrome/canvas";
 import { ConfirmHost, ConfirmProvider } from "./chrome/Confirm";
 import { ToastLane } from "./frame/Toasts";
+import { BotTurnBanner, SetupBanner } from "./frame/TurnBanner";
 import { useMomentToasts, useOwnMoment } from "./frame/moments";
+import { Prose } from "./AnnotatedText";
 import { TurnNotice } from "./frame/TurnNotice";
 import { useTurnClock } from "./frame/turnClock";
 import { Alarms } from "./frame/Alarms";
@@ -107,6 +109,10 @@ type BoardProps = {
   turnTimer?: { seconds: number; onExpire: (turn: number) => void };
   /** The shot from the lobby is still in the air: no moment opens until it lands. */
   opening?: boolean;
+  /** Live paced bot-turn status for the rival banner and speed controls. */
+  botTurn?: BotTurnState;
+  /** Report when a human ceremony modal is open so bots wait before acting behind it. */
+  onBotsPaused?: (paused: boolean) => void;
 };
 
 type SetupPlacement = "capital" | "city" | "colony";
@@ -195,6 +201,8 @@ export function HegemonyBoard({
   dev = {},
   turnTimer,
   opening = false,
+  botTurn,
+  onBotsPaused,
 }: BoardProps) {
   // The HUD canvas's scale: the 1440×900 design drawn to fit the screen, times the
   // player's UI scale.
@@ -382,6 +390,19 @@ export function HegemonyBoard({
     assemblyResultIndex,
     activeModalKind,
   ]);
+  const pauseBots =
+    hotseat &&
+    Boolean(
+      moment &&
+      (moment.kind === "yearCard" ||
+        (moment.kind === "draft" && moment.done) ||
+        moment.kind === "riot" ||
+        moment.kind === "revolt" ||
+        moment.kind === "turnNotice"),
+    );
+  useEffect(() => {
+    onBotsPaused?.(pauseBots);
+  }, [onBotsPaused, pauseBots]);
   const gameUi = useMemo<GameUi>(
     () => ({
       G,
@@ -452,15 +473,6 @@ export function HegemonyBoard({
     const sites = mapSelection.candidateTileIds;
     return (tileId: string) => (sites.includes(tileId) ? colonyReachFrom(G, viewerId, tileId) : []);
   }, [isSetup, ctx.phase, G, viewerId, mapSelection.selection, mapSelection.candidateTileIds]);
-  const pendingSetupCopy =
-    ctx.phase === "setupCapital"
-      ? "Select a tile for your metropolis — never adjacent to another city"
-      : ctx.phase === "setupCity"
-        ? "Select a tile for your second city — never adjacent to another city"
-        : ctx.phase === "setupColony"
-          ? "Select a glowing tile for your founding colony — any coast, or beside your metropolis"
-          : "Income and building actions";
-
   const closeModal = useCallback(() => setActiveModal(null), []);
 
   /** Arming a map mode always clears dialogs: the board must never be covered
@@ -675,14 +687,27 @@ export function HegemonyBoard({
     [turnOpen, G, viewerId, moves],
   );
 
-  // What the map is asking, while it asks: an armed mode's pick, or a starting place.
-  const caption = mapSelection.selection
+  // What the map is asking while a mode is armed (setup uses SetupBanner instead).
+  const selectionPrompt = mapSelection.selection
     ? selectionCaption(mapSelection.selection.mode, mapSelection.candidateTileIds.length)
-    : isSetup
-      ? setupWhy?.at === `${ctx.phase}:${viewerId}`
-        ? `Not there: ${setupWhy.why}`
-        : pendingSetupCopy
+    : null;
+  const activeSetupWhy =
+    isSetup && setupWhy?.at === `${ctx.phase}:${viewerId}` ? setupWhy.why : null;
+  const waitingOfferFrom =
+    !isSetup &&
+    botTurn?.hasBots &&
+    !humans.includes(currentPlayerId) &&
+    G.offers.some((offer) => offer.to.some((seat) => humans.includes(seat) && !offer.answers[seat]))
+      ? currentPlayerId
       : null;
+  const showBotBanner = Boolean(
+    !isSetup &&
+    !opening &&
+    !drafting &&
+    !moment &&
+    !selectionPrompt &&
+    (botTurn?.active || waitingOfferFrom),
+  );
 
   // A luxury good's mooring picked, from its raft or the outliner: its page opens.
   const pickMooring = (vertexId: string) => pick({ kind: "mooring", vertexId });
@@ -726,7 +751,18 @@ export function HegemonyBoard({
                         seat={viewerId}
                       />
                       {sitting?.minimised ? <AssemblyDock sitting={sitting} /> : null}
-                      <ToastLane onDismiss={toasts.dismiss} toast={toasts.toast} />
+                      {showBotBanner && botTurn ? (
+                        <BotTurnBanner
+                          botTurn={botTurn}
+                          G={G}
+                          waitingOfferFrom={waitingOfferFrom}
+                        />
+                      ) : null}
+                      <ToastLane
+                        onDismiss={toasts.dismiss}
+                        toast={toasts.toast}
+                        underBotBanner={showBotBanner}
+                      />
                       <Alarms
                         alarms={alarms}
                         dealAsk={dealAsk}
@@ -738,10 +774,22 @@ export function HegemonyBoard({
                       />
                     </div>
 
-                    {caption && !opening ? (
-                      <div className="map-caption" role="status" title={caption}>
-                        {caption}
+                    {selectionPrompt && !opening ? (
+                      <div className="map-caption" role="status" title={selectionPrompt}>
+                        <Prose links={false}>{selectionPrompt}</Prose>
                       </div>
+                    ) : isSetup &&
+                      !opening &&
+                      (ctx.phase === "setupCapital" ||
+                        ctx.phase === "setupCity" ||
+                        ctx.phase === "setupColony") ? (
+                      <SetupBanner
+                        currentPlayerId={currentPlayerId}
+                        G={G}
+                        humans={humans}
+                        phase={ctx.phase}
+                        setupWhy={activeSetupWhy}
+                      />
                     ) : null}
 
                     {/* The left window: the sidebar's drawers and the place panel. */}

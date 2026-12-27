@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DEV_ROTATION_SEEDS, GAME_CONFIG } from "../game/config";
 import { enumerateLegalCommands, transition } from "../game/legalMoves";
 import { projectForPlayer } from "../game/projection";
@@ -25,9 +25,14 @@ import type { DevShell } from "../dev/scenes";
 import { createBrowserSeed } from "./seed";
 import { choosePlacement, resolvePolicy } from "../sim/policies";
 import type { Policy } from "../sim/policies";
-import { forceEndTurn, playTurn } from "../sim/runner";
+import { forceEndTurn, nextActor, stepBot, waitsOnHumans } from "../sim/runner";
+import type { BotTurnProgress } from "../sim/runner";
 import { createSeatRngs, deriveBotSeed } from "../sim/rng";
 import { buildNewGame } from "../sim/setup";
+import { beatDelayMs, classifyBotBeat, useSpaceBoost } from "./botPace";
+import type { BotBeatKind } from "./botPace";
+import { describeBotDeed } from "../ui/botDeeds";
+import type { BotDeed } from "../ui/botDeeds";
 import { createCommandEvents, createCommandMoves, reduceGameCommand } from "./commandAdapter";
 
 export type { GameEvents, GameMoves } from "./commandAdapter";
@@ -293,40 +298,115 @@ function autoPlayOpening(
   return G;
 }
 
-const BOT_TICK_MS = 250;
+/** Live status of paced bot turns, surfaced to the AI-turn banner. */
+export type BotTurnState = {
+  /** A bot seat is currently acting (or waiting its next beat). */
+  active: boolean;
+  /** The bot seat currently acting, or null when people hold the turn. */
+  actor: PlayerId | null;
+  /** The latest deed narrated for the active bot sequence. */
+  deed: BotDeed | null;
+  /** True while the player is holding Space to accelerate bot beats. */
+  boosted: boolean;
+  /** True when at least one seat at the table is a bot. */
+  hasBots: boolean;
+};
 
-/** The bot seats play through the same `playTurn` the headless batch uses, one turn per
- *  tick, so the shell renders a real bot game. A tick stops where a person must act: on
- *  their turn, an offer naming them, or the sitting's recap; bots answer at once. */
+/** The bot seats play through the same `stepBot` engine boundary as the headless batch,
+ *  one command per paced beat so every 3D card scene (Fate cards, Raiders, Agitators),
+ *  map reaction, setup placement, and title grab stays visible long enough to read.
+ *  Stepping pauses where a person must act, and accelerates immediately while Space is held. */
 function useBotTable(
   G: HegemonyState,
   setG: (next: HegemonyState) => void,
   table: Table,
   held: boolean,
-) {
+): BotTurnState {
   // One bot stream per seat for a game seed, as `runGame` derives them.
   const seats = seatsOf(G);
   const rngs = useMemo(() => createSeatRngs(deriveBotSeed(G.seed), seats), [G.seed, seats]);
+  const humansSet = useMemo(() => new Set(table.humans), [table.humans]);
+  const hasBots = useMemo(() => seats.some((id) => Boolean(table.bots[id])), [seats, table.bots]);
+  const [lastDeed, setLastDeed] = useState<BotDeed | null>(null);
+
+  const bot = seats.map((id) => table.bots[id]).find(Boolean);
+  const waitingOnHuman = waitsOnHumans(G, humansSet);
+  const botActive = Boolean(bot) && !held && G.phase !== "gameOver" && !waitingOnHuman;
+  const boosted = useSpaceBoost(botActive);
+
+  const progressRef = useRef<BotTurnProgress | null>(null);
+  const beatRef = useRef<{ kind: BotBeatKind; startedAt: number } | null>(null);
+  const seedRef = useRef(G.seed);
+
+  if (seedRef.current !== G.seed) {
+    seedRef.current = G.seed;
+    progressRef.current = null;
+    beatRef.current = null;
+  }
+
+  // Clear beat timing and stale deed once people hold the turn or the match ends.
+  useEffect(() => {
+    if (!botActive) {
+      beatRef.current = null;
+      if (waitingOnHuman || G.phase === "gameOver") {
+        setLastDeed(null);
+      }
+    }
+  }, [botActive, waitingOnHuman, G.phase]);
 
   useEffect(() => {
-    const bot = seats.map((id) => table.bots[id]).find(Boolean);
-    if (!bot || held || G.phase === "gameOver") {
+    if (!bot || !botActive) {
       return;
     }
 
-    // The turn is played here, not in a state updater: StrictMode runs updaters
-    // twice, which would spend the bot streams twice per tick.
+    const pendingActor = nextActor(G, humansSet);
+    if (!beatRef.current) {
+      const initialKind: BotBeatKind = pendingActor !== G.currentPlayer ? "tradeAnswer" : "opening";
+      beatRef.current = { kind: initialKind, startedAt: performance.now() };
+    }
+
+    const targetMs = beatDelayMs(beatRef.current.kind, boosted, false);
+    const elapsed = performance.now() - beatRef.current.startedAt;
+    const waitMs = Math.max(0, targetMs - elapsed);
+
+    // The step is played here, not in a state updater: StrictMode runs updaters
+    // twice, which would spend the bot streams twice per beat.
     const tick = window.setTimeout(() => {
       try {
-        setG(
-          playTurn(G, bot, rngs, {}, { seatPolicies: table.bots, humans: new Set(table.humans) }),
+        const step = stepBot(
+          G,
+          bot,
+          rngs,
+          progressRef.current,
+          {},
+          { seatPolicies: table.bots, humans: humansSet },
         );
+        if (!step) return;
+        progressRef.current = step.progress;
+        const nextWaits = waitsOnHumans(step.state, humansSet);
+        const kind = classifyBotBeat(G, step.state, step.actor, step.command);
+        beatRef.current = nextWaits ? null : { kind, startedAt: performance.now() };
+        setLastDeed(nextWaits ? null : describeBotDeed(G, step.state, step.actor, step.command));
+        setG(step.state);
       } catch (error) {
         console.error("dev bots stopped:", error);
       }
-    }, BOT_TICK_MS);
+    }, waitMs);
+
     return () => window.clearTimeout(tick);
-  }, [G, table, rngs, setG, seats, held]);
+  }, [G, bot, botActive, table.bots, humansSet, rngs, setG, boosted]);
+
+  const pendingActor = botActive ? nextActor(G, humansSet) : null;
+  const visibleDeed =
+    botActive && lastDeed && (lastDeed.actor === pendingActor || lastDeed.major) ? lastDeed : null;
+
+  return {
+    active: botActive,
+    actor: visibleDeed?.actor ?? pendingActor,
+    deed: visibleDeed,
+    boosted,
+    hasBots,
+  };
 }
 
 /** Read-only projection of the turn fields now living on {@link HegemonyState}, kept for the UI's convenience. */
@@ -341,8 +421,8 @@ function deriveContext(G: HegemonyState): LocalContext {
 }
 
 /** The game the lobby's recipe sets, or, without one, the game the URL asks for. While
- *  `opening`, the players have not reached the board yet, and the bots wait for them. */
-export function useHegemonyGame(recipe?: MatchRecipe, opening = false) {
+ *  `opening` or `botsPaused` (a human ceremony modal is open), the bots wait. */
+export function useHegemonyGame(recipe?: MatchRecipe, opening = false, botsPaused = false) {
   // The dev scene's shell flags follow the game they were built with, reset included.
   const create = () => (recipe ? createGameFromRecipe(recipe) : createGameFromUrl());
   const [start, setStart] = useState(create);
@@ -393,7 +473,7 @@ export function useHegemonyGame(recipe?: MatchRecipe, opening = false) {
       }),
     [],
   );
-  useBotTable(G, setG, table, opening);
+  const botTurn = useBotTable(G, setG, table, opening || botsPaused);
   const view = useMemo(() => projectForPlayer(G.definition, G, playerID), [G, playerID]);
   // Rebuild the whole game from URL + current dev tuning overrides. Reuses this page
   // load's rotation seed, so a re-tune re-rolls the SAME board with new params (clean A/B).
@@ -434,6 +514,7 @@ export function useHegemonyGame(recipe?: MatchRecipe, opening = false) {
     devShell: start.shell,
     hotseat,
     humans: table.humans,
+    botTurn,
     // A bot plays its own seat, even while a person looks at it.
     isActive: view.eligibleActors.includes(playerID) && !table.bots[playerID],
   };

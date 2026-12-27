@@ -85,9 +85,27 @@ export function nextActor(G: HegemonyState, humans: ReadonlySet<PlayerId> = new 
 
 /** Whether people at the table must act before the bots can go on: a human seat is
  *  next, or the sitting's recap waits for someone to read it. */
-function waitsOnHumans(G: HegemonyState, humans: ReadonlySet<PlayerId>): boolean {
+export function waitsOnHumans(G: HegemonyState, humans: ReadonlySet<PlayerId>): boolean {
   return humans.has(nextActor(G, humans)) || (humans.size > 0 && G.assembly?.phase === "closing");
 }
+
+/** Running counts for a bot turn stepped one command at a time via {@link stepBot}. */
+export type BotTurnProgress = {
+  turn: number;
+  actions: number;
+  answers: number;
+  ended: boolean;
+};
+
+/** One command executed by {@link stepBot}, with the resulting state and progress. */
+export type BotStep = {
+  state: HegemonyState;
+  actor: PlayerId;
+  command: GameCommand;
+  progress: BotTurnProgress;
+  /** True when the turn hit its action cap and was force-ended instead of a policy pick. */
+  forced: boolean;
+};
 
 /** Simulator seam for the canonical command transition; exported for parity proof. */
 export function applySimCommand(
@@ -98,6 +116,90 @@ export function applySimCommand(
   return transition(state.definition, state, actor, command);
 }
 
+/**
+ * Execute one bot command and return the intermediate state, or `null` when the game
+ * is over or waits on a human seat. Stepping repeatedly consumes the exact same RNG
+ * draws and hits the exact same action cap as {@link playTurn}, so paced browser play
+ * and the headless simulator stay byte-for-byte identical.
+ */
+export function stepBot(
+  G: HegemonyState,
+  policy: Policy,
+  rngs: SeatRngs,
+  progress: BotTurnProgress | null = null,
+  hooks: SimHooks = {},
+  options: PlayTurnOptions = {},
+): BotStep | null {
+  if (G.phase === "gameOver") {
+    return null;
+  }
+  if (options.humans && waitsOnHumans(G, options.humans)) {
+    return null;
+  }
+
+  const maxActions = options.maxActions ?? MAX_ACTIONS_PER_TURN;
+  const current: BotTurnProgress =
+    progress && progress.turn === G.turn
+      ? progress
+      : { turn: G.turn, actions: 0, answers: 0, ended: false };
+  const cap = current.ended || G.assembly ? MAX_ACTIONS_PER_ASSEMBLY : maxActions;
+
+  if (current.actions >= cap || current.answers >= MAX_ACTIONS_PER_ASSEMBLY) {
+    const state = forceEndTurn(G, hooks);
+    return {
+      state,
+      actor: G.currentPlayer,
+      command: { type: "endTurn" },
+      progress: { turn: state.turn, actions: 0, answers: 0, ended: false },
+      forced: true,
+    };
+  }
+
+  const player = nextActor(G, options.humans);
+  const actions = player === G.currentPlayer ? current.actions + 1 : current.actions;
+  const answers = player === G.currentPlayer ? current.answers : current.answers + 1;
+  const commands = enumerateLegalCommands(G, player);
+
+  if (commands.length === 0) {
+    throw new SimDeadlockError(deadlockMessage(G, player));
+  }
+
+  const active = options.seatPolicies?.[player] ?? policy;
+  // The acting seat's stream, which is not always the turn's seat (an answer, a vote).
+  const command = active.choose(
+    projectForPlayer(G.definition, G, player),
+    commands,
+    rngs[player],
+    hooks.onDecision,
+  );
+  const result = applySimCommand(G, player, command);
+
+  if (!result.ok) {
+    throw new SimEnumerationError(
+      `policy chose a command that failed to apply: ${JSON.stringify(command)} — ${result.reasons.join("; ") || "(no reason)"}`,
+    );
+  }
+
+  const state = result.state;
+  const ended = current.ended || command.type === "endTurn";
+  hooks.onMove?.(state, player, command);
+
+  if (state.phase === "gameOver" || state.turn !== G.turn) {
+    hooks.onTurnEnd?.(state);
+  }
+
+  return {
+    state,
+    actor: player,
+    command,
+    progress:
+      state.turn === G.turn
+        ? { turn: G.turn, actions, answers, ended }
+        : { turn: state.turn, actions: 0, answers: 0, ended: false },
+    forced: false,
+  };
+}
+
 export function playTurn(
   initial: HegemonyState,
   policy: Policy,
@@ -106,12 +208,8 @@ export function playTurn(
   options: PlayTurnOptions = {},
 ): HegemonyState {
   let G = initial;
-  const maxActions = options.maxActions ?? MAX_ACTIONS_PER_TURN;
   const startTurn = G.turn;
-
-  if (G.phase === "gameOver") {
-    return G;
-  }
+  let progress: BotTurnProgress | null = null;
 
   // While the agora is open the turn is really a bounded multi-seat sub-process, not one
   // seat's gameplay turn — give it room rather than force-ending (which is illegal mid-assembly).
@@ -119,48 +217,15 @@ export function playTurn(
   // choices are the engine's and bounded, and the seat keeps them. A forced end is a
   // turn that would not end by itself. An answer to an offer is the answering seat's,
   // not the turn's: it counts against no cap but the agora's.
-  let ended = false;
-  let actions = 0;
-  let answers = 0;
-  const cap = () => (ended || G.assembly ? MAX_ACTIONS_PER_ASSEMBLY : maxActions);
-  while (actions < cap() && answers < MAX_ACTIONS_PER_ASSEMBLY) {
-    if (options.humans && waitsOnHumans(G, options.humans)) return G;
-    const player = nextActor(G, options.humans);
-    if (player === G.currentPlayer) actions += 1;
-    else answers += 1;
-    const commands = enumerateLegalCommands(G, player);
-
-    if (commands.length === 0) {
-      throw new SimDeadlockError(deadlockMessage(G, player));
-    }
-
-    const active = options.seatPolicies?.[player] ?? policy;
-    // The acting seat's stream, which is not always the turn's seat (an answer, a vote).
-    const command = active.choose(
-      projectForPlayer(G.definition, G, player),
-      commands,
-      rngs[player],
-      hooks.onDecision,
-    );
-    const result = applySimCommand(G, player, command);
-
-    if (!result.ok) {
-      throw new SimEnumerationError(
-        `policy chose a command that failed to apply: ${JSON.stringify(command)} — ${result.reasons.join("; ") || "(no reason)"}`,
-      );
-    }
-
-    G = result.state;
-    ended ||= command.type === "endTurn";
-    hooks.onMove?.(G, player, command);
-
-    if (G.phase === "gameOver" || G.turn !== startTurn) {
-      hooks.onTurnEnd?.(G);
-      return G;
-    }
+  while (G.phase !== "gameOver" && G.turn === startTurn) {
+    const step = stepBot(G, policy, rngs, progress, hooks, options);
+    if (!step) return G;
+    G = step.state;
+    progress = step.progress;
+    if (step.forced) return G;
   }
 
-  return forceEndTurn(G, hooks);
+  return G;
 }
 
 /** Action cap hit, or a person's turn timer ran out: resolve the pending choice with the
