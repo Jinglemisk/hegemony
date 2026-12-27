@@ -92,6 +92,121 @@ export function floatSpots(over: Box, ground: Point) {
   ];
 }
 
+export type Bounds = { W: number; H: number; pad?: number };
+
+const inside = (left: number, top: number, w: number, h: number, bounds?: Bounds) => {
+  if (!bounds) return true;
+  const pad = bounds.pad ?? 4;
+  return left >= pad && top >= pad && left + w <= bounds.W - pad && top + h <= bounds.H - pad;
+};
+
+/** Candidate spots for a wide coastal chip (a Port's good or a ship label) around its
+ *  anchor `ground`. Unlike `floatSpots` (sized for narrow round marks), it tries fine
+ *  horizontal and vertical steps on all four sides, ordered toward `seaDir` when given
+ *  so a Port chip naturally floats out over open water rather than over neighbouring
+ *  hexes. Candidates outside `bounds` are dropped unless none fit inside. */
+export function chipSpots(
+  w: number,
+  h: number,
+  ground: Point,
+  seaDir?: Point | null,
+  bounds?: Bounds,
+) {
+  const dir =
+    seaDir && Math.hypot(seaDir.x, seaDir.y) > 1e-3
+      ? {
+          x: seaDir.x / Math.hypot(seaDir.x, seaDir.y),
+          y: seaDir.y / Math.hypot(seaDir.x, seaDir.y),
+        }
+      : null;
+  const raw: { left: number; top: number; dist: number; align: number }[] = [];
+  const push = (left: number, top: number) => {
+    const cx = left + w / 2;
+    const cy = top + h / 2;
+    const dx = cx - ground.x;
+    const dy = cy - ground.y;
+    const dist = Math.hypot(dx, dy);
+    const align = dir && dist > 1e-3 ? (dx * dir.x + dy * dir.y) / dist : 0;
+    raw.push({ left, top, dist, align });
+  };
+  const xShifts = [0, 18, -18, 36, -36, 56, -56, 76, -76, 98, -98];
+  const yShifts = [0, 14, -14, 28, -28, 44, -44, 62, -62];
+  for (const gap of [8, 22, 38, 56, 76]) {
+    // Above and below the anchor.
+    for (const dx of xShifts) {
+      push(ground.x - w / 2 + dx, ground.y - gap - h);
+      push(ground.x - w / 2 + dx, ground.y + gap);
+    }
+    // Beside the anchor (left and right).
+    for (const dy of yShifts) {
+      push(ground.x + gap, ground.y - h / 2 + dy);
+      push(ground.x - gap - w, ground.y - h / 2 + dy);
+    }
+  }
+  // Prefer spots close to the anchor and biased toward the seaward direction.
+  raw.sort((a, b) => a.dist - a.align * 24 - (b.dist - b.align * 24));
+  const inBounds = raw.filter((s) => inside(s.left, s.top, w, h, bounds));
+  const chosen = inBounds.length ? inBounds : raw;
+  return chosen.map(({ left, top }) => ({ left, top }));
+}
+
+/** Candidate spots for Trade's capital Export/Import hint around its capital's plate
+ *  and resource badge: centered directly under the plate first (home), then slid along
+ *  its underside, then beside the plate, then above or beside the resource badge. */
+export function hintSpots(w: number, h: number, plate: Box, res: Box | null, bounds?: Bounds) {
+  const plateCx = (plate.left + plate.right) / 2;
+  const plateCy = (plate.top + plate.bottom) / 2;
+  const topBox = res ?? plate;
+  const topCx = (topBox.left + topBox.right) / 2;
+  const topCy = (topBox.top + topBox.bottom) / 2;
+  const raw: { left: number; top: number }[] = [
+    // Home: directly under the capital's plate, then slight horizontal slides.
+    ...[0, 12, -12, 24, -24, 36, -36].map((dx) => ({
+      left: plateCx - w / 2 + dx,
+      top: plate.bottom + 2,
+    })),
+    // Beside the plate (right and left), vertically centered then slightly nudged.
+    ...[0, -8, 8, -16, 16].flatMap((dy) => [
+      { left: plate.right + 4, top: plateCy - h / 2 + dy },
+      { left: plate.left - 4 - w, top: plateCy - h / 2 + dy },
+    ]),
+    // Above the resource badge (or plate), centered then slid.
+    ...[0, 12, -12, 24, -24, 36, -36].map((dx) => ({
+      left: topCx - w / 2 + dx,
+      top: topBox.top - 3 - h,
+    })),
+    // Beside the resource badge.
+    ...[0, -8, 8].flatMap((dy) => [
+      { left: topBox.right + 4, top: topCy - h / 2 + dy },
+      { left: topBox.left - 4 - w, top: topCy - h / 2 + dy },
+    ]),
+    // One ring further out above and below for cramped overview corners.
+    ...[0, 18, -18, 36, -36].flatMap((dx) => [
+      { left: plateCx - w / 2 + dx, top: plate.bottom + 12 },
+      { left: topCx - w / 2 + dx, top: topBox.top - 13 - h },
+    ]),
+  ];
+  const inBounds = raw.filter((s) => inside(s.left, s.top, w, h, bounds));
+  return inBounds.length ? inBounds : raw;
+}
+
+/** Small horizontal nudges for a settlement plate when its centered home clips a
+ *  neighbouring luxury good icon or HUD chrome, keeping it anchored under its tile. */
+export function plateNudge(plate: Box, obstacles: readonly Box[], bounds?: Bounds): number {
+  const w = plate.right - plate.left;
+  const h = plate.bottom - plate.top;
+  if (inside(plate.left, plate.top, w, h, bounds) && !obstacles.some((o) => meets(plate, o, 2))) {
+    return 0;
+  }
+  const shifts = [0, -4, 4, -8, 8, -12, 12, -16, 16, -24, 24, -32, 32];
+  const candidates = shifts
+    .map((dx) => ({ dx, left: plate.left + dx, top: plate.top }))
+    .filter((c) => inside(c.left, c.top, w, h, bounds));
+  const pool = candidates.length ? candidates : [{ dx: 0, left: plate.left, top: plate.top }];
+  const best = freeSpot(pool, w, h, obstacles);
+  return pool[best].dx;
+}
+
 export type RealmName = {
   /** Where it stands now, at full size (already clear of the chrome where it could be). */
   box: Box;

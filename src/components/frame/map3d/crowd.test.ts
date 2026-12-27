@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { floatSpots, freeSpot, meets, settleRealmNames } from "./crowd";
+import {
+  chipSpots,
+  floatSpots,
+  freeSpot,
+  hintSpots,
+  meets,
+  plateNudge,
+  settleRealmNames,
+} from "./crowd";
 import type { Box, RealmName } from "./crowd";
 
 const box = (x: number, y: number, w = 120, h = 30): Box => ({
@@ -98,5 +106,66 @@ describe("floating icons", () => {
     // The plate still covers home; the spot under is free again, but the icon stays.
     expect(freeSpot(spots, 20, 20, [plate], right)).toBe(right);
     expect(freeSpot(spots, 20, 20, [], right)).toBe(0);
+  });
+});
+
+describe("Trade mode Port chips, hints, and plate nudges", () => {
+  const bounds = { W: 1440, H: 900 };
+
+  it("steers a wide Port chip clear of neighbouring tile badges toward open sea", () => {
+    const w = 130;
+    const h = 26;
+    const port = { x: 400, y: 400 };
+    // Tile badges block directly above and right of the Port; open sea lies south-west.
+    const badges: Box[] = [
+      { left: 340, top: 360, right: 410, bottom: 392 },
+      { left: 415, top: 370, right: 485, bottom: 402 },
+    ];
+    const spots = chipSpots(w, h, port, { x: -1, y: 1 }, bounds);
+    const k = freeSpot(spots, w, h, badges);
+    const chosen = {
+      left: spots[k].left,
+      top: spots[k].top,
+      right: spots[k].left + w,
+      bottom: spots[k].top + h,
+    };
+    expect(badges.some((b) => meets(chosen, b, 2))).toBe(false);
+    // Favours the seaward side (below/left of the port anchor).
+    expect(chosen.top).toBeGreaterThanOrEqual(port.y);
+  });
+
+  it("keeps capital Trade hints under the plate when clear, and dodges badges or chrome when blocked", () => {
+    const w = 72;
+    const h = 24;
+    const res: Box = { left: 470, top: 370, right: 530, bottom: 396 };
+    const plate: Box = { left: 460, top: 394, right: 540, bottom: 416 };
+    const spots = hintSpots(w, h, plate, res, bounds);
+
+    // Clear below: stays at home right under the plate.
+    const home = freeSpot(spots, w, h, [res, plate]);
+    expect(home).toBe(0);
+    expect(spots[home].top).toBe(plate.bottom + 2);
+
+    // Blocked below by a neighbouring badge (or the bottom-right Trade legend): moves clear.
+    const legend: Box = { left: 420, top: 414, right: 620, bottom: 500 };
+    const clear = freeSpot(spots, w, h, [res, plate, legend]);
+    const placed: Box = {
+      left: spots[clear].left,
+      top: spots[clear].top,
+      right: spots[clear].left + w,
+      bottom: spots[clear].top + h,
+    };
+    expect(meets(placed, legend, 2)).toBe(false);
+    expect(meets(placed, plate, 2)).toBe(false);
+    expect(meets(placed, res, 2)).toBe(false);
+  });
+
+  it("nudges a settlement plate slightly sideways when a luxury good icon clips its edge", () => {
+    const plate: Box = { left: 460, top: 394, right: 540, bottom: 416 };
+    const goodIcon: Box = { left: 528, top: 388, right: 560, bottom: 420 };
+    const dx = plateNudge(plate, [goodIcon], bounds);
+    expect(dx).toBeLessThan(0);
+    const nudged: Box = { ...plate, left: plate.left + dx, right: plate.right + dx };
+    expect(meets(nudged, goodIcon, 2)).toBe(false);
   });
 });

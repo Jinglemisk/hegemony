@@ -87,10 +87,11 @@ describe("the living map's camera", () => {
     expect(html("political").res).toBe(0);
     expect([html("economy").ecoC, html("economy").ecoF, html("economy").plates]).toEqual([1, 0, 0]);
     expect([html("trade").hint, html("terrain").hint]).toEqual([1, 0]);
-    // Trade's hint, a row under its capital's plate, waits for hexes wide enough that it
-    // stays clear of the next row's badges.
-    expect(bandAlphas(T_FIT, 90, "trade").html.hint).toBe(0);
-    expect(bandAlphas(T_FIT, 100, "trade").html.hint).toBe(1);
+    // Trade's hint stays hidden on tiny phone hexes, and shows at desktop overview zoom
+    // (including Archipelago's ~58px hexes at 1280×800 and ~66px at 1440×900).
+    expect(bandAlphas(T_FIT, 40, "trade").html.hint).toBe(0);
+    expect(bandAlphas(T_FIT, 58, "trade").html.hint).toBe(1);
+    expect(bandAlphas(T_FIT, 66, "trade").html.hint).toBe(1);
   });
 
   it("opens with every tile on screen and clear of the chrome", () => {
