@@ -133,6 +133,7 @@ const Game = memo(function Game({
   onReplaySeed: (current: MatchRecipe) => void;
   onReturnToLobby: (current: MatchRecipe) => void;
 }) {
+  const [botsPaused, setBotsPaused] = useState(false);
   const {
     game,
     playerID,
@@ -145,8 +146,9 @@ const Game = memo(function Game({
     isActive,
     hotseat,
     humans,
+    botTurn,
     turnTimer,
-  } = useHegemonyGame(recipe, opening);
+  } = useHegemonyGame(recipe, opening, botsPaused);
 
   // A remount key for the board. `resetGame` re-rolls the SAME seed with new params for a
   // clean A/B (controller.ts), but `HegemonyBoard` lazily seeds UI state at mount only
@@ -155,6 +157,7 @@ const Game = memo(function Game({
   // on every reset forces a remount and a clean re-seed. (post-sprint-debt §4.)
   const [resetKey, setResetKey] = useState(0);
   const handleReset = useCallback(() => {
+    setBotsPaused(false);
     resetGame();
     setResetKey((key) => key + 1);
   }, [resetGame]);
@@ -172,6 +175,7 @@ const Game = memo(function Game({
     <>
       <HegemonyBoard
         key={resetKey}
+        botTurn={botTurn}
         G={game.G}
         ctx={game.ctx}
         dev={devShell}
@@ -181,6 +185,7 @@ const Game = memo(function Game({
         isActive={isActive}
         matchSeed={sessionRecipe.seed}
         moves={moves}
+        onBotsPaused={setBotsPaused}
         onPlayerIDChange={setPlayerID}
         onRematch={handleRematch}
         onReplaySeed={handleReplaySeed}

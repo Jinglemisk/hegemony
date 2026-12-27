@@ -370,6 +370,7 @@
      the board's top-right (1052 against 1068). */
   --sh-toast-w: 456px;
   --sh-toast-h: 72px; /* one toast, at every text size */
+  --sh-bot-h: 64px; /* the live AI-turn / setup banner over the top sea */
   --sh-hand-x: 624px; /* the hand's tray */
   --sh-hand-w: 480px;
   --sh-hand-h: 72px;

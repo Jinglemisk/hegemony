@@ -18,36 +18,65 @@ import { Tooltip } from "../overlays/Tooltip";
 import { Chips, Ico, Tip, TipBody, TipWarn } from "./parts";
 
 const HOLD_MS = 620;
+const RING_RADIUS = 29;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const HINT_MS = 1100;
 
 /**
  * Press-and-hold, as a fraction of the way there. Ending a turn is the one move
  * that cannot be taken back; a hold costs a deliberate half-second and needs no
- * dialog. It runs off animation frames so the ring fills at the real rate.
+ * dialog. It runs off animation frames so the radial bar fills at the real rate.
+ * Releasing early briefly nudges the label ("Hold") so a single click teaches the gesture.
  */
 function useHoldToCommit(onCommit: () => void, enabled: boolean) {
   const [progress, setProgress] = useState(0);
+  const [hint, setHint] = useState(false);
   const frame = useRef<number | null>(null);
+  const hintTimer = useRef<number | null>(null);
   const held = useRef(false);
 
-  const cancel = () => {
+  const stop = (showHint = false) => {
+    const wasHeld = held.current;
     held.current = false;
     if (frame.current !== null) {
       window.cancelAnimationFrame(frame.current);
       frame.current = null;
     }
     setProgress(0);
+    if (showHint && wasHeld) {
+      setHint(true);
+      if (hintTimer.current !== null) window.clearTimeout(hintTimer.current);
+      hintTimer.current = window.setTimeout(() => {
+        hintTimer.current = null;
+        setHint(false);
+      }, HINT_MS);
+    }
   };
 
-  useEffect(() => cancel, []);
+  useEffect(
+    () => () => {
+      stop(false);
+      if (hintTimer.current !== null) window.clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   // A press held while the control is disabled under it must not commit.
   useEffect(() => {
-    if (!enabled) cancel();
+    if (!enabled) {
+      stop(false);
+      setHint(false);
+    }
   }, [enabled]);
 
   const begin = () => {
     if (!enabled || held.current) return;
     held.current = true;
+    setHint(false);
+    if (hintTimer.current !== null) {
+      window.clearTimeout(hintTimer.current);
+      hintTimer.current = null;
+    }
     const startedAt = performance.now();
 
     const step = () => {
@@ -55,7 +84,7 @@ function useHoldToCommit(onCommit: () => void, enabled: boolean) {
       const ratio = Math.min(1, (performance.now() - startedAt) / HOLD_MS);
       setProgress(ratio);
       if (ratio >= 1) {
-        cancel();
+        stop(false);
         onCommit();
         return;
       }
@@ -65,7 +94,13 @@ function useHoldToCommit(onCommit: () => void, enabled: boolean) {
     frame.current = window.requestAnimationFrame(step);
   };
 
-  return { progress, begin, cancel };
+  return {
+    progress,
+    hint,
+    begin,
+    cancel: () => stop(false),
+    release: () => stop(true),
+  };
 }
 
 /**
@@ -104,7 +139,7 @@ export function EndTurn({
   clock?: number | null;
 }) {
   const [confirming, setConfirming] = useState(confirmOpen);
-  const { progress, begin, cancel } = useHoldToCommit(
+  const { progress, hint, begin, cancel, release } = useHoldToCommit(
     () => (unrest ? setConfirming(true) : onEndTurn()),
     canEndTurn,
   );
@@ -159,7 +194,7 @@ export function EndTurn({
       >
         <button
           aria-label={`End turn — press and hold.${warning ? ` ${warning.message}` : ""}`}
-          className={`endturn${progress > 0 ? " is-held" : ""}${warning ? " is-danger" : ""}`}
+          className={`endturn${progress > 0 ? " is-held" : ""}${hint ? " is-hint" : ""}${warning ? " is-danger" : ""}`}
           data-c="endturn"
           data-exclude
           onBlur={cancel}
@@ -170,22 +205,38 @@ export function EndTurn({
               begin();
             }
           }}
-          onKeyUp={cancel}
+          onKeyUp={release}
           onPointerCancel={cancel}
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
             begin();
           }}
-          onPointerUp={cancel}
+          onPointerUp={release}
           ref={button}
           style={{ "--hold": progress } as CSSProperties}
           type="button"
         >
           <span className="endturn-disc" data-c="disc">
+            <svg
+              aria-hidden="true"
+              className="endturn-ring"
+              data-c="endturn-ring"
+              viewBox="0 0 64 64"
+            >
+              <circle className="endturn-ring-track" cx="32" cy="32" r={RING_RADIUS} />
+              <circle
+                className="endturn-ring-fill"
+                cx="32"
+                cy="32"
+                r={RING_RADIUS}
+                strokeDasharray={RING_CIRCUMFERENCE}
+                strokeDashoffset={RING_CIRCUMFERENCE * (1 - progress)}
+              />
+            </svg>
             <Ico path="events/end-turn" size="tile" />
           </span>
           <span className="kicker endturn-label" data-c="chip">
-            End turn
+            {progress > 0 || hint ? "Hold…" : "End turn"}
           </span>
           {warning ? <span className="endturn-warning">{warning.label}</span> : null}
           {timer}

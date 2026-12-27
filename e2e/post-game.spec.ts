@@ -72,7 +72,7 @@ test("post-game Inspect the board shows persistent action bar and supports reope
   await page.locator(".living-map[data-ready]").waitFor();
   await expectSameDocument(page);
   await expect(page.getByRole("complementary", { name: "Match ended" })).toHaveCount(0);
-  await expect(page.locator(".map-caption")).toContainText("Select a tile for your metropolis");
+  await expect(page.locator('[data-c="setup-banner"]')).toContainText(/place your Metropolis/i);
 });
 
 test("post-game Replay Seed restarts on the same seed cleanly in-app", async ({ page }) => {
@@ -84,7 +84,7 @@ test("post-game Replay Seed restarts on the same seed cleanly in-app", async ({ 
   await modal.getByRole("button", { name: "Replay Seed" }).click();
   await page.locator(".living-map[data-ready]").waitFor();
   await expectSameDocument(page);
-  await expect(page.locator(".map-caption")).toContainText("Select a tile for your metropolis");
+  await expect(page.locator('[data-c="setup-banner"]')).toContainText(/place your Metropolis/i);
 
   // Confirm via Menu's Restart Match prompt that the restarted match kept seed 77.
   await page.locator('[data-c="menu-btn"]').click();

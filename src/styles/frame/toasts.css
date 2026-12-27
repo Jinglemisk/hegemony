@@ -12,6 +12,10 @@
   left: calc(var(--sh-card-x) + var(--sh-card-w) + var(--s-4));
   width: var(--sh-toast-w);
 }
+/* While the live AI-turn banner holds the top sea lane, toasts drop cleanly below it. */
+.toast-lane.is-under-bot {
+  top: calc(var(--sh-top-h) + var(--s-3) + var(--sh-bot-h) + var(--s-3));
+}
 .toast {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
