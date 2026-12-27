@@ -165,6 +165,12 @@ export function createOpening(room: HTMLElement, onLaid?: (model: MapModel) => v
       board.shape.cells.map((cell) => landColour(cell.terrain)),
       board.shape.cells.map(() => 0),
     );
+    // Clear match-only overlays left behind when returning from an active board.
+    scene.setOwnerRings?.([]);
+    scene.setBorders?.([]);
+    scene.setMarks?.({ candidates: [], reach: [], framed: [], selected: null, focus: null });
+    scene.setTint?.(0);
+    scene.react?.(1);
     laid = board;
     work = null;
     onLaid?.(board.model);

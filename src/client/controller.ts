@@ -12,7 +12,22 @@ import {
   type GameModeId,
 } from "../game/ruleset";
 import { SEAT_COUNTS, seatsOf } from "../game/seats";
-import { rulesetPatch, type MatchRecipe } from "../lobby/lobby";
+import {
+  BOT_LEVELS,
+  CHOICES,
+  COIN_IDS,
+  DEFAULT_RULES,
+  GLAZE_IDS,
+  INCOME_CHOICES,
+  INCOME_RESOURCES,
+  defaultRules,
+  rulesetPatch,
+  type BotLevel,
+  type GlazeId,
+  type MatchRecipe,
+  type MatchSeat,
+} from "../lobby/lobby";
+import { GLAZES, PLAYER_GLAZES } from "../ui/playerGlazes";
 import {
   SEATS_EVENT,
   loadSeats,
@@ -193,34 +208,121 @@ function createGameFromUrl(): { G: HegemonyState; shell: DevShell } {
  * which. Every seat is a person in a build, every seat a bot under `?dev=bots`, and on
  * the dev server the TUNE panel's seat setting decides.
  */
-type Table = { humans: PlayerId[]; bots: Partial<Record<PlayerId, Policy>> };
+type Table = {
+  humans: PlayerId[];
+  bots: Partial<Record<PlayerId, Policy>>;
+  botLevels: Partial<Record<PlayerId, BotLevel>>;
+};
+
+function parseBotLevel(raw: string | null | undefined): BotLevel {
+  return raw && (BOT_LEVELS as readonly string[]).includes(raw) ? (raw as BotLevel) : "master";
+}
 
 function readTable(match: readonly PlayerId[], recipe?: MatchRecipe): Table {
   if (recipe) {
     const humans = match.filter((id) => recipe.table[id].bot === null);
+    const botSeats = match.filter((id) => !humans.includes(id));
     return {
       humans,
-      bots: Object.fromEntries(
-        match
-          .filter((id) => !humans.includes(id))
-          .map((id) => [id, resolvePolicy(recipe.table[id].bot!)]),
-      ),
+      bots: Object.fromEntries(botSeats.map((id) => [id, resolvePolicy(recipe.table[id].bot!)])),
+      botLevels: Object.fromEntries(botSeats.map((id) => [id, recipe.table[id].bot!])),
     };
   }
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   if (params?.get("dev") === "bots") {
+    const level = parseBotLevel(params.get("policy"));
     const policy = resolvePolicy(params.get("policy") ?? "master");
-    return { humans: [], bots: Object.fromEntries(match.map((id) => [id, policy])) };
+    return {
+      humans: [],
+      bots: Object.fromEntries(match.map((id) => [id, policy])),
+      botLevels: Object.fromEntries(match.map((id) => [id, level])),
+    };
   }
   const seats = import.meta.env.DEV ? loadSeats() : null;
   const humans = match.filter((id) => !seats || seats[id] === "human");
+  const botSeats = match.filter((id) => seats && !humans.includes(id));
   return {
     humans,
-    bots: Object.fromEntries(
-      match
-        .filter((id) => seats && !humans.includes(id))
-        .map((id) => [id, resolvePolicy(seats![id])]),
-    ),
+    bots: Object.fromEntries(botSeats.map((id) => [id, resolvePolicy(seats![id])])),
+    botLevels: Object.fromEntries(botSeats.map((id) => [id, parseBotLevel(seats![id])])),
+  };
+}
+
+function readUrlMode(): GameModeId {
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const modeParam = params?.get("mode");
+  return modeParam === "standard" || modeParam === "fastStart" || modeParam === "deathmatch"
+    ? modeParam
+    : GAME_CONFIG.mode;
+}
+
+/** Derive a clean, lobby-compatible match recipe for a session that started without one
+ *  (e.g. a quick-start URL), so Rematch, Replay Seed and Return to Lobby always work in-app. */
+function deriveSessionRecipe(
+  G: HegemonyState,
+  botLevels: Partial<Record<PlayerId, BotLevel>>,
+): MatchRecipe {
+  const seats = seatsOf(G);
+  const defaults = defaultRules(seats.length);
+  const years = (CHOICES.years as readonly (number | null)[]).includes(G.ruleset.victory.years)
+    ? G.ruleset.victory.years
+    : defaults.years;
+  const cardsToWin = (CHOICES.cardsToWin as readonly number[]).includes(
+    G.ruleset.victory.cardsToWin,
+  )
+    ? G.ruleset.victory.cardsToWin
+    : defaults.cardsToWin;
+  const goods = (CHOICES.goods as readonly number[]).includes(G.ruleset.economy.luxury.coastalGoods)
+    ? G.ruleset.economy.luxury.coastalGoods
+    : defaults.goods;
+  const coloniesPerTile = (CHOICES.coloniesPerTile as readonly number[]).includes(
+    G.ruleset.placement.maxColoniesPerTile,
+  )
+    ? G.ruleset.placement.maxColoniesPerTile
+    : defaults.coloniesPerTile;
+  const baseIncome = Object.fromEntries(
+    INCOME_RESOURCES.map((resource) => {
+      const value = G.ruleset.economy.baseIncome[resource] ?? 0;
+      return [
+        resource,
+        (INCOME_CHOICES as readonly number[]).includes(value)
+          ? value
+          : DEFAULT_RULES.baseIncome[resource],
+      ];
+    }),
+  ) as MatchRecipe["baseIncome"];
+  const table = Object.fromEntries(
+    seats.map((id, i) => {
+      const glaze = PLAYER_GLAZES[id];
+      const glazeId: GlazeId =
+        GLAZE_IDS.find((candidate) => GLAZES[candidate].color === glaze.color) ?? GLAZE_IDS[i];
+      const seat: MatchSeat = {
+        name: G.players[id].name,
+        coin: glaze?.coin ?? COIN_IDS[i],
+        glaze: glazeId,
+        blazon: glaze?.blazon ?? "Α",
+        bot: botLevels[id] ?? null,
+      };
+      return [id, seat];
+    }),
+  ) as Record<PlayerId, MatchSeat>;
+
+  return {
+    board: G.boardLayout,
+    seed: G.seed,
+    seats: seats.length,
+    mode: readUrlMode(),
+    years,
+    turnTimer: 0,
+    cardsToWin,
+    baseIncome,
+    goods,
+    randomGoods: G.ruleset.economy.luxury.randomPlacement,
+    islands: DEFAULT_RULES.islands,
+    spread: DEFAULT_RULES.spread,
+    coloniesPerTile,
+    leapfrog: G.ruleset.placement.coastalLeapfrog,
+    table,
   };
 }
 
@@ -502,6 +604,11 @@ export function useHegemonyGame(recipe?: MatchRecipe, opening = false, botsPause
     [recipe],
   );
 
+  const sessionRecipe = useMemo(
+    () => recipe ?? deriveSessionRecipe(G, table.botLevels),
+    [recipe, G, table.botLevels],
+  );
+
   return {
     turnTimer,
     game: { G: view.state, ctx },
@@ -511,6 +618,7 @@ export function useHegemonyGame(recipe?: MatchRecipe, opening = false, botsPause
     moves,
     events,
     resetGame,
+    sessionRecipe,
     devShell: start.shell,
     hotseat,
     humans: table.humans,

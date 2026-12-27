@@ -813,86 +813,353 @@
    ceremony uses. Each seat carries its glaze AND its blazon: a glaze never
    travels alone, least of all on the screen where the four are compared. */
 .ageEnd {
-  width: min(600px, calc(var(--vw) - 34px));
+  display: flex;
+  flex-direction: column;
+  width: min(840px, calc(var(--vw) - 34px));
+  max-height: calc(var(--vh) - var(--s-8));
+  padding: 0;
+}
+
+.ageTopBand {
+  position: relative;
+  flex: none;
+  padding: var(--s-2) var(--s-6);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  color: var(--bz-hi);
+  background: var(--glaze);
+  box-shadow: var(--head-edge);
+  text-align: center;
+}
+
+.ageTopBand::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--sh-meander-h));
+  left: 0;
+  z-index: var(--z-lift);
+  height: var(--sh-meander-h);
+  background: var(--meander);
+  filter: var(--shadow-meander);
+  pointer-events: none;
+}
+
+.ageTopKicker {
+  color: var(--bz-hi);
+  letter-spacing: 0.28em;
+}
+
+.ageBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(var(--sh-meander-h) + var(--s-3)) var(--s-6) var(--s-3);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--bz) transparent;
+  scrollbar-width: thin;
+}
+
+/* Smoothly collapses the Hegemon illustration as player columns expand vertically. */
+.ageHeroStage {
+  display: grid;
+  grid-template-rows: 1fr;
+  flex: none;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-unroll) var(--ease-out),
+    opacity var(--dur-settle) var(--ease-out),
+    margin var(--dur-unroll) var(--ease-out);
+}
+
+.ageEnd.is-detailed .ageHeroStage {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: calc(-1 * var(--s-3));
+  pointer-events: none;
+}
+
+.ageHeroClip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.ageHero {
+  width: min(100%, 444px);
+  margin: 0 auto;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background: var(--bone);
+  box-shadow: var(--rule-frame), var(--shadow-hud);
+}
+
+.ageHeroArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.ageProclamation {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: var(--s-1);
+  text-align: center;
+}
+
+.ageHeadline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--ink);
 }
 
 .ageEnd .tabletVoice {
-  margin-bottom: 20px;
+  margin: 0;
+  color: var(--ink-66);
+}
+
+.ageStandingsBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.ageStandingsHeading {
+  color: var(--ink-72);
+  letter-spacing: 0.2em;
+}
+
+.ageDetailToggle {
+  min-height: var(--hit);
+  padding: var(--s-1) var(--s-3);
+}
+
+.ageToggleArrow {
+  color: var(--clay-ink);
 }
 
 .ageStandings {
-  margin: 0 -34px 20px;
+  display: grid;
+  grid-template-columns: repeat(var(--age-seats, 4), minmax(0, 1fr));
+  align-items: stretch;
+  flex: none;
+  gap: var(--s-2);
+  margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--rule) solid var(--ink-12);
   text-align: left;
 }
 
 .ageSeat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s-3);
+  border-radius: var(--r-panel);
+  background: var(--socket);
+  box-shadow: var(--socket-rim);
+  transition: box-shadow var(--dur-settle) var(--ease-out);
+}
+
+.ageSeatSummary {
   display: grid;
-  grid-template-columns: 26px 27px minmax(0, 1fr) auto;
+  flex: 1;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.ageSeatTop {
+  display: flex;
   align-items: center;
-  gap: var(--s-3);
-  padding: 11px 34px;
-  border-bottom: var(--rule) solid var(--ink-12);
+  justify-content: space-between;
+  gap: var(--s-1);
 }
 
 .ageRank {
   color: var(--ink-72);
-  text-align: center;
 }
 
-.ageWho {
-  display: grid;
-  gap: var(--rule);
+.ageSeatIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   min-width: 0;
-  line-height: 1.15;
 }
 
-.ageWho .caption {
-  color: var(--ink-63);
+.ageSeatName {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ageYouTag {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-panel);
+  color: var(--glaze-ink);
+  background: var(--glaze);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.ageScores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-2);
+}
+
+.ageTitleTotal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.ageScoreUnit {
+  color: var(--ink-72);
+}
+
+.ageRealmPts {
+  padding: 2px var(--s-2);
+  border-radius: var(--r-panel);
+  color: var(--ink);
+  background: var(--bz-dk-12);
+  box-shadow: inset 0 0 0 var(--rule) var(--bz-dk-30);
+  white-space: nowrap;
 }
 
 .ageTitles {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-1) var(--s-3);
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  padding-top: var(--s-2);
+  border-top: var(--rule) solid var(--bz-dk-12);
 }
 
 .ageTitle {
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ageNoTitles {
+  color: var(--ink-66);
+}
+
+/* Smoothly extends each player column vertically to replace the collapsed artwork. */
+.ageDetailStage {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-unroll) var(--ease-out),
+    opacity var(--dur-settle) var(--ease-out);
+}
+
+.ageEnd.is-detailed .ageDetailStage {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ageDetailClip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.ageDetailList {
+  display: grid;
+  margin: var(--s-2) 0 0;
+  padding: var(--s-2) 0 0;
+  border-top: var(--rule) solid var(--bz-dk-30);
+}
+
+.ageDetailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--bz-dk-12);
+}
+
+.ageDetailRow:last-child {
+  box-shadow: none;
+}
+
+.ageDetailRow dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--ink-72);
+  font-family: var(--f-sans);
+}
+
+.ageDetailRow dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 .ageTiebreak {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  margin: 0 0 var(--s-4);
+  margin: 0;
 }
 
 .tabletFoot.ageActs {
+  display: grid;
+  flex: none;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-6) var(--s-4);
+  box-shadow: inset 0 var(--rule) 0 var(--bz-dk-30);
+  background: var(--bz-dk-12);
+}
+
+.ageActs .agePrimary {
+  width: 100%;
+  padding: 13px var(--s-6);
+}
+
+.ageSecondary {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--s-3);
 }
 
-.ageActs .ceremonyCommit {
-  width: auto;
-  padding: 15px var(--s-8);
+.ageSecondary .ghostVerb {
+  padding: 10px var(--s-4);
 }
 
 .ageCards {
-  color: var(--ink-66);
+  color: var(--ink);
 }
 
-/* The seat that took it: the clay bar and wash every taken row in a ceremony
-   wears, and its count in full ink. The rank numeral steps up with it. */
+/* The seat that took it: clay edge and warm worked-gold face so the Hegemon stands
+   clearly above the other realms in the horizontal podium row. */
 .ageSeatCrowned {
-  background: var(--mood-band);
-  box-shadow: inset 3px 0 0 var(--mood-ink);
+  background: var(--tile-yours);
+  box-shadow:
+    inset 0 4px 0 var(--clay),
+    var(--socket-rim);
 }
 
 .ageSeatCrowned .ageRank,

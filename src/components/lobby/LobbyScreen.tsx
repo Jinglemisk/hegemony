@@ -147,15 +147,18 @@ export const LobbyScreen = memo(function LobbyScreen({
   onBegin,
   leaving,
   cues,
+  initialLobby,
 }: {
   onBegin: (recipe: MatchRecipe) => void;
   /** The game has begun: the panels go, and the map flies into it. */
   leaving: boolean;
   cues: OpeningCues;
+  /** Preserved table and rules when returning from a match in-app. */
+  initialLobby?: LobbyState;
 }) {
   const k = useHudScale();
   const music = useOptionalMusic();
-  const [lobby, setLobby] = useState(loadLobby);
+  const [lobby, setLobby] = useState<LobbyState>(() => initialLobby ?? loadLobby());
   const act: Act = (command) =>
     setLobby((previous) => {
       const result = reduceLobby(previous, HOST, command);

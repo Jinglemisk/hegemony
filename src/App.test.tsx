@@ -70,3 +70,65 @@ it("opens the game on the lobby's board, and holds the table until the shot land
   act(() => root.unmount());
   container.remove();
 });
+
+it("restarts on the same seed and returns to the lobby in-app with the table preserved", async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  window.localStorage.clear();
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const container = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(container);
+  const button = (name: string | RegExp) =>
+    [...container.querySelectorAll("button")].find((b) => b.textContent!.trim().match(name))!;
+
+  await act(async () => root.render(<App />));
+  await vi.waitFor(() => expect(seen.lobby).not.toBeNull());
+
+  // Customize table: 3 seats, Continental board.
+  await act(async () => button(/^3$/).click());
+  await act(async () => button(/^Continental$/).click());
+  const dealtSeed = container.querySelector<HTMLInputElement>(".lb-seed-input")!.value;
+
+  await act(async () => button("Begin the game").click());
+  await act(async () => seen.cues!.onCovered());
+  await vi.waitFor(() => expect(seen.game).not.toBeNull());
+  await act(async () => seen.cues!.onSighted());
+  await act(async () => seen.cues!.onLanded());
+
+  expect(seen.game!.boardLayout).toBe("continental");
+  expect(Object.keys(seen.game!.players)).toHaveLength(3);
+
+  // Restart Match from Menu confirms with the real seed and restarts cleanly in-app.
+  await act(async () => container.querySelector<HTMLButtonElement>('[data-c="menu-btn"]')!.click());
+  await act(async () => button(/^Restart Match$/).click());
+  expect(container.querySelector('[role="alertdialog"]')?.textContent).toContain(
+    `seed ${dealtSeed}`,
+  );
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[role="alertdialog"] .ch-lacquer')!.click(),
+  );
+  expect(container.querySelector(".lobby")).toBeNull();
+  expect(seen.game!.boardLayout).toBe("continental");
+
+  // Return to Lobby from Menu confirms and restores the custom 3-seat Continental table & seed.
+  await act(async () => container.querySelector<HTMLButtonElement>('[data-c="menu-btn"]')!.click());
+  await act(async () => button(/^Return to Lobby$/).click());
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[role="alertdialog"] .ch-lacquer')!.click(),
+  );
+  await vi.waitFor(() => expect(container.querySelector(".lobby")).not.toBeNull());
+  expect(container.querySelector(".game")).toBeNull();
+  expect(button(/^Continental$/).getAttribute("aria-pressed")).toBe("true");
+  expect(button(/^3$/).getAttribute("aria-pressed")).toBe("true");
+  expect(container.querySelector<HTMLInputElement>(".lb-seed-input")!.value).toBe(dealtSeed);
+
+  act(() => root.unmount());
+  container.remove();
+});

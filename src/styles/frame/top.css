@@ -171,9 +171,19 @@ button.alarm-disc {
   flex-direction: column;
   width: var(--sh-outliner-w);
   /* 448 with two rows of seats to view as; five seats take a third. */
-  height: calc(var(--u) * 112 + (var(--menu-seat-rows, 2) - 2) * (var(--u) * 9 + var(--s-1)));
+  height: min(
+    calc(var(--u) * 112 + (var(--menu-seat-rows, 2) - 2) * (var(--u) * 9 + var(--s-1))),
+    calc(var(--vh) - var(--sh-top-h) - var(--sh-meander-h) - var(--s-4))
+  );
   overflow: visible;
   border-radius: var(--r-panel) 0 0 var(--r-panel);
+}
+.menu-card.has-match {
+  /* Extra 124 for the Match section (Restart Match and Return to Lobby plaques). */
+  height: min(
+    calc(var(--u) * 143 + (var(--menu-seat-rows, 2) - 2) * (var(--u) * 9 + var(--s-1))),
+    calc(var(--vh) - var(--sh-top-h) - var(--sh-meander-h) - var(--s-4))
+  );
 }
 /* At Large and Largest text its rows scroll inside the card's fixed height. */
 .menu-body {
@@ -295,6 +305,13 @@ button.alarm-disc {
 .menu-sizes .ch-plaque {
   flex: 1;
   padding-inline: var(--s-1);
+}
+.menu-match {
+  display: grid;
+  gap: var(--s-2);
+}
+.menu-match-btn {
+  width: 100%;
 }
 /* The UI scale: its number at the label's right end, a bronze knob on an ink groove. */
 .menu-scale-head {
@@ -506,4 +523,58 @@ button.alarm-disc {
   position: fixed;
   top: calc(var(--u) * 28); /* 112 */
   left: calc(var(--u) * 25); /* 100 */
+}
+
+/* ---- persistent post-game action bar while inspecting the finished board ------- */
+.postgame-bar {
+  position: fixed;
+  top: calc(var(--sh-top-h) + var(--sh-meander-h) + var(--s-3));
+  left: calc(50% - var(--s-8));
+  translate: -50% 0;
+  z-index: var(--z-bar);
+  max-width: min(
+    calc(var(--u) * 180),
+    calc(var(--vw) - var(--sh-outliner-w) - var(--s-16) - var(--s-12))
+  );
+}
+.postgame-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-2) var(--s-4);
+}
+.postgame-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.postgame-words {
+  display: grid;
+  gap: var(--rule);
+  min-width: 0;
+}
+.postgame-kicker {
+  color: var(--bz-hi);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.postgame-winner {
+  color: var(--glaze-ink);
+  font-family: var(--f-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-shadow: var(--glaze-ink-shadow);
+  white-space: nowrap;
+}
+.postgame-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
 }

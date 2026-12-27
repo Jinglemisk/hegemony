@@ -70,6 +70,7 @@ import { useTurnClock } from "./frame/turnClock";
 import { Alarms } from "./frame/Alarms";
 import { dealEndTurnReason } from "../game/deals";
 import { EndTurn } from "./frame/EndTurn";
+import { PostGameBar } from "./frame/PostGameBar";
 import { CardPick } from "./frame/trade/CardPick";
 import { HandTray } from "./frame/hand/HandTray";
 import { ComposeCard } from "./frame/trade/OfferCard";
@@ -109,6 +110,14 @@ type BoardProps = {
   turnTimer?: { seconds: number; onExpire: (turn: number) => void };
   /** The shot from the lobby is still in the air: no moment opens until it lands. */
   opening?: boolean;
+  /** The host's match seed (G.seed is redacted to 0 in projected views). */
+  matchSeed?: number;
+  /** Start a fresh match with the same table & rules on a newly dealt seed. */
+  onRematch?: () => void;
+  /** Restart this match from Turn 1 on the current seed. */
+  onReplaySeed?: () => void;
+  /** Leave this match and return to the lobby in-app with the table preserved. */
+  onReturnToLobby?: () => void;
   /** Live paced bot-turn status for the rival banner and speed controls. */
   botTurn?: BotTurnState;
   /** Report when a human ceremony modal is open so bots wait before acting behind it. */
@@ -201,6 +210,10 @@ export function HegemonyBoard({
   dev = {},
   turnTimer,
   opening = false,
+  matchSeed,
+  onRematch,
+  onReplaySeed,
+  onReturnToLobby,
   botTurn,
   onBotsPaused,
 }: BoardProps) {
@@ -742,7 +755,13 @@ export function HegemonyBoard({
                         viewerId={viewerId}
                       >
                         <MusicToggle />
-                        <Menu onViewAs={onPlayerIDChange} windows={windows} />
+                        <Menu
+                          matchSeed={matchSeed}
+                          onRestartMatch={onReplaySeed}
+                          onReturnToLobby={onReturnToLobby}
+                          onViewAs={onPlayerIDChange}
+                          windows={windows}
+                        />
                       </TopBar>
                       {/* The seal opens the Realm drawer, and is pressed while a Realm tab is. */}
                       <Seal
@@ -751,6 +770,17 @@ export function HegemonyBoard({
                         seat={viewerId}
                       />
                       {sitting?.minimised ? <AssemblyDock sitting={sitting} /> : null}
+                      {ctx.phase === "gameOver" && seen.gameOver ? (
+                        <PostGameBar
+                          G={G}
+                          onRematch={onRematch}
+                          onReturnToLobby={onReturnToLobby}
+                          onViewResults={() =>
+                            setSeen((current) => ({ ...current, gameOver: false }))
+                          }
+                          viewerId={viewerId}
+                        />
+                      ) : null}
                       {showBotBanner && botTurn ? (
                         <BotTurnBanner
                           botTurn={botTurn}
@@ -884,7 +914,9 @@ export function HegemonyBoard({
                         }
                         ruleset={G.ruleset}
                         title={turnCommitTitle(turnGate)}
-                        waitingLabel={inAssembly ? "Sitting" : undefined}
+                        waitingLabel={
+                          inAssembly ? "Sitting" : ctx.phase === "gameOver" ? "Ended" : undefined
+                        }
                         unrest={turnOpen ? turnEndUnrest(G, currentPlayerId) : null}
                         warning={endTurnWarning(G, currentPlayerId)}
                         clock={clock}
@@ -1038,9 +1070,13 @@ export function HegemonyBoard({
                       return (
                         <GameOverModal
                           G={G}
+                          matchSeed={matchSeed}
                           onInspectBoard={() =>
                             setSeen((current) => ({ ...current, gameOver: true }))
                           }
+                          onRematch={onRematch}
+                          onReplaySeed={onReplaySeed}
+                          onReturnToLobby={onReturnToLobby}
                           viewerId={viewerId}
                         />
                       );

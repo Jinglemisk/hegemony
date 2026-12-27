@@ -3,9 +3,10 @@ import { MusicProvider } from "./audio/MusicProvider";
 import { HegemonyBoard } from "./components/HegemonyBoard";
 import { LobbyScreen } from "./components/lobby/LobbyScreen";
 import { isQuickStart, useHegemonyGame } from "./client/controller";
+import { createBrowserSeed } from "./client/seed";
 import { TunePanel } from "./dev/TunePanel";
 import type { OpeningCues } from "./components/frame/map3d/opening";
-import type { MatchRecipe } from "./lobby/lobby";
+import { lobbyFromRecipe, nextRematchSeed, type LobbyState, type MatchRecipe } from "./lobby/lobby";
 import { seatTheTable } from "./ui/playerGlazes";
 
 /**
@@ -15,11 +16,24 @@ import { seatTheTable } from "./ui/playerGlazes";
  */
 type Stage = "lobby" | "leaving" | "covered" | "sighted" | "landed";
 
+/** Strip quick-start query params cleanly without reloading when leaving a URL-started
+ *  match in-app (so a later refresh does not snap back to a dev scene or stale seed). */
+function clearQuickStartUrl(): void {
+  if (typeof window === "undefined" || !window.location.search || !isQuickStart()) return;
+  try {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+  } catch {
+    // History updates may be restricted in sandboxed contexts; stay in-app regardless.
+  }
+}
+
 /** The lobby first, then the game it sets. A dev or test link (`?seed=`, `?dev=`, …)
  *  skips the lobby and starts the game the URL asks for. */
 export function App() {
   const [stage, setStage] = useState<Stage>(() => (isQuickStart() ? "landed" : "lobby"));
   const [recipe, setRecipe] = useState<MatchRecipe>();
+  const [returnLobby, setReturnLobby] = useState<LobbyState>();
+  const [matchKey, setMatchKey] = useState(0);
   // Both screens hold still through the shot: only the stage they stand on changes.
   const [cues] = useState<OpeningCues>(() => ({
     onCovered: () => setStage("covered"),
@@ -40,14 +54,48 @@ export function App() {
   const begin = useCallback((next: MatchRecipe) => {
     setStage("leaving");
     setResting(true);
+    setReturnLobby(undefined);
     seatTheTable(next.table);
+    setMatchKey((key) => key + 1);
     // Drawn in slices while the clouds close, out of the page until they have.
     startTransition(() => setRecipe(next));
+  }, []);
+  const startImmediate = useCallback((next: MatchRecipe) => {
+    clearQuickStartUrl();
+    seatTheTable(next.table);
+    setReturnLobby(undefined);
+    setResting(false);
+    setStage("landed");
+    setRecipe(next);
+    setMatchKey((key) => key + 1);
+  }, []);
+  const rematch = useCallback(
+    (current: MatchRecipe) =>
+      startImmediate({ ...current, seed: nextRematchSeed(current.seed, createBrowserSeed) }),
+    [startImmediate],
+  );
+  const replaySeed = useCallback(
+    (current: MatchRecipe) => startImmediate({ ...current }),
+    [startImmediate],
+  );
+  const returnToLobby = useCallback((current: MatchRecipe) => {
+    clearQuickStartUrl();
+    setReturnLobby(lobbyFromRecipe(current));
+    setRecipe(undefined);
+    setResting(false);
+    setStage("lobby");
   }, []);
 
   return (
     <MusicProvider>
-      {!landed ? <LobbyScreen cues={cues} leaving={stage !== "lobby"} onBegin={begin} /> : null}
+      {!landed ? (
+        <LobbyScreen
+          cues={cues}
+          initialLobby={returnLobby}
+          leaving={stage !== "lobby"}
+          onBegin={begin}
+        />
+      ) : null}
       {recipe || landed ? (
         <Activity mode={stage === "leaving" ? "hidden" : "visible"}>
           <div
@@ -56,7 +104,14 @@ export function App() {
             data-stage={stage}
             inert={!landed}
           >
-            <Game opening={!landed} recipe={recipe} />
+            <Game
+              key={matchKey}
+              onRematch={rematch}
+              onReplaySeed={replaySeed}
+              onReturnToLobby={returnToLobby}
+              opening={!landed}
+              recipe={recipe}
+            />
           </div>
         </Activity>
       ) : null}
@@ -65,7 +120,19 @@ export function App() {
   );
 }
 
-const Game = memo(function Game({ recipe, opening }: { recipe?: MatchRecipe; opening: boolean }) {
+const Game = memo(function Game({
+  recipe,
+  opening,
+  onRematch,
+  onReplaySeed,
+  onReturnToLobby,
+}: {
+  recipe?: MatchRecipe;
+  opening: boolean;
+  onRematch: (current: MatchRecipe) => void;
+  onReplaySeed: (current: MatchRecipe) => void;
+  onReturnToLobby: (current: MatchRecipe) => void;
+}) {
   const [botsPaused, setBotsPaused] = useState(false);
   const {
     game,
@@ -74,6 +141,7 @@ const Game = memo(function Game({ recipe, opening }: { recipe?: MatchRecipe; ope
     moves,
     events,
     resetGame,
+    sessionRecipe,
     devShell,
     isActive,
     hotseat,
@@ -93,6 +161,15 @@ const Game = memo(function Game({ recipe, opening }: { recipe?: MatchRecipe; ope
     resetGame();
     setResetKey((key) => key + 1);
   }, [resetGame]);
+  const handleRematch = useCallback(() => onRematch(sessionRecipe), [onRematch, sessionRecipe]);
+  const handleReplaySeed = useCallback(
+    () => onReplaySeed(sessionRecipe),
+    [onReplaySeed, sessionRecipe],
+  );
+  const handleReturnToLobby = useCallback(
+    () => onReturnToLobby(sessionRecipe),
+    [onReturnToLobby, sessionRecipe],
+  );
 
   return (
     <>
@@ -106,9 +183,13 @@ const Game = memo(function Game({ recipe, opening }: { recipe?: MatchRecipe; ope
         hotseat={hotseat}
         humans={humans}
         isActive={isActive}
+        matchSeed={sessionRecipe.seed}
         moves={moves}
         onBotsPaused={setBotsPaused}
         onPlayerIDChange={setPlayerID}
+        onRematch={handleRematch}
+        onReplaySeed={handleReplaySeed}
+        onReturnToLobby={handleReturnToLobby}
         opening={opening}
         playerID={playerID}
         turnTimer={turnTimer}
