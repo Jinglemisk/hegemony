@@ -1,4 +1,5 @@
 import { Activity, memo, startTransition, useCallback, useEffect, useState } from "react";
+import { MusicProvider } from "./audio/MusicProvider";
 import { HegemonyBoard } from "./components/HegemonyBoard";
 import { LobbyScreen } from "./components/lobby/LobbyScreen";
 import { isQuickStart, useHegemonyGame } from "./client/controller";
@@ -45,7 +46,7 @@ export function App() {
   }, []);
 
   return (
-    <>
+    <MusicProvider>
       {!landed ? <LobbyScreen cues={cues} leaving={stage !== "lobby"} onBegin={begin} /> : null}
       {recipe || landed ? (
         <Activity mode={stage === "leaving" ? "hidden" : "visible"}>
@@ -60,7 +61,7 @@ export function App() {
         </Activity>
       ) : null}
       {resting ? <div className="resting" /> : null}
-    </>
+    </MusicProvider>
   );
 }
 

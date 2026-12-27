@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, ComponentProps } from "react";
+import { useOptionalMusic } from "../audio/context";
+import { deriveGameplayAudio } from "../audio/mood";
 import { privateMoment } from "../client/controller";
 import { seatsOf } from "../game/seats";
 import type { GameEvents, GameMoves, LocalContext } from "../client/controller";
@@ -51,6 +53,7 @@ import type { DeckMark } from "./board/helpers";
 import { endTurnWarning, happinessDisplay, hungerShortfall } from "../ui/frameSelectors";
 import { isTyping } from "../ui/keys";
 import { TopBar } from "./frame/TopBar";
+import { MusicToggle } from "./frame/music/MusicControl";
 import { Menu } from "./frame/top/Menu";
 import { MenuWindows } from "./frame/top/MenuWindows";
 import { useMenuWindows } from "./frame/top/windowState";
@@ -270,6 +273,8 @@ export function HegemonyBoard({
   // The menu's movable windows: Codex, Costs, Plates. A term link opens the Codex's.
   const windows = useMenuWindows();
   const { show: showWindow, toggle: toggleWindow } = windows;
+  const music = useOptionalMusic();
+  const musicEngine = music?.engine;
   const openCodexTo = useCallback(
     (chapter: string) => {
       setCodexTarget((current) => ({ chapter, nonce: (current?.nonce ?? 0) + 1 }));
@@ -348,6 +353,35 @@ export function HegemonyBoard({
     () => turnTimer?.onExpire(G.turn),
   );
   const drafting = moment?.kind === "draft";
+  const momentKind = moment?.kind ?? null;
+  const assemblyStage = sitting?.stage ?? null;
+  const assemblyResultIndex = sitting?.resultIndex ?? 0;
+  const activeModalKind = activeModal?.kind ?? null;
+  useEffect(() => {
+    if (!musicEngine || opening) return;
+    musicEngine.syncGameplay(
+      deriveGameplayAudio({
+        inLobby: false,
+        G,
+        viewerId,
+        phase: ctx.phase,
+        momentKind,
+        assemblyStage,
+        assemblyResultIndex,
+        activeModalKind,
+      }),
+    );
+  }, [
+    musicEngine,
+    opening,
+    G,
+    viewerId,
+    ctx.phase,
+    momentKind,
+    assemblyStage,
+    assemblyResultIndex,
+    activeModalKind,
+  ]);
   const gameUi = useMemo<GameUi>(
     () => ({
       G,
@@ -682,6 +716,7 @@ export function HegemonyBoard({
                         income={projectedIncome}
                         viewerId={viewerId}
                       >
+                        <MusicToggle />
                         <Menu onViewAs={onPlayerIDChange} windows={windows} />
                       </TopBar>
                       {/* The seal opens the Realm drawer, and is pressed while a Realm tab is. */}

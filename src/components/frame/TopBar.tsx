@@ -447,7 +447,7 @@ export function TopBar({
           <MoodCell display={happiness} outcome={unrestOutcome(G, viewerId)} ruleset={G.ruleset} />
         </div>
       </div>
-      {children}
+      <div className="bar-right">{children}</div>
     </header>
   );
 }

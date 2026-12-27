@@ -204,6 +204,15 @@ describe("the glyph set is drawn by one hand", () => {
       // The luxury amphora: the map marker, the dossier's goods count, and the
       // Port's claim picker reach it by name.
       "luxury",
+      // Music player controls (AUD-01).
+      "lyre",
+      "lyreOff",
+      "play",
+      "pause",
+      "prevTrack",
+      "nextTrack",
+      "volume",
+      "volumeMute",
     ];
 
     for (const glyph of furniture) {

@@ -1,0 +1,151 @@
+/* ============================================================================
+   Imperator: Rome-inspired plain music player popover.
+   Spends only tokens from tokens.css and type roles from type.css so the UI
+   ratchet stays clean.
+   ========================================================================== */
+
+/* ---- the bronze toggle button (TopBar + Lobby) ------------------------------ */
+.mus-toggle-tip {
+  flex: none;
+}
+.mus-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9.5); /* 38: matches Menu plaque height */
+  height: calc(var(--u) * 9.5);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--bz-hi);
+  background: var(--back);
+  box-shadow: var(--back-rim);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease-out);
+}
+.mus-btn:hover,
+.mus-btn[aria-expanded="true"] {
+  background: var(--back-hover);
+  filter: var(--hover-glow);
+}
+.mus-btn.is-off {
+  color: var(--glaze-ink-66);
+}
+.mus-btn.is-playing::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-round);
+  background: var(--ochre);
+  box-shadow: 0 0 6px var(--bz-hi);
+}
+.lb-music-slot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: var(--z-lift);
+}
+
+/* ---- plain marble music popover --------------------------------------------- */
+.sharedPopover.is-slot.mus-pop {
+  top: calc(var(--sh-top-h) + var(--sh-meander-h));
+  right: 0;
+}
+.mus-card {
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--u) * 64); /* 256: small, quiet marble box */
+  padding: var(--s-1) 0;
+  overflow: visible;
+  border-radius: var(--r-panel);
+}
+.mus-pop .mus-card {
+  width: var(--sh-outliner-w); /* 320: covers the Outliner head cleanly */
+  border-radius: var(--r-panel) 0 0 var(--r-panel);
+}
+.mus-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+}
+.mus-row + .mus-row {
+  box-shadow: inset 0 var(--rule) 0 var(--bz-dk-12);
+}
+.mus-title-row {
+  justify-content: space-between;
+  min-height: calc(var(--u) * 8);
+}
+.mus-now-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mus-mood-tag {
+  flex: none;
+  color: var(--ink-72);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.mus-transport {
+  justify-content: center;
+  gap: var(--s-2);
+}
+.mus-plain-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-width: var(--hit);
+  height: var(--hit);
+  padding: 0 var(--s-1);
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--f-sans);
+  font-weight: 700;
+  cursor: pointer;
+}
+.mus-plain-btn:hover:not([aria-disabled="true"]) {
+  background: var(--bar-hover);
+}
+.mus-plain-btn[aria-disabled="true"] {
+  color: var(--ink-66);
+  cursor: default;
+}
+.mus-play-btn {
+  min-width: calc(var(--u) * 22);
+  padding: 0 var(--s-3);
+}
+.mus-play-btn.is-on {
+  color: var(--clay-ink);
+}
+.mus-vol-row {
+  display: grid;
+  grid-template-columns: var(--hit) 1fr calc(var(--u) * 9);
+  align-items: center;
+  gap: var(--s-2);
+}
+.mus-vol-num {
+  color: var(--ink-72);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mus-error {
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  color: var(--neg-ink);
+  font-family: var(--f-sans);
+  font-weight: 600;
+}
