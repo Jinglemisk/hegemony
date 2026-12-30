@@ -483,20 +483,27 @@ function SceneMarks({
   );
 }
 
-/** Trade's chip on each Port: the good it holds. It hangs off the Port away from the
- *  good's raft and name. */
+/** Trade's chip on each Port: the good it holds. Carries the seaward target so
+ *  `settleLabels` floats it clear of tile badges, plates and goods, preferring open water. */
 function PortChips({ towns, model }: { towns: Town[]; model: MapModel }) {
-  return towns.flatMap((town) =>
-    town.sites
+  return towns.flatMap((town) => {
+    const tile = model.tiles.find((t) => t.id === town.tileId);
+    return town.sites
       .filter((site) => site.building === "port")
       .map((site) => {
         const good = model.moorings.find((m) => m.claimedBy === town.settlementId);
         const below = good ? good.y < site.z : false;
+        // Seaward point in world space: toward the open sea behind the claimed good, or
+        // straight out from the tile centre past the coastal Port.
+        const seaX = good ? good.sx : tile ? site.x + (site.x - tile.x) : site.x;
+        const seaY = good ? good.sy : tile ? site.z + (site.z - tile.y) : site.z;
         return (
           <div
             className="lm-chip"
             data-alpha="port"
             data-hang={below ? "down" : undefined}
+            data-sea-x={seaX}
+            data-sea-y={seaY}
             data-wh={below ? H_TILE : H_TILE + 0.3}
             data-wx={site.x}
             data-wy={site.z}
@@ -506,8 +513,8 @@ function PortChips({ towns, model }: { towns: Town[]; model: MapModel }) {
             {good ? `Port · ${good.name}` : "Port"}
           </div>
         );
-      }),
-  );
+      });
+  });
 }
 
 function LivingMap({

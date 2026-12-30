@@ -27,7 +27,15 @@ import { REACT_MS, reactionTo } from "./reactions";
 import type { Reaction } from "./reactions";
 import type { Border, Ring } from "./scene";
 import { theWorld } from "./world";
-import { floatSpots, freeSpot, meets, settleRealmNames } from "./crowd";
+import {
+  chipSpots,
+  floatSpots,
+  freeSpot,
+  hintSpots,
+  meets,
+  plateNudge,
+  settleRealmNames,
+} from "./crowd";
 import type { Box, RealmName } from "./crowd";
 import { nextTileInDirection } from "./tileTip";
 
@@ -97,6 +105,10 @@ type Placed = {
   /** A capital's tag, which carries Trade's hint: while the hint shows, it stands over
    *  the tags below it, whose badges its hint reaches in the overview. */
   hint: boolean;
+  /** Trade's Port chip: stands above tile badges so it never slices behind a neighbour. */
+  port: boolean;
+  /** Seaward world point for a Port chip, so collision avoidance favours open water. */
+  sea?: { x: number; y: number };
   /** A button, not a label: never taken out of the page. */
   control: boolean;
   /** A ship's chip follows its ship, by the ship's index. */
@@ -155,9 +167,9 @@ export function createRuntime({
   let startTimer = 0;
   // What the last fit was fitted to: the same screen and chrome need no second fit.
   let fitted = "";
-  const chromeRects = () => {
+  const chromeRects = (selector = "[data-exclude]") => {
     const rect = stage.getBoundingClientRect();
-    return [...document.querySelectorAll("[data-exclude]")]
+    return [...document.querySelectorAll(selector)]
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0)
       .map((r) => ({
@@ -211,6 +223,14 @@ export function createRuntime({
     Object.assign(cam, { tx: 0, ty: 0, z: frame.zFit, rot: 0 });
     Object.assign(goal, cam, { anchor: null });
     scene.resize(W, H);
+    rested = true;
+    for (const L of placed) {
+      delete L.el.dataset.spot;
+      L.el.querySelectorAll<HTMLElement>(".lm-hint, .lm-plate").forEach((el) => {
+        delete el.dataset.spot;
+        delete el.dataset.nudge;
+      });
+    }
     camDirty = true;
     if (held && stage.dataset.laid !== undefined) land();
     else kick();
@@ -361,7 +381,7 @@ export function createRuntime({
       L.el.style.translate = `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`;
       L.sx = q.x;
       L.sy = q.y;
-      const lift = L.hint && (html.hint ?? 0) > 0 ? 100_000 : 0;
+      const lift = L.hint && (html.hint ?? 0) > 0 ? 100_000 : L.port ? 50_000 : 0;
       L.el.style.zIndex = String(Math.round(q.y) + lift);
     }
   }
@@ -386,13 +406,15 @@ export function createRuntime({
     };
     const shows = (L: Placed) => L.el.style.display !== "none";
 
+    const chrome = chromeRects("[data-exclude], .rd-legend");
+    const W = origin.width;
+    const H = origin.height;
+    const bounds = { W, H };
+
     // Political: each realm's name moved the least way out of any chrome it lies under,
     // then clear of the other realms' names (see `settleRealmNames`).
     const realms: Box[] = [];
     if ((html.realm ?? 0) > 0.01) {
-      const chrome = chromeRects();
-      const W = origin.width;
-      const H = origin.height;
       const banners: { L: Placed; dx: number; dy: number }[] = [];
       const asks: RealmName[] = [];
       for (const L of placed) {
@@ -451,44 +473,136 @@ export function createRuntime({
       });
     }
 
-    // What a good's name must not cover: the badges and plates on show.
+    // What floating labels, Trade hints, Port chips and good names must not cover:
+    // the visible resource badges, settlement plates, luxury icons and HUD chrome.
+    const goods = placed.filter((L) => L.el.classList.contains("lm-moor"));
+    const icons = goods.map((L) => box(L.el.querySelector("b") ?? L.el));
+    const activeIcons =
+      (html.good ?? 0) > 0.01
+        ? icons.filter((_, i) => !goods[i].el.classList.contains("is-faded"))
+        : [];
     const resOn = (html.res ?? 0) > 0.3 || stage.matches(".is-peek, [data-plates-close='keep']");
     const blocks: Box[] = [];
+    const resBoxes = new Map<Placed, Box>();
     for (const L of placed) {
       if (!L.far || !shows(L)) continue;
       const lit = L.el.matches(".is-lit, .is-asked");
       const res = L.el.querySelector(".lm-res");
-      if (res && (resOn || lit)) blocks.push(box(res));
-      for (const plate of L.el.querySelectorAll(".lm-plate")) {
+      if (res && (resOn || lit)) {
+        const rb = box(res);
+        blocks.push(rb);
+        resBoxes.set(L, rb);
+      }
+    }
+    const plateBoxes = new Map<Placed, Box>();
+    for (const L of placed) {
+      if (!L.far || !shows(L)) continue;
+      const lit = L.el.matches(".is-lit, .is-asked");
+      for (const plate of L.el.querySelectorAll<HTMLElement>(".lm-plate")) {
         const on = plate.classList.contains("capital")
           ? (html.capital ?? 0) > 0.3
           : (html.plates ?? 0) > 0.3 || (plate.classList.contains("is-asked") && lit);
-        if (on) blocks.push(box(plate));
+        if (!on) continue;
+        // Nudge a plate slightly sideways if its centered home clips a luxury icon,
+        // HUD chrome, or a neighbour's resource badge.
+        if (choose || plate.dataset.nudge === undefined) {
+          plate.style.setProperty("--plate-dx", "0px");
+          const home = box(plate);
+          const otherRes = [...resBoxes.entries()].filter(([k]) => k !== L).map(([, b]) => b);
+          const dx = plateNudge(home, [...activeIcons, ...chrome, ...otherRes], bounds);
+          plate.dataset.nudge = String(dx);
+          plate.style.setProperty("--plate-dx", `${dx}px`);
+          const settled = {
+            left: home.left + dx,
+            right: home.right + dx,
+            top: home.top,
+            bottom: home.bottom,
+          };
+          blocks.push(settled);
+          plateBoxes.set(L, settled);
+        } else {
+          const pb = box(plate);
+          blocks.push(pb);
+          plateBoxes.set(L, pb);
+        }
       }
     }
-    const goods = placed.filter((L) => L.el.classList.contains("lm-moor"));
-    const icons = goods.map((L) => box(L.el.querySelector("b") ?? L.el));
 
-    // The floating icons, a riot's or the titles' chip first, then each card's disc on
-    // its own: each over its place, or under it or beside it where that covers a badge,
-    // a plate, a good or an icon placed before it (see `floatSpots`).
+    // Trade's Export/Import hints beside each capital's plate: settle before Port chips
+    // and good names so hints stay anchored to their capitals without touching any badge,
+    // luxury icon or HUD chrome (e.g. the bottom-right Trade legend).
+    if ((html.hint ?? 0) > 0.01) {
+      for (const L of placed) {
+        if (!L.hint || !shows(L)) continue;
+        const hintEl = L.el.querySelector<HTMLElement>(".lm-hint");
+        const plateBox = plateBoxes.get(L);
+        if (!hintEl || !plateBox) continue;
+        hintEl.style.setProperty("--hint-dx", "0px");
+        hintEl.style.setProperty("--hint-dy", "0px");
+        const home = box(hintEl);
+        const w = home.right - home.left;
+        const h = home.bottom - home.top;
+        if (!w || !h) continue;
+        const spots = hintSpots(w, h, plateBox, resBoxes.get(L) ?? null, bounds);
+        const last = hintEl.dataset.spot;
+        const k =
+          !choose && last !== undefined && Number(last) < spots.length
+            ? Number(last)
+            : freeSpot(
+                spots,
+                w,
+                h,
+                [...blocks, ...activeIcons, ...realms, ...chrome],
+                last === undefined ? undefined : Number(last),
+              );
+        hintEl.dataset.spot = String(k);
+        const best = spots[k];
+        hintEl.style.setProperty("--hint-dx", `${(best.left - home.left).toFixed(1)}px`);
+        hintEl.style.setProperty("--hint-dy", `${(best.top - home.top).toFixed(1)}px`);
+        blocks.push({ left: best.left, top: best.top, right: best.left + w, bottom: best.top + h });
+      }
+    }
+
+    // The floating chips and icons: events first, then Trade's Port chips and ship chips,
+    // then each card's disc on its own. Each clears tile badges, plates, hints, luxury
+    // icons, realm names, HUD chrome and any floater placed before it.
+    const floaterOrder = (L: Placed) =>
+      L.el.matches(".lm-chip[data-alpha='event']") ? 0 : L.port ? 1 : L.ship !== undefined ? 2 : 3;
     const floaters = placed
-      .filter((L) => shows(L) && L.el.matches(".lm-marks, .lm-chip[data-alpha='event']"))
-      .sort((a, b) => Number(a.el.matches(".lm-marks")) - Number(b.el.matches(".lm-marks")));
+      .filter(
+        (L) =>
+          shows(L) &&
+          L.el.matches(
+            ".lm-marks, .lm-chip[data-alpha='event'], .lm-chip[data-alpha='port'], .lm-ship",
+          ),
+      )
+      .sort((a, b) => floaterOrder(a) - floaterOrder(b));
     for (const L of floaters) {
       const over = box(L.el);
-      const spots = floatSpots(over, project(v, L.x, L.y, H_TILE));
       const w = over.right - over.left;
       const h = over.bottom - over.top;
+      if (!w || !h) continue;
+      const deck = L.ship === undefined ? null : scene.decks()[L.ship];
+      const ground = deck ? project(v, deck.x, deck.z, H_TILE) : project(v, L.x, L.y, H_TILE);
+      const seaDir = L.sea
+        ? (() => {
+            const sp = project(v, L.sea.x, L.sea.y, H_TILE);
+            return { x: sp.x - ground.x, y: sp.y - ground.y };
+          })()
+        : null;
+      const spots =
+        L.port || L.ship !== undefined
+          ? chipSpots(w, h, ground, seaDir, bounds)
+          : floatSpots(over, ground);
       const last = L.el.dataset.spot;
       const k =
-        !choose && last !== undefined
+        !choose && last !== undefined && Number(last) < spots.length
           ? Number(last)
           : freeSpot(
               spots,
               w,
               h,
-              [...blocks, ...icons, ...realms],
+              [...blocks, ...activeIcons, ...realms, ...chrome],
               last === undefined ? undefined : Number(last),
             );
       L.el.dataset.spot = String(k);
@@ -519,11 +633,11 @@ export function createRuntime({
         right: { left: icon.right + 4, top: cy - h / 2 },
         left: { left: icon.left - 4 - w, top: cy - h / 2 },
       };
-      const others = [...blocks, ...icons.filter((_, k) => k !== i)];
+      const others = [...blocks, ...icons.filter((_, k) => k !== i), ...chrome];
       // Each side as it is, then slid a little: over and under sideways and away from
       // the icon, beside it up and down.
       const slides = [0, 8, -8, 16, -16, 24, -24, 32, -32];
-      const tries = slides.flatMap((d) =>
+      const allTries = slides.flatMap((d) =>
         NAME_SIDES.flatMap((side) => {
           const away = side === "up" ? -1 : side === "under" ? 1 : 0;
           const moves = away
@@ -540,9 +654,13 @@ export function createRuntime({
           }));
         }),
       );
+      const inBounds = allTries.filter(
+        (t) => t.left >= 4 && t.top >= 4 && t.left + w <= W - 4 && t.top + h <= H - 4,
+      );
+      const tries = inBounds.length ? inBounds : allTries;
       const last = L.el.dataset.spot;
       const k =
-        !choose && last !== undefined
+        !choose && last !== undefined && Number(last) < tries.length
           ? Number(last)
           : freeSpot(tries, w, h, others, last === undefined ? undefined : Number(last));
       L.el.dataset.spot = String(k);
@@ -1025,6 +1143,7 @@ export function createRuntime({
     setMode(next: MapMode) {
       if (next === mode) return;
       mode = next;
+      rested = true;
       coloursDirty = camDirty = true;
       kick();
     },
@@ -1091,6 +1210,11 @@ export function createRuntime({
         keys: (el.dataset.alpha ?? "").split(" ").filter(Boolean),
         far: el.dataset.far !== undefined,
         hint: el.querySelector(".lm-hint") !== null,
+        port: el.matches(".lm-chip[data-alpha='port']"),
+        sea:
+          el.dataset.seaX === undefined
+            ? undefined
+            : { x: Number(el.dataset.seaX), y: Number(el.dataset.seaY) },
         control: el.tagName === "BUTTON",
         ship: el.dataset.ship === undefined ? undefined : Number(el.dataset.ship),
         chip:

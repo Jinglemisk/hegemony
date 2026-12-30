@@ -159,9 +159,10 @@ export function stepCamera(cam: Cam, goal: Goal, frame: Frame, reach: number, ra
 const LABEL_ROOM = [44, 50] as const;
 const ROOM = [56, 64] as const;
 const CARD_ROOM = [110, 120] as const;
-/** Trade's hint hangs under a capital's plate, a row below the name: narrower than this,
- *  it reaches the next row's badges (MAP-3), so it waits for the room. */
-const HINT_ROOM = [94, 98] as const;
+/** Trade's hint sits beside its capital's plate: settleLabels steers it clear of
+ *  neighbouring badges, so it shows as soon as the hexes have room for capital plates
+ *  (desktop overview zoom across every board) while staying hidden on tiny phone hexes. */
+const HINT_ROOM = [48, 54] as const;
 
 /**
  * The zoom bands: one function of the camera and the mode that every layer's fade

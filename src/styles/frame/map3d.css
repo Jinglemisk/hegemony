@@ -238,6 +238,7 @@
   border-radius: 1px;
   box-shadow: var(--map-label-shadow);
   white-space: nowrap;
+  translate: var(--plate-dx, 0px) 0;
   opacity: calc(var(--show) * var(--dimmed));
 }
 /* Close in, the plate and the Oracle's chip hang lower than the badge they hang under,
@@ -356,6 +357,7 @@
   border-radius: 1px;
   box-shadow: var(--map-label-shadow);
   white-space: nowrap;
+  translate: var(--hint-dx, 0px) var(--hint-dy, 0px);
   transform: translateX(-50%);
   opacity: var(--a-hint, 0);
 }
