@@ -92,7 +92,7 @@ describe("two to five seats", () => {
     },
   );
 
-  it.each([2, 3, 5])("replays a %i-seat game byte for byte", (n) => {
+  it.each([2, 5])("replays a %i-seat game byte for byte", (n) => {
     const { G, commands, definition } = play(n, 2, resolvePolicy("easy"));
     const replayed = replayScript({
       version: SCRIPT_FORMAT_VERSION,

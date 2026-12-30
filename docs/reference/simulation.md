@@ -756,7 +756,7 @@ and post-transition invariants are implemented. Browser, simulation, and replay 
 intent-only `GameCommand` values; policies receive the acting seat's redacted `PlayerView`.
 Replay errors distinguish unsupported history from deterministic command divergence, while
 authoritative saves and replay proofs run exact card-zone conservation. Import, parity,
-dead-code, formatting, bounded-test, and browser-smoke enforcement is now shipped; see the
+dead-code, formatting, and bounded-test enforcement is now shipped; see the
 [runtime architecture contract](architecture.md).
 
 ## Writing tests and scenarios

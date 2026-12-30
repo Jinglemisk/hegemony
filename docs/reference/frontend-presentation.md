@@ -272,7 +272,7 @@ islands and the opening shot"). Each tile is a real HTML button over the scene, 
 the hex as drawn, whose accessible name follows the mode, and each luxury good's name is a
 button too. The other labels are HTML that stays upright at any angle and takes no pointer,
 so a label never eats a tile's click. That keeps clicks, focus, screen readers, popover
-anchors, the browser smoke test and the UI audits working on tiles rather than pixels.
+anchors and the UI audits working on tiles rather than pixels.
 
 The camera moves, so anything placed by a tile's screen position goes stale. A popover
 pinned to a tile closes when the view moves, while the armed pick stays armed, and no tile
@@ -562,8 +562,7 @@ Focused tests must cover keyboard opening and Escape dismissal, `aria-describedb
 focusable `aria-disabled` controls with guarded activation, popover focus restoration,
 first-touch explanation and second-touch activation, pointer cancellation, and
 viewport listener cleanup. Manifest-backed presentation tests must fail when a typed
-effect has no non-empty semantic projection. Browser smoke tests supplement these
-tests; real-device touch remains an owner check.
+effect has no non-empty semantic projection. Real-device touch remains an owner check.
 
 ## Step 1–3 integration status
 

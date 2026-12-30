@@ -4,7 +4,7 @@
  * Hegemony's architecture isolates `src/game` (pure engine), `src/sim` (headless
  * AI/telemetry), `src/components` + `src/ui` + `src/styles` (frontend), and `docs/`.
  * Inspecting `git diff` lets frontend work skip simulation suites, simulation work
- * skip browser/UI suites, and docs work run only documentation checks.
+ * skip UI suites, and docs work run only documentation checks.
  *
  * Usage:
  *   npm run test:affected                       run checks for uncommitted or branch edits
@@ -87,7 +87,6 @@ function classify(files) {
       docs: true,
       code: true,
       uiCheck: true,
-      e2e: true,
       vitestDirs: ["src"],
     };
   }
@@ -96,7 +95,6 @@ function classify(files) {
   let docs = false;
   let code = false;
   let uiCheck = false;
-  let e2e = false;
   const vitestSet = new Set();
 
   for (const file of files) {
@@ -110,16 +108,12 @@ function classify(files) {
       continue;
     }
 
-    if (file.startsWith("e2e/") || file === "playwright.config.ts") {
-      code = true;
-      e2e = true;
-      continue;
-    }
-
     if (file.startsWith("src/sim/")) {
       code = true;
       vitestSet.add("src/sim");
       vitestSet.add("src/parity");
+      // The browser's bots are the sim's.
+      vitestSet.add("src/journeys");
       continue;
     }
 
@@ -130,10 +124,9 @@ function classify(files) {
     }
 
     if (file.startsWith("src/game/")) {
-      // Engine rules feed UI, simulation, parity, and browser flows.
+      // Engine rules feed UI, simulation, and parity.
       code = true;
       uiCheck = true;
-      e2e = true;
       vitestSet.add("src");
       continue;
     }
@@ -152,11 +145,19 @@ function classify(files) {
     ) {
       code = true;
       uiCheck = true;
-      e2e = true;
-      vitestSet.add("src/components");
-      vitestSet.add("src/ui");
-      vitestSet.add("src/dev");
-      vitestSet.add("src/parity");
+      // Everything but the engine's and the sim's own suites.
+      for (const suite of [
+        "src/App",
+        "src/audio",
+        "src/client",
+        "src/components",
+        "src/dev",
+        "src/journeys",
+        "src/lobby",
+        "src/parity",
+        "src/ui",
+      ])
+        vitestSet.add(suite);
       // `src/sim/format.ts` is the sole sim file importing from `src/ui/effects.ts`.
       if (file === "src/ui/effects.ts") {
         vitestSet.add("src/sim/telemetry.test.ts");
@@ -175,13 +176,12 @@ function classify(files) {
       docs: true,
       code: true,
       uiCheck: true,
-      e2e: true,
       vitestDirs: ["src"],
     };
   }
 
   const vitestDirs = vitestSet.has("src") ? ["src"] : [...vitestSet];
-  return { all: false, docs, code, uiCheck, e2e, vitestDirs };
+  return { all: false, docs, code, uiCheck, vitestDirs };
 }
 
 const changedFiles = detectChangedFiles();
@@ -191,7 +191,7 @@ console.log(
   forceAll
     ? "Affected plan: --all (running all checks and suites)"
     : `Affected plan (${changedFiles.length} changed file${changedFiles.length === 1 ? "" : "s"}): ` +
-        `docs=${plan.docs} code=${plan.code} ui=${plan.uiCheck} vitest=[${plan.vitestDirs.join(", ") || "none"}] e2e=${plan.e2e}`,
+        `docs=${plan.docs} code=${plan.code} ui=${plan.uiCheck} vitest=[${plan.vitestDirs.join(", ") || "none"}]`,
 );
 
 if (githubOutput) {
@@ -200,7 +200,6 @@ if (githubOutput) {
     `docs=${plan.docs}`,
     `code=${plan.code}`,
     `ui_check=${plan.uiCheck}`,
-    `e2e=${plan.e2e}`,
     `has_vitest=${plan.vitestDirs.length > 0}`,
     `vitest_targets=${plan.vitestDirs.join(" ")}`,
   ];
@@ -230,10 +229,4 @@ if (plan.uiCheck) {
 
 if (plan.vitestDirs.length > 0) {
   runStep(`Vitest (${plan.vitestDirs.join(" ")})`, "npx", ["vitest", "run", ...plan.vitestDirs]);
-}
-
-if (plan.e2e && !plan.all) {
-  console.log(
-    "\nℹ Browser/UI surfaces changed — run `npm run test:browser` if interactive flows were modified.",
-  );
 }

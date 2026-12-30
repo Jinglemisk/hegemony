@@ -8,7 +8,7 @@
  *
  *   NAMELESS   a control that announces nothing. The End Turn seal shipped this
  *              way for a whole phase — its art is aria-hidden, so the button had
- *              no accessible name at all and the e2e test could not find it.
+ *              no accessible name at all and no test could find it.
  *   TINY       a target under 24x24 CSS px (WCAG 2.2 AA, 2.5.8). A 15px badge or
  *              an 8px dot is not something a hand can reliably hit.
  *   CONTRAST   text under 4.5:1 against what is actually painted behind it
