@@ -635,12 +635,14 @@
 }
 
 /* Economy: a settled tile's card, compact in the overview and full close in, and an
-   open tile's readout. */
+   open tile's readout. Producing settlements stand out in crisp ivory; idle settlements
+   keep a solid card with muted zero output; unsettled open tiles recede in a translucent
+   dashed chip showing only their free slots. */
 .lm-eco {
   display: grid;
   justify-items: center;
   gap: 3px;
-  padding: 2px 6px 1px;
+  padding: 2px 6px;
   font-family: var(--f-sans);
   font-weight: 700;
   line-height: 1.1;
@@ -654,22 +656,39 @@
 .lm-eco.full {
   opacity: var(--a-ecoF, 0);
 }
-/* The compact card is the full card's first row, so the readout stays put. */
+/* The compact card is the full card's first row, tightened so neighbouring overview
+   hexes (down to ~58px at 1280×800 Archipelago) never touch. */
 .lm-eco.compact {
   gap: 1px;
+  padding: 2px 3px;
   opacity: var(--a-ecoC, 0);
+}
+.lm-eco.is-idle {
+  border-color: var(--ink-45);
 }
 .lm-eco.empty {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  padding: 1px 4px;
+  font-weight: 600;
+  color: var(--ink-72);
   background: var(--ivory-70);
-  border-color: var(--ink-45);
+  border: var(--rule) dashed var(--ink-45);
+  box-shadow: none;
   opacity: calc(var(--a-ecoE, 0) * var(--dimmed));
 }
 .lm-eco img {
   width: var(--ic-map-text);
   height: var(--ic-map-text);
+}
+.lm-eco .rd-res {
+  width: 1.15em;
+  height: 1.15em;
+}
+.lm-eco.compact .rd-res {
+  width: 1em;
+  height: 1em;
 }
 .lm-eco hr {
   width: 100%;
@@ -688,9 +707,61 @@
   align-items: center;
   gap: 5px;
 }
-/* The slot readout, "output / free". */
+/* The two-part slot readout: signed yield + resource icon | open-slot pip + count. */
 .lm-eco .rd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-variant-numeric: tabular-nums;
+}
+.lm-eco.compact .rd {
+  gap: 2px;
+}
+.lm-eco .rd-yield,
+.lm-eco .rd-free,
+.lm-eco .rd-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.lm-eco.compact .rd-yield,
+.lm-eco.compact .rd-free {
+  gap: 1px;
+}
+.lm-eco .rd-yield.is-zero {
+  color: var(--ink-72);
+  font-weight: 600;
+}
+.lm-eco .rd-sep {
+  display: inline-block;
+  width: var(--rule);
+  height: 0.85em;
+  background: var(--ink-30);
+}
+/* Open-slot ring pip: matches the hollow open-slot circle in Plate pips and ResBadge dots. */
+.lm-eco .rd-pip {
+  display: inline-block;
+  flex: none;
+  width: 0.56em;
+  height: 0.56em;
+  border-radius: var(--r-round);
+  border: 1.5px solid currentColor;
+}
+.lm-eco.compact .rd-pip,
+.lm-eco.empty .rd-pip {
+  width: 0.48em;
+  height: 0.48em;
+}
+.lm-eco .rd-free.is-full {
+  color: var(--ink-72);
+  font-weight: 500;
+}
+.lm-eco .rd-free.is-full .rd-pip {
+  border-color: var(--ink-45);
+}
+.lm-eco .rd-word {
+  font-weight: 500;
 }
 
 /* A dark chip over the board: a Port's good (Trade), a riot or the titles (Terrain's
