@@ -1,0 +1,35 @@
+{
+  "id": "FEEL-03",
+  "title": "Assembly Vote Choreography, Motion Card Presence & Verdict Drama",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "needs_polish",
+  "journey_stage": "Assembly & Trade",
+  "pillar": "Game Feel, Juice & Motion",
+  "pillar_slug": "game_feel_juice",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": ["LOOP-02"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "AUD-08",
+      "reason": "Assembly acoustics & gavel cues sync with sequential vote choreography"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "The Assembly should be Hegemony's signature political theater, yet voting feels like filling out a sterile form on a half-empty page. Rival votes snap in instantaneously, the tally bar teleports without tension, and passing or repealing a game-changing Law lands with no ceremonial punctuation.",
+  "current_evidence": "Screenshot 12a_assembly_vote.png reveals a ~45% blank parchment void below the vote strip while the motion itself ('REPEAL LAND REFORM') is reduced to header text with no card shown. src/styles/sitting.css (`.sit-beam i`) changes `flex-grow` with zero CSS transition, so the tally bar and giant Yea/Nay counts teleport instantaneously. In src/components/board/assembly/AssemblySitting.tsx (`Vote` and `Result`), casting votes, buying votes, and transferring Voice of the Assembly have no animation or visual fanfare, and bot votes ahead of the player pre-resolve inside `playTurn` in one frame.",
+  "aaa_benchmark": "Civilization VI World Congress and Stellaris Galactic Community step votes sequentially with smooth bar tug-of-war easing, keep the active proposal visually prominent, and punctuate the verdict with a gavel/seal impact and clear political fallout.",
+  "acceptance_criteria": [
+    "Display the active motion's physical `GameCard` (and target/stele preview) directly inside the Vote stage layout so the lower half of the modal is purposefully anchored instead of an empty parchment void.",
+    "Animate `.sit-beam` Yea/Nay bar growth smoothly (300–450ms ease-out) and animate Yea/Nay totals plus individual seat vote badges as each seat's vote lands—stepping bot votes sequentially (e.g., 400–600ms apart) rather than pre-resolving them instantaneously.",
+    "Give `+1 vote` bribery a distinct tactile payoff: coin/influence fly-in or gold flash on the voter's weight badge (`Your votes`) as the count increments.",
+    "Add ceremonial weight to the Result beat: an emphatic wax-seal / stele-stamp entrance on the `Carried` / `Fails` / `Tied` verdict badge, a stele rise/crack cue for enacted/repealed Laws, and a dedicated highlight flourish whenever Voice of the Assembly changes hands."
+  ]
+}

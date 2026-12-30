@@ -1,0 +1,34 @@
+{
+  "id": "META-05",
+  "title": "Add Transparent Bot Difficulty Descriptions (Easy / Medium / Hard Profiles) in Lobby",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Pre-Game & Lobby",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FTUE-10",
+      "reason": "Bot difficulty descriptions & archetypes live in the polished Lobby panel"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players choosing Easy, Medium, or Hard bots in the lobby have no idea how difficulty actually works—whether bots cheat on resources or how far ahead the outcome-driven bot plans—making difficulty selection pure guesswork.",
+  "current_evidence": "In 01_lobby.png and LobbyScreen.tsx (L521-536), `Bot · Easy`, `Bot · Medium`, and `Bot · Hard` render with zero explanatory subtitle (unlike 'At this screen' right above them, which includes explanatory copy). Meanwhile, docs/roadmap.md (L10) and docs/plans/outcome-driven-ai.md (L22) confirm 'One new bot, with no personalities', leaving every bot at the table playing identically even though `slaver`, `civic`, and `trader` profiles already exist inside src/sim/profile.ts (L300-327).",
+  "aaa_benchmark": "Civilization VI (Leader Agendas + clear difficulty tooltips), Humankind (distinct AI Personas with trait summaries), and Anno 1800 (character-driven AI difficulty tiers with explicit behavioral descriptions in lobby setup).",
+  "acceptance_criteria": [
+    "Add clear 1-line player-facing descriptions under Bot · Easy, Bot · Medium, and Bot · Hard in WhoPicker (LobbyScreen.tsx) explaining the three profiles of Hegemony's single outcome-driven bot (planning horizon, tactical sharpness, and an explicit note that no bot ever cheats on resources).",
+    "Keep gameplay strictly to the one outcome-driven bot decided in docs/plans/outcome-driven-ai.md (no gameplay-altering personality handicaps; slaver/civic/trader remain frozen sim baselines only).",
+    "Surface each bot seat's difficulty profile cleanly on its in-game tooltip so players can read table strength at a glance."
+  ]
+}

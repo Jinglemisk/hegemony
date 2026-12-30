@@ -1,0 +1,29 @@
+{
+  "id": "META-09",
+  "title": "Add Curated Historical Scenarios & Challenge Presets with Completion Laurels",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Pre-Game & Lobby",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": ["FTUE-01"],
+  "unblocks": [],
+  "touches": [],
+  "topo_depth": 1,
+  "player_pain": "Players staring at raw numeric rule knobs in the Lobby lack curated, high-flavor challenge modes to test different facets of Hegemony's rich economy and Assembly mechanics.",
+  "current_evidence": "In 01_lobby.png, LobbyScreen.tsx, and src/game/ruleset.ts (L506-530), the Lobby offers only three dry mechanical start modes (`Standard`, `Fast Start`, `Deathmatch`), raw numeric sliders/toggles, and a single untitled `Fixed` authored board (`scenario`) with the note 'The authored board has no rules of its own.' There are no themed scenarios, curated challenges, or medal tracks.",
+  "aaa_benchmark": "Civilization VI (curated Scenarios & Challenges), Old World (authored historical scenarios like Heroes of the Aegean), and Root Digital (named Challenge scenarios with completion medals).",
+  "acceptance_criteria": [
+    "Add a 'Scenarios & Challenges' selector in the Lobby Rules panel alongside the custom sandbox knobs, offering 5–8 handcrafted presets with evocative titles, brief historical premises, and curated board/seed/rule combinations (e.g., 'Six-Year Sprint', 'Drought of the Aegean', 'Five-Polis Cutthroat', 'The Oligarch's Gamble', 'Merchants of the Seven Luxuries').",
+    "Track bronze/silver/gold (Easy/Medium/Hard) completion laurel medals per scenario in the local profile so solo players have structured mastery goals beyond open sandbox skirmishes.",
+    "Allow inspecting or customizing any scenario's underlying ruleset in the right-hand panel after selecting it."
+  ]
+}

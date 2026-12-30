@@ -1,0 +1,37 @@
+{
+  "id": "META-09",
+  "title": "Add Curated Historical Scenarios & Challenge Presets with Completion Laurels",
+  "status": "todo",
+  "priority": "P2",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "FTUE-01"
+  ],
+  "touches": [],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Partly there"
+  ],
+  "summary": "Players staring at raw numeric rule knobs in the Lobby lack curated, high-flavor challenge modes to test different facets of Hegemony's rich economy and Assembly mechanics.",
+  "details": {
+    "What exists today": "In 01_lobby.png, LobbyScreen.tsx, and src/game/ruleset.ts (L506-530), the Lobby offers only three dry mechanical start modes (`Standard`, `Fast Start`, `Deathmatch`), raw numeric sliders/toggles, and a single untitled `Fixed` authored board (`scenario`) with the note 'The authored board has no rules of its own.' There are no themed scenarios, curated challenges, or medal tracks.",
+    "How the best games do it": "Civilization VI (curated Scenarios & Challenges), Old World (authored historical scenarios like Heroes of the Aegean), and Root Digital (named Challenge scenarios with completion medals)."
+  },
+  "acceptance": [
+    {
+      "text": "Add a 'Scenarios & Challenges' selector in the Lobby Rules panel alongside the custom sandbox knobs, offering 5–8 handcrafted presets with evocative titles, brief historical premises, and curated board/seed/rule combinations (e.g., 'Six-Year Sprint', 'Drought of the Aegean', 'Five-Polis Cutthroat', 'The Oligarch's Gamble', 'Merchants of the Seven Luxuries').",
+      "done": false
+    },
+    {
+      "text": "Track bronze/silver/gold (Easy/Medium/Hard) completion laurel medals per scenario in the local profile so solo players have structured mastery goals beyond open sandbox skirmishes.",
+      "done": false
+    },
+    {
+      "text": "Allow inspecting or customizing any scenario's underlying ruleset in the right-hand panel after selecting it.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

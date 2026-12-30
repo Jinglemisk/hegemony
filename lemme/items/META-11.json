@@ -1,0 +1,42 @@
+{
+  "id": "META-11",
+  "title": "Enrich National Idea Draft with Classical Flavor Prose & Paced Rival Draft Cues",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "FTUE-04"
+  ],
+  "touches": [
+    {
+      "id": "WLD-02",
+      "why": "National Idea flavor & draft polish pairs with unified Idea card art"
+    }
+  ],
+  "tags": [
+    "First 5 Minutes (FTUE)",
+    "Needs polish"
+  ],
+  "summary": "The opening National Idea Draft—the very first strategic identity choice a player makes—reads like picking sterile spreadsheet modifiers rather than shaping the cultural soul of an ancient Greek polis.",
+  "details": {
+    "What exists today": "In 03_idea_draft.png and src/game/nationalIdeas.ts (L1-70), all 11 National Ideas contain only bare mechanical rules (`\"Your realm gains 2 food at each year's income.\"`) and zero `flavor` field—unlike every Year Card, Player Event Card, and Development Card in src/game/data.ts (L261-577), all of which feature strong classical prose. Moreover, bot picks in setupIdeas happen silently with zero thematic cue.",
+    "How the best games do it": "Old World (evocative historical flavor quotes on every law/ambition), Civilization VI (distinct thematic identity on policy cards), and Crusader Kings III (rich cultural tradition storytelling)."
+  },
+  "acceptance": [
+    {
+      "text": "Add a concise, evocative 1-sentence classical flavor line to all 11 National Ideas in src/game/nationalIdeas.ts—bringing them up to the strong writing standard already set by Year Cards, Player Event Cards, and Development Cards in src/game/data.ts.",
+      "done": false
+    },
+    {
+      "text": "Display each Idea's flavor line cleanly in the draft card tooltip/inspection strip (03_idea_draft.png) and in the Ideas drawer so drafting feels like founding a distinct Greek constitution (e.g., civic republic vs. maritime league vs. landed estate).",
+      "done": false
+    },
+    {
+      "text": "During the opening National Idea draft (03_idea_draft.png), pace bot picks with a brief (~500ms) highlight and a 1-line identity cue (e.g., 'Nikos claims Public Dole — leaning on Civic influence') rather than silent instant stamping.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

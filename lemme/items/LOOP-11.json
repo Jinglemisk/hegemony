@@ -1,0 +1,33 @@
+{
+  "id": "LOOP-11",
+  "title": "Routine Confirm-Bar Modal Friction Slows Turn Rhythm (No Undo-Backed Fast Actions)",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "gameplay",
+  "group": "Core Loop, Pacing & Strategic Drama",
+  "depends_on": [
+    "QOL-02"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Needs polish"
+  ],
+  "summary": "Executing a normal mid-game turn with 4-6 routine pop growths, promotions, and builds feels sluggish because every single click dims the entire board and asks 'Are you sure you want to...?' instead of letting players act fluidly with an Undo safety net.",
+  "details": {
+    "What exists today": "src/components/chrome/Confirm.tsx (ConfirmHost L89-129) dims the board and demands a separate Cancel/Confirm modal click for virtually every routine turn action: promote/demote pop (PlacePanel.tsx L494-522), grow pop (PlacePops.tsx L128-146), raise building (PlacePops.tsx L215-238), upgrade city (PlacePanel.tsx L629-647), buy card (CardsDrawer.tsx L81-88), buy Calm (HappinessCard.tsx L133-146), and Assembly draw/bribe (AssemblySitting.tsx L286-302, L999-1014). There is no Undo action to replace this constant modal friction.",
+    "How the best games do it": "Old World (zero-friction single-click routine actions backed by instant Undo up to the last random reveal, reserving confirmation modals strictly for irreversible or danger-threshold actions)."
+  },
+  "acceptance": [
+    {
+      "text": "Introduce a single-turn Undo step (valid for deterministic moves like pop grow/promote/demote/move and building placement until a random draw, trade send, or turn end occurs) OR offer a player preference to skip confirm dialogs on routine safe spends.",
+      "done": false
+    },
+    {
+      "text": "Reserve the full-screen dimmed ConfirmHost alertdialog strictly for irreversible/high-stakes actions (random card draws, crossing the Riot/Revolt line, proposing a Repeal, or spending on Assembly votes/Calm), letting safe routine moves execute smoothly with inline hover previews.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

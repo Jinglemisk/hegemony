@@ -1,0 +1,34 @@
+{
+  "id": "LOOP-02",
+  "title": "Assembly Vote Screen Hides Motion Text & Lacks Whole-Table Law Impact Preview",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "missing",
+  "journey_stage": "Assembly & Trade",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": ["HUD & UI/UX", "Game Feel"],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": ["FTUE-09", "LOOP-08", "FEEL-03"],
+  "touches": [
+    {
+      "id": "LOOP-09",
+      "reason": "Assembly Rises recap diffs build on the same whole-table Law impact calculator"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "At the climax of every Assembly vote — right when you must decide whether to vote Yea/Nay or spend scarce Gold/Influence to buy extra votes — the screen doesn't even tell you what the Law or Repeal actually does, nor how passing or striking it will help or hurt your economy compared to rivals.",
+  "current_evidence": "Screenshot 12a_assembly_vote.png ('REPEAL LAND REFORM') and src/components/board/assembly/AssemblySitting.tsx (Vote, L937-1068) show the tally bar, seat vote order, and Yea/Nay/+1 vote controls, but omit both the Land Reform card and its rule text completely — leaving the lower ~45% of the modal as blank parchment. While Directives show target deltas via previewDirective (AssemblySitting.tsx L733), no previewLaw equivalent exists anywhere in the UI, so players voting on Laws or Repeals cannot inspect projected economic or Voice-title effects across the table.",
+  "aaa_benchmark": "Imperator: Rome Senate & Stellaris Galactic Community (full law card text inline during voting, plus projected per-faction economic/political impact and vote-outcome preview).",
+  "acceptance_criteria": [
+    "Display the full motion card face AND its plain-English rule sentence inline on the Assembly Vote screen (for Enact Law, Enact Directive, and Repeal Law alike) — utilizing the large empty parchment region seen in 12a_assembly_vote.png.",
+    "Add a whole-table impact preview for Laws and Repeals (matching previewDirective for Directives) showing projected per-turn resource, happiness, cap, and Voice-title shifts for you and each rival if the motion passes vs. fails.",
+    "Highlight when passing or repealing a Law directly changes the Voice of the Assembly title holder or puts a seat at 3 victory titles."
+  ]
+}

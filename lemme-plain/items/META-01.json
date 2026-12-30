@@ -1,0 +1,35 @@
+{
+  "id": "META-01",
+  "title": "Fix Solo-vs-Bot 'Pass the Screen' Bug & Close Hotseat 'View As' Privacy Leaks",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "HUD-01",
+      "reason": "Separating Hotseat 'View As' privacy controls touches In-Game Menu layout"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Solo players against bots are needlessly nagged by 'Pass the screen' modals every single turn, while real pass-and-play groups can accidentally dismiss handoffs or casually click Menu -> 'View as' to spy on another human's or bot's hidden Development cards and sealed Assembly proposals.",
+  "current_evidence": "In src/client/controller.ts (L359), `const hotseat = table.humans.length > 0` evaluates true even for the default 1-human + 3-bot lobby (01_lobby.png), causing HegemonyBoard.tsx (L330) to show TurnNotice.tsx ('Pass the screen — Damon's turn [Begin]') to solo players every round and Assembly proposal. Conversely, in true hotseat, Menu.tsx (L174-200) exposes an unrestricted 'View as' seat switcher that immediately calls projectForPlayer for any rival seat (exposing their private G.devHands and secret Assembly draws), and TurnNotice sets onDismiss={onBegin}, allowing accidental Escape/backdrop dismissal.",
+  "aaa_benchmark": "Root Digital, Wingspan Digital, and Civilization VI Hotseat: solo play never displays pass-the-screen curtains; multi-human hotseat uses an opaque, intentional-tap privacy veil between seats and locks seat-switching so players cannot inspect rival hands.",
+  "acceptance_criteria": [
+    "Never trigger TurnNotice when only one human seat is at the table (solo vs. bots); only activate pass-the-screen handoffs when 2+ seats are controlled by humans at the same screen.",
+    "Require an explicit primary button click (disable backdrop/Escape auto-dismiss) on TurnNotice in multi-human hotseat, and ensure an opaque privacy veil masks private modals/hands until the next human confirms readiness.",
+    "Restrict or hide the top-right Menu 'View as' seat switcher during competitive multi-human hotseat and solo-vs-bot matches (or gate it behind a spectator/sandbox toggle) so players cannot peek at rival held Development cards or secret Assembly proposals.",
+    "Add explicit pass-the-screen handoff cues for multi-human setup placements, National Idea draft picks, and direct trade-offer responses so players always know whose turn it is to take the mouse/screen."
+  ]
+}

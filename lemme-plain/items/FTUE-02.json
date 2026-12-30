@@ -1,0 +1,43 @@
+{
+  "id": "FTUE-02",
+  "title": "Build Progressive First-Turn Onboarding & Contextual Advisor Guidance",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Large",
+  "current_state": "missing",
+  "journey_stage": "First 5 Minutes (FTUE)",
+  "pillar": "FTUE, Onboarding & Learnability",
+  "pillar_slug": "ftue_onboarding",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": ["FTUE-01"],
+  "unblocks": ["FTUE-11"],
+  "touches": [
+    {
+      "id": "FTUE-03",
+      "reason": "First-turn onboarding flows directly out of the transparent Setup placement step"
+    },
+    {
+      "id": "HUD-06",
+      "reason": "Progressive onboarding highlights labeled Sidebar buttons & notification pips"
+    },
+    {
+      "id": "LOOP-04",
+      "reason": "First-turn guidance aligns with End-Turn warnings & unspent-action cues"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "On Turn 1, a first-time player is hit with every UI system in the game at once—plus a sudden negative Unrest card—with zero explanation of what they should do first, how to spend their starting 8 Wood / 4 Stone / 12 Food / 4 Gold, or even where to click to take an action.",
+  "current_evidence": "In 04_turn1_fresh.png and src/components/HegemonyBoard.tsx, the instant setup completes, the entire expert HUD appears simultaneously with zero onboarding, progressive disclosure, or turn-1 coaching: 6 unlabeled left-sidebar icons (Sidebar.tsx), 10 top-bar stat cells (TopBar.tsx), 5 circular Alarms (Alarms.tsx), the Outliner, the 4-mode Dock with Trade/Buy a card/The Dole (Dock.tsx), the Hand Tray ('No cards held · Buy one in the dock'), and an immediate blocking Fate modal ('Local Unrest: Place an Unrest token.'). Meanwhile, Codex is buried inside MENU (Menu.tsx) or behind an unannounced '?' shortcut (HegemonyBoard.tsx L529).",
+  "aaa_benchmark": "Old World (contextual first-turn checklist & advisor prompts), Crusader Kings III (progressive tutorial rail highlighting one HUD cluster at a time), and Root Digital / Wingspan Digital (coached Turn 1-2 flow with spotlighted first clicks).",
+  "acceptance_criteria": [
+    "Introduce an opt-in First-Game Guided Coach that progressively spotlights HUD zones across Years I–II: (1) Fate card & Unrest, (2) clicking your Metropolis to Grow/Build, (3) Top Bar food/happiness math, (4) Victory Titles race, and (5) Year II's first Assembly.",
+    "Surface 2–3 concrete, non-blocking 'Suggested First Moves' on Year I (e.g., 'Click your Metropolis to grow a pop or raise a building', 'Build a Port on a coastal settlement to claim Glassware for +2 Happiness') tailored to the player's actual starting board.",
+    "Avoid hitting a brand-new player's very first tutorial turn with an unexplained negative Unrest event, or pair the first Fate card with an inline advisor callout explaining what the Fate deck is and what happens next.",
+    "Place a clearly visible Help / Codex button directly on the top bar or chrome (in addition to the '?' hotkey and Menu entry) so stuck players immediately see where rules live."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "LOOP-05",
+  "title": "Victory Threat Climax Lacks Actionable Counterplay Paths (and Victory Tooltip Occludes Cards)",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "gameplay",
+  "group": "Core Loop, Pacing & Strategic Drama",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-05",
+      "why": "Victory threat counterplay links naturally to the side-by-side Realms Ledger"
+    }
+  ],
+  "tags": [
+    "Crisis & Endgame",
+    "Partly there"
+  ],
+  "summary": "When a rival hits 3 titles and triggers the 'one round to stop them' climax, the game tells you the raw numeric deficit to tie them, but leaves you scrambling across drawers to figure out which actual move, held rival card, or kingmaker trade can realistically break a title before their turn starts.",
+  "details": {
+    "What exists today": "Screenshot 13d_victory_threat.png and src/components/frame/MomentDiscs.tsx (ThreatAlarm, L62-169) powerfully announce 'NIKOS WINS WHEN THEIR TURN STARTS — after you · break one title before then' with raw tie gaps ('You are 25 Gold short of a tie'), but offer no actionable counterplay suggestions or jump links to relevant held rival cards, colonies to upgrade, or kingmaking trades. Additionally, in screenshot 09b_victory_drawer.png (TableDrawers.tsx VictoryDrawer L333-378), the hover tooltip for Polis Builder renders directly over and completely obscures the Demos card below it.",
+    "How the best games do it": "Root Digital and Dune: Imperium Digital (explicit leader-threat callouts paired with actionable disruption options) and Civilization VI World Rankings (clear per-track closure breakdown without UI occlusion)."
+  },
+  "acceptance": [
+    {
+      "text": "Augment ThreatAlarm rows with contextual counterplay hints derived from your current board, hand, and Assembly state (e.g., 'Play Raiders from hand to take 3 Gold from Nikos', 'Upgrade 1 Colony to tie Polis Builder', or 'Send 2 Gold to Kyros so Kyros ties Nikos before their turn').",
+      "done": false
+    },
+    {
+      "text": "Add direct action jump links from ThreatAlarm rows (open Hand for a playable rival card, open Trade Composer targeting the runner-up or leader, or focus your closest colony/city).",
+      "done": false
+    },
+    {
+      "text": "Fix VictoryDrawer tooltip placement so hovering a title card opens to the right of the drawer instead of overlapping and hiding the Demos card directly below it.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

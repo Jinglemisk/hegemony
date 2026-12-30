@@ -1,0 +1,34 @@
+{
+  "id": "META-11",
+  "title": "Enrich National Idea Draft with Classical Flavor Prose & Paced Rival Draft Cues",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "First 5 Minutes (FTUE)",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": ["FTUE-04"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "WLD-02",
+      "reason": "National Idea flavor & draft polish pairs with unified Idea card art"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "The opening National Idea Draft—the very first strategic identity choice a player makes—reads like picking sterile spreadsheet modifiers rather than shaping the cultural soul of an ancient Greek polis.",
+  "current_evidence": "In 03_idea_draft.png and src/game/nationalIdeas.ts (L1-70), all 11 National Ideas contain only bare mechanical rules (`\"Your realm gains 2 food at each year's income.\"`) and zero `flavor` field—unlike every Year Card, Player Event Card, and Development Card in src/game/data.ts (L261-577), all of which feature strong classical prose. Moreover, bot picks in setupIdeas happen silently with zero thematic cue.",
+  "aaa_benchmark": "Old World (evocative historical flavor quotes on every law/ambition), Civilization VI (distinct thematic identity on policy cards), and Crusader Kings III (rich cultural tradition storytelling).",
+  "acceptance_criteria": [
+    "Add a concise, evocative 1-sentence classical flavor line to all 11 National Ideas in src/game/nationalIdeas.ts—bringing them up to the strong writing standard already set by Year Cards, Player Event Cards, and Development Cards in src/game/data.ts.",
+    "Display each Idea's flavor line cleanly in the draft card tooltip/inspection strip (03_idea_draft.png) and in the Ideas drawer so drafting feels like founding a distinct Greek constitution (e.g., civic republic vs. maritime league vs. landed estate).",
+    "During the opening National Idea draft (03_idea_draft.png), pace bot picks with a brief (~500ms) highlight and a 1-line identity cue (e.g., 'Nikos claims Public Dole — leaning on Civic influence') rather than silent instant stamping."
+  ]
+}

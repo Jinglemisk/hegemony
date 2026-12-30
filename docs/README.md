@@ -6,7 +6,8 @@ Start here. The player guide is [rules.md](../rules.md) at the repository root.
 - [Questions](questions.md) — the only place for open owner questions.
 - [`plans/`](plans/) — work not yet shipped, one plan per path.
 - [`reference/`](reference/) — how the game and its tooling work today.
-- [`reports/`](reports/) — only the sim results the coming batches compare against.
+- [`reports/`](reports/) — sim comparison baselines.
+- [`lemme/`](../lemme/SKILL.md) — the pre-launch work map, one file per item. Open it with `lemme open`.
 
 ## Plans
 

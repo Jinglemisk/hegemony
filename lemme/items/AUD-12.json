@@ -1,0 +1,42 @@
+{
+  "id": "AUD-12",
+  "title": "Audio Accessibility, Sensory Comfort & Visual-Cue Parity",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-03"
+  ],
+  "touches": [
+    {
+      "id": "QOL-05",
+      "why": "Audio-to-visual accessibility cues share non-color visual signifier patterns"
+    }
+  ],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Partly there"
+  ],
+  "summary": "Without deliberate sensory-comfort controls and audio-visual parity guardrails during audio implementation, adding dramatic horns, riot drums, and timer ticks risks overwhelming sound-sensitive players or accidentally introducing audio-only warnings.",
+  "details": {
+    "What exists today": "Hegemony already excels at visual-first signaling (Alarms.tsx discs with tooltips, ToastLane with aria-live=\"polite\", clear Riot/Revolt banners, and prefers-reduced-motion support in opening.ts, YearCardModal.tsx, and LacquerDie.tsx), making this pillar partial rather than missing—but there are no audio-accessibility settings, calm-audio options, or formal audio-to-visual parity rules yet because the audio layer does not exist.",
+    "How the best games do it": "Civilization VII, Crusader Kings III, and Xbox Accessibility Guidelines (XAG)—ensuring full parity between visual and audio signaling plus sensory-comfort options for neurodivergent or sound-sensitive players."
+  },
+  "acceptance": [
+    {
+      "text": "Strict zero-audio-only-information rule: every newly introduced audio cue (victory threat horn, trade bell, low turn clock, title theft) remains paired with an unmistakable visual indicator (Alarms.tsx pulse, ToastLane banner, EndTurn clock highlight) so deaf and hard-of-hearing players experience zero information loss.",
+      "done": false
+    },
+    {
+      "text": "Audio comfort alignment with prefers-reduced-motion (or an explicit \"Calm / Minimal Soundscape\" toggle in Menu.tsx) that softens sudden stingers, disables rapid timer ticks, and avoids jarring cloud-whoosh sweeps.",
+      "done": false
+    },
+    {
+      "text": "Optional subtle visual cue indicator for critical off-screen/ambient alerts (e.g., incoming trade or threat horn pulse on the alarms bar) and clean screen-reader compatibility so audio playback never clashes with assistive voiceover timing.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

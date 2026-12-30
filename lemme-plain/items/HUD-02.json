@@ -1,0 +1,34 @@
+{
+  "id": "HUD-02",
+  "title": "Enforce Modal Scrim Hygiene so HUD Popovers Cannot Float Over Blocking Ceremonies",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FTUE-09",
+      "reason": "Modal scrim hygiene governs blocking Fate & Assembly ceremony overlays"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "HUD popovers like Menu and Outliner Settings stay open or pop up at full brightness directly on top of darkened blocking Fate modals, creating competing overlays and breaking modal focus clarity.",
+  "current_evidence": "Screenshots 05_turn1_place_panel.png (Outliner settings popover open at full brightness over the dimmed blocking Fate modal 'LOCAL UNREST') and 08a_menu_popover.png (Menu popover open at full brightness over the dimmed blocking Fate modal 'RATS'). Caused by src/components/board/modals/ModalShell.tsx (line 93) sparing overlayRoot() from inertAround() combined with src/styles/frame/tokens.css (lines 287-290) placing --z-popover (150) above --z-ceremony (100) without dismissing existing HUD popovers on modal mount.",
+  "aaa_benchmark": "Crusader Kings III, Civilization VI, and Anno 1800 automatically dismiss transient HUD popovers when a blocking event or crisis modal opens and keep blocking modals strictly above all non-modal HUD layers so only one focal decision exists at a time.",
+  "acceptance_criteria": [
+    "Automatically dismiss any open HUD popover (Menu, Outliner settings, HappinessCard, alarm cards) whenever a blocking ceremony or modal mounts.",
+    "Adjust overlay stacking so blocking ceremony modals (--z-ceremony) sit above non-child HUD popovers, while preserving tooltips and confirm bars spawned inside the active modal.",
+    "Ensure top-bar Menu and Outliner knobs cannot be triggered by pointer or keyboard while a blocking Fate, Hunger, Riot, or Game Over modal is active."
+  ]
+}

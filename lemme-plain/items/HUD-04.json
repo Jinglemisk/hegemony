@@ -1,0 +1,38 @@
+{
+  "id": "HUD-04",
+  "title": "Surface Plain-English Text on Hand-Size Cards & Streamline Tooltip Locking Ergonomics",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": ["FTUE & Onboarding"],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "QOL-09",
+      "reason": "Tooltip timing & keyboard lock directly affect how players read hand-size cards"
+    },
+    {
+      "id": "WLD-02",
+      "reason": "Updated card art frames must reserve clean room for plain-English card text"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Standing Laws and hand-size cards hide their plain-English rules and force players to decode cryptic icon math or endure repeated 400ms+ hover waits on every single card to understand active rules.",
+  "current_evidence": "src/components/cards/GameCard.tsx (line 86 applies visuallyHidden to face.sentence whenever size !== 'ceremony'), screenshot 12b_assembly_rises.png (Standing Law cards GRAIN LEVY, TENANT RIGHTS, and LAND REFORM show cryptic icon math like '[slave] = [wheat] / ANY TERRAIN / BUT / [two tiny icons]' with zero readable English), src/components/overlays/tipTiming.ts (TIP_OPEN_MS = 400ms + TIP_LOCK_MS = 600ms = 1.0s double wait), and src/components/overlays/TipCard.tsx (line 63 prevents locking on tooltips without [data-term] links).",
+  "aaa_benchmark": "Old World and Crusader Kings III combine crisp plain-English card/effect text at a glance with instant middle-click or hotkey tooltip locking and user-configurable tooltip delay/lock modes.",
+  "acceptance_criteria": [
+    "Show concise plain-English rule text directly on hand-size cards (Standing Laws in Assembly, Hand view, and card hover previews) alongside or cleanly below the icon equation—never hiding rules text exclusively behind visuallyHidden + hover.",
+    "Audit cryptic icon equations (such as 'LAND REFORM's 'ANY TERRAIN / BUT / [two unlabelled icons]' and 'GRAIN LEVY's '[icon] DOES NOTHING') so every icon pair has an explicit verb, sign, or readable short label.",
+    "Extend the existing nested TipCard tooltip system with instant pin/lock via middle-click or configurable hotkey, allow non-glossary tooltips to be pinned when reading ledgers, and add a tooltip delay setting (Instant / Short / Standard) in Menu preferences."
+  ]
+}

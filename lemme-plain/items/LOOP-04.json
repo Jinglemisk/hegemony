@@ -1,0 +1,38 @@
+{
+  "id": "LOOP-04",
+  "title": "End-Turn Guard & Alarms Miss Unspent Opportunities and Multi-Turn Starvation Runway",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-09",
+      "reason": "Urgent alarm pulse rhythm pairs with upgraded End-Turn/Starvation alarms"
+    },
+    {
+      "id": "FTUE-02",
+      "reason": "First-turn guidance aligns with End-Turn warnings & unspent-action cues"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players frequently end turns leaving free coastal luxuries unclaimed, slaves standing idle on full tiles, or walking blindly into starvation two turns later because End Turn only flags immediate turn-end disasters and alarm discs don't jump you to the fix.",
+  "current_evidence": "src/ui/frameSelectors.ts (endTurnWarning, L27-49) only triggers on unanswered deal shortfalls, immediate Riot/Revolt, or 0-food starvation this exact turn. Screenshots 04_turn1_fresh.png and 13d_victory_threat.png show Food 10 (-2/yr) and 06_late_game_terrain.png shows Food 0 (±0) and Gold 0 (-2) with no multi-turn runway alert. In PlacePanel.tsx (L290), idle slaves only appear as a tiny mark inside an opened settlement panel (invisible at turn end), and in src/components/frame/Alarms.tsx (L266-297), PortDisc and AssemblyDisc are non-interactive role='img' tooltips that cannot jump the player to the coastal settlement or Build menu.",
+  "aaa_benchmark": "Old World (dedicated 'idle workers / unused orders' cycle button before End Turn) and Civilization VI/VII (prioritized actionable turn-blocker queue paired with click-to-pan opportunity alerts).",
+  "acceptance_criteria": [
+    "Add a 1-2 turn starvation and insolvency runway warning (e.g., 'Food runs out in 2 turns at -2/yr') to Alarms and the End Turn tooltip before the player actually hits 0 Food.",
+    "Surface non-blocking 'Still available this turn' hints on End Turn hover/badge when the player has idle slaves with open settlement room elsewhere, an affordable free luxury Port claim, or unspent once-per-turn actions (e.g., affordable card buy or Assembly-next-turn influence warning).",
+    "Make passive alarm discs like PortDisc and UnrestDisc clickable to pan/focus the relevant settlement, Build popover, or Happiness card directly instead of acting as hover-only readouts."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "WLD-11",
+  "title": "Eliminate One-Frame Board Pop-Ins for Cleared Trees, Town Roads & Launching Ships",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "3D World, Map Readability & Visual Craft",
+  "pillar_slug": "world_visual_craft",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "WLD-09",
+      "reason": "Upgraded 3D building/settlement models share transition smoothing on build"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "While foundings and border wipes animate smoothly, trees abruptly pop out of existence, dirt roads snap into place, and ships teleport onto the sea in a single frame, slightly breaking the handcrafted tabletop illusion.",
+  "current_evidence": "`docs/plans/map-second-pass.md` ('Not built') explicitly documents: 'Some changes still appear in one frame: trees cleared for a town, its worn ground and lanes, a ship setting out. Building, pop and loss reactions have not been watched on screen.' Verified in `scene.ts` (`setLayout`), where `ground.geometry`, `lanes.geometry`, and `ships` swap immediately outside the `arriving` reaction set.",
+  "aaa_benchmark": "Dorfromantik, Old World, and Civilization VI — every board mutation feels physically grounded with soft fade/scale transitions rather than abrupt one-frame pop-in.",
+  "acceptance_criteria": [
+    "Smooth out the remaining instant one-frame board mutations documented in `docs/plans/map-second-pass.md`: ease out cleared trees when founding/building, fade in newly worn town soil and dirt lanes over 300ms, and animate transfer ships pushing off smoothly from the coastline with a gentle water ripple.",
+    "Visually audit and tune the existing 300ms building, pop-growth, and loss reaction pulses (`reactions.ts`) on screen so positive constructions feel celebratory and pop/building losses register unmistakably."
+  ]
+}

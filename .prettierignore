@@ -8,3 +8,7 @@ package-lock.json
 
 # The stored late-game board, written in one line by `npm run dev:late-game`.
 src/dev/late-game.json
+
+# The work map, written by the `lemme` command, and the backup of its first version.
+lemme/
+lemme-plain/

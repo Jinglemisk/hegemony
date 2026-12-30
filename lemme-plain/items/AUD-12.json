@@ -1,0 +1,34 @@
+{
+  "id": "AUD-12",
+  "title": "Audio Accessibility, Sensory Comfort & Visual-Cue Parity",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-03"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "QOL-05",
+      "reason": "Audio-to-visual accessibility cues share non-color visual signifier patterns"
+    }
+  ],
+  "topo_depth": 2,
+  "player_pain": "Without deliberate sensory-comfort controls and audio-visual parity guardrails during audio implementation, adding dramatic horns, riot drums, and timer ticks risks overwhelming sound-sensitive players or accidentally introducing audio-only warnings.",
+  "current_evidence": "Hegemony already excels at visual-first signaling (Alarms.tsx discs with tooltips, ToastLane with aria-live=\"polite\", clear Riot/Revolt banners, and prefers-reduced-motion support in opening.ts, YearCardModal.tsx, and LacquerDie.tsx), making this pillar partial rather than missing—but there are no audio-accessibility settings, calm-audio options, or formal audio-to-visual parity rules yet because the audio layer does not exist.",
+  "aaa_benchmark": "Civilization VII, Crusader Kings III, and Xbox Accessibility Guidelines (XAG)—ensuring full parity between visual and audio signaling plus sensory-comfort options for neurodivergent or sound-sensitive players.",
+  "acceptance_criteria": [
+    "Strict zero-audio-only-information rule: every newly introduced audio cue (victory threat horn, trade bell, low turn clock, title theft) remains paired with an unmistakable visual indicator (Alarms.tsx pulse, ToastLane banner, EndTurn clock highlight) so deaf and hard-of-hearing players experience zero information loss.",
+    "Audio comfort alignment with prefers-reduced-motion (or an explicit \"Calm / Minimal Soundscape\" toggle in Menu.tsx) that softens sudden stingers, disables rapid timer ticks, and avoids jarring cloud-whoosh sweeps.",
+    "Optional subtle visual cue indicator for critical off-screen/ambient alerts (e.g., incoming trade or threat horn pulse on the alarms bar) and clean screen-reader compatibility so audio playback never clashes with assistive voiceover timing."
+  ]
+}

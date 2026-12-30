@@ -1,0 +1,50 @@
+{
+  "id": "META-04",
+  "title": "Give AI Rivals Diplomatic Tells, Trade/Vote Rationales & Table-Talk Presence",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "FEEL-01"
+  ],
+  "touches": [
+    {
+      "id": "LOOP-01",
+      "why": "AI trade rationales surface inside the Trade Composer willingness feedback"
+    },
+    {
+      "id": "LOOP-08",
+      "why": "AI vote rationales & tells power post-ballot Assembly horse-trading"
+    }
+  ],
+  "tags": [
+    "Assembly & Trade",
+    "Missing"
+  ],
+  "summary": "Playing against silent, opaque bots makes the Assembly and Trade feel like arguing with a black-box spreadsheet—players cannot tell why a bot rejected a fair deal or voted down a Law, killing political intrigue and table drama.",
+  "details": {
+    "What exists today": "In 12a_assembly_vote.png, the Assembly Vote modal shows only `KYROS Yea · 2`, `DAMON Nay · 2`, `NIKOS Yea · 1` above a vast empty parchment area—with zero clue why Damon moved to repeal his own Law or why Kyros/Nikos voted Yea. In 12b_assembly_rises.png, all four motions show bare `FAILS 3-5` badges without vote breakdowns. In trade logs (src/dev/late-game.json L440-441) and OfferCard.tsx, bots silently output 'Nikos declines Theron's offer' with zero explanation.",
+    "How the best games do it": "Old World and Civilization VI (explicit diplomatic reasoning tooltips and concise leader barks), Root Digital (transparent AI intent cues), and Anno 1800 (contextual opponent commentary on trades, laws, and milestones)."
+  },
+  "acceptance": [
+    {
+      "text": "In the Assembly Vote screen (12a_assembly_vote.png), show a concise 1-line rationale under or beside each bot's Yea/Nay badge derived from the bot's actual evaluation factors (e.g., 'Protects 4 Slaves', 'Defends Voice of the Assembly', 'Blocks Damon's 3rd Title'), utilizing the generous open space currently sitting empty in the vote tablet.",
+      "done": false
+    },
+    {
+      "text": "On trade rejections and counter-offers, display a human-readable reason tag alongside the bot's response (e.g., 'Needs Stone to raise a City', 'Won't feed the Demos leader', 'Values Gold higher this year') instead of a silent decline.",
+      "done": false
+    },
+    {
+      "text": "Add brief, optional classical table-talk barks (1-line thematic reactions, toggleable in settings) on pivotal moments: stealing a Victory Title, blocking a rival's Law, surviving a Riot, or rejecting a lopsided trade.",
+      "done": false
+    },
+    {
+      "text": "In Assembly Rises (12b_assembly_rises.png), allow hovering/clicking each motion's tally pill (`FAILS 3-5`) to inspect who voted Yea/Nay and who bought extra votes so political alliances are readable.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

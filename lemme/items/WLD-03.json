@@ -1,0 +1,40 @@
+{
+  "id": "WLD-03",
+  "title": "Replace Ambiguous `+X / Y` Fraction Notation in Economy Mode Readouts",
+  "status": "done",
+  "priority": "P0",
+  "size": "S",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FTUE-03",
+      "why": "Clearer Economy slot notation aligns with Setup placement yield readouts"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Needs polish"
+  ],
+  "summary": "Economy mode's `+2 / 3` chips read like fractions ('2 out of 3') because the Outliner and top bar use `X/Y` for capacity ratios on the very same screen, forcing players to mentally decode every tile.",
+  "details": {
+    "What exists today": "In `07c_mode_economy.png` and `src/components/frame/map3d/LivingMap.tsx` (`Readout`), Economy mode displays `+2 / 3`, `+1 / 4`, `0 / 7`, and `+3 / 0` directly beneath each tile's slot badge. On the exact same screen, the Outliner (`CHALKIS 0/8`, `SIKYON 7/8`) and top bar (`13/30 room`) use `X/Y` to mean `occupied out of total capacity`, creating a direct signifier collision where a 6-slot tile showing `+2 / 3` reads like a nonsensical fraction '2 out of 3'.",
+    "How the best games do it": "Old World yield overlay and Civilization VI/VII Empire Lens — yield and capacity numbers use distinct iconography and visual separation so a player never mistakes output for a capacity fraction."
+  },
+  "acceptance": [
+    {
+      "text": "Replace the slash-separated `+output / free` readout in Economy mode (`LivingMap.tsx` `Readout`) with a self-explanatory two-part format using clear icons or distinct badges (e.g., `+2 [resource icon]` for current yield paired with `3 [open slot pip/icon]` for free slots, or a subtle divider dot instead of `/`).",
+      "done": true
+    },
+    {
+      "text": "Visually differentiate zero-output open tiles (`0 / 7`) from active producing settlements so players can immediately scan where unworked slots sit versus where income is flowing.",
+      "done": true
+    },
+    {
+      "text": "Confirm in usability checks that players read both current yield and remaining open slots accurately on first glance without reading the bottom-right Economy legend.",
+      "done": true
+    }
+  ],
+  "notes": ""
+}

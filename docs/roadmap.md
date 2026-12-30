@@ -32,6 +32,23 @@ In the owner's order.
    ([seat count](plans/seat-count.md)). Its reducer already takes
    online members' join, ready and leave. The server (to be hosted on the owner's VPS),
    persistence, seat sessions, invites, chat and reconnect are still to build; no plan yet.
+6. **Pre-launch player experience & polish** — 86 player-facing items (23 P0 launch blockers)
+   mapped across five parallel tracks (A–E) with hard-blocker and soft-ripple edges in the
+   pre-launch work map (`lemme open`; one file per item in `lemme/items/`,
+   [how it works](../lemme/SKILL.md)). It cohabitates with
+   Paths 1–5 as the presentation, UX, audio and QoL layer:
+   - **Track A (Audio)** and **Track B (Title/FTUE, Save/Load, Menu, Hotseat, Post-Game)** are
+     net-new parallel tracks with minimal file overlap against Paths 1–4.
+   - **Track C (3D readability & card art)** extends **Path 4**
+     ([3D map, second pass](plans/map-second-pass.md)).
+   - **Track D (Trade/Assembly/Idea UX, Undo)** intersects **Paths 1 & 2**; any item that
+     changes rules or adds a `GameCommand` (e.g. `LOOP-03` length-scaled victory minimums or
+     `QOL-02` deterministic Undo) follows the v1 freeze, owner-decision and three-axis parity
+     contracts below before implementation.
+   - **Track E (Bot turn pacing, delta juice, controls, polis identity)** layers on top of
+     **Path 1** ([improving the bots](plans/outcome-driven-ai.md)) and preserves its standing
+     ruling: **one outcome-driven bot, no gameplay-altering AI personalities** — identity items
+     stay strictly presentation, pacing, tells and flavour.
 
 **Parked:** the [game settings](plans/game-settings.md) setup screen, until card balance is
 done.

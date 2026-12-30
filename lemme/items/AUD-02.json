@@ -1,0 +1,41 @@
+{
+  "id": "AUD-02",
+  "title": "Tactile UI, Material & Economic Foley (Marble, Bronze, Parchment, Coin)",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-01"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Missing"
+  ],
+  "summary": "Clicks on marble plaques, bronze buttons, pop-ladder arrows, building slots, and confirmation bars feel weightless and unresponsive—players must visually re-check resource numbers in TopBar.tsx just to be sure a spend registered.",
+  "details": {
+    "What exists today": "Every interactive control in PlacePanel.tsx (RaiseSlot, OwnActions, ClassRow promote/demote knobs), Confirm.tsx (ConfirmHost Cancel/Lacquer accept bar), HandTray.tsx, DevCardModal.tsx, and TopBar.tsx executes with zero auditory confirmation. Screenshots game.png, late-game.png, and rich.png showcase bronze/marble plaques, red lacquer buttons, and carved card frames whose physical look currently has no matching tactile sound.",
+    "How the best games do it": "Wingspan Digital and Root Digital (crisp, deeply satisfying tabletop foley where every card, token, and resource feels physical), plus Crusader Kings III and Old World (distinct metallic, stone, and parchment UI feedback that confirms actions without needing to re-read tooltips)."
+  },
+  "acceptance": [
+    {
+      "text": "Distinct, material-faithful UI clicks with subtle micro-variation on repeat: carved marble/stone tap for primary plaques, warm bronze clack for controls (Plaque, Knob), weighty red-lacquer seal press for high-commitment actions (Lacquer, ConfirmHost yes), and a soft parchment brush on Cancel or panel close.",
+      "done": false
+    },
+    {
+      "text": "Resource-specific foley differentiating spending versus earning: timber knock for wood, stone chisel/clack for stone, bronze/silver coin clink for gold, dry grain/basket rustle for food, and resonant wax/scroll stamp for influence.",
+      "done": false
+    },
+    {
+      "text": "Tactile realm-building feedback in PlacePanel.tsx: timber-and-stone construction thump when raising a building or upgrading a colony to a city, plus subtle ascending/descending harmonic cues on pop growth, promotion, and demotion (ClassRow).",
+      "done": false
+    },
+    {
+      "text": "Physical card foley across HandTray.tsx and DevCardModal.tsx: crisp parchment slide on hover/rise, weighty deal/flip on buy or draw, and decisive table-snap when playing a card.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

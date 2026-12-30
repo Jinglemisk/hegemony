@@ -1,0 +1,42 @@
+{
+  "id": "AUD-11",
+  "title": "Diegetic 3D World-Event Foley & Hotseat Turn-Handoff Chime",
+  "status": "todo",
+  "priority": "P2",
+  "size": "M",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-01"
+  ],
+  "touches": [
+    {
+      "id": "FEEL-07",
+      "why": "Diegetic 3D world foley triggers off 3D building/ship/event map reactions"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Missing"
+  ],
+  "summary": "Rich 3D environmental storytelling on the board (flames in rioting towns, ships crossing the Aegean, festivals) feels purely decorative without localized foley, and hotseat players looking away miss silent turn-handoff screens.",
+  "details": {
+    "What exists today": "cardScenes.ts and scene.ts already stage 24 distinct 3D map vignettes (torches, blazes, pyres, pirates, garlands, mobs, doves, crows, rats) plus sailing ships on seaRoute (z0.png) and burning unrest at Sikyon (z3.png). reactions.ts detects tile owner/settlement transitions, and TurnNotice.tsx gates hotseat turns—all silently.",
+    "How the best games do it": "Dorfromantik (charming micro-foley tied directly to tile changes and world details), Anno 1800 (localized fire/festival/port world sounds), and Wingspan Digital (turn-ready chimes for asynchronous/pass-and-play sessions)."
+  },
+  "acceptance": [
+    {
+      "text": "Diegetic close-zoom foley tied to active 3D cardScenes.ts vignettes: gentle crackling fire near torch/blaze/year-wildfire/player-fire (as seen burning in Sikyon in z3.png), creaking wood and distant drums near year-piracy/warship, festive lyre/chatter over year-festival garlands, and mournful wind/crows over year-plague or hunger settlements.",
+      "done": false
+    },
+    {
+      "text": "Subtle world-change feedback aligned to reactions.ts (300ms tile transitions) and life.ts ship departures: gentle splash/sail snap when pops embark across a seaRoute (z0.png) and a light tile-claim stone/banner resonance when territory changes hands.",
+      "done": false
+    },
+    {
+      "text": "Distinct, pleasant heraldic turn-handoff chime when TurnNotice.tsx (\"Pass the screen — [Name]'s turn / proposal\") appears in hotseat play, so players stepping back from the table know immediately when their turn is ready.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

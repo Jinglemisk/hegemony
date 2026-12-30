@@ -1,0 +1,39 @@
+{
+  "id": "FTUE-07",
+  "title": "Standardize Cross-Surface Terminology and Clarify Classical Jargon",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "FTUE, Onboarding & Learnability",
+  "pillar_slug": "ftue_onboarding",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FTUE-05",
+      "reason": "Codex deep-links & rulebook fixes rely on standardized cross-surface terminology"
+    },
+    {
+      "id": "HUD-08",
+      "reason": "Standardized terminology ('Fate' vs 'Player Event') fixes Chronicle/UI copy"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "New players trying to map rules to the UI get tripped up when the same concept changes names between screens—reading about 'Victory cards' in the lobby and 'Titles' in-game, drawing a 'Fate' card that the Chronicle calls a 'Player Event card', and seeing Greek ceramic terms like 'Kyanos' and 'Glaze' without plain labels.",
+  "current_evidence": "Verified cross-surface mismatches: (1) 04_turn1_fresh.png card band reads 'FATE' and '39 of 40 fates left', while the Chronicle right behind it (src/game/events.ts L34) logs 'Damon received Player Event card Local...', and PendingPlayerEventModal.tsx L111 + rulebook.tsx L878 say 'player deck'. (2) 01_lobby.png (LobbyScreen.tsx L690) says 'Victory cards', while 08b_codex_window.png (Victory drawer), Alarms.tsx, and rulebook.tsx call them 'Titles'. (3) HegemonyBoard.tsx L112 & Outliner.tsx L32 say 'Metropolis', while PlacePanel.tsx ('Your capital'), CostsTab.tsx, and rulebook.tsx say 'Capital'. (4) 01_lobby.png (LobbyScreen.tsx + playerGlazes.ts) uses unexplained classical jargon ('Owl in Kyanos', 'Glaze', 'snake order', 'realm count').",
+  "aaa_benchmark": "Old World and Crusader Kings III (strictly canonical 1-to-1 terminology across lobby, cards, logs, and encyclopedia, pairing thematic flavor terms with clear functional nouns).",
+  "acceptance_criteria": [
+    "Unify 'Fate' terminology across every surface: replace 'Player Event card' / 'private Player Event' / 'player deck' in `src/game/events.ts`, `src/game/projection.ts`, `PendingPlayerEventModal.tsx`, and `rulebook.tsx` with 'Fate card' / 'Fate deck'.",
+    "Unify 'Title' terminology: replace 'Victory cards' in `LobbyScreen.tsx` (L690) and score/lobby copy with 'Victory Titles' (or 'Titles') to match the Victory drawer ('THE SIX TITLES'), Alarms ('One title short'), and Codex ('How to Win').",
+    "Unify 'Metropolis' vs 'Capital': pick one canonical term (or consistently present 'Metropolis (Capital)' in setup and Codex) so PlacePanel ('Your capital'), CostsTab, Outliner ('Metropolis'), and setup captions ('Select a tile for your metropolis') never contradict each other.",
+    "Add plain-English color subtitles/hints alongside classical ceramic glaze names in the Lobby ('Kyanos · Blue', 'Melas · Charcoal', 'Porphyra · Purple', 'Kinnabari · Red', 'Prasinos · Green') and add hover tooltips in the Lobby explaining 'snake order', 'realm count' tiebreak, and 'Leapfrog'."
+  ]
+}

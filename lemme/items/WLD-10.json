@@ -1,0 +1,40 @@
+{
+  "id": "WLD-10",
+  "title": "Finalize 5th Seat Glaze (`Prasinos`), Lift `Melas` 3D Legibility & Verify 5-Player Colorblind Separation",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "WLD-04",
+      "why": "Finalized 5th seat glaze & lifted Melas legibility interact with Terrain paint"
+    }
+  ],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Partly there"
+  ],
+  "summary": "Five-player matches still rely on an unfinalized placeholder green glaze that competes with green forests and teal waters, while the black-figure Melas glaze is so dark on the 3D board that it swallows terrain relief and architecture.",
+  "details": {
+    "What exists today": "Both `src/ui/playerGlazes.ts` and `docs/reference/frontend-presentation.md` explicitly mark the 5th seat glaze (`Prasinos`, `#2e6a4a`) as an unratified placeholder ('until the owner picks its glaze'). Meanwhile, in `06_late_game_terrain.png` and `07b_mode_political.png`, Nikos's `Melas` (`#2b2420`) crushes owned forest and mountain tiles into flat dark charcoal where 3D shading and town models nearly disappear.",
+    "How the best games do it": "Civilization VI Jersey System and Root Digital — every faction palette is finalized, culturally authentic, legible under 3D shading, and verified across all major colorblindness profiles."
+  },
+  "acceptance": [
+    {
+      "text": "Replace the temporary placeholder 5th glaze (`Prasinos`, `#2e6a4a`) with a finalized, owner-ratified ceramic glaze that separates cleanly from olive forest terrain, teal sea water, and the other four seats.",
+      "done": false
+    },
+    {
+      "text": "Lift the luminance/warmth floor of `Melas` (`#2b2420`) slightly on 3D hexes (or add a warm bronze/obsidian rim highlight) so 3D terrain shadows, trees, and architecture remain legible on Melas-owned tiles instead of crushing to flat black.",
+      "done": false
+    },
+    {
+      "text": "Audit all 5 glazes together in Terrain and Political modes under simulated deuteranopia, protanopia, and tritanopia filters, adding optional subtle pattern/blazon overlays on Political hexes if any pair falls below distinguishability targets.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

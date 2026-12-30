@@ -1,0 +1,38 @@
+{
+  "id": "LOOP-10",
+  "title": "Hidden Next-Year Forecast, Standing-Deal Income Breakdown & Invisible Age-End Tiebreak Score",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Medium",
+  "current_state": "missing",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "HUD-05",
+      "reason": "Age-end tiebreak score & standing-deal breakdown surface in Realms Ledger"
+    },
+    {
+      "id": "META-07",
+      "reason": "Post-Game year-by-year economy graphs reuse turn snapshot & tiebreak data"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Strategic planning across years is harder than it should be because key forward-looking information — next year's forecasted event card, pending standing-deal income adjustments, and the age-end tiebreak Realm Count — is hidden behind obscure hovers or never shown at all.",
+  "current_evidence": "In src/ui/cardFace.ts (L673), next year's card is noted as showing only 'on the clock's hover', completely absent from the Outliner in 04_turn1_fresh.png and 06_late_game_terrain.png. Standing deal next-income lines live only inside DealCard.tsx (L103-117). Most critically, src/game/victory.ts (realmCount L164-179, ageEndRanking L193-214) uses Realm Count as the primary tiebreak when the year clock expires, yet screenshot 09b_victory_drawer.png and TableDrawers.tsx (VictoryDrawer L309-380) never display Realm Count anywhere.",
+  "aaa_benchmark": "Anno 1800 and Old World (transparent next-turn economic ledger, visible forecasted events, and live tiebreak/score readout as the endgame clock winds down).",
+  "acceptance_criteria": [
+    "Surface the forecasted next Year Card (when publicly known) directly in the Outliner or top pacing bar rather than hiding it exclusively inside a clock hover tooltip.",
+    "Break out incoming/outgoing standing-deal yearly payments and expiring modifiers (such as temporary Calm ending at year turn) in the top bar resource/happiness tooltips so net income is never surprising.",
+    "Display each player's age-end tiebreak Realm Count (cities, colonies, buildings, luxuries) inside the Victory drawer — especially during the final 3 years when a tally finish is likely."
+  ]
+}

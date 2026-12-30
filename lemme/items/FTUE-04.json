@@ -1,0 +1,35 @@
+{
+  "id": "FTUE-04",
+  "title": "Show Plain-English Rules on National Idea Cards and Add 'Peek at Map' During the Draft",
+  "status": "todo",
+  "priority": "P0",
+  "size": "S",
+  "track": "gameplay",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "First 5 Minutes (FTUE)",
+    "Partly there"
+  ],
+  "summary": "Immediately after settling, players must draft a permanent game-defining National Idea from 11 cards covered in cryptic icon algebra ('[anchor][struck-square]', '+1 [hut] PIECE')—while the opaque draft modal completely hides and unmounts the map they just settled, forcing blind guesswork on whether coastal or slot-based Ideas even fit their start.",
+  "details": {
+    "What exists today": "1) In 03_idea_draft.png, GameCard.tsx L80 applies `visuallyHidden` to `face.sentence` for `size=\"hand\"`, leaving only cryptic icon equations on all 11 cards (cardFace.ts): Harbour Planning shows literally '[anchor][struck-square]' with zero words; Urban Planning shows '[city] +1 [square]'; Frontier Charter shows '+1 [colony] PIECE'; Assembly Brokers shows '[bribe-icon] = 3 A SITTING'. Plain-English `idea.text` is hidden inside hover tooltips (IdeasModal.tsx L172) or only appears in the footer after clicking a card. 2) HegemonyBoard.tsx L627 & L682 unmount `<LivingMap>` completely while `drafting` is true (`{!drafting ? <LivingMap ... /> : null}`), and `IdeasModal.tsx` sits inside a full-screen backdrop (`src/styles/frame/ideas.css`), making it impossible to look at the board you settled 5 seconds earlier.",
+    "How the best games do it": "Wingspan Digital and Root Digital (cards display concise plain-English rules directly on the card face, and draft/hand modals include a persistent 'View Board' toggle), and Humankind (era/culture draft shows your realm's terrain/stats alongside plain-language trait descriptions)."
+  },
+  "acceptance": [
+    {
+      "text": "Display concise plain-English rule text visibly on every National Idea card (or inside a prominent always-visible detail pane / expanded card face) instead of hiding `face.sentence` with `visuallyHidden` in `GameCard` hand size.",
+      "done": false
+    },
+    {
+      "text": "Keep `<LivingMap>` mounted behind the National Idea draft (instead of unmounting it when `drafting` is true) and add a prominent 'Peek at Map' toggle button inside IdeasModal so players can inspect their settled islands, coastlines, and adjacent luxuries before drafting.",
+      "done": false
+    },
+    {
+      "text": "Optionally show a compact 1-line summary of the player's settled realm inside the draft header (e.g., 'Coastal Metropolis on Plains (5 slots) · Coastal Colony on Forest (3 slots) · 2 adjacent luxuries') to help novices connect Ideas like Harbour Planning or Urban Planning to what they just settled.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

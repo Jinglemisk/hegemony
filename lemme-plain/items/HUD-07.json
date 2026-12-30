@@ -1,0 +1,37 @@
+{
+  "id": "HUD-07",
+  "title": "Signal Interactive Happiness/Calm Affordance in TopBar & Add Settlement Cycling to PlacePanel",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-02",
+      "reason": "TopBar resource roll-ups & floating callouts touch TopBar & PlacePanel chrome"
+    },
+    {
+      "id": "FTUE-08",
+      "reason": "Clickable Calm affordance lives on the TopBar Happiness gauge"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players can easily miss that the top-bar Happiness meter is a clickable button housing the vital Calm action, and managing 5+ settlements requires sweeping the pointer back and forth across the entire 1440px screen between the bottom-left PlacePanel and top-right Outliner.",
+  "current_evidence": "src/components/frame/TopBar.tsx (MoodCell, lines 236-335), screenshot 06_late_game_terrain.png (MoodCell '0 content' + thin meter bar looks visually identical to static ResourceCell/PopCell readouts beside it, hiding the 'Calm' action behind an unhinted click), src/components/left/PlacePanel.tsx (lines 129-245), and docs/reference/assets/readme/settlement.webp (PlacePanel header has only a close X button, with no prev/next settlement cycling).",
+  "aaa_benchmark": "Old World, Civilization VI, and Humankind style interactive top-bar meters with clear hover/button affordances (chevrons/frames) and put Previous/Next City cycling arrows (with [ / ] hotkeys) right in the settlement panel header.",
+  "acceptance_criteria": [
+    "Give TopBar's MoodCell distinct interactive button affordance (subtle raised plaque/border, hover highlight, and dropdown chevron or 'Calm' micro-cue when unrest exists) so players immediately recognize it opens the Happiness & Calm card.",
+    "Add Previous / Next owned settlement buttons (◀ / ▶) and keyboard shortcuts (e.g., [ and ]) to PlacePanel's header when viewing one of your own settlements, keeping the camera smoothly framed on each settlement as you cycle."
+  ]
+}

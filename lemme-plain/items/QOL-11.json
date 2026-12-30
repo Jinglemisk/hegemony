@@ -1,0 +1,34 @@
+{
+  "id": "QOL-11",
+  "title": "Unified Settings Hub (Lobby & In-Game), Fullscreen Toggle & View-As Separation",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": ["HUD-01"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "AUD-03",
+      "reason": "Audio mixer tabs consolidate into the Unified Settings Hub"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Players cannot adjust UI scale, text size, or accessibility options before starting a game in the Lobby, must hunt across Menu, Plates, and Outliner gear popovers to find preferences, and have no one-click Fullscreen button to clear away browser bars during long sessions.",
+  "current_evidence": "Player preferences are currently split across three separate UI surfaces: Menu.tsx (08a_menu_popover.png: UI Scale, Text Size, View as), Plates (a movable window launched from MenuWindows.tsx), and Outliner settings (gear popover in Outliner.tsx:188-226), and none of these display/accessibility settings are reachable from the Lobby screen (01_lobby.png). Searching src/ confirms zero requestFullscreen calls or Fullscreen toggles exist, and Menu.tsx:177-203 places 'View as' directly inside the primary Menu popover next to reference windows and scaling sliders.",
+  "aaa_benchmark": "Civilization VI/VII, Imperator: Rome, Dorfromantik, and Root Digital consolidate Display, Controls, Gameplay, and Accessibility preferences into one clean Settings dialog (accessible from both Lobby and in-game Menu) and include a one-click Fullscreen toggle.",
+  "acceptance_criteria": [
+    "Consolidate Display (UI Scale, Text Size, Plates look/size/close, Fullscreen toggle), Controls (Edge Scroll, Camera Speed, Shortcuts), Gameplay (End Turn mode, Bot Speed, Confirmation verbosity), and Accessibility (CVD mode, Readable Font, Tooltip Timing) into a unified tabbed Settings window accessible from BOTH the Lobby screen and the in-game Menu.",
+    "Add a one-click Fullscreen toggle (with F11 / button label) in the top bar or Menu so browser players can immediately hide browser chrome and maximize map real estate.",
+    "Keep Hotseat 'View as' clearly separated from general settings (and hide or lock rival seats during active human-vs-human hotseat unless explicitly in Spectator/Sandbox mode, preventing accidental hand spoilers)."
+  ]
+}

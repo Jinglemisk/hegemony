@@ -1,0 +1,43 @@
+{
+  "id": "LOOP-01",
+  "title": "Blind Trade Composition, Missing AI Willingness Cues & Silent Bot Rejection of Deals/Cards",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Assembly & Trade",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": ["HUD & UI/UX"],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": ["LOOP-07"],
+  "touches": [
+    {
+      "id": "FEEL-01",
+      "reason": "Bot pacing cadence affects how quickly AI trade responses appear"
+    },
+    {
+      "id": "META-04",
+      "reason": "AI trade rationales surface inside the Trade Composer willingness feedback"
+    },
+    {
+      "id": "WLD-01",
+      "reason": "Trade mode export/import map hints feed directly into Trade Composer decisions"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Composing a trade feels like shooting in the dark: you cannot see what resources or luxuries rivals actually hold or need without closing the composer, you have no idea whether an AI rival is remotely interested until you send the offer, and if you include a standing deal or development card against AI seats they silently auto-decline every time.",
+  "current_evidence": "Screenshot 10b_trade_composer.png shows ComposeCard with blank 'I WANT +' and 'I GIVE +' columns and zero rival stock data. In src/components/frame/trade/OfferCard.tsx (L242-245), held is only passed for side === 'gives' while side === 'gets' uses ASK_CAP = 99 and held = undefined. Even PlacePops.tsx SeatCard (L274-302) only reveals a rival's Gold, hiding Food/Wood/Stone/Influence. In src/sim/policies.ts (L2827) and docs/plans/development-deck.md (L65), AI bots unconditionally decline every offer asking for held cards or containing yearly/lent standing deals without any UI warning. OfferCard.tsx (L775-814) supports one-shot Counter + Take counter/Withdraw, not multi-round counter-offers.",
+  "aaa_benchmark": "Civilization VI/VII (full rival inventory visible inside the trade screen plus 'What would make this deal work?' fairness cues), Old World, and Imperator: Rome (transparent AI acceptance score with explicit positive/negative reasons before sending).",
+  "acceptance_criteria": [
+    "Display each selected rival's public holdings (Food, Wood, Stone, Gold, Influence, transferable pops, unclaimed/unloaned luxuries, and held card count) directly inside ComposeCard, and cap/flag asks that no selected rival can fulfill.",
+    "Show a live AI willingness / fairness indicator (e.g., Likely / Hesitant / Unlikely + brief reason such as 'Won't help you claim Treasurer' or 'Needs more Food') before the player sends an offer.",
+    "Either enable AI seats to evaluate and trade standing deals (yearly/lent) and development cards, or explicitly badge/explain in ComposeCard when AI partners refuse those trade categories so players never waste turns sending dead offers.",
+    "Allow the offering seat to counter-back directly on an OfferCard when a rival sends a counter, enabling a true back-and-forth negotiation loop without withdrawing and rebuilding the offer."
+  ]
+}

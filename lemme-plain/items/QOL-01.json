@@ -1,0 +1,35 @@
+{
+  "id": "QOL-01",
+  "title": "In-Match Auto-Save, Manual Save/Load Slots & Resume Match Flow",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "missing",
+  "journey_stage": "Pre-Game & Lobby",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": ["HUD-01"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FTUE-01",
+      "reason": "Title Screen 'Continue / Load Game' button hooks directly into Auto-Save slots"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Refreshing the tab, hitting the browser Back button, or stepping away mid-session permanently destroys an entire 45-60 minute campaign with zero warning and zero recovery, and players cannot pause a campaign to resume tomorrow or maintain multiple matches.",
+  "current_evidence": "LobbyScreen.tsx (lines 65, 106, 163) saves only lobby setup to 'hegemony-lobby-v1', while useHegemonyGame in src/client/controller.ts (lines 314-318) holds live match state purely in ephemeral session memory. Visually confirmed in 01_lobby.png (only 'Begin the game' is offered, no Resume/Load) and 08a_menu_popover.png (Menu.tsx lists only Codex, Costs, Plates, View as, UI scale, Text size — zero Save/Load options and no beforeunload leave guard anywhere in src/).",
+  "aaa_benchmark": "Civilization VI/VII, Old World, Wingspan Digital, and Root Digital all auto-save at the start of every turn, expose a one-click 'Resume Match' on the title/lobby screen, provide named Save/Load slots with match metadata, and guard against accidental exit without saving.",
+  "acceptance_criteria": [
+    "Automatically save match progress at the start of every turn (and after major phases like Idea Draft and Assembly) so refreshing or reopening the browser never wipes an active campaign.",
+    "Add a prominent 'Resume Match' card/button on the Lobby screen showing the saved match's Year, Board Type, Seat Count, and last-played time alongside 'Begin a new game'.",
+    "Add Save Game and Load Game entries in the in-game Menu supporting at least 5 named manual slots plus rotating Auto-Save slots (e.g., last 3 turns), each displaying Year, Seed, Mode, and timestamp.",
+    "Show a browser/in-game confirmation prompt before leaving or refreshing an active match with unsaved actions."
+  ]
+}

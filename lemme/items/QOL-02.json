@@ -1,0 +1,43 @@
+{
+  "id": "QOL-02",
+  "title": "Single-Turn Undo / Rewind for Deterministic Actions",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "gameplay",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Missing"
+  ],
+  "summary": "A single misclick—raising the wrong building, moving a pop to the wrong colony, promoting the wrong class, or spending Wood needed for a city upgrade—permanently derails a tight economy turn, creating constant click anxiety and preventing players from experimenting with turn math.",
+  "details": {
+    "What exists today": "Searching the entire codebase (src/client/controller.ts, src/components/HegemonyBoard.tsx, src/components/frame/dock/Dock.tsx) confirms zero undo/rewind commands, buttons, or Ctrl+Z bindings exist. Because every action is permanent, Confirm.tsx has to interrupt gameplay with modal confirmations even for routine spending (e.g., 'Are you sure you want to buy 1 food with the Dole?'), while non-confirmed misclicks (wrong settlement, wrong pop class, wrong building) are unrecoverable.",
+    "How the best games do it": "Old World sets the gold standard for strategy Undo: unlimited single-turn rewind via HUD button or Ctrl+Z/Cmd+Z back to the start of the turn or the last hidden-information/RNG reveal. Wingspan Digital, Root Digital, and Into the Breach similarly let players undo deterministic moves within their turn."
+  },
+  "acceptance": [
+    {
+      "text": "Add an Undo button in the bottom-right Dock (plus Ctrl+Z / Cmd+Z shortcut) that rewinds the player's last deterministic action within the current turn (founding, upgrading, building, growing, promoting/demoting, moving pops, Dole, Calm).",
+      "done": false
+    },
+    {
+      "text": "Clear the undo history automatically whenever hidden information is revealed or randomness occurs (drawing a Development Card, rolling a Riot, triggering an Event, or ending the turn), and explain why Undo is locked in its disabled tooltip (e.g., 'Cannot undo after drawing a card').",
+      "done": false
+    },
+    {
+      "text": "Allow multi-step rewind back to the start of the player's current turn (or last RNG boundary), displaying what action will be undone in the Undo button's tooltip (e.g., 'Undo: Build Granary in Sikyon').",
+      "done": false
+    },
+    {
+      "text": "Ensure Undo cleanly reverts map reactions, resource projections, and Chronicle entries for the undone move without desyncing alarms or tooltips.",
+      "done": false
+    },
+    {
+      "text": "Roadmap gate: keep src/game/ pure and deterministic; document the undo boundary across client/replay before implementation.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

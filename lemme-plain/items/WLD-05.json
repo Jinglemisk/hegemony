@@ -1,0 +1,38 @@
+{
+  "id": "WLD-05",
+  "title": "Upgrade Overview Settlement Identity, Archipelago Realm Banners & Coastal Claim/Reach Readability",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Map & World",
+  "pillar": "3D World, Map Readability & Visual Craft",
+  "pillar_slug": "world_visual_craft",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-08",
+      "reason": "3D hex hover rim & mode crossfade touch map mode border & plate shaders"
+    },
+    {
+      "id": "FTUE-03",
+      "reason": "Coastal reach & settlement identity upgrades improve Setup tile readability"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "At overview zoom players cannot tell which owned hex corresponds to which settlement in their Outliner, cannot distinguish Cities from Colonies, see Political realm names drift over rival islands on Archipelagos, and cannot visually inspect luxury Port-claim tiles or sea reach without arming a founding action.",
+  "current_evidence": "In `06_late_game_terrain.png`, Damon's Outliner lists 5 settlements (`CHALKIS`, `ARGOS`, `SIKYON`, `ABDERA`, `ERETRIA`), yet only `SIKYON` (capital) is named on the map because `camera.ts` sets `plates: near`, leaving non-capital settlements indistinguishable by name, tier, or capacity in overview. In `07b_mode_political.png`, `DAMON` floats across Theron's purple island while Damon's other 4 blue tiles sit scattered on 3 distant islands with no visual connection. And while `reachFrom` shows sea-reach wash during active placement (`LivingMap.tsx`), hovering a luxury good (`Coral`, `Glassware`) or coastal settlement during normal turn planning shows no visual claim-radius or sea-reach overlay on the board.",
+  "aaa_benchmark": "Imperator: Rome, Crusader Kings III, and Old World — players can read settlement names, tiers, capacities, fragmented maritime realms, and resource claim boundaries directly at strategic zoom without micromanaging the camera.",
+  "acceptance_criteria": [
+    "Surface compact visual settlement-tier markers (Capital crown/acropolis badge, City wall pip, Colony tent/palisade icon) and optional compact name/capacity indicators (e.g., `2/3` or slot pips) for non-capital settlements at overview zoom, or show a clean toggle/hover highlight synced with the Outliner so players can instantly locate Chalkis, Argos, Abdera, and Eretria on the map.",
+    "Improve Political mode realm-name placement on Archipelago maps so fragmented realms either span their dominant island clusters cleanly without drifting onto a rival's tiles (as `DAMON` currently overlaps Theron's island in `07b_mode_political.png`), or display smaller secondary labels/maritime dotted borders connecting island holdings.",
+    "Add an on-demand or hover visual indicator on luxury goods and coastal tiles showing which adjacent coastal hexes can claim a luxury via a Port, as well as sea-reach borders when hovering an owned coastal settlement outside active founding mode."
+  ]
+}

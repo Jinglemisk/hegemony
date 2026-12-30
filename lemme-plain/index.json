@@ -1,0 +1,1946 @@
+{
+  "meta": {
+    "game": "Hegemony",
+    "audit_date": "2026-12-20",
+    "overall_score": 5.1,
+    "totals": {
+      "pillars": 8,
+      "items": 86,
+      "p0": 23,
+      "p1": 40,
+      "p2": 23,
+      "missing": 25,
+      "partial": 38,
+      "needs_polish": 23,
+      "todo": 86,
+      "wip": 0,
+      "done": 0,
+      "deferred": 0
+    }
+  },
+  "tracks": [
+    {
+      "id": "track-audio",
+      "code": "Track A",
+      "name": "Audio, Music & Soundscape",
+      "short": "A · Audio & Music",
+      "color": "#7b3f8c",
+      "bg": "#f3e9f7",
+      "surface": "New sound engine, Aegean music stems, ambient soundscape, UI/ceremony foley & mixer",
+      "pairs_with": "Net-new parallel track — zero overlap with Roadmap Paths 1-4. Safe to run alongside ANY other track (zero UI/map file contention)."
+    },
+    {
+      "id": "track-flow",
+      "code": "Track B",
+      "name": "Onboarding, Lobby, Save & Session Flow",
+      "short": "B · FTUE & Session",
+      "color": "#1c536e",
+      "bg": "#e4eff4",
+      "surface": "Title screen, Tutorial, Lobby, Codex/Rulebook, Menu, Save/Load, Hotseat & Post-Game",
+      "pairs_with": "Net-new parallel track — pairs alongside Roadmap Paths 1-5. Pairs cleanly with Track A (Audio), Track C (Art/3D), and Track D (Core Loop)."
+    },
+    {
+      "id": "track-art3d",
+      "code": "Track C",
+      "name": "Art Direction, Cards & 3D World",
+      "short": "C · Art & 3D World",
+      "color": "#29614a",
+      "bg": "#e5f2ec",
+      "surface": "Bespoke card art, Three.js shaders/weather/clouds, map labels/badges, 3D models & CVD palette",
+      "pairs_with": "Extends Roadmap Path 4 (docs/plans/map-second-pass.md). Pairs cleanly with Track A (Audio), Track B (FTUE/Session), and Track D (Gameplay UX)."
+    },
+    {
+      "id": "track-gameplay",
+      "code": "Track D",
+      "name": "Core Gameplay, Trade, Assembly & HUD UX",
+      "short": "D · Gameplay & HUD",
+      "color": "#a85a1c",
+      "bg": "#fbf0e4",
+      "surface": "Trade composer, Assembly vote screen, Hand/Cards UI, Undo, Riot/Hunger & End-Turn UX",
+      "pairs_with": "Intersects Roadmap Paths 1 & 2; rules/command items (LOOP-03, QOL-02) require owner decision & three-axis parity. Pairs cleanly with Track A (Audio), Track C (Art/3D), and non-overlapping Track B items."
+    },
+    {
+      "id": "track-feel-ai",
+      "code": "Track E",
+      "name": "Game Feel, Controls, AI Tells & Meta",
+      "short": "E · Feel, Controls & AI",
+      "color": "#8f2d3b",
+      "bg": "#f9e7ea",
+      "surface": "Bot turn pacing & tells, delta juice, camera controls/hotkeys, Chronicle, Polis identity & Hall of Fame (presentation only; one outcome-driven bot per Path 1)",
+      "pairs_with": "Layers on Roadmap Path 1 (docs/plans/outcome-driven-ai.md) — keeps one outcome-driven bot (no gameplay-altering AI personalities). Pairs cleanly with Track A (Audio), Track B (FTUE/Session), and Track C (Art/3D)."
+    }
+  ],
+  "parallel_waves": [
+    {
+      "wave": "Wave 1 · Foundation Kickoff (Non-Conflicting P0)",
+      "goal": "Kick off the 3 biggest long-pole foundations simultaneously without touching overlapping files.",
+      "ids": [
+        "AUD-01",
+        "FTUE-01",
+        "WLD-02"
+      ]
+    },
+    {
+      "wave": "Wave 2 · Critical Player Safety Nets & Live Bugs (P0)",
+      "goal": "Eliminate match-wiping & game-trapping issues while building core UI foley.",
+      "ids": [
+        "AUD-02",
+        "QOL-01",
+        "LOOP-01"
+      ]
+    },
+    {
+      "wave": "Wave 3 · Turn-to-Turn Clarity & Pacing (P0)",
+      "goal": "Make every core turn, Assembly vote, and bot turn readable and forgiving.",
+      "ids": [
+        "QOL-02",
+        "LOOP-02",
+        "FEEL-01"
+      ]
+    },
+    {
+      "wave": "Wave 4 · Cold FTUE, Audio Mixer & Map Readability (P0)",
+      "goal": "Fix first-5-minute friction, Trade/Economy map readability, and ship audio controls.",
+      "ids": [
+        "AUD-03",
+        "FTUE-03",
+        "WLD-01"
+      ]
+    },
+    {
+      "wave": "Wave 5 · Hotseat, Endgame & Delta Juice (P0)",
+      "goal": "Close solo/hotseat privacy bugs, fix Post-Game soft-trap, and add tactile resource/crisis feedback.",
+      "ids": [
+        "AUD-04",
+        "META-01",
+        "FEEL-02"
+      ]
+    },
+    {
+      "wave": "Wave 6 · Finish P0 Launch Gate (P0)",
+      "goal": "Wrap remaining Launch Gate items: Menu exits, Economy labels, Idea Draft clarity & Endgame climax.",
+      "ids": [
+        "HUD-01",
+        "WLD-03",
+        "META-03"
+      ]
+    }
+  ],
+  "soft_edges": [
+    {
+      "a": "AUD-03",
+      "b": "HUD-01",
+      "reason": "Audio volume/mute sliders mount inside the expanded In-Game Menu"
+    },
+    {
+      "a": "AUD-03",
+      "b": "QOL-11",
+      "reason": "Audio mixer tabs consolidate into the Unified Settings Hub"
+    },
+    {
+      "a": "AUD-04",
+      "b": "FEEL-04",
+      "reason": "Riot die tumble foley & stingers must sync with Riot roll animation beats"
+    },
+    {
+      "a": "AUD-05",
+      "b": "WLD-07",
+      "reason": "Zoom-reactive Aegean soundscape pairs with gameplay cloud/weather atmosphere"
+    },
+    {
+      "a": "AUD-06",
+      "b": "FTUE-01",
+      "reason": "Lobby island-rise & cloud-drop audio choreographs with Title/Lobby entry"
+    },
+    {
+      "a": "AUD-07",
+      "b": "FEEL-06",
+      "reason": "Year/Fate card ceremony stingers sync with tabletop card flip timing"
+    },
+    {
+      "a": "AUD-08",
+      "b": "FEEL-03",
+      "reason": "Assembly acoustics & gavel cues sync with sequential vote choreography"
+    },
+    {
+      "a": "AUD-09",
+      "b": "FEEL-09",
+      "reason": "Trade bell & victory-threat horn pair with alarm/toast lifecycle visuals"
+    },
+    {
+      "a": "AUD-11",
+      "b": "FEEL-07",
+      "reason": "Diegetic 3D world foley triggers off 3D building/ship/event map reactions"
+    },
+    {
+      "a": "AUD-12",
+      "b": "QOL-05",
+      "reason": "Audio-to-visual accessibility cues share non-color visual signifier patterns"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "HUD-05",
+      "reason": "Paced bot turns drive active-turn highlighting on the persistent Rival Strip"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "QOL-07",
+      "reason": "Bot playback pacing directly wires into the AI Pace Speed control"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "LOOP-01",
+      "reason": "Bot pacing cadence affects how quickly AI trade responses appear"
+    },
+    {
+      "a": "FEEL-02",
+      "b": "HUD-07",
+      "reason": "TopBar resource roll-ups & floating callouts touch TopBar & PlacePanel chrome"
+    },
+    {
+      "a": "FEEL-02",
+      "b": "LOOP-06",
+      "reason": "Happiness delta callouts align with the live Happiness Forecast breakdown"
+    },
+    {
+      "a": "FEEL-04",
+      "b": "LOOP-06",
+      "reason": "Riot roll animation & deflection polish touches the Riot sheet card layout"
+    },
+    {
+      "a": "FEEL-05",
+      "b": "QOL-06",
+      "reason": "Camera auto-focus choreography shares click-to-pan jump targets with Chronicle"
+    },
+    {
+      "a": "FEEL-06",
+      "b": "HUD-03",
+      "reason": "Card draw/play physics directly reshape the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "a": "FEEL-06",
+      "b": "WLD-02",
+      "reason": "Card flip/ceremony presentation showcases the new bespoke card artwork"
+    },
+    {
+      "a": "FEEL-08",
+      "b": "WLD-05",
+      "reason": "3D hex hover rim & mode crossfade touch map mode border & plate shaders"
+    },
+    {
+      "a": "FEEL-09",
+      "b": "LOOP-04",
+      "reason": "Urgent alarm pulse rhythm pairs with upgraded End-Turn/Starvation alarms"
+    },
+    {
+      "a": "FEEL-09",
+      "b": "LOOP-11",
+      "reason": "Confirm-bar pacing rhythm interacts with Undo-backed fast action bypass"
+    },
+    {
+      "a": "QOL-03",
+      "b": "HUD-06",
+      "reason": "Global camera & core shortcuts determine hotkey badges on Sidebar & Map Modes"
+    },
+    {
+      "a": "QOL-04",
+      "b": "HUD-01",
+      "reason": "Discoverable Controls & Hotkeys panel opens directly from the In-Game Menu"
+    },
+    {
+      "a": "QOL-04",
+      "b": "FTUE-08",
+      "reason": "Hotkey cheatsheet reinforces navigation affordances & sidebar labels"
+    },
+    {
+      "a": "QOL-09",
+      "b": "HUD-04",
+      "reason": "Tooltip timing & keyboard lock directly affect how players read hand-size cards"
+    },
+    {
+      "a": "QOL-10",
+      "b": "HUD-08",
+      "reason": "Dyslexia font & full text scaling must pass typography/clipping checks"
+    },
+    {
+      "a": "META-04",
+      "b": "LOOP-01",
+      "reason": "AI trade rationales surface inside the Trade Composer willingness feedback"
+    },
+    {
+      "a": "META-04",
+      "b": "LOOP-08",
+      "reason": "AI vote rationales & tells power post-ballot Assembly horse-trading"
+    },
+    {
+      "a": "META-05",
+      "b": "FTUE-10",
+      "reason": "Bot difficulty descriptions & archetypes live in the polished Lobby panel"
+    },
+    {
+      "a": "META-06",
+      "b": "HUD-05",
+      "reason": "Optional Greek Polis heritages & portraits appear on the Rival Strip & Ledger"
+    },
+    {
+      "a": "META-06",
+      "b": "FTUE-10",
+      "reason": "Polis selection & heritage cards integrate into the Lobby table setup"
+    },
+    {
+      "a": "META-11",
+      "b": "WLD-02",
+      "reason": "National Idea flavor & draft polish pairs with unified Idea card art"
+    },
+    {
+      "a": "WLD-01",
+      "b": "LOOP-01",
+      "reason": "Trade mode export/import map hints feed directly into Trade Composer decisions"
+    },
+    {
+      "a": "WLD-02",
+      "b": "HUD-03",
+      "reason": "Bespoke Dev card paintings fill the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "a": "WLD-02",
+      "b": "HUD-04",
+      "reason": "Updated card art frames must reserve clean room for plain-English card text"
+    },
+    {
+      "a": "WLD-02",
+      "b": "FTUE-04",
+      "reason": "National Idea card layout balances vase art with readable plain-English rules"
+    },
+    {
+      "a": "WLD-03",
+      "b": "FTUE-03",
+      "reason": "Clearer Economy slot notation aligns with Setup placement yield readouts"
+    },
+    {
+      "a": "WLD-05",
+      "b": "FTUE-03",
+      "reason": "Coastal reach & settlement identity upgrades improve Setup tile readability"
+    },
+    {
+      "a": "WLD-06",
+      "b": "FEEL-07",
+      "reason": "De-cluttered 3D card scenes share tile-space budgets with 3D map reactions"
+    },
+    {
+      "a": "WLD-08",
+      "b": "WLD-01",
+      "reason": "Maritime trade route ribbons & ship wakes coordinate with Trade mode Port chips"
+    },
+    {
+      "a": "WLD-09",
+      "b": "WLD-11",
+      "reason": "Upgraded 3D building/settlement models share transition smoothing on build"
+    },
+    {
+      "a": "WLD-10",
+      "b": "WLD-04",
+      "reason": "Finalized 5th seat glaze & lifted Melas legibility interact with Terrain paint"
+    },
+    {
+      "a": "FTUE-01",
+      "b": "QOL-01",
+      "reason": "Title Screen 'Continue / Load Game' button hooks directly into Auto-Save slots"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "FTUE-03",
+      "reason": "First-turn onboarding flows directly out of the transparent Setup placement step"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "HUD-06",
+      "reason": "Progressive onboarding highlights labeled Sidebar buttons & notification pips"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "LOOP-04",
+      "reason": "First-turn guidance aligns with End-Turn warnings & unspent-action cues"
+    },
+    {
+      "a": "FTUE-05",
+      "b": "FTUE-07",
+      "reason": "Codex deep-links & rulebook fixes rely on standardized cross-surface terminology"
+    },
+    {
+      "a": "FTUE-06",
+      "b": "FTUE-05",
+      "reason": "Visual 2-Minute Quick Start lives as Chapter 0 inside the upgraded Codex"
+    },
+    {
+      "a": "FTUE-07",
+      "b": "HUD-08",
+      "reason": "Standardized terminology ('Fate' vs 'Player Event') fixes Chronicle/UI copy"
+    },
+    {
+      "a": "FTUE-08",
+      "b": "HUD-06",
+      "reason": "Navigation affordances & Sidebar labels overlap directly — bundle or align!"
+    },
+    {
+      "a": "FTUE-08",
+      "b": "HUD-07",
+      "reason": "Clickable Calm affordance lives on the TopBar Happiness gauge"
+    },
+    {
+      "a": "HUD-02",
+      "b": "FTUE-09",
+      "reason": "Modal scrim hygiene governs blocking Fate & Assembly ceremony overlays"
+    },
+    {
+      "a": "LOOP-03",
+      "b": "FTUE-10",
+      "reason": "Scaled victory thresholds for 6/12/14/18-year games reflect in Lobby rules copy"
+    },
+    {
+      "a": "LOOP-05",
+      "b": "HUD-05",
+      "reason": "Victory threat counterplay links naturally to the side-by-side Realms Ledger"
+    },
+    {
+      "a": "LOOP-09",
+      "b": "LOOP-02",
+      "reason": "Assembly Rises recap diffs build on the same whole-table Law impact calculator"
+    },
+    {
+      "a": "LOOP-10",
+      "b": "HUD-05",
+      "reason": "Age-end tiebreak score & standing-deal breakdown surface in Realms Ledger"
+    },
+    {
+      "a": "META-01",
+      "b": "HUD-01",
+      "reason": "Separating Hotseat 'View As' privacy controls touches In-Game Menu layout"
+    },
+    {
+      "a": "META-02",
+      "b": "HUD-01",
+      "reason": "Post-Game Return-to-Lobby / Rematch flow shares session exit controls with Menu"
+    },
+    {
+      "a": "META-07",
+      "b": "LOOP-10",
+      "reason": "Post-Game year-by-year economy graphs reuse turn snapshot & tiebreak data"
+    }
+  ],
+  "items": [
+    {
+      "id": "FTUE-01",
+      "title": "Add a Branded Title Screen, Guided Tutorial Mode, and Quick-Start Path",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "FTUE-02",
+        "FTUE-10",
+        "META-09"
+      ],
+      "soft_touches": [
+        "AUD-06",
+        "QOL-01"
+      ],
+      "wave": "Wave 1",
+      "file": "lemme/items/FTUE-01.json"
+    },
+    {
+      "id": "FTUE-02",
+      "title": "Build Progressive First-Turn Onboarding & Contextual Advisor Guidance",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [
+        "FTUE-01"
+      ],
+      "unblocks": [
+        "FTUE-11"
+      ],
+      "soft_touches": [
+        "FTUE-03",
+        "HUD-06",
+        "LOOP-04"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-02.json"
+    },
+    {
+      "id": "FTUE-03",
+      "title": "Make Setup Placement Transparent: Enable Inspection, Fix Banner Overlap, and Show Pop Yields Live",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-03",
+        "WLD-05",
+        "FTUE-02"
+      ],
+      "wave": "Wave 4",
+      "file": "lemme/items/FTUE-03.json"
+    },
+    {
+      "id": "FTUE-04",
+      "title": "Show Plain-English Rules on National Idea Cards and Add 'Peek at Map' During the Draft",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-gameplay",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "META-11"
+      ],
+      "soft_touches": [
+        "WLD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-04.json"
+    },
+    {
+      "id": "FTUE-05",
+      "title": "Enable Contextual Codex Deep-Links on Cards/Modals and Fix Outdated Rulebook UI Paths",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-07",
+        "FTUE-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-05.json"
+    },
+    {
+      "id": "FTUE-06",
+      "title": "Add a Visual '2-Minute Quick Start' Guide and Concept Diagrams to the Codex",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-06.json"
+    },
+    {
+      "id": "FTUE-07",
+      "title": "Standardize Cross-Surface Terminology and Clarify Classical Jargon",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-05",
+        "HUD-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-07.json"
+    },
+    {
+      "id": "FTUE-08",
+      "title": "Improve Navigation & Core-Action Affordances (Sidebar Labels, Map Mode Header, Clickable Calm)",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-04",
+        "HUD-06",
+        "HUD-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-08.json"
+    },
+    {
+      "id": "FTUE-09",
+      "title": "Add Live Impact Previews & First-Time Briefings to Blocking Fate and Assembly Modals",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "LOOP-02"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-09.json"
+    },
+    {
+      "id": "FTUE-10",
+      "title": "Polish Lobby for New Players: Beginner Preset, Bot Descriptions, Preview Legend, and Clean Online Stub",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "FTUE-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "META-05",
+        "META-06",
+        "LOOP-03"
+      ],
+      "wave": null,
+      "file": "lemme/items/FTUE-10.json"
+    },
+    {
+      "id": "FTUE-11",
+      "title": "Add a Toggleable 'First-Time Advisor' System and Click-to-Act Alarms",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "track": "track-flow",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "FTUE-02"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/FTUE-11.json"
+    },
+    {
+      "id": "AUD-01",
+      "title": "Ancient Greek Musical Identity & Dynamic Adaptive Score",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "AUD-02",
+        "AUD-03",
+        "AUD-04",
+        "AUD-05",
+        "AUD-06",
+        "AUD-07",
+        "AUD-08",
+        "AUD-09",
+        "AUD-10",
+        "AUD-11"
+      ],
+      "soft_touches": [],
+      "wave": "Wave 1",
+      "file": "lemme/items/AUD-01.json"
+    },
+    {
+      "id": "AUD-02",
+      "title": "Tactile UI, Material & Economic Foley (Marble, Bronze, Parchment, Coin)",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": "Wave 2",
+      "file": "lemme/items/AUD-02.json"
+    },
+    {
+      "id": "AUD-03",
+      "title": "Audio Settings, Layered Volume Mixer & Quick-Mute Controls",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [
+        "AUD-12"
+      ],
+      "soft_touches": [
+        "HUD-01",
+        "QOL-11"
+      ],
+      "wave": "Wave 4",
+      "file": "lemme/items/AUD-03.json"
+    },
+    {
+      "id": "AUD-04",
+      "title": "End-Turn Hourglass Cadence, Riot Die Foley & Crisis Stingers",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-04"
+      ],
+      "wave": "Wave 5",
+      "file": "lemme/items/AUD-04.json"
+    },
+    {
+      "id": "AUD-05",
+      "title": "Zoom-Reactive Living Aegean Soundscape (Sea Overview to Street-Level Polis)",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-05.json"
+    },
+    {
+      "id": "AUD-06",
+      "title": "Lobby Island-Rise & Opening Cloud-Drop Cinematic Audio Choreography",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-01"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-06.json"
+    },
+    {
+      "id": "AUD-07",
+      "title": "Year Turn, Fate Reveal & Mood-Keyed Card Ceremony Audio",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-07.json"
+    },
+    {
+      "id": "AUD-08",
+      "title": "Assembly Chamber Acoustics, Vote Chimes & Law-Passage Drama",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-03"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-08.json"
+    },
+    {
+      "id": "AUD-09",
+      "title": "Trade Bell, Rival Toast Audio Hierarchy & Victory-Threat Warning Horn",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-09"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-09.json"
+    },
+    {
+      "id": "AUD-10",
+      "title": "Victory & Defeat Endgame Fanfare & Post-Game Musical Afterglow",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-01",
+        "META-03"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/AUD-10.json"
+    },
+    {
+      "id": "AUD-11",
+      "title": "Diegetic 3D World-Event Foley & Hotseat Turn-Handoff Chime",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "AUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-11.json"
+    },
+    {
+      "id": "AUD-12",
+      "title": "Audio Accessibility, Sensory Comfort & Visual-Cue Parity",
+      "pillar": "Audio Design, Music & Soundscape",
+      "track": "track-audio",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "AUD-03"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/AUD-12.json"
+    },
+    {
+      "id": "FEEL-01",
+      "title": "Step-by-Step Bot Turn Pacing, Visible Rival Beats & Speed Controls",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "QOL-06",
+        "META-04"
+      ],
+      "soft_touches": [
+        "HUD-05",
+        "QOL-07",
+        "LOOP-01"
+      ],
+      "wave": "Wave 3",
+      "file": "lemme/items/FEEL-01.json"
+    },
+    {
+      "id": "FEEL-02",
+      "title": "Resource, Pop & Happiness Delta Juice (Counter Roll-Ups & Floating World Callouts)",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-07",
+        "LOOP-06"
+      ],
+      "wave": "Wave 5",
+      "file": "lemme/items/FEEL-02.json"
+    },
+    {
+      "id": "FEEL-03",
+      "title": "Assembly Vote Choreography, Motion Card Presence & Verdict Drama",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "LOOP-02"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-03.json"
+    },
+    {
+      "id": "FEEL-04",
+      "title": "Center-Stage Riot Roll Suspense, Modifier Deflection & Crisis Impact Weight",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-04",
+        "LOOP-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-04.json"
+    },
+    {
+      "id": "FEEL-05",
+      "title": "Camera Choreography for Dramatic Events, Turn Starts & Click-to-Focus Toasts",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "QOL-03"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-05.json"
+    },
+    {
+      "id": "FEEL-06",
+      "title": "Tactile Card Ceremony & Physics (Tabletop Year Reveal, Hand Peek, Card Play & Idea Stamp)",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-07",
+        "HUD-03",
+        "WLD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-06.json"
+    },
+    {
+      "id": "FEEL-07",
+      "title": "Differentiated 3D Map Reactions (Construction Rise, Departing Ships & Growth vs. Loss Feedback)",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-11",
+        "WLD-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-07.json"
+    },
+    {
+      "id": "FEEL-08",
+      "title": "Map Input Polish: Drag-Pan Inertia, 3D Hex Hover Rim, Mode Crossfade & End-Turn Cueing",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-08.json"
+    },
+    {
+      "id": "FEEL-09",
+      "title": "Notification Lifecycles, Urgent Alarm Pulses, Turn-Start Beat & Confirm Flow Rhythm",
+      "pillar": "Game Feel, Juice & Motion",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-09",
+        "LOOP-04",
+        "LOOP-11"
+      ],
+      "wave": null,
+      "file": "lemme/items/FEEL-09.json"
+    },
+    {
+      "id": "HUD-01",
+      "title": "Complete the In-Game Menu with Session Controls, Shortcuts, Match Summary & Preferences",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "QOL-01",
+        "QOL-11"
+      ],
+      "soft_touches": [
+        "AUD-03",
+        "QOL-04",
+        "META-01",
+        "META-02"
+      ],
+      "wave": "Wave 6",
+      "file": "lemme/items/HUD-01.json"
+    },
+    {
+      "id": "HUD-02",
+      "title": "Enforce Modal Scrim Hygiene so HUD Popovers Cannot Float Over Blocking Ceremonies",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-09"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-02.json"
+    },
+    {
+      "id": "HUD-03",
+      "title": "Redesign Hand Tray & Cards Drawer to Remove Blank Card Stubs and Empty Space",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-06",
+        "WLD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-03.json"
+    },
+    {
+      "id": "HUD-04",
+      "title": "Surface Plain-English Text on Hand-Size Cards & Streamline Tooltip Locking Ergonomics",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-09",
+        "WLD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-04.json"
+    },
+    {
+      "id": "HUD-05",
+      "title": "Add a Persistent Turn-Order / Rival Strip & Side-by-Side Realms Comparison Ledger",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-01",
+        "META-06",
+        "LOOP-05",
+        "LOOP-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-05.json"
+    },
+    {
+      "id": "HUD-06",
+      "title": "Add Labels, Hotkey Badges & Actionable Notification Pips to Sidebar and Map Modes",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-03",
+        "FTUE-02",
+        "FTUE-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-06.json"
+    },
+    {
+      "id": "HUD-07",
+      "title": "Signal Interactive Happiness/Calm Affordance in TopBar & Add Settlement Cycling to PlacePanel",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-02",
+        "FTUE-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-07.json"
+    },
+    {
+      "id": "HUD-08",
+      "title": "Fix Copy, Pluralization, Engine Jargon, Flex-Gap, Clipping & Duplicate Outliner Rows",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "QOL-10",
+        "FTUE-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/HUD-08.json"
+    },
+    {
+      "id": "HUD-09",
+      "title": "Eliminate Redundant Tooltip-Plus-Footer Duplication in Left Drawers",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/HUD-09.json"
+    },
+    {
+      "id": "HUD-10",
+      "title": "Refine Dock Breathing Room, Chronicle Concision, Seal Contrast & Lobby Seat Hierarchy",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/HUD-10.json"
+    },
+    {
+      "id": "WLD-01",
+      "title": "Resolve Trade Mode Port Chip Collisions & Missing Overview Export/Import Hints",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "LOOP-01",
+        "WLD-08"
+      ],
+      "wave": "Wave 4",
+      "file": "lemme/items/WLD-01.json"
+    },
+    {
+      "id": "WLD-02",
+      "title": "Complete Bespoke Card Artwork, Remove Contradictory Recycled Paintings & Unify Deck Art Direction",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-06",
+        "META-11",
+        "HUD-03",
+        "HUD-04",
+        "FTUE-04"
+      ],
+      "wave": "Wave 1",
+      "file": "lemme/items/WLD-02.json"
+    },
+    {
+      "id": "WLD-03",
+      "title": "Replace Ambiguous `+X / Y` Fraction Notation in Economy Mode Readouts",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-03"
+      ],
+      "wave": "Wave 6",
+      "file": "lemme/items/WLD-03.json"
+    },
+    {
+      "id": "WLD-04",
+      "title": "Preserve Painterly Terrain & Year-Card Disaster Shaders Under Owner Paint in Terrain Overview",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-04.json"
+    },
+    {
+      "id": "WLD-05",
+      "title": "Upgrade Overview Settlement Identity, Archipelago Realm Banners & Coastal Claim/Reach Readability",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-08",
+        "FTUE-03"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-05.json"
+    },
+    {
+      "id": "WLD-06",
+      "title": "De-Clutter Floating 3D Card Scene Medallions & Upgrade Weak or Missing Card Scenes",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-06.json"
+    },
+    {
+      "id": "WLD-07",
+      "title": "Bring Drifting Cloud Shadows & Year-Card Atmospheric Lighting Moods Into Gameplay",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-07.json"
+    },
+    {
+      "id": "WLD-08",
+      "title": "Enhance Maritime Presence: Bold Trade Route Ribbons, Ship Wakes & Unique 3D Luxury Props",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-01"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-08.json"
+    },
+    {
+      "id": "WLD-09",
+      "title": "Sharpen 3D Building Silhouettes, Dynamic Settlement Growth Stages & Close-In Keyline Polish",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-11"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-09.json"
+    },
+    {
+      "id": "WLD-10",
+      "title": "Finalize 5th Seat Glaze (`Prasinos`), Lift `Melas` 3D Legibility & Verify 5-Player Colorblind Separation",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "QOL-05"
+      ],
+      "soft_touches": [
+        "WLD-04"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-10.json"
+    },
+    {
+      "id": "WLD-11",
+      "title": "Eliminate One-Frame Board Pop-Ins for Cleared Trees, Town Roads & Launching Ships",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "track": "track-art3d",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-09"
+      ],
+      "wave": null,
+      "file": "lemme/items/WLD-11.json"
+    },
+    {
+      "id": "LOOP-01",
+      "title": "Blind Trade Composition, Missing AI Willingness Cues & Silent Bot Rejection of Deals/Cards",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "LOOP-07"
+      ],
+      "soft_touches": [
+        "FEEL-01",
+        "META-04",
+        "WLD-01"
+      ],
+      "wave": "Wave 2",
+      "file": "lemme/items/LOOP-01.json"
+    },
+    {
+      "id": "LOOP-02",
+      "title": "Assembly Vote Screen Hides Motion Text & Lacks Whole-Table Law Impact Preview",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "FTUE-09",
+        "LOOP-08",
+        "FEEL-03"
+      ],
+      "soft_touches": [
+        "LOOP-09"
+      ],
+      "wave": "Wave 3",
+      "file": "lemme/items/LOOP-02.json"
+    },
+    {
+      "id": "LOOP-03",
+      "title": "Unscaled Victory Minimums & Dormant Tracks Distort Pacing Across Game Lengths",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-03.json"
+    },
+    {
+      "id": "LOOP-04",
+      "title": "End-Turn Guard & Alarms Miss Unspent Opportunities and Multi-Turn Starvation Runway",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-09",
+        "FTUE-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-04.json"
+    },
+    {
+      "id": "LOOP-05",
+      "title": "Victory Threat Climax Lacks Actionable Counterplay Paths (and Victory Tooltip Occludes Cards)",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-05.json"
+    },
+    {
+      "id": "LOOP-06",
+      "title": "Cryptic Riot Card Shorthand, Missing Riot Tooltips & Static Happiness Forecast",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-02",
+        "FEEL-04"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-06.json"
+    },
+    {
+      "id": "LOOP-07",
+      "title": "No Inline Crisis-Fix or 'Trade for Shortfall' Shortcuts From Hunger Modal & Place Panel",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "LOOP-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/LOOP-07.json"
+    },
+    {
+      "id": "LOOP-08",
+      "title": "No Post-Ballot Political Horse-Trading, AI Vote-Lean Clarity, or Coherent Bot Motion Motives",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [
+        "LOOP-02"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "META-04"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-08.json"
+    },
+    {
+      "id": "LOOP-09",
+      "title": "Assembly Rises Recap Lacks Vote Attribution, Economic Diffs & Clean Typography Polish",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "LOOP-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-09.json"
+    },
+    {
+      "id": "LOOP-10",
+      "title": "Hidden Next-Year Forecast, Standing-Deal Income Breakdown & Invisible Age-End Tiebreak Score",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-05",
+        "META-07"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-10.json"
+    },
+    {
+      "id": "LOOP-11",
+      "title": "Routine Confirm-Bar Modal Friction Slows Turn Rhythm (No Undo-Backed Fast Actions)",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "track": "track-gameplay",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "QOL-02"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-09"
+      ],
+      "wave": null,
+      "file": "lemme/items/LOOP-11.json"
+    },
+    {
+      "id": "QOL-01",
+      "title": "In-Match Auto-Save, Manual Save/Load Slots & Resume Match Flow",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "HUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-01"
+      ],
+      "wave": "Wave 2",
+      "file": "lemme/items/QOL-01.json"
+    },
+    {
+      "id": "QOL-02",
+      "title": "Single-Turn Undo / Rewind for Deterministic Actions",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-gameplay",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "LOOP-11"
+      ],
+      "soft_touches": [],
+      "wave": "Wave 3",
+      "file": "lemme/items/QOL-02.json"
+    },
+    {
+      "id": "QOL-03",
+      "title": "Global Camera Controls, WASD/Middle-Drag Panning & Right-Click Cancel",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "FEEL-05",
+        "QOL-04",
+        "QOL-08"
+      ],
+      "soft_touches": [
+        "HUD-06"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-03.json"
+    },
+    {
+      "id": "QOL-04",
+      "title": "Discoverable Controls & Hotkeys Reference + Core Loop Shortcuts",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "QOL-03"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-01",
+        "FTUE-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-04.json"
+    },
+    {
+      "id": "QOL-05",
+      "title": "Colorblind (CVD) Map Territory Clarity & Non-Color Status Signifiers",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-art3d",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "WLD-10"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-12"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-05.json"
+    },
+    {
+      "id": "QOL-06",
+      "title": "Turn Recap Digest, Chronicle Category Filters & Click-to-Pan Links",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "FEEL-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-05"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-06.json"
+    },
+    {
+      "id": "QOL-07",
+      "title": "Motor-Accessible Single-Click End Turn, Pausable Turn Clock & AI Pace Control",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-gameplay",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FEEL-01"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-07.json"
+    },
+    {
+      "id": "QOL-08",
+      "title": "Edge-Scrolling Toggle, Panel Exclusion Zones & Camera Sensitivity",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "QOL-03"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/QOL-08.json"
+    },
+    {
+      "id": "QOL-09",
+      "title": "Configurable Tooltip Timing/Lock Mode & Keyboard Nested Tooltips",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-04"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-09.json"
+    },
+    {
+      "id": "QOL-10",
+      "title": "Dyslexia-Friendly Font Option & Complete Text Scaling on Top Bar & Cards",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-10.json"
+    },
+    {
+      "id": "QOL-11",
+      "title": "Unified Settings Hub (Lobby & In-Game), Fullscreen Toggle & View-As Separation",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "track": "track-flow",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "HUD-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "AUD-03"
+      ],
+      "wave": null,
+      "file": "lemme/items/QOL-11.json"
+    },
+    {
+      "id": "META-01",
+      "title": "Fix Solo-vs-Bot 'Pass the Screen' Bug & Close Hotseat 'View As' Privacy Leaks",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-01"
+      ],
+      "wave": "Wave 5",
+      "file": "lemme/items/META-01.json"
+    },
+    {
+      "id": "META-02",
+      "title": "Eliminate Post-Game 'Inspect the Board' Soft-Trap & Add In-App Rematch / Return-to-Lobby Flows",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [
+        "META-03"
+      ],
+      "soft_touches": [
+        "HUD-01"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-02.json"
+    },
+    {
+      "id": "META-03",
+      "title": "Craft a Distinct Victory vs. Defeat Climax & Celebratory End-Game Ceremony",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-flow",
+      "priority": "P0 - Launch Blocker",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "META-02"
+      ],
+      "unblocks": [
+        "AUD-10",
+        "META-07"
+      ],
+      "soft_touches": [],
+      "wave": "Wave 6",
+      "file": "lemme/items/META-03.json"
+    },
+    {
+      "id": "META-04",
+      "title": "Give AI Rivals Diplomatic Tells, Trade/Vote Rationales & Table-Talk Presence",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "FEEL-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "LOOP-01",
+        "LOOP-08"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-04.json"
+    },
+    {
+      "id": "META-05",
+      "title": "Add Transparent Bot Difficulty Descriptions (Easy / Medium / Hard Profiles) in Lobby",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "FTUE-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-05.json"
+    },
+    {
+      "id": "META-06",
+      "title": "Elevate Seats with Optional Greek Polis Heritages, Mottos & Classical Ruler Portraits",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Large",
+      "status": "todo",
+      "deps": [],
+      "unblocks": [],
+      "soft_touches": [
+        "HUD-05",
+        "FTUE-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-06.json"
+    },
+    {
+      "id": "META-07",
+      "title": "Add Post-Game Analytics: Year-by-Year Graphs, Empire Ledger & Turning-Point Highlights",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-flow",
+      "priority": "P1 - High-Impact AAA Gap",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "META-03"
+      ],
+      "unblocks": [
+        "META-08",
+        "META-10"
+      ],
+      "soft_touches": [
+        "LOOP-10"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-07.json"
+    },
+    {
+      "id": "META-08",
+      "title": "Build a Local Hall of Fame, Match History & Personal Career Statistics",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-flow",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "META-07"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/META-08.json"
+    },
+    {
+      "id": "META-09",
+      "title": "Add Curated Historical Scenarios & Challenge Presets with Completion Laurels",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Medium",
+      "status": "todo",
+      "deps": [
+        "FTUE-01"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/META-09.json"
+    },
+    {
+      "id": "META-10",
+      "title": "Add Post-Game Superlative Awards & Unlockable Classical 'Deeds' (Achievements)",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "META-07"
+      ],
+      "unblocks": [],
+      "soft_touches": [],
+      "wave": null,
+      "file": "lemme/items/META-10.json"
+    },
+    {
+      "id": "META-11",
+      "title": "Enrich National Idea Draft with Classical Flavor Prose & Paced Rival Draft Cues",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "track": "track-feel-ai",
+      "priority": "P2 - Polish & Delight",
+      "effort": "Small",
+      "status": "todo",
+      "deps": [
+        "FTUE-04"
+      ],
+      "unblocks": [],
+      "soft_touches": [
+        "WLD-02"
+      ],
+      "wave": null,
+      "file": "lemme/items/META-11.json"
+    }
+  ]
+}

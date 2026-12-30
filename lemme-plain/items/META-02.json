@@ -1,0 +1,34 @@
+{
+  "id": "META-02",
+  "title": "Eliminate Post-Game 'Inspect the Board' Soft-Trap & Add In-App Rematch / Return-to-Lobby Flows",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Post-Game & Meta",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": [],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": [],
+  "unblocks": ["META-03"],
+  "touches": [
+    {
+      "id": "HUD-01",
+      "reason": "Post-Game Return-to-Lobby / Rematch flow shares session exit controls with Menu"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Clicking 'Inspect the board' at the end of a game leaves the player stranded on a frozen board with no way to return to the results or start a new game short of hitting browser refresh, while starting a rematch forces a jarring full-page reload back to a blank lobby.",
+  "current_evidence": "In 14_game_over_race.png and GameOverModal.tsx (L111-120), the only post-game actions are 'Inspect the board' and 'New game'. Clicking 'Inspect the board' sets seen.gameOver = true (HegemonyBoard.tsx:959), dismissing the modal permanently with zero button anywhere in TopBar, Menu.tsx, Alarms.tsx, or EndTurn.tsx to reopen results or start a new game—soft-trapping the player on a frozen board. Clicking 'New game' calls window.location.assign(window.location.pathname) (GameOverModal.tsx:116), triggering a full page reload, and Menu.tsx contains no 'Return to Lobby' or 'Restart' option at all.",
+  "aaa_benchmark": "Civilization VI/VII, Old World, and Wingspan Digital: inspecting the finished map keeps a persistent 'View Match Summary / New Match' banner, offers instant one-click Rematch (same players, fresh seed) or Return to Lobby without full browser reloads, and lets players cleanly exit or restart from the in-game Menu.",
+  "acceptance_criteria": [
+    "When the player clicks 'Inspect the board' on GameOverModal, display a prominent persistent top/bottom action bar ('Match Ended — View Results', 'Rematch', 'Return to Lobby') so the player can always reopen the summary or leave the finished board.",
+    "Replace the jarring hard reload (`window.location.assign(window.location.pathname)`) with three crisp post-game flows: 'Rematch (Same Table, New Seed)', 'Replay Seed', and 'Return to Lobby' (preserving the current table configuration cleanly in-app).",
+    "Add 'Return to Lobby' and 'Restart Match' (with confirmation) to the in-game Menu (Menu.tsx) so players are never forced to refresh the browser tab to abandon or restart a match."
+  ]
+}

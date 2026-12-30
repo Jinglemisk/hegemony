@@ -1,0 +1,33 @@
+{
+  "id": "LOOP-07",
+  "title": "No Inline Crisis-Fix or 'Trade for Shortfall' Shortcuts From Hunger Modal & Place Panel",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "gameplay",
+  "group": "Core Loop, Pacing & Strategic Drama",
+  "depends_on": [
+    "LOOP-01"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Missing"
+  ],
+  "summary": "When you are 1 Stone short of a City or 2 Food short of starvation, the game tells you what you lack but makes you manually close modals, open Trade, and type out the exact shortfall by hand — turning urgent tactical problem-solving into menu navigation.",
+  "details": {
+    "What exists today": "Screenshot 13c_hunger_modal.png and src/components/board/modals/HungerModal.tsx (L143-158) only provide 'Go back' and 'Let them go' buttons — even though src/ui/frameSelectors.ts (hungerShortfall, L69-76) already computes exact fixes ('Dole: 1 food for 3 influence', 'Trade: offer the other seats goods for food') as non-clickable text in the Hunger alarm tooltip. In src/components/left/PlacePanel.tsx (OwnActions L651-676, Act L555-595) and PlacePops.tsx, unaffordable builds/upgrades simply disable with red cost chips and offer no jump to Trade.",
+    "How the best games do it": "Anno 1800 and Old World (inline 'Acquire missing resource' / quick-fix actions directly inside shortfall prompts and construction blockers)."
+  },
+  "acceptance": [
+    {
+      "text": "Add direct 'Use the Dole' (when affordable) and 'Trade for N Food' action buttons inside HungerModal alongside 'Go back' and 'Let them go' so players can resolve starvation without closing the modal and hunting across the HUD.",
+      "done": false
+    },
+    {
+      "text": "When an action in PlacePanel or PlacePops (Upgrade to City, Build, Grow, Found Colony) is blocked solely by a resource shortfall, offer a one-click 'Trade for shortfall' shortcut that opens ComposeCard pre-filled with the exact missing resource(s) in 'I want'.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

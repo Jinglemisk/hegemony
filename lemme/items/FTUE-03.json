@@ -1,0 +1,39 @@
+{
+  "id": "FTUE-03",
+  "title": "Make Setup Placement Transparent: Enable Inspection, Fix Banner Overlap, and Show Pop Yields Live",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "First 5 Minutes (FTUE)",
+    "Partly there"
+  ],
+  "summary": "During the very first decision of the game—placing a Metropolis and Founding Colony—players cannot click to inspect what coastal Luxury Goods or the golden Oracle tower do, cannot tell what tile numbers (2–7) mean without hovering every hex, have the instruction banner covering a playable hex, and must allocate Citizens/Freemen/Slaves blind without knowing what any class produces or consumes.",
+  "details": {
+    "What exists today": "1) HegemonyBoard.tsx L676 passes `placeable={!isSetup}` to LeftShell.tsx L66, completely disabling PlacePanel during setupCapital/setupCity/setupColony—so clicking a Luxury Good mooring or Oracle does nothing, and clicking a tile jumps straight into PopulationPickerModal. 2) In 02b_setup_capital_ftue.png, `.frame .map-caption` (src/styles/frame/left.css L13–19) physically overlaps and hides the top-center '[4 ?]' hex; tile badges ('2'–'7' + resource icon, ResBadge.tsx) give no first-time clue that numbers are slots (not Catan dice numbers) and that Hill's brown square icon means no resource; and the Oracle tower has no visible label at overview zoom. 3) PopulationPickerModal.tsx + PopulationStepper.tsx ask players to allocate 4 starting pops ('1 citizen, the rest slaves or freemen') with zero mention of what each class produces or eats, and no yield preview. 4) Inactive gameplay chrome (Dock actions, Outliner Assembly countdown, 0/0 room) clutters 02b_setup_capital_ftue.png before a single city exists.",
+    "How the best games do it": "Civilization VI/VII (recommended settle indicators + yield overlays), Humankind (live tile-yield breakdown before placing an outpost), and Old World (inline pop-class yields and upkeep preview directly inside placement/allocation dialogs)."
+  },
+  "acceptance": [
+    {
+      "text": "Enable non-destructive tile, Oracle, and Luxury Good inspection during setup (e.g., right-click or click-to-preview with an explicit 'Settle Here' button in PlacePanel) instead of blocking PlacePanel with `placeable={!isSetup}` and jumping straight to PopulationPickerModal.",
+      "done": false
+    },
+    {
+      "text": "Reposition `.frame .map-caption` into a dedicated top-bar sub-banner or docked header strip that never overlaps any hex on Archipelago or Continental boards, and add a compact inline legend explaining that tile numbers are shared Work/Building Slots and that coastal Luxury Goods grant +2 Happiness via a Port.",
+      "done": false
+    },
+    {
+      "text": "Upgrade PopulationPickerModal / PopulationStepper to show each pop class's exact yield and food upkeep inline (Citizen: +1 Influence, -1 Food; Freeman: +1 Gold, -1 Food; Slave: +1 tile resource on open slot, 0 Food, -1 Happiness per 2 Slaves) alongside a live preview of the settlement's Turn 1 net yields and food balance.",
+      "done": false
+    },
+    {
+      "text": "Ensure the Oracle tile clearly displays its 'Oracle · never settled' label at overview zoom during setup (matching settlement.webp's close-in label) and visually mute or hide irrelevant gameplay chrome (Dock's Trade/Dole/Buy a card, Outliner's 'The Assembly in 1 turn') until gameplay begins.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

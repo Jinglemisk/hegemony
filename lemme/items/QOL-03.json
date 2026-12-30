@@ -1,0 +1,44 @@
+{
+  "id": "QOL-03",
+  "title": "Global Camera Controls, WASD/Middle-Drag Panning & Right-Click Cancel",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-06",
+      "why": "Global camera & core shortcuts determine hotkey badges on Sidebar & Map Modes"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Partly there"
+  ],
+  "summary": "Pressing '+' to zoom, 'Q'/'E' to rotate, or Arrows to pan silently stops working the moment a player clicks any HUD button, sidebar drawer, or modal—making controls feel buggy—while standard strategy muscle memory (WASD pan, middle-mouse drag, right-click to cancel placement/deselect) does nothing.",
+  "details": {
+    "What exists today": "In src/components/frame/map3d/runtime.ts (lines 934-987), the keydown listener handling +/=, -/_, Q/E, Home, and Arrow keys is bound only to stage (.living-map), whereas only '0' is bound to window. Clicking any HUD button, Outliner row, or closing a modal removes focus from .living-map, silently breaking + zoom, Q/E turn, and Arrow pan (and Arrow pan further bails unless e.target === stage). WASD is unmapped. Line 857 rejects all non-left mouse buttons (e.button !== 0), preventing middle-drag pan. Zero contextmenu handlers exist across src/, so right-clicking opens the browser menu instead of cancelling modes.",
+    "How the best games do it": "Civilization VI/VII, Old World, Imperator: Rome, Humankind, and Anno 1800 keep camera hotkeys (WASD + Arrows, +/- zoom, Q/E rotate, Home/0 reset) working globally whenever no text field or modal is active, support middle-mouse (or right-mouse) drag panning, and universally use Right-Click to cancel armed placement/movement modes or deselect tiles."
+  },
+  "acceptance": [
+    {
+      "text": "Move camera hotkeys (+/=, -/_, Q/E, Home, and WASD + Arrow panning) from stage-only listeners to global window listeners (guarded by !isTyping(target) and no open modal), while keeping Arrow keys reserved for spatial hex-walking whenever a tile button explicitly has keyboard focus.",
+      "done": false
+    },
+    {
+      "text": "Add full WASD camera panning alongside Arrow keys.",
+      "done": false
+    },
+    {
+      "text": "Enable middle-mouse drag (and optional right-mouse drag) to pan the 3D map seamlessly without accidentally clicking tiles.",
+      "done": false
+    },
+    {
+      "text": "Intercept right-click (contextmenu) on the map and HUD to cancel any armed selection mode (Found Colony, Move Pops, Trade Pops) or deselect the active tile/close PlacePanel, suppressing the native browser context menu on the game canvas.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

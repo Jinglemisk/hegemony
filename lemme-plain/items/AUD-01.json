@@ -1,0 +1,41 @@
+{
+  "id": "AUD-01",
+  "title": "Ancient Greek Musical Identity & Dynamic Adaptive Score",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Large",
+  "current_state": "missing",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": [],
+  "unblocks": [
+    "AUD-02",
+    "AUD-03",
+    "AUD-04",
+    "AUD-05",
+    "AUD-06",
+    "AUD-07",
+    "AUD-08",
+    "AUD-09",
+    "AUD-10",
+    "AUD-11"
+  ],
+  "touches": [],
+  "topo_depth": 0,
+  "player_pain": "Playing a richly illustrated Ancient Greek strategy game in total silence strips away immersion, emotional pacing, and era identity—making a tense Year XII title race feel indistinguishable from a quiet Year I opening.",
+  "current_evidence": "Verified zero audio files anywhere in assets/ (only icons, ground textures, fonts, and card art), zero audio references in index.html or src/, and zero mention of music or sound design in docs/roadmap.md. Screens with strong emotional shifts—LobbyScreen.tsx (lobby-v2.png), late-game peaceful/crisis turns (z0.png, strike.png), AssemblySitting.tsx, and ThreatAlarm in MomentDiscs.tsx—all play in complete silence.",
+  "aaa_benchmark": "Civilization VI/VII (culturally grounded Greek/Mediterranean instrumentation that evolves with era and tension), Old World (restrained, evocative antiquity score that never fatigues over 2-hour sessions), and Imperator: Rome (gravitas-rich classical motifs for statecraft and crisis).",
+  "acceptance_criteria": [
+    "Original Ancient Greek musical palette featuring acoustic Mediterranean instruments (kithara, lyre, aulos, subtle frame drum/tympanon, warm low strings/drones) with zero generic medieval-fantasy brass clichés.",
+    "At least five distinct, seamlessly crossfading musical states driven by gameplay context: Lobby anticipation, Peaceful polis-building, Assembly political debate, Unrest/Plague/Riot crisis tension, and Victory-threat countdown urgency.",
+    "Built-in breathing room (natural rests and sparse ambient transitions between cues) so a 60–90 minute campaign stays atmospheric rather than repetitive or exhausting.",
+    "Smooth musical ducking whenever a dramatic stinger, ceremony reveal, or Assembly verdict plays so headline moments read cleanly through the mix."
+  ]
+}

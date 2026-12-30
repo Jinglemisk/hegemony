@@ -1,0 +1,39 @@
+{
+  "id": "QOL-04",
+  "title": "Discoverable Controls & Hotkeys Reference + Core Loop Shortcuts",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": ["QOL-03"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "HUD-01",
+      "reason": "Discoverable Controls & Hotkeys panel opens directly from the In-Game Menu"
+    },
+    {
+      "id": "FTUE-08",
+      "reason": "Hotkey cheatsheet reinforces navigation affordances & sidebar labels"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Sighted players have no central way to discover existing controls (Q/E tilt-rotate, Alt tile-plate peek, 0 reset, H hand, ? Codex), and veteran strategy players must mouse-travel across the entire screen every turn to open Realm/Trade/Agora drawers, check the Chronicle, or cycle through settlements.",
+  "current_evidence": "The only complete summary of controls lives inside <p className='visuallyHidden' id='lm-help'> in LivingMap.tsx (lines 699-704), which is invisible to sighted players. HegemonyBoard.tsx (lines 538-562) only binds '?' (Codex) and 1-4 (Map Modes); HandTray.tsx (lines 24-33) binds 'H'; runtime.ts binds 0/Home/Q/E/+/-; LivingMap.tsx binds Alt-peek. Sidebar.tsx (lines 7-17) has zero shortcuts for its 6 drawers, Dock.tsx has no shortcut for Chronicle or End Turn, and neither Menu.tsx (08a_menu_popover.png) nor rulebook.tsx (08b_codex_window.png) includes a Controls/Shortcuts reference.",
+  "aaa_benchmark": "Old World, Crusader Kings III, Civilization VI/VII, and Anno 1800 provide a dedicated, scannable Controls & Hotkeys reference panel accessible from the Menu, display keycap badges on major HUD controls, and assign ergonomic hotkeys to core loop actions (End Turn, cycle settlements, main drawers, log).",
+  "acceptance_criteria": [
+    "Add a 'Controls & Shortcuts' movable window (or Menu/Settings tab) clearly grouping Mouse, Camera, Map Modes, Panels, and Turn shortcuts with styled <kbd> badges.",
+    "Assign global hotkeys (guarded by !isTyping and modal checks) for high-frequency loop actions: cycle owned settlements (',' and '.' or Tab/Shift+Tab shortcut), open the 6 sidebar drawers (e.g., R Realm, I Ideas, A Agora, T Trade, V Victory, C Cards), toggle Chronicle (L), toggle Outliner (O), and focus/trigger End Turn (Shift+Enter or Space when configured).",
+    "Surface shortcut keycaps consistently inside tooltips (and optionally subtle corner badges) on Sidebar buttons, Chronicle toggle, and End Turn, matching the existing 'Key 1-4' (Dock.tsx) and 'H' (HandTray.tsx) conventions.",
+    "Add a brief 'Controls' entry or link from the Codex landing page (08b_codex_window.png) and Menu so players pressing '?' can also find hotkeys immediately."
+  ]
+}

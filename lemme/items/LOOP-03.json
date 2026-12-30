@@ -1,0 +1,44 @@
+{
+  "id": "LOOP-03",
+  "title": "Unscaled Victory Minimums & Dormant Tracks Distort Pacing Across Game Lengths",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "gameplay",
+  "group": "Core Loop, Pacing & Strategic Drama",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FTUE-10",
+      "why": "Scaled victory thresholds for 6/12/14/18-year games reflect in Lobby rules copy"
+    }
+  ],
+  "tags": [
+    "Crisis & Endgame",
+    "Partly there"
+  ],
+  "summary": "Short (6-year) games feel abruptly cut off before the 3-title race even ignites, long (18-year/Open) games lose endgame tension, and even in standard 14-year games tracks like Treasurer (30 Gold) and Beloved (+4 Happiness) stay dead at 0 well past the midpoint.",
+  "details": {
+    "What exists today": "docs/plans/game-settings.md (L61-67) explicitly notes: 'Victory minimums are tuned for 14 years. A 6-year game may end almost always on the tally, an 18-year game more often by the race... The Voice title needs two standing Laws and can be reached from Year 4 at the earliest.' src/game/victory.ts reads fixed minimums from ruleset.victory.minimums regardless of chosen length. Screenshot 09b_victory_drawer.png (Year IX of XIV — nearly two-thirds through a standard match) shows all 4 players at 0 Gold (vs 30 min) and 0-1 Happiness (vs +4 min), leaving two of the six victory tracks completely untouched.",
+    "How the best games do it": "Civilization VI/VII (Quick / Standard / Epic / Marathon pacing with scaled victory and era thresholds) and Humankind (game-speed scaled fame/era targets so every length delivers a complete three-act arc)."
+  },
+  "acceptance": [
+    {
+      "text": "Scale victory card minimums (and, where appropriate, cardsToWin or starting cadence) across 6, 12, 14, 18-year, and Open lengths so 6-year games reliably contest 3-title races and 18-year/Open games avoid premature turn-8 snowballs.",
+      "done": false
+    },
+    {
+      "text": "Re-tune dormant late-midgame victory tracks (Treasurer's 30 Gold and Beloved's +4 Happiness minimums) or surface clearer ramp paths so all six titles feel live and contestable by Year VIII-X in a standard 14-year match.",
+      "done": false
+    },
+    {
+      "text": "Clearly communicate length-adjusted victory thresholds, Assembly sitting count, and Open-mode endgame rules on the pre-game setup screen and in the Victory drawer.",
+      "done": false
+    },
+    {
+      "text": "Roadmap gate: because scaling victory minimums changes v1 rules, record the owner ruling in docs/questions.md and ship with full three-axis parity (engine, frontend, sim/AI).",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

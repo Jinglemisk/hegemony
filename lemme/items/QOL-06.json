@@ -1,0 +1,41 @@
+{
+  "id": "QOL-06",
+  "title": "Turn Recap Digest, Chronicle Category Filters & Click-to-Pan Links",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [
+    "FEEL-01"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Partly there"
+  ],
+  "summary": "When 3 AI rivals fire off turns in under a second, fleeting 4-second toasts disappear faster than a player can absorb them, and opening the Chronicle reveals a dense chronological wall with no topic filters, no 'since last turn' marker, and unclickable settlement names that force manual map hunting.",
+  "details": {
+    "What exists today": "ActionLogPanel.tsx (lines 96-151) already has strong seat-coin filtering, year headings, and consecutive duplicate removal, but renders settlement names as static unclickable text (AnnotatedText links={false} at line 142) and lacks category filters, search, or a 'Since your last turn' boundary. In controller.ts (line 293), bots execute sequentially every BOT_TICK_MS = 250 ms; moments.tsx (lines 31, 255-297) queues only one Toast at a time that auto-dismisses after TOAST_MS = 4000 ms (with no hover pause) and omits playerEvent/yearCard moments. In 06_late_game_terrain.png, the dock ticker shows only one truncated line ('Damon resolved Rats: no change.').",
+    "How the best games do it": "Old World presents a scannable turn-start event digest and makes every city/character reference in the log clickable to pan the camera directly there; Civilization VI/VII and Root Digital provide persistent, reviewable rival-turn summaries with category filtering."
+  },
+  "acceptance": [
+    {
+      "text": "Add a 'Since Your Last Turn' collapsible digest (or highlighted top divider in the Chronicle and/or brief dismissible turn-start summary strip) listing key rival actions (new colonies/cities, completed trades, Ideas bought, riots/revolts, title changes) so players never miss what 3 bots just did during 250ms ticks.",
+      "done": false
+    },
+    {
+      "text": "Make every settlement name and luxury mooring mentioned in ActionLogPanel.tsx clickable to smoothly pan/reveal that tile on the 3D map and select its PlacePanel, without reintroducing noisy Codex-link clutter on generic nouns like 'food'.",
+      "done": false
+    },
+    {
+      "text": "Add lightweight category filter toggles in ActionLogPanel.tsx alongside the existing seat filters (All, Expansion & Builds, Trade, Assembly & Laws, Events & Unrest, Titles) plus a quick text search or Year jump dropdown for late-game matches.",
+      "done": false
+    },
+    {
+      "text": "Give ToastLane a hover-to-pause timer and a 'View in Chronicle' click/secondary action so important rival moments don't vanish after 4 seconds before the player finishes reading.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

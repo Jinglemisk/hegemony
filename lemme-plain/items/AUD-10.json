@@ -1,0 +1,29 @@
+{
+  "id": "AUD-10",
+  "title": "Victory & Defeat Endgame Fanfare & Post-Game Musical Afterglow",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "missing",
+  "journey_stage": "Post-Game & Meta",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-01", "META-03"],
+  "unblocks": [],
+  "touches": [],
+  "topo_depth": 2,
+  "player_pain": "Completing a full 14-year strategy campaign only to have the final victory screen appear in dead silence creates an anticlimactic emotional drop right when players expect celebration and closure.",
+  "current_evidence": "GameOverModal.tsx presents the ceremonial \"rite\" tablet crowning the winner, listing every seat's titles and tiebreak outcome, and offering \"Inspect the board\" or \"New game\"—yet ending a 14-year campaign triggers no fanfare, music shift, or closing chord.",
+  "aaa_benchmark": "Civilization VI/VII (soaring cultural victory chorus vs. dignified elegiac defeat score), Old World (memorable campaign-end musical resolution), and Imperator: Rome.",
+  "acceptance_criteria": [
+    "Immediate musical payoff on GameOverModal.tsx arrival: an uplifting, triumphant Aegean victory fanfare transitioning into a warm celebratory coda when the viewer wins (\"You rule the Hegemony\"), versus a solemn, respectful elegiac lyre-and-strings resolution when a rival wins (\"[Rival] rules the Hegemony\").",
+    "Distinct emotional flavor between a sudden Victory Race climax (\"The race is won\") and a hard-fought Age-End tally (\"The age has ended\"), with a subtle drum/string cadence if decided by a close tiebreak (tiebreakLine).",
+    "Gentle acoustic transition when clicking \"Inspect the board\" so the victorious or elegiac post-game musical afterglow lingers softly while the player tours their final empire, cleanly resetting on \"New game\"."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "QOL-07",
+  "title": "Motor-Accessible Single-Click End Turn, Pausable Turn Clock & AI Pace Control",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "gameplay",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Needs polish"
+  ],
+  "summary": "Players with hand tremor, arthritis, switch/voice controls, or simple wrist fatigue are forced into a mandatory 620ms press-and-hold every single turn; meanwhile, timed matches cannot be paused even to read the Codex or take a break, and bot turns run at an unadjustable 250ms tick.",
+  "details": {
+    "What exists today": "EndTurn.tsx (lines 18, 166-180) hardcodes HOLD_MS = 620 and explicitly requires holding pointerdown or holding Enter/Space for 620ms with zero single-click setting (even under prefers-reduced-motion). LobbyScreen.tsx (01_lobby.png) offers 1 / 2 / 5 minute turn timers, and turnClock.ts (lines 10-29) runs an unpausable real-time Date.now() countdown that triggers forceEndTurn in controller.ts (lines 413-420) even if the player is reading the Codex. Bot pacing is hardcoded to BOT_TICK_MS = 250 in controller.ts (line 293) with no user speed or pause control.",
+    "How the best games do it": "Old World, Civilization VI/VII, Wingspan Digital, and Root Digital support single-click End Turn (with optional confirmation), pausable turn clocks (auto-pausing in reference menus in solo/hotseat), and adjustable AI turn speed (Instant / Normal / Slow / Step)."
+  },
+  "acceptance": [
+    {
+      "text": "Add an 'End Turn Input' accessibility setting allowing players to choose between 'Press and Hold (0.6s)' (default) and 'Single Click (with optional confirmation)' so motor-impaired, switch, and voice-control players are never gated by a sustained press.",
+      "done": false
+    },
+    {
+      "text": "Add a Pause / Resume control on the turn timer (and auto-pause the clock in solo/hotseat when the Codex, Costs, Menu, or Settings are open) so checking a rule never causes forceEndTurn() to forfeit a player's turn.",
+      "done": false
+    },
+    {
+      "text": "Add a Bot Turn Speed setting (Fast / Normal / Step-by-Step) and a Pause Bots toggle so players can either zip through AI turns or watch each rival's actions unfold at a readable pace.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

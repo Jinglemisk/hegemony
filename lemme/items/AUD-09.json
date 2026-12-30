@@ -1,0 +1,46 @@
+{
+  "id": "AUD-09",
+  "title": "Trade Bell, Rival Toast Audio Hierarchy & Victory-Threat Warning Horn",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-01"
+  ],
+  "touches": [
+    {
+      "id": "FEEL-09",
+      "why": "Trade bell & victory-threat horn pair with alarm/toast lifecycle visuals"
+    }
+  ],
+  "tags": [
+    "Assembly & Trade",
+    "Missing"
+  ],
+  "summary": "In fast bot turns or heated multi-seat games, players easily overlook an incoming trade offer, a stolen Victory Title, or a rival crossing the 3-title victory threshold because alarms and toasts arrive completely silently.",
+  "details": {
+    "What exists today": "OfferDisc.tsx, OfferCard.tsx, Alarms.tsx, MomentDiscs.tsx (ThreatAlarm, OneTitleShortDisc), Toasts.tsx, and moments.tsx (useMomentToasts covering hunger, ideaBought, riot, revolt, trade, devCard, freeCard, and titleChanges) drive all diplomatic and situational awareness visuals (visible on the top-left alarms row and bottom-right chronicle in z0.png and strike.png) with zero auditory signaling.",
+    "How the best games do it": "Civilization VI/VII (distinct trade-offer chime, wonder/era fanfare, and unmistakable threat horn), Crusader Kings III (tiered notification audio hierarchy so urgent alerts cut through minor toasts), and Root Digital."
+  },
+  "acceptance": [
+    {
+      "text": "Trade negotiation cues across OfferCard.tsx and OfferDisc.tsx: inviting bronze merchant bell when a new offer appears on the alarms row, subtle ticks when adjusting trade bundles or countering, a warm handshake/wax-seal chord when a trade settles, and a soft, non-punishing wooden tap on Decline or Withdraw.",
+      "done": false
+    },
+    {
+      "text": "Tiered toast notification chimes in Toasts.tsx / moments.tsx: light, unobtrusive paper/token cues for routine rival actions (bot dev card plays, national ideas, trades) versus a heavier low chime for rival Hunger/Riot/Revolt so players can follow bot turns peripherally without reading every toast immediately.",
+      "done": false
+    },
+    {
+      "text": "Celebratory laurel fanfare when any Victory Title is claimed or stolen (presentTitle in moments.tsx)—triumphant when the viewer takes it, tense/challenging when a rival seizes it from the viewer.",
+      "done": false
+    },
+    {
+      "text": "Unmistakable, high-priority bronze warning horn when ThreatAlarm (MomentDiscs.tsx) activates (\"wins when their turn starts\") and a subtler tension sting when OneTitleShortDisc appears, ensuring no player ever misses an imminent loss.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

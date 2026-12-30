@@ -1,0 +1,35 @@
+{
+  "id": "AUD-08",
+  "title": "Assembly Chamber Acoustics, Vote Chimes & Law-Passage Drama",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "missing",
+  "journey_stage": "Assembly & Trade",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-01"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-03",
+      "reason": "Assembly acoustics & gavel cues sync with sequential vote choreography"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "The Assembly is Hegemony's centerpiece multiplayer negotiation theater, yet voting rounds, last-second vote bribes, and enacted Laws feel flat and quiet when every ballot item resolves silently.",
+  "current_evidence": "AssemblySitting.tsx orchestrates a four-stage political drama (Proposal -> Ballot -> Vote -> Rises) complete with secret politician draws, rival-targeted Directives, open sequential Yea/Nay voting with a visual balance beam, gold/influence vote-buying (assemblyBribe), standing Law stelae, and Voice of the Assembly handoffs—all running without any audio cues.",
+  "aaa_benchmark": "Imperator: Rome (senate chamber resonance and voting weight), Old World (political council tension), and Crusader Kings III (memorable law-enactment and title-usurpation fanfares).",
+  "acceptance_criteria": [
+    "Chamber entry & ambience: a resonant horn/crowd murmur hush as the ΕΚΚΛΗΣΙΑ sitting convenes, shifting into a subtly hushed interior acoustic bed behind AssemblySitting.tsx (and easing back to map ambience when folded into AssemblyDock).",
+    "Proposal phase foley: parchment deck rustle when drawing from a politician (Demosthenes, Perdiccas, Kleistophenes, Stratokles), heavy wax-seal thump when sealing a Law or Directive (\"Seal this Law\" / \"Seal against [Rival]\"), and a quiet wooden tap for \"Hold your peace\".",
+    "Live voting drama: distinct, immediately legible tonal cues as each seat's open vote lands in sequence—bright ascending bronze/lyre chime for Yea versus low descending clay-ostrakon clack for Nay (scaled subtly by vote weight)—plus a furtive coin-clink when buying \"+1 vote\" via assemblyBribe.",
+    "Verdict & power-shift payoffs: marble-stele chisel/gavel strike when a Law carries (or shattering stone/wood cadence when repealed), dull low cadence when defeated/kept, and a prestigious laurel chime whenever Voice of the Assembly is claimed, stolen, or lost."
+  ]
+}

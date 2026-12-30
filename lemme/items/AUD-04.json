@@ -1,0 +1,46 @@
+{
+  "id": "AUD-04",
+  "title": "End-Turn Hourglass Cadence, Riot Die Foley & Crisis Stingers",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-01"
+  ],
+  "touches": [
+    {
+      "id": "FEEL-04",
+      "why": "Riot die tumble foley & stingers must sync with Riot roll animation beats"
+    }
+  ],
+  "tags": [
+    "Crisis & Endgame",
+    "Missing"
+  ],
+  "summary": "The highest-stakes emotional moments in Hegemony—committing a turn, rolling the riot die, suffering a slave revolt, or running out of time—lack kinetic weight and visceral tension, making dramatic reversals feel like spreadsheet updates.",
+  "details": {
+    "What exists today": "EndTurn.tsx implements a 620ms press-and-hold ring (useHoldToCommit), \"Riot ahead\" / \"Revolt ahead\" confirm popovers, and a 15-second low-clock warning (data-low={clock <= 15}, turnClock.ts). RiotModal.tsx and LacquerDie.tsx choreograph a 1000ms die tumble + 700ms hold (\"The die has spoken.\") and insurance seals. RevoltModal.tsx and HungerModal.tsx handle the game's heaviest losses—all currently completely silent.",
+    "How the best games do it": "Root Digital (kinetic dice tumble and impact punch), Crusader Kings III (unforgettable crisis drums and revolt/tragedy stingers), and Old World (deliberate turn-commit chime and gentle timer urgency)."
+  },
+  "acceptance": [
+    {
+      "text": "Progressive audio tension during the 620ms press-and-hold End Turn commit in EndTurn.tsx (rising hourglass sand/seal charge that snaps into a decisive turn-end chime on commit, or sighs softly if released early), plus a low-brass/drum warning hit when EndTurnConfirm pops up (\"Riot ahead\" / \"Revolt ahead\") and a harmonic release on \"Calm, then end\".",
+      "done": false
+    },
+    {
+      "text": "Full kinetic sound sequence for RiotModal.tsx and LacquerDie.tsx: wax-seal stamp when toggling Bread Dole/Concession/Patronage insurance, realistic wooden-table clatter synced to the 800ms–1000ms lacquer die tumble (TUMBLE_MS), decisive settle thud as the rolled card lights up during the 700ms hold, and a somber stinger when sacrificing a pop or discarding a card.",
+      "done": false
+    },
+    {
+      "text": "Heavy, unmistakable crisis stingers for RevoltModal.tsx (distant crowd roar + bronze clash as slaves walk away) and HungerModal.tsx (hollow, mournful tone as mouths are selected and sent away).",
+      "done": false
+    },
+    {
+      "text": "Subtle rhythmic clock tick during the final 15 seconds of a timed turn (EndTurn.tsx data-low={clock <= 15}) escalating gently in the final 5 seconds without becoming shrill.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

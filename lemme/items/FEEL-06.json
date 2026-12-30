@@ -1,0 +1,48 @@
+{
+  "id": "FEEL-06",
+  "title": "Tactile Card Ceremony & Physics (Tabletop Year Reveal, Hand Peek, Card Play & Idea Stamp)",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "Game Feel, Juice & Motion",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-03",
+      "why": "Card draw/play physics directly reshape the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "id": "WLD-02",
+      "why": "Card flip/ceremony presentation showcases the new bespoke card artwork"
+    }
+  ],
+  "tags": [
+    "Core Turn Loop",
+    "Partly there"
+  ],
+  "summary": "While keeping card text still while reading is classy, extending 'nothing moves' to card hover peeks, playing a dev card, drafting National Ideas, and boxing the Year card in a flat marble dialog makes card interactions feel stiff and digital rather than tactile tabletop objects.",
+  "details": {
+    "What exists today": "Screenshot 13b_year_card.png shows the Year card 'PLAGUE' boxed inside `.ch-moment.drawnReveal` (src/styles/frame/moments.css:140-144), muting the floating tabletop ceremony. src/styles/frame/cards.css (`gcDeal`) is strictly `opacity: 0 → 1`; src/components/board/modals/DevCardModal.tsx:136 renders played cards with no `arrive` prop at all; src/styles/frame/hand.css (`.hand-face`) pops via `display: none → block` with opacity-only `hand-rise`; src/styles/frame/ideas.css (`.idea-choice:hover > .gc`) snaps `translateY(-4px)` with zero CSS `transition`.",
+    "How the best games do it": "Wingspan Digital, Root Digital, and Slay the Spire preserve crisp static typography once a card rests while giving every card transition—draw, flip, hand peek, play-to-board, and draft claim—tactile elevation, shadow expansion, and physical weight."
+  },
+  "acceptance": [
+    {
+      "text": "Let ceremonial `DrawnReveal` cards (Year cards, Fate cards, Dev card draws) sit directly over the darkened table vignette with their mood glow rather than trapping them inside a boxy white marble dialog rectangle—giving the card genuine tabletop presence.",
+      "done": false
+    },
+    {
+      "text": "Upgrade `YearCardModal` arrival and flip: deal the card onto the table with a subtle physical slide/scale settle (rather than opacity-only `gcDeal`), expand the drop shadow mid-flip, and trigger a brief mood-ring bloom (olive for Festival, oxblood for Plague/Drought) the moment the face lands.",
+      "done": false
+    },
+    {
+      "text": "Give `HandTray` hover/focus a smooth 180ms upward slide-and-shadow rise (replacing `display: none → block` opacity snap) and add a brief card-to-hand arrival cue when buying or receiving a free card; when playing a card in `HandModal`, animate the card lifting/casting before displaying its outcome instead of blinking into a static `GameCard` with no `arrive` prop.",
+      "done": false
+    },
+    {
+      "text": "Add smooth hover elevation transitions (`150ms ease-out`) and a tactile seal/stamp animation when claiming or buying a National Idea in `IdeasModal`.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

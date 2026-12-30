@@ -1,0 +1,37 @@
+{
+  "id": "FTUE-11",
+  "title": "Add a Toggleable 'First-Time Advisor' System and Click-to-Act Alarms",
+  "status": "todo",
+  "priority": "P2",
+  "size": "M",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [
+    "FTUE-02"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Missing"
+  ],
+  "summary": "Even after surviving Turn 1, novices miss huge opportunities—like failing to notice that a top-left amphora alarm means they can claim a free Luxury Good right now—and receive no gentle guidance when encountering mid-game systems for the first time.",
+  "details": {
+    "What exists today": "In `src/components/frame/top/Menu.tsx`, settings cover UI scale, Text size, and View as, with no Advisor/Hints toggle. In `HegemonyBoard.tsx` + `EndTurn.tsx`, End Turn only warns about imminent disasters (hunger/riot/deal shortfall) and never nudges a new player passing Turn 1 with unspent starting resources. In `Alarms.tsx`, `PortDisc` (L265–297) and `AssemblyDisc` (L238–260) are non-clickable `role=\"img\"` tooltip discs rather than clickable buttons that pan to the settlement or open the relevant drawer.",
+    "How the best games do it": "Civilization VI/VII (Advisor Level toggle: New to Civ / Experienced / Off), Anno 1800 (dismissible 'first time you see X' contextual callouts), and Old World (actionable idle-resource/opportunity reminders before End Turn)."
+  },
+  "acceptance": [
+    {
+      "text": "Add an 'Advisor Hints' setting in `Menu.tsx` (New Player / Minimal / Off, defaulting to New Player on first launch and persisted in localStorage) that triggers brief, dismissible 'First Time' tips on milestone moments: first Port-claimable luxury, first Hunger warning, first Riot risk, first Development Card draw, and first Standing Deal.",
+      "done": false
+    },
+    {
+      "text": "Add a gentle, optional novice check on `EndTurn` during Years I–III when the player still has affordable high-value actions (e.g., unused growth or an affordable Port beside a free luxury) rather than silently letting them pass Turn 1 with full starting stockpiles.",
+      "done": false
+    },
+    {
+      "text": "Allow clicking actionable Alarms (such as `PortDisc` in `Alarms.tsx` L265 or `OneTitleShortDisc`) to jump directly to the relevant coastal settlement or open the Victory drawer, turning passive alert icons into guided action shortcuts.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}
