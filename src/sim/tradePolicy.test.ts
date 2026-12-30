@@ -102,30 +102,7 @@ describe("bots trade", () => {
     expect(answer(G, terms({ stone: 2 }, { food: 1 }), "civic")).toBe("accept");
   });
 
-  it("declines an offer that asks it for a held card, whatever else it pays", () => {
-    const G = table("1", {
-      "0": {
-        tile: PLAINS,
-        pops: { citizens: 2, freemen: 1, slaves: 4 },
-        resources: { food: 10, stone: 1 },
-      },
-      "1": {
-        tile: FOREST,
-        pops: { citizens: 0, freemen: 1, slaves: 3 },
-        resources: { food: 10, stone: 6 },
-      },
-    });
-    const card = G.devDrawPile.find((id) => id.startsWith("caravan#"))!;
-    G.devDrawPile = G.devDrawPile.filter((id) => id !== card);
-    G.devHands["0"].push({ id: card, turn: G.turn - 1 });
-
-    // The deal it takes above, with a card asked on top.
-    const ask = terms({ stone: 2 }, { food: 1 });
-    expect(answer(G, ask, "civic")).toBe("accept");
-    expect(answer(G, { ...ask, get: { ...ask.get, cards: 1 } }, "civic")).toBe("decline");
-  });
-
-  it("takes a counter that pays, and none that would leave a standing deal", () => {
+  it("takes a counter that pays, a yearly line in it weighed too", () => {
     const G = table("0", {
       "0": {
         tile: PLAINS,
@@ -166,13 +143,14 @@ describe("bots trade", () => {
     // A stone more than it asked for.
     const better = terms({ food: 1 }, { stone: 3 });
     expect(afterCounter(better)).toBe("tradeSettle");
-    // The same, with a stone a year on top: a standing deal.
-    const deal = { ...better, get: { ...better.get, yearly: { stone: 1 } } };
-    expect(afterCounter(deal)).not.toBe("tradeSettle");
+    // The same, with a stone a year on top, and with three food a year asked for it.
+    const paid = { ...better, get: { ...better.get, yearly: { stone: 1 } } };
+    const costly = { ...better, give: { ...better.give, yearly: { food: 3 } } };
+    expect(afterCounter(paid)).toBe("tradeSettle");
+    expect(afterCounter(costly)).not.toBe("tradeSettle");
   });
 
-  it("keeps a deal whose partner paid short, so its turn can end", () => {
-    // A bot makes no deals. This one stands in for a seat a bot took over.
+  it("answers a short payment first, so its turn can end", () => {
     const G = table("0", {
       "0": {
         tile: PLAINS,

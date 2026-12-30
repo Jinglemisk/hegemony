@@ -36,5 +36,5 @@
       "done": false
     }
   ],
-  "notes": ""
+  "notes": "Owner, 2026-12-31: teach the bots to accept yearly deals, loans and held cards, rather than only labelling the refusal. The bot work goes first as its own PR; rival stock and the willingness hint in the composer follow."
 }

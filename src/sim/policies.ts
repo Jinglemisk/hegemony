@@ -77,16 +77,16 @@ import {
   TRADE_RESOURCES,
   counterOf,
   emptyBundle,
-  getOffer,
   getTradeAnswerStatus,
   getTradeOfferStatus,
+  getTradeSettleStatus,
   isEmptyBundle,
   offerWindowReason,
   tradeForEval,
   tradePlaceChoices,
   tradeShortfalls,
 } from "../game/trade";
-import { isDealTerms } from "../game/deals";
+import { DEAL_RESOURCES, dealsOf, nextIncomeYear, partnerIn } from "../game/deals";
 import {
   titleChanges,
   titleHolders,
@@ -97,6 +97,7 @@ import {
 import type { TitleHolders } from "../game/victory";
 import type {
   BuildingId,
+  Deal,
   DevCard,
   EventTableDefinition,
   EventTableRow,
@@ -106,6 +107,7 @@ import type {
   PopType,
   Resource,
   Resources,
+  TradeAnswer,
   TradeBundle,
   TradeOffer,
   TradePlaces,
@@ -113,6 +115,7 @@ import type {
 } from "../game/types";
 import type { PlayerView } from "../game/projection";
 import type { Ruleset } from "../game/ruleset";
+import { forecastDeals } from "./dealForecast";
 import { decisionRecord, scoreParts } from "./decision";
 import type { DecisionBy, DecisionDetail, DecisionSink, ScoreParts } from "./decision";
 import { PROFILES, resolveProfile } from "./profile";
@@ -434,19 +437,14 @@ function profilePolicy(own: MasterProfile): Policy {
         open.to.includes(me) &&
         moves.some((move) => move.type === "tradeAnswer" && move.offerId === open.id),
     );
-    if (offer) return answered("offer", answerOffer(G, offer, moves, me, weights));
+    if (offer) return answered("offer", answerOffer(G, offer, me, weights));
     if (G.assembly)
       return answered(
         "assembly",
         resolveAssemblyByHeuristic(G, G.assembly, moves, me, weights, assemblyScore),
       );
     if (isSetupPhase(G)) return answered("setup", choosePlacement(G, moves, rng, weights));
-    // A bot makes no deals, but a seat may come to hold one. A partner's short payment
-    // blocks the end of the turn until it is answered: keep the deal and take what
-    // was paid.
-    const kept = moves.find((move) => move.type === "dealShortfall" && move.keep);
-    if (kept) return answered("deal", kept);
-    return planTurn(G, moves, weights);
+    return answered("deal", answerShort(G, moves, me, weights)) ?? planTurn(G, moves, weights);
   };
   return {
     name: own.id,
@@ -454,7 +452,12 @@ function profilePolicy(own: MasterProfile): Policy {
       const outer = decision;
       const standing = profile;
       const outerTrace = trace;
-      decision = { ruleset: view.state.ruleset, sites: new Map(), frontiers: new WeakMap() };
+      decision = {
+        ruleset: view.state.ruleset,
+        sites: new Map(),
+        frontiers: new WeakMap(),
+        runningOut: view.state.deals.filter((deal) => deal.endsYear !== null),
+      };
       profile = own;
       const noted: Trace | null = record ? {} : null;
       trace = noted;
@@ -489,6 +492,8 @@ type Decision = {
   sites: Map<string, boolean[]>;
   /** A seat's uncontested {@link placementFrontier} by its sites and the standing Laws. */
   frontiers: WeakMap<boolean[], Map<string, number>>;
+  /** The match's deals already ended, off the match itself and not a state tried. */
+  runningOut: Deal[];
 };
 let decision: Decision | null = null;
 
@@ -540,6 +545,8 @@ export type PolicyProjection = {
   unrest: PolicyUnrestExposure;
   /** The free cards the seat draws at the turn ends the forecast checks. */
   freeCards: number;
+  /** The seat's deals, by id, that do not outlast the forecast. */
+  dealsEnded: readonly string[];
 };
 
 /** What one unit of a stock adds to the smart score: materials are weighted, divided
@@ -676,6 +683,7 @@ export function projectPolicyHorizon(
   // that bought it would spend stocks the seat still counts as held. Setup is left
   // alone too. It picks land for fourteen years and the forecast sees six, so a
   // starting store and six years of income would make any site look fed.
+  const deals = forecastDeals(projectedState, playerID, forget);
   const buysLater = G.phase === "gameplay";
   const buyFood = () => {
     for (const source of foodSources(projectedState, playerID, weights))
@@ -807,6 +815,7 @@ export function projectPolicyHorizon(
         if (!G.pendingRiot.losses)
           faceRiot(insuranceRollBonus(G.pendingRiot.boughtInsurance, G.definition.content));
       } else checkTurnEnd(outcomeNow(), true);
+      deals?.endTurn();
     }
     expireYear();
   }
@@ -833,7 +842,10 @@ export function projectPolicyHorizon(
   strike(0);
 
   let income = calculateIncome(projectedState, playerID);
-  const nextIncome = { food: income.food, gold: income.gold };
+  const nextIncome = {
+    food: income.food + (deals?.yearly("food") ?? 0),
+    gold: income.gold + (deals?.yearly("gold") ?? 0),
+  };
   const activeEffects = getActiveEffects(projectedState, playerID, { income });
   const mechanics = activeEffects.flatMap((descriptor) => descriptor.mechanics);
   let suppressedCollections = mechanics.reduce(
@@ -844,6 +856,7 @@ export function projectPolicyHorizon(
   let incomeStale = false;
   for (let step = 0; step < horizon; step += 1) {
     let popsChanged: boolean;
+    deals?.toIncome();
 
     if (suppressedCollections > 0) {
       suppressedCollections -= 1;
@@ -852,9 +865,12 @@ export function projectPolicyHorizon(
       applyIncome(player.resources, income, projectedState.ruleset.economy.stockpileFloors);
     }
 
-    // Income first; the turn then ends with hunger and the unrest check, in that order.
+    // Income first, and the seat's deals settle from it; the turn then ends with hunger
+    // and the unrest check, in that order.
+    deals?.settle();
     popsChanged = settleHunger();
     popsChanged = checkTurnEnd(buyCalm(outcomeNow())) || popsChanged;
+    deals?.endTurn();
     // The next projected income is in another year. Its card is still hidden.
     const yearCardExpired = projectedState.activeYearCard !== null;
     expireYear();
@@ -867,6 +883,7 @@ export function projectPolicyHorizon(
     }
   }
 
+  deals?.finish();
   const resources = { ...player.resources };
 
   // Past the horizon only the food and what pays for it are followed, to the game's
@@ -886,6 +903,7 @@ export function projectPolicyHorizon(
       0,
     );
     const carried = { ...income };
+    if (deals) for (const resource of DEAL_RESOURCES) carried[resource] += deals.yearly(resource);
     for (let year = 0; year < yearsBeyond && carried.food < 0 && mouths > 0; year += 1) {
       applyIncome(player.resources, carried, projectedState.ruleset.economy.stockpileFloors);
       buyFood();
@@ -904,8 +922,10 @@ export function projectPolicyHorizon(
     starvedAfterHorizon,
     unrest,
     freeCards,
+    dealsEnded: deals?.ended() ?? NO_DEALS,
   };
 }
+const NO_DEALS: readonly string[] = [];
 
 const uncappedDole = new WeakMap<Ruleset, Ruleset>();
 /** The ruleset with no cap on the Dole: one frozen copy for each frozen ruleset, so what
@@ -1202,6 +1222,8 @@ function evaluateSmart(
   /** Filled with the score's named parts, for a record ({@link masterParts}). */
   terms: Record<string, number> | null = null,
 ): number {
+  const trusted = withoutBrokenTrust(G, playerID);
+  if (trusted !== G) return evaluateSmart(trusted, playerID, weights, wants, risks, terms);
   const player = G.players[playerID];
 
   // Pops on the move are still the realm's. Left out, a move reads as a pop lost.
@@ -1250,19 +1272,25 @@ function evaluateSmart(
     }
   }
 
-  const victory = profile.score.title * victoryCardsHeld(G, playerID);
-  const level = levelValue(G, playerID, weights.level);
+  const forecast = projectPolicyHorizon(G, playerID, undefined, weights);
+  // What a position is worth for good counts only the loans that stay: the forecast sees
+  // the turn ends a passing one covers.
+  const lasting = withoutPassingLoans(G, forecast.dealsEnded);
+  const victory = profile.score.title * victoryCardsHeld(lasting, playerID);
+  const level = levelValue(lasting, playerID, weights.level);
   // A good's +2 is already priced by the level term, point for point with a Temple.
   // This adds what that term cannot see: a good keeps its worth past the level cap,
   // where Beloved is decided, and a good claimed is one no rival can claim.
-  const luxuryValue = weights.luxury * heldClaims(G, playerID).length;
+  const luxuryValue = weights.luxury * heldClaims(lasting, playerID).length;
   const shortfall = foodShortfallValue(G, playerID);
   const opportunity = ideaOpportunityValue(G, playerID, weights);
   const hand = handValue(G, playerID, weights);
 
   // The score where the forecast keeps the standing Laws, or strikes the one `fall` names.
   const scoreWith = (fall: LawFall | null) => {
-    const projection = projectPolicyHorizon(G, playerID, undefined, weights, fall);
+    const projection = fall
+      ? projectPolicyHorizon(G, playerID, undefined, weights, fall)
+      : forecast;
     const projected = projection.resources;
     const material =
       weights.materials.food * projected.food +
@@ -1331,7 +1359,115 @@ function evaluateSmart(
     standing,
   );
   if (terms) terms.lawRisk = score - standing;
-  return score;
+
+  // A partner may end a standing deal, so the score moves toward the future where it does.
+  // That is a risk and never a hope: a deal that costs the seat is one its partner keeps.
+  const open = dealsOf(G, playerID).filter((deal) => deal.endsYear === null);
+  if (open.length === 0) return score;
+  const ended = open.reduce((state, deal) => endedBy(state, deal.id, partnerIn(deal, playerID)), G);
+  const loss = Math.min(0, evaluateSmart(ended, playerID, weights, wants, risks) - score);
+  const dealRisk = profile.trade.partnerEnds * loss;
+  if (terms) terms.dealRisk = dealRisk;
+  return score + dealRisk;
+}
+
+// ── Standing deals ───────────────────────────────────────────────────────────────────
+//
+// The forecast settles a deal year by year ({@link forecastDeals}). Either seat may end
+// one on its own turn, so a deal is worth what it brings where it stands and where its
+// partner ends it at its next turn, weighed by the chance of that. What a seat pays at
+// once for a promise is what it can lose, so it pays little. A bot takes no deal it would
+// itself end at its next turn, and ends one that has turned bad.
+
+/** The match with the loans that go back already back: one-turn loans, those of a deal
+ *  running out, and those of the deals `ended`, which the forecast sees fail. */
+function withoutPassingLoans(G: HegemonyState, ended: readonly string[]): HegemonyState {
+  const stays = (deal: Deal) => (loan: Deal["loans"][number]) =>
+    deal.endsYear === null && loan.length === "standing" && !ended.includes(deal.id);
+  if (G.deals.every((deal) => deal.loans.every(stays(deal)))) return G;
+  return {
+    ...G,
+    deals: G.deals.map((deal) => ({ ...deal, loans: deal.loans.filter(stays(deal)) })),
+  };
+}
+
+/** The match with `deal` ended by `seat` at the first turn it may: this one, or its next. */
+function endedBy(G: HegemonyState, dealId: string, seat: PlayerId): HegemonyState {
+  const chance = G.assembly || G.currentPlayer === seat ? G.year : nextIncomeYear(G, seat);
+  return {
+    ...G,
+    deals: G.deals.map((deal) =>
+      deal.id === dealId ? { ...deal, endsYear: Math.min(chance, deal.endsYear ?? chance) } : deal,
+    ),
+  };
+}
+
+/** The match with each open deal of `seat` ended by a partner that already has one
+ *  running out with it: a promise made again in the year one was ended is not believed. */
+function withoutBrokenTrust(G: HegemonyState, seat: PlayerId): HegemonyState {
+  if (!decision?.runningOut.length) return G;
+  const { runningOut } = decision;
+  return dealsOf(G, seat).reduce((state, deal) => {
+    const partner = partnerIn(deal, seat);
+    return deal.endsYear === null &&
+      runningOut.some(({ seats }) => seats.includes(seat) && seats.includes(partner))
+      ? endedBy(state, deal.id, partner)
+      : state;
+  }, G);
+}
+
+/** The match a year on, as far as one deal goes: both sides hand over their yearly line. */
+function afterYearlyLines(G: HegemonyState, deal: Deal): HegemonyState {
+  return deal.seats.reduce((state, seat) => {
+    const change: Partial<Resources> = {};
+    for (const resource of DEAL_RESOURCES)
+      change[resource] =
+        (deal.yearly[partnerIn(deal, seat)]?.[resource] ?? 0) -
+        (deal.yearly[seat]?.[resource] ?? 0);
+    return withStocks(state, seat, change);
+  }, G);
+}
+
+/** The answer to a partner's short payment, asked before the turn goes on: the deal kept
+ *  or cancelled, whichever leaves the seat better off. */
+function answerShort(
+  G: HegemonyState,
+  moves: GameCommand[],
+  me: PlayerId,
+  weights: ScoreWeights,
+): GameCommand | null {
+  const short = moves.find((move) => move.type === "dealShortfall");
+  if (!short) return null;
+  const { score } = tradeScorer(G, me, weights);
+  const answer = (keep: boolean): GameCommand => ({ ...short, keep });
+  const worthOf = (keep: boolean) => {
+    const result = transitionForEval(G, me, answer(keep));
+    return result.ok ? score(result.state) : -Infinity;
+  };
+  return answer(worthOf(true) >= worthOf(false));
+}
+
+/** The first of the seat's deals to leave: ending it is worth the margin over keeping it,
+ *  or it is what gives its partner a title. */
+function endDealByRule(
+  G: HegemonyState,
+  moves: GameCommand[],
+  me: PlayerId,
+  score: (state: HegemonyState) => number,
+): GameCommand | null {
+  const ends = moves.filter((move) => move.type === "dealEnd");
+  if (ends.length === 0) return null;
+  const floor = score(G) + profile.trade.margin;
+  return (
+    ends.find(({ dealId }) => {
+      const deal = G.deals.find((open) => open.id === dealId)!;
+      const without = { ...G, deals: G.deals.filter((open) => open !== deal) };
+      return (
+        handsTitle(afterYearlyLines(G, deal), titleHolders(without), partnerIn(deal, me)) ||
+        score(endedBy(G, dealId, me)) > floor
+      );
+    }) ?? null
+  );
 }
 
 // ── Saving toward a purchase ─────────────────────────────────────────────────────────
@@ -2065,9 +2201,7 @@ function resolveAssemblyByHeuristic(
   // empty-handed, then propose or discard, then Ready. Short of the influence for the
   // speech it wants, or of the price of the votes it plans to buy, the seat offers for
   // it first, once a sitting.
-  const counter = moves.some((move) => move.type === "tradeSettle")
-    ? takeCounter(G, moves, me, tradeScorer(G, me, weights).score)
-    : null;
+  const counter = takeCounter(G, me, () => tradeScorer(G, me, weights).score, weights);
   const answered = counter ?? withdrawAnswered(G, moves, me);
   if (answered) return answered;
   if (session.proposalDone[me]) {
@@ -2489,8 +2623,11 @@ function planTurn(G: HegemonyState, moves: GameCommand[], weights: ScoreWeights)
     return answered(FORCED_BY[forced.type] ?? "search", forced);
   }
 
+  const ended = endDealByRule(G, moves, me, (state) => score(state, me));
+  if (ended) return answered("deal", ended);
   const settled =
-    takeCounter(G, moves, me, (state) => score(state, me)) ?? withdrawAnswered(G, moves, me);
+    takeCounter(G, me, () => (state) => score(state, me), weights) ??
+    withdrawAnswered(G, moves, me);
   if (settled) return answered("counter", settled);
   const played = playCard(G, moves, me, score);
   if (played) return answered("card", played);
@@ -2586,8 +2723,11 @@ function cardGainValue(
 }
 
 /** The share of a held card's value the hand keeps: a year of the forecast waited. */
-function holdShare(G: HegemonyState, playerID: PlayerId): number {
-  const years = incomeYearsLeft(G, playerID);
+function holdShare(
+  G: HegemonyState,
+  playerID: PlayerId,
+  years = incomeYearsLeft(G, playerID),
+): number {
   return years > 1 ? (years - 1) / years : 0;
 }
 
@@ -2599,9 +2739,14 @@ function averageCard(cards: DevCard[], value: (card: DevCard) => number): number
 
 /** What the seat's hand is worth: its own cards at their value, a rival's unseen ones at
  *  the average held card, each a year's wait off. */
-function handValue(G: HegemonyState, playerID: PlayerId, weights: ScoreWeights): number {
+function handValue(
+  G: HegemonyState,
+  playerID: PlayerId,
+  weights: ScoreWeights,
+  years = incomeYearsLeft(G, playerID),
+): number {
   const hand = G.devHands[playerID];
-  const share = hand.length ? holdShare(G, playerID) : 0;
+  const share = hand.length ? holdShare(G, playerID, years) : 0;
   if (share === 0) return 0;
   let unseen: number | null = null;
   const held = hand.reduce((sum, { id }) => {
@@ -2725,9 +2870,6 @@ function playBuilder(
 // engine builds; a bot takes one worth the margin to it that hands its partner no
 // title. Pacing: one offer a turn and one a sitting, read off the engine's count.
 
-type TradeAnswerMove = Extract<GameCommand, { type: "tradeAnswer" }>;
-type TradeSettleMove = Extract<GameCommand, { type: "tradeSettle" }>;
-
 /** The match with no sitting and nothing pending, where a seat's purchases are open, so
  *  what it saves toward counts in its score wherever it trades. */
 function marketView(G: HegemonyState): HegemonyState {
@@ -2770,6 +2912,73 @@ function handsTitle(after: HegemonyState, before: TitleHolders, partner: PlayerI
   return titleChanges(after, before).some((change) => change.to === partner);
 }
 
+/**
+ * What a trade that leaves `after` is worth to `me` over `floor`; −Infinity where it is
+ * not to be taken at any price: it hands the partner a title, now or by its next yearly
+ * lines, or it leaves a deal the seat would end at its next turn.
+ */
+function tradeGain(
+  G: HegemonyState,
+  after: HegemonyState,
+  me: PlayerId,
+  partner: PlayerId,
+  holders: TitleHolders,
+  score: (state: HegemonyState) => number,
+  floor: number,
+  weights: ScoreWeights,
+): number {
+  if (handsTitle(after, holders, partner)) return -Infinity;
+  const deal = after.deals.length > G.deals.length ? after.deals[after.deals.length - 1] : null;
+  if (deal && handsTitle(afterYearlyLines(after, deal), holders, partner)) return -Infinity;
+
+  const value = score(after);
+  if (deal && score(endedBy(after, deal.id, me)) > value + profile.search.minGain) return -Infinity;
+
+  // A bot that looks one year ahead counts its hand for nothing, since a card waits a year,
+  // and would give it away. A trade counts a hand over two years at the least.
+  const years = Math.min(2, incomesLeftInGame(G, me));
+  const hand = (state: HegemonyState) =>
+    incomeYearsLeft(G, me) < years
+      ? handValue(state, me, weights, years) - handValue(state, me, weights)
+      : 0;
+  return value + hand(after) - hand(G) - floor;
+}
+
+/** The `count` cards of the seat's hand it values least: the pick a trade asks it for.
+ *  Null when it holds fewer. */
+function cardsToGive(
+  G: HegemonyState,
+  me: PlayerId,
+  count: number,
+  weights: ScoreWeights,
+): string[] | null {
+  const value = (id: string) => {
+    const card = devCardOf(G, id);
+    return card ? cardGainValue(G, me, card, weights) : 0;
+  };
+  const hand = G.devHands[me].map(({ id }) => ({ id, value: value(id) }));
+  if (hand.length < count) return null;
+  return hand
+    .sort((a, b) => a.value - b.value)
+    .slice(0, count)
+    .map(({ id }) => id);
+}
+
+/** Each way the seat may name its side of a trade: the settlements its pops leave and
+ *  reach, and the cards it picks. The engine lists no accept that hands over cards. */
+function sidePlaces(
+  G: HegemonyState,
+  me: PlayerId,
+  gives: TradeBundle,
+  gets: TradeBundle,
+  weights: ScoreWeights,
+): TradePlaces[] {
+  const choices = tradePlaceChoices(G, me, gives, gets);
+  if (gives.cards === 0) return choices;
+  const cards = cardsToGive(G, me, gives.cards, weights);
+  return cards ? choices.map((places) => ({ ...places, cards })) : [];
+}
+
 /** The item worth the most, when one is worth more than nothing. */
 function bestOf<T>(items: readonly T[], value: (item: T) => number): T | null {
   let best: T | null = null;
@@ -2800,11 +3009,11 @@ function counterTerms(G: HegemonyState, offer: TradeOffer): TradeTerms[] {
     if ((give.resources[resource] ?? 0) > 0) {
       const more = adjusted(give, resource, profile.trade.counterStep);
       if (tradeShortfalls(G, offer.from, more, offer.places.from).length === 0)
-        terms.push({ give: more, get });
+        terms.push({ ...offer.terms, give: more });
     }
     if ((get.resources[resource] ?? 0) > 0) {
       const less = adjusted(get, resource, -profile.trade.counterStep);
-      if (!isEmptyBundle(less)) terms.push({ give, get: less });
+      if (!isEmptyBundle(less)) terms.push({ ...offer.terms, get: less });
     }
   }
   return terms;
@@ -2814,40 +3023,40 @@ function counterTerms(G: HegemonyState, offer: TradeOffer): TradeTerms[] {
  * A bot's answer to an offer naming it: accept when the trade is worth the margin to it
  * and hands the offering seat no title; else counter once, with the one-unit change
  * that would make it so; else decline. The first accept trades, so a bot answers at
- * once. A bot gives no held card: it declines an offer that asks it for one. Nor does
- * it make deals yet: it declines yearly lines and lent goods (docs/reference/ai.md, Trade).
+ * once. Yearly lines, loans and held cards are weighed like the rest ({@link tradeGain}).
  */
 function answerOffer(
   G: HegemonyState,
   offer: TradeOffer,
-  moves: GameCommand[],
   me: PlayerId,
   weights: ScoreWeights,
 ): GameCommand {
-  if (offer.terms.get.cards > 0 || isDealTerms(offer.terms))
-    return { type: "tradeAnswer", offerId: offer.id, answer: { kind: "decline" } };
   const { score } = tradeScorer(G, me, weights);
   const floor = score(G) + profile.trade.margin;
   const holders = titleHolders(G);
   const gain = (terms: TradeTerms, places: TradePlaces) => {
     const after = tradeForEval(G, offer.from, me, terms, offer.places, places);
-    return handsTitle(after, holders, offer.from) ? -Infinity : score(after) - floor;
+    return tradeGain(G, after, me, offer.from, holders, score, floor, weights);
   };
+  const can = (answer: TradeAnswer) => getTradeAnswerStatus(G, me, offer.id, answer).can;
 
-  const accepts = moves.filter(
-    (move): move is TradeAnswerMove =>
-      move.type === "tradeAnswer" && move.offerId === offer.id && move.answer.kind === "accept",
+  const choices = sidePlaces(G, me, offer.terms.get, offer.terms.give, weights);
+  const accept = bestOf(
+    choices.filter((places) => can({ kind: "accept", places })),
+    (places) => gain(offer.terms, places),
   );
-  const accept = bestOf(accepts, (move) =>
-    move.answer.kind === "accept" ? gain(offer.terms, move.answer.places) : -Infinity,
-  );
-  if (accept) return accept;
+  if (accept)
+    return {
+      type: "tradeAnswer",
+      offerId: offer.id,
+      answer: { kind: "accept", places: accept },
+    };
 
-  // A counter changes stocks only, so its pops go where an accept's would.
-  const places = tradePlaceChoices(G, me, offer.terms.get, offer.terms.give)[0];
+  // A counter changes stocks only, so its pops and cards go where an accept's would.
+  const [places] = choices;
   if (places) {
-    const counters = counterTerms(G, offer).filter(
-      (terms) => getTradeAnswerStatus(G, me, offer.id, { kind: "counter", terms, places }).can,
+    const counters = counterTerms(G, offer).filter((terms) =>
+      can({ kind: "counter", terms, places }),
     );
     const terms = bestOf(counters, (candidate) => gain(candidate, places));
     if (terms)
@@ -2857,28 +3066,42 @@ function answerOffer(
 }
 
 /** Of the counters on the seat's own offers, the one worth the margin to it that hands
- *  its partner no title, as the command that takes it; null when none is. */
+ *  its partner no title, as the command that takes it; null when none is. A counter may
+ *  add what the offer never held: a yearly line, a loan or a card asked for. */
 function takeCounter(
   G: HegemonyState,
-  moves: GameCommand[],
   me: PlayerId,
-  score: (state: HegemonyState) => number,
+  scorer: () => (state: HegemonyState) => number,
+  weights: ScoreWeights,
 ): GameCommand | null {
-  // A counter may add what the offer never held. A bot makes no deals, so it takes no
-  // counter with a yearly line or a loan, as it declines an offer with one.
-  const settles = moves.filter(
-    (move): move is TradeSettleMove =>
-      move.type === "tradeSettle" &&
-      !isDealTerms(counterOf(getOffer(G, move.offerId)!, move.partner)!.terms),
+  const settles = G.offers.flatMap((offer) =>
+    offer.from !== me
+      ? []
+      : offer.to.flatMap((partner) => {
+          const counter = counterOf(offer, partner);
+          if (!counter) return [];
+          const { give, get } = counter.terms;
+          return sidePlaces(G, me, give, get, weights)
+            .filter((places) => getTradeSettleStatus(G, me, offer.id, partner, places).can)
+            .map((places) => ({ offerId: offer.id, partner, places, counter }));
+        }),
   );
   if (settles.length === 0) return null;
+  const score = scorer();
   const floor = score(G) + profile.trade.margin;
   const holders = titleHolders(G);
-  return bestOf(settles, (move) => {
-    const counter = counterOf(getOffer(G, move.offerId)!, move.partner)!;
-    const after = tradeForEval(G, me, move.partner, counter.terms, move.places, counter.places);
-    return handsTitle(after, holders, move.partner) ? -Infinity : score(after) - floor;
+  const taken = bestOf(settles, ({ partner, places, counter }) => {
+    const after = tradeForEval(G, me, partner, counter.terms, places, counter.places);
+    return tradeGain(G, after, me, partner, holders, score, floor, weights);
   });
+  return (
+    taken && {
+      type: "tradeSettle",
+      offerId: taken.offerId,
+      partner: taken.partner,
+      places: taken.places,
+    }
+  );
 }
 
 /** The seat's own offer every named seat has answered, with no counter on it worth

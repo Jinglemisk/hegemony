@@ -6,7 +6,7 @@ import type { HegemonyState, PlayerId } from "../game/types";
  * - `offer`: an answer to an offer naming the seat;
  * - `assembly`: anything the seat does in a sitting, its trades there included;
  * - `setup`: an opening placement or an Idea pick;
- * - `deal`: keeping a deal whose partner paid short;
+ * - `deal`: answering a partner's short payment, or ending a standing deal;
  * - `riot`, `hunger`, `event`: a pending riot, hunger split or pop card;
  * - `counter`: taking a counter on its own offer, or withdrawing an answered one;
  * - `card`: playing or buying a development card;

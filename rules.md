@@ -389,8 +389,12 @@ better off and hands you no title, counters once with one unit more or less on o
 line when that would do, and otherwise declines. On its own turn a bot short of food,
 or of the materials for what it is saving toward, offers once to the seats that could
 pay; in a sitting it offers once for the influence or votes it wants. When a bot's offer
-names you, play waits for your answer. A bot makes no standing deals yet: it declines any
-offer with yearly lines or a loan.
+names you, play waits for your answer.
+
+Bots propose no standing deals and offer no cards, but they weigh yours. A bot reckons that
+you may end a deal at your next turn, so it gives little at once for a promise, and it
+refuses a deal that would only cost it from next year on. On its own turn it ends a deal
+that has turned against it. Asked for held cards, it picks the ones it values least.
 
 ## Development cards
 
@@ -799,5 +803,5 @@ can play against bots; the screen stays on the people, and bot seats get no turn
 notice. Headless sims can seat `slaver`, `civic` and `trader` by name: they favour
 slaves and Estates, citizens and the Assembly, or freemen and coastal trade. They use
 the same legal commands, search Idea purchases, and trade and play cards as above. A
-bot never puts a card in a trade and declines an offer that asks it for one. See
+bot proposes no trade with a card, a yearly line or a loan in it, but it answers yours. See
 the [simulation reference](docs/reference/simulation.md) for mixed and rotated batches.

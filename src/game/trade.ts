@@ -516,10 +516,10 @@ function settle(
 
 /**
  * The match as it would stand had `from` traded `terms` with `partner`, for a bot
- * weighing a deal it has not made: both sides hand over as at settlement, with no
- * offer closed and no line written. Holdings and room are the caller's to check. Cards
- * stay where they are: which ones move is the giver's pick, so a deal's cards weigh
- * nothing here.
+ * weighing a deal it has not made: both sides hand over as at settlement and a standing
+ * deal is left where the terms make one, with no offer closed and no line written.
+ * Holdings and room are the caller's to check. Cards move where the places name the
+ * giver's pick; a rival's pick is hidden, so it moves as cards not seen.
  */
 export function tradeForEval(
   G: HegemonyState,
@@ -529,11 +529,10 @@ export function tradeForEval(
   fromPlaces: TradePlaces = {},
   partnerPlaces: TradePlaces = {},
 ): HegemonyState {
-  const own = { ...fromPlaces, cards: [] };
-  const theirs = { ...partnerPlaces, cards: [] };
   return produce(G, (draft) => {
-    handOver(draft, from, partner, terms.give, own, theirs);
-    handOver(draft, partner, from, terms.get, theirs, own);
+    handOver(draft, from, partner, terms.give, fromPlaces, partnerPlaces);
+    handOver(draft, partner, from, terms.get, partnerPlaces, fromPlaces);
+    makeDeal(draft, from, partner, terms);
   });
 }
 

@@ -991,7 +991,7 @@ const trade: RuleChapter = {
           its +{G.ruleset.economy.luxury.happinessPerGood} while the loan stands, for one turn or
           until the deal ends. Either seat may end a deal on its own turn: the year runs out, then
           it closes. A seat short of its line pays what it holds, and its partner keeps the deal or
-          cancels it at its next income. Bots decline deals for now.
+          cancels it at its next income. Bots weigh a deal you offer and propose none.
         </Note>
       </Entry>
       <Entry id={anchor("trade", "prices")} title="No bank">
