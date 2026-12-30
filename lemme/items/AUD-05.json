@@ -1,0 +1,46 @@
+{
+  "id": "AUD-05",
+  "title": "Zoom-Reactive Living Aegean Soundscape (Sea Overview to Street-Level Polis)",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "audio",
+  "group": "Audio Design, Music & Soundscape",
+  "depends_on": [
+    "AUD-01"
+  ],
+  "touches": [
+    {
+      "id": "WLD-07",
+      "why": "Zoom-reactive Aegean soundscape pairs with gameplay cloud/weather atmosphere"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Missing"
+  ],
+  "summary": "Zooming from the Aegean archipelago overview down to street-level Sikyon with swaying wheat, cypress trees, strolling citizens, and circling gulls creates a striking visual promise of a living Mediterranean world—which dead silence immediately breaks.",
+  "details": {
+    "What exists today": "camera.ts explicitly defines two zoom bands across T_CLOSE (overview vs. close-in), and scene.ts / life.ts already populate the 3D world with gulls (lifeAmb), sailing ships (lifeShips), ports/boats, cypress/olive/pine groves, swaying wheat fields (field0..5), strolling citizens/freemen/slaves, carts, and Oracle pilgrims with rising vapour (visually confirmed in z0.png overview vs. z3.png close-in view of Sikyon, Naxos, and Olynthos). None of this living world emits any sound.",
+    "How the best games do it": "Anno 1800 (camera-altitude and biome-reactive city/harbor soundscape), Civilization VI/VII (zoom-in reveals bustling tile/city life), and Dorfromantik (serene, alive environmental ambience that rewards zooming in)."
+  },
+  "acceptance": [
+    {
+      "text": "Continuous stereo Aegean sea bed in overview zoom (below camera.ts T_CLOSE): gentle Mediterranean surf, open-air sea breeze, and occasional distant gull calls synced to the circling gulls (gull in scene.ts).",
+      "done": false
+    },
+    {
+      "text": "Seamless zoom-driven crossfade across T_CLOSE: zooming into the close band smoothly lowers open-sea wind and brings forward localized land ambience—wind brushing cypress/olive groves and golden wheat fields, lapping harbor water and hull creaks near Ports and luxury moorings, warm distant agora murmur and occasional hammer/chisel clinks near Cities, and mystical resonant wind/chimes near the smoking Oracle sanctuary.",
+      "done": false
+    },
+    {
+      "text": "Subtle pan/proximity weighting toward what is centered on screen so panning from open sea over Sikyon's wheat fields and agora (z3.png) or the Oracle feels spatially grounded.",
+      "done": false
+    },
+    {
+      "text": "Clean ambient bed ducking during modals (AssemblySitting, YearCardModal, RiotModal) so world sounds gently recede behind foreground ceremonies without hard cuts.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

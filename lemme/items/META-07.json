@@ -1,0 +1,46 @@
+{
+  "id": "META-07",
+  "title": "Add Post-Game Analytics: Year-by-Year Graphs, Empire Ledger & Turning-Point Highlights",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "flow",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "META-03"
+  ],
+  "touches": [
+    {
+      "id": "LOOP-10",
+      "why": "Post-Game year-by-year economy graphs reuse turn snapshot & tiebreak data"
+    }
+  ],
+  "tags": [
+    "Post-Game & Meta",
+    "Missing"
+  ],
+  "summary": "After an hour-long economic and political battle, players get zero graphs, stats, or turning-point highlights to savor their comeback, diagnose where they fell behind, or brag about their empire in hotseat.",
+  "details": {
+    "What exists today": "In 14_game_over_race.png and src/components/board/modals/GameOverModal.tsx (L68-100), the post-game screen contains only a 4-row standings list showing rank, name, held Title icons, and Title count (`3`, `0`, `0`, `0`). There are zero graphs, zero comparative end-of-match stats, and zero Chronicle highlights despite rich per-turn event data already logged in `G.log`.",
+    "How the best games do it": "Civilization VI (End-Game Graphs & World Replay), Old World (Year-by-Year Charts & Dynastic Chronicle), and Humankind (Multi-tab Post-Game Empire Analytics)."
+  },
+  "acceptance": [
+    {
+      "text": "Expand the post-game experience into a clean multi-tab summary ('Standings', 'Graphs', 'Empire Ledger', 'Chronicle') while keeping the initial Victory/Defeat reveal uncluttered and dramatic.",
+      "done": false
+    },
+    {
+      "text": "Include Year-by-Year line charts colored in each seat's ceramic glaze (with shape/blazon markers for colorblind clarity) covering Titles Held, Total Population, Gold Treasury, Happiness Level, Settlements, and Influence.",
+      "done": false
+    },
+    {
+      "text": "Add an Empire Ledger table comparing every seat across key match metrics: Cities/Colonies built, Buildings raised, National Ideas, Laws authored/passed, Trades completed, Luxury goods held, and Riots/Revolts endured.",
+      "done": false
+    },
+    {
+      "text": "Surface a curated 'Key Turning Points' Chronicle highlight reel (first Title claimed, decisive Assembly votes, major riots/revolts, and final-year swings) so players can relive the story of how the Hegemony was won or lost.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,38 @@
+{
+  "id": "LOOP-06",
+  "title": "Cryptic Riot Card Shorthand, Missing Riot Tooltips & Static Happiness Forecast",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Crisis & Endgame",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-02",
+      "reason": "Happiness delta callouts align with the live Happiness Forecast breakdown"
+    },
+    {
+      "id": "FEEL-04",
+      "reason": "Riot roll animation & deflection polish touches the Riot sheet card layout"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "During a Riot, players stare at cryptic card shorthand like '−3 [gold] SHORT −1 [pop]' with no tooltip to explain fallback penalties, and outside crises HappinessCard shows only a static snapshot rather than warning how expiring Calm or one more slave will push them into Riot next turn.",
+  "current_evidence": "Screenshot 13a_riot_sheet.png shows card 5 ('BRIBE DEMANDED') printing cryptic wrapped shorthand '−3 [gold] SHORT −1 [crowd]' and card 1 showing '−1 [crowd] / −1 [ruin]' with no indication of the fallback pop loss when no building exists. In src/ui/cardFace.ts (L445-452), plain-English tableWords sentences exist, but RiotModal.tsx (L420-453) renders GameCard at size='hand' (which omits sentence) with zero Tooltip wrapper. In src/components/frame/top/HappinessCard.tsx (L63-96), current contributors are listed cleanly, but there is no next-turn forecast or turn-over-turn delta explaining why happiness dropped or what happens when temporary Calm expires at year end.",
+  "aaa_benchmark": "Crusader Kings III and Old World (plain-English nested tooltips on every shorthand mechanic plus projected next-turn stability/discontent delta).",
+  "acceptance_criteria": [
+    "Add clear plain-English tooltips (or inline subtitles) to all 6 Riot face cards in RiotModal so players can immediately read full rules like 'Lose 3 Gold, and 1 Pop if you cannot pay it all' or 'A building burns, or 1 extra Pop if you have none to burn'.",
+    "Fix the line-wrap and phrasing of 'BRIBE DEMANDED' on card 5 so '-3 [gold] · if short: -1 [pop]' reads cleanly without awkward mid-clause wrapping.",
+    "Add a 'Next turn projection' line and recent-change delta inside HappinessCard (e.g., showing when Calm expires at year end or how growing/buying 1 more slave crosses the Riot line) so players can plan 2-3 turns ahead instead of reacting at the threshold."
+  ]
+}

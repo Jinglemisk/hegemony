@@ -1,0 +1,40 @@
+{
+  "id": "FTUE-05",
+  "title": "Enable Contextual Codex Deep-Links on Cards/Modals and Fix Outdated Rulebook UI Paths",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FTUE-07",
+      "why": "Codex deep-links & rulebook fixes rely on standardized cross-surface terminology"
+    }
+  ],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Partly there"
+  ],
+  "summary": "Hegemony built an impressive click-a-term-to-open-Codex engine, but disabled it on almost every modal, card, alarm, and log entry where novices actually encounter unfamiliar terms—and even when players open the Codex manually, it sends them hunting for a 'Civic → Ideas' tab that doesn't exist.",
+  "details": {
+    "What exists today": "CodexLinkProvider (src/components/codexLink.tsx) and AnnotatedText (src/components/AnnotatedText.tsx) exist and work inside the Codex itself, but `links={false}` is explicitly hardcoded across nearly every active gameplay surface: IdeasModal.tsx (L105, L172), PendingPlayerEventModal.tsx (L111, L118), AssemblySitting.tsx (20+ occurrences), Alarms.tsx (L173, L195), RiotModal.tsx, HungerModal.tsx, DevCardModal.tsx, ActionLogPanel.tsx (L145), HappinessCard.tsx, and EndTurn.tsx; furthermore, GameCard.tsx L80 prints `face.sentence` as raw text without AnnotatedText at all. Meanwhile, rulebook.tsx L1359 still instructs players to buy Ideas 'through Civic → Ideas', a menu path that no longer exists in Sidebar.tsx.",
+    "How the best games do it": "Crusader Kings III and Old World (every game keyword across event cards, laws, alerts, and tooltips is live-linked to contextual rules/encyclopedia definitions, and the encyclopedia strictly matches live UI navigation)."
+  },
+  "acceptance": [
+    {
+      "text": "Enable Codex links (`links={true}`) inside interactive modals and cards—especially GameCard ceremony sentences, PendingPlayerEventModal, IdeasModal footer, AssemblySitting, RiotModal, HungerModal, ActionLogPanel, and HappinessCard—ensuring the Codex window opens cleanly above blocking modals (`z-index` above modal backdrop) when a player clicks a term mid-decision.",
+      "done": false
+    },
+    {
+      "text": "Audit and fix stale UI instructions in `src/components/board/ledger/rulebook.tsx`—specifically replacing 'through Civic → Ideas' (L1359) with the actual left-sidebar 'Ideas' drawer path, and updating Chapter VI ('The Turn', L508) to tell players where each verb actually lives in the HUD (e.g., click a tile for PlacePanel, click Happiness for Calm, bottom-right Dock for Trade/Dole/Buy a card).",
+      "done": false
+    },
+    {
+      "text": "Add a persistent, discoverable '?' / Codex button to the top bar beside Menu so new players can open the rulebook in one click without hunting inside the Menu dropdown.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

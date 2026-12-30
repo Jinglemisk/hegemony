@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hegemony — AAA Pre-Launch Checklist &amp; Dependency Map</title>
+  <style>
+    :root {
+      --bg-page: #f4efe6;
+      --bg-card: #fcfaf5;
+      --bg-card-alt: #f7f2e8;
+      --bg-dark: #181411;
+      --bg-dark-2: #241e19;
+      --ink: #221c16;
+      --ink-muted: #5c5145;
+      --ink-soft: #857869;
+      --line: #ddd2c0;
+      --line-strong: #c6b599;
+      --bronze: #a8762c;
+      --bronze-light: #d6a95a;
+      --bronze-bg: #f6ebd6;
+      --sea: #1c536e;
+      --sea-bg: #e4eff4;
+      --p0: #b23a24;
+      --p0-bg: #fbe9e5;
+      --p1: #a46416;
+      --p1-bg: #fbf1df;
+      --p2: #29614a;
+      --p2-bg: #e5f2ec;
+      --done: #3c6e37;
+      --done-bg: #e7f4e5;
+      --wip: #1d5b86;
+      --wip-bg: #e3f1fa;
+      --defer: #6e655b;
+      --defer-bg: #ece7df;
+      --ripple: #3b5998;
+      --ripple-bg: #e9effa;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(34, 24, 14, 0.06);
+      --shadow-lg: 0 12px 32px rgba(20, 14, 8, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      letter-spacing: 0.01em;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(28, 83, 110, 0.42), transparent 52%),
+        radial-gradient(circle at 12% 85%, rgba(168, 118, 44, 0.26), transparent 48%),
+        linear-gradient(160deg, #171310 0%, #231c16 55%, #16242c 100%);
+      color: #f6efe3;
+      border-bottom: 3px solid var(--bronze);
+      padding: 30px 28px 24px;
+    }
+    .hero-inner { max-width: 1440px; margin: 0 auto; }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 22px; }
+    .kicker {
+      text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px; font-weight: 700;
+      color: var(--bronze-light); margin-bottom: 7px; display: flex; align-items: center; gap: 8px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(25px, 3vw, 36px); font-weight: 700; line-height: 1.15; color: #fffaf0; }
+    .hero-sub { margin: 0; max-width: 770px; color: #d6cbbd; font-size: 14px; }
+    .scope-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 11px;
+      background: rgba(214, 169, 90, 0.14); border: 1px solid rgba(214, 169, 90, 0.35);
+      color: #f0d7a2; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+
+    .hero-score-card {
+      background: rgba(255, 250, 240, 0.06); border: 1px solid rgba(214, 169, 90, 0.35);
+      border-radius: 12px; padding: 15px 18px; min-width: 270px;
+      display: flex; align-items: center; gap: 15px; backdrop-filter: blur(8px);
+    }
+    .score-ring { width: 72px; height: 72px; position: relative; flex-shrink: 0; }
+    .score-ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+    .score-ring-val {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 19px; color: #fffaf0; line-height: 1;
+    }
+    .score-ring-val small { font-size: 10px; color: var(--bronze-light); font-weight: 600; margin-top: 2px; }
+    .score-meta h3 { margin: 0 0 4px; font-size: 14.5px; color: #fffaf0; }
+    .score-meta p { margin: 0; font-size: 11.5px; color: #cbbda8; line-height: 1.4; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 18px; }
+    .kpi { background: rgba(255, 250, 240, 0.06); border: 1px solid rgba(255, 250, 240, 0.11); border-radius: 10px; padding: 10px 13px; }
+    .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #b9ab96; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #fffaf0; margin-top: 2px; display: flex; align-items: baseline; gap: 7px; }
+    .kpi-sub { font-size: 11px; font-weight: 500; color: var(--bronze-light); }
+    .kpi.kpi-p0 .kpi-val { color: #ff8e78; }
+    .kpi.kpi-wip .kpi-val { color: #7cc7f7; }
+    .kpi.kpi-done .kpi-val { color: #9be092; }
+    .kpi.kpi-notes .kpi-val { color: #f6d57a; }
+
+    .progress-wrap { margin-top: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(214,169,90,0.28); border-radius: 999px; height: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--bronze) 0%, #52a447 100%); transition: width 0.3s ease; }
+    .progress-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #d6cbbd; margin-top: 5px; flex-wrap: wrap; gap: 8px; }
+
+    /* Slim Sticky App Bar */
+    .nav-bar {
+      position: sticky; top: 0; z-index: 50; background: #191410;
+      border-bottom: 2px solid var(--bronze); padding: 0 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.16);
+    }
+    .nav-inner { max-width: none; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; min-height: 48px; }
+    .brand-compact { display: flex; align-items: center; gap: 10px; color: #fffaf0; font-family: Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: 0.05em; white-space: nowrap; }
+    .brand-compact .diamond { color: var(--bronze-light); }
+    .nav-stats { display: inline-flex; align-items: center; gap: 8px; font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 600; color: #d6cbbd; background: rgba(255,250,240,0.06); border: 1px solid rgba(214,169,90,0.28); border-radius: 999px; padding: 3px 10px; }
+    .nav-stats .mini-bar { width: 52px; height: 5px; background: rgba(0,0,0,0.45); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .nav-stats .mini-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--bronze-light), #52a447); transition: width 0.25s ease; }
+    .tabs { display: flex; gap: 4px; overflow-x: auto; }
+    .tab-btn {
+      appearance: none; border: none; background: transparent; color: #c7b9a5;
+      font-size: 13px; font-weight: 600; padding: 13px 13px; cursor: pointer;
+      border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #fffaf0; }
+    .tab-btn.active { color: var(--bronze-light); border-bottom-color: var(--bronze-light); }
+    .nav-actions { display: flex; gap: 6px; padding: 6px 0; flex-wrap: wrap; align-items: center; }
+    .btn {
+      appearance: none; border: 1px solid var(--line-strong); background: var(--bg-card); color: var(--ink);
+      font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bronze-bg); border-color: var(--bronze); }
+    .btn-dark { background: #2e261f; border-color: #4f4133; color: #efe5d6; }
+    .btn-dark:hover { background: #3f3329; border-color: var(--bronze-light); color: #fff; }
+    .btn-accent { background: #8c5a18; border-color: #c79343; color: #fffaf0; }
+    .btn-accent:hover { background: #a86f22; border-color: #e6ba6b; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .main { max-width: 1440px; margin: 0 auto; padding: 16px 22px 48px; }
+    .main.graph-wide { max-width: none; padding: 8px 10px 10px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ================= DEPENDENCY GRAPH CANVAS ================= */
+    .graph-shell {
+      display: grid;
+      grid-template-columns: 1fr 0px;
+      gap: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ece5d8;
+      box-shadow: var(--shadow-lg);
+      height: calc(100vh - 68px);
+      min-height: 540px;
+      transition: grid-template-columns 0.18s ease;
+    }
+    .graph-shell.has-inspector {
+      grid-template-columns: 1fr 390px;
+    }
+    .g-node.hl-search {
+      border: 2.5px solid var(--bronze);
+      box-shadow: 0 0 0 3px rgba(214, 169, 90, 0.55);
+      opacity: 1 !important;
+    }
+    .quick-st-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden; background: #fff; }
+    .quick-st-btn { appearance: none; border: none; background: transparent; padding: 5px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); cursor: pointer; border-right: 1px solid var(--line); }
+    .quick-st-btn:last-child { border-right: none; }
+    .quick-st-btn:hover { background: var(--bg-card-alt); color: var(--ink); }
+    .quick-st-btn.active-todo { background: #eee8de; color: var(--ink); }
+    .quick-st-btn.active-wip { background: var(--wip-bg); color: var(--wip); }
+    .quick-st-btn.active-done { background: var(--done-bg); color: var(--done); }
+    .quick-st-btn.active-deferred { background: var(--defer-bg); color: var(--defer); }
+    .gt-pill.active-green { background: #2d6630; border-color: #5ea862; color: #fff; }
+    .graph-left {
+      display: flex; flex-direction: column; min-width: 0; height: 100%; position: relative;
+    }
+    .graph-toolbar {
+      background: #231d18; color: #f2e9dc;
+      padding: 10px 14px; border-bottom: 1px solid #3c3229;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      z-index: 10;
+    }
+    .gt-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .gt-pill {
+      appearance: none; border: 1px solid #4e4134; background: #2e261f; color: #dfd2c0;
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .gt-pill:hover { border-color: var(--bronze-light); color: #fff; }
+    .gt-pill.active { background: var(--bronze); border-color: var(--bronze-light); color: #fffaf0; }
+    .gt-pill.active-red { background: #9c311d; border-color: #df6952; color: #fff; }
+    .gt-pill.active-blue { background: #2b4c7e; border-color: #6f97d4; color: #fff; }
+    .gt-search {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid #4e4134;
+      background: #171310; color: #f5ede0; font-size: 12px; width: 195px;
+    }
+    .gt-search:focus { outline: 1px solid var(--bronze-light); }
+    .gt-zoom-val { font-family: ui-monospace, monospace; font-size: 12px; min-width: 44px; text-align: center; color: var(--bronze-light); }
+
+    .graph-viewport {
+      position: relative; flex: 1; overflow: hidden;
+      background:
+        radial-gradient(circle, rgba(120, 100, 75, 0.18) 1px, transparent 1px),
+        #efe9dd;
+      background-size: 24px 24px;
+      cursor: grab;
+      user-select: none;
+    }
+    .graph-viewport.dragging { cursor: grabbing; }
+
+    .graph-world {
+      position: absolute; top: 0; left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .graph-lanes-layer { position: absolute; inset: 0; pointer-events: none; }
+    .graph-svg { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+    .graph-nodes-layer { position: absolute; inset: 0; }
+
+    .swimlane-band {
+      position: absolute; left: 0;
+      border-top: 1px solid rgba(92, 81, 69, 0.2);
+      border-bottom: 1px solid rgba(92, 81, 69, 0.14);
+    }
+    .swimlane-label {
+      position: absolute; left: 16px; top: 14px;
+      width: 170px; padding: 8px 11px; border-radius: 8px;
+      background: rgba(252, 250, 245, 0.92); border: 1px solid var(--line-strong);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .swimlane-label .sl-code { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+    .swimlane-label .sl-name { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.25; margin-top: 2px; }
+
+    .col-header-band {
+      position: absolute; top: 10px;
+      background: rgba(24, 20, 17, 0.9); color: #f6efe3;
+      padding: 6px 12px; border-radius: 8px; border-bottom: 2px solid var(--bronze-light);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+    .col-header-band span { display: block; font-size: 10.5px; font-weight: 500; color: #cbbca6; }
+
+    .g-node {
+      position: absolute;
+      width: 232px; min-height: 86px;
+      background: var(--bg-card);
+      border: 1.5px solid #cbbca5;
+      border-radius: 9px;
+      padding: 8px 10px;
+      box-shadow: 0 3px 9px rgba(24, 18, 12, 0.08);
+      cursor: pointer;
+      transition: opacity 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .g-node:hover { border-color: var(--bronze); box-shadow: 0 6px 18px rgba(24, 18, 12, 0.16); z-index: 12; }
+    .g-node.is-blocked { border-style: dashed; background: #fbf8f0; }
+    .g-node.st-done { background: #edf7ec; border-color: #6ea868; }
+    .g-node.st-wip { background: #eef7fd; border-color: #3a8cc4; box-shadow: 0 0 0 2px rgba(58,140,196,0.22); }
+    .g-node.st-deferred { opacity: 0.5; background: #eeeae3; }
+
+    .g-node.dimmed { opacity: 0.16; }
+    .g-node.hl-selected {
+      border: 2.5px solid #181411;
+      box-shadow: 0 0 0 4px rgba(214, 169, 90, 0.65), 0 10px 24px rgba(0,0,0,0.22);
+      z-index: 25;
+      opacity: 1 !important;
+    }
+    .g-node.hl-upstream {
+      border: 2.5px solid #b23a24;
+      box-shadow: 0 0 0 3px rgba(178, 58, 36, 0.25);
+      z-index: 20; opacity: 1 !important;
+    }
+    .g-node.hl-downstream {
+      border: 2.5px solid #2b7a46;
+      box-shadow: 0 0 0 3px rgba(43, 122, 70, 0.25);
+      z-index: 20; opacity: 1 !important;
+    }
+    .g-node.hl-ripple {
+      border: 2.5px dashed #3b5998;
+      box-shadow: 0 0 0 3px rgba(59, 89, 152, 0.22);
+      z-index: 18; opacity: 1 !important;
+    }
+
+    .gn-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 4px; }
+    .gn-id-row { display: flex; align-items: center; gap: 5px; }
+    .gn-id { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; color: var(--ink); }
+    .gn-title {
+      font-size: 11.8px; font-weight: 600; color: var(--ink); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 30px;
+    }
+    .gn-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      margin-top: 6px; padding-top: 4px; border-top: 1px solid #ece3d4; font-size: 10px; font-weight: 700;
+    }
+    .gn-rel-counts { display: flex; gap: 5px; color: var(--ink-muted); }
+    .gn-role-tag {
+      position: absolute; top: -11px; right: 8px;
+      font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.05em; display: none;
+    }
+    .g-node.hl-upstream .gn-role-tag { display: inline-block; background: #b23a24; color: #fff; }
+    .g-node.hl-downstream .gn-role-tag { display: inline-block; background: #2b7a46; color: #fff; }
+    .g-node.hl-ripple .gn-role-tag { display: inline-block; background: #3b5998; color: #fff; }
+    .g-node.hl-selected .gn-role-tag { display: inline-block; background: #181411; color: #f0d7a2; }
+
+    .graph-legend-float {
+      position: absolute; bottom: 14px; left: 14px; z-index: 15;
+      background: rgba(24, 20, 17, 0.9); color: #efe5d6;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid #4a3d31;
+      font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      backdrop-filter: blur(6px);
+    }
+    .gl-item { display: inline-flex; align-items: center; gap: 6px; }
+    .gl-line-hard { width: 22px; height: 3px; background: #e05238; border-radius: 2px; }
+    .gl-line-soft { width: 22px; height: 0; border-top: 2.5px dashed #7aa3eb; }
+
+    /* Graph Right Inspector Drawer */
+    .graph-inspector {
+      background: var(--bg-card); border-left: 1px solid var(--line-strong);
+      height: 100%; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .graph-shell:not(.has-inspector) .graph-inspector { display: none; }
+    .insp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .insp-title { margin: 4px 0 0; font-size: 16px; line-height: 1.3; }
+    .insp-sec { background: var(--bg-card-alt); border: 1px solid #e5dac8; border-radius: 8px; padding: 10px 11px; }
+    .insp-sec h4 { margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; justify-content: space-between; }
+    .insp-list { display: flex; flex-direction: column; gap: 6px; }
+    .insp-link-row {
+      background: #fff; border: 1px solid #e2d7c5; border-radius: 6px;
+      padding: 7px 9px; cursor: pointer; font-size: 12px; transition: border-color 0.12s;
+    }
+    .insp-link-row:hover { border-color: var(--bronze); background: #fffdf8; }
+    .insp-link-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; }
+    .insp-link-reason { font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; line-height: 1.35; }
+
+    /* ================= EXISTING SECTIONS ================= */
+    .sprint-tray {
+      background: linear-gradient(135deg, #1b2832 0%, #23201b 100%);
+      color: #f4ece0; border: 1px solid #3c5466; border-left: 4px solid #59aee3;
+      border-radius: 11px; padding: 15px 18px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .sprint-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .sprint-head h3 { margin: 0; font-size: 16px; color: #fffaf0; display: flex; align-items: center; gap: 8px; }
+    .conflict-pill { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .cf-ok { background: rgba(82, 164, 71, 0.22); color: #a8eea0; border: 1px solid rgba(126, 212, 118, 0.45); }
+    .cf-warn { background: rgba(217, 130, 43, 0.25); color: #ffd494; border: 1px solid rgba(242, 174, 92, 0.5); }
+    .cf-empty { background: rgba(255,255,255,0.1); color: #cbd5dc; border: 1px solid rgba(255,255,255,0.2); }
+    .sprint-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .sprint-slot { background: rgba(255, 250, 240, 0.07); border: 1px solid rgba(255, 250, 240, 0.16); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .sprint-slot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sprint-slot-title { font-weight: 700; font-size: 13.5px; color: #fffaf0; }
+    .sprint-slot-note { font-size: 12px; color: #f6d57a; font-style: italic; }
+
+    .section-title { margin: 0 0 13px; font-size: 19.5px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .section-title small { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12.5px; font-weight: 500; color: var(--ink-muted); }
+
+    .pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .pillar-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+    .pillar-card:hover { transform: translateY(-2px); border-color: var(--bronze); }
+    .pillar-card.selected { border: 2px solid var(--bronze); background: #fffdf8; }
+    .pillar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 7px; }
+    .pillar-name { font-weight: 700; font-size: 14px; color: var(--ink); }
+    .pillar-score { font-weight: 800; font-size: 14px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .score-low { background: var(--p0-bg); color: var(--p0); }
+    .score-mid { background: var(--p1-bg); color: var(--p1); }
+    .score-hi { background: var(--p2-bg); color: var(--p2); }
+    .score-bar-track { height: 6px; background: #e9e0d2; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .score-bar-fill { height: 100%; border-radius: 999px; }
+    .pillar-counts { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-muted); }
+    .mini-pills { display: flex; gap: 5px; }
+    .mini-pill { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+    .mp-p0 { background: var(--p0-bg); color: var(--p0); }
+    .mp-p1 { background: var(--p1-bg); color: var(--p1); }
+    .mp-p2 { background: var(--p2-bg); color: var(--p2); }
+
+    .journey-chart { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 17px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .journey-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 10px; }
+    .j-col { background: var(--bg-card-alt); border: 1px solid #e5dac8; border-radius: 8px; padding: 9px 10px; cursor: pointer; }
+    .j-col:hover { border-color: var(--bronze); }
+    .j-stage { font-size: 12px; font-weight: 700; color: var(--ink); min-height: 30px; }
+    .j-stack { height: 9px; border-radius: 999px; overflow: hidden; display: flex; background: #e5dac8; margin: 7px 0 5px; }
+    .j-seg-p0 { background: var(--p0); }
+    .j-seg-p1 { background: #d28a27; }
+    .j-seg-p2 { background: var(--p2); }
+    .j-nums { font-size: 11px; color: var(--ink-muted); }
+
+    .filter-panel { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search-input { flex: 1 1 240px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 13.5px; background: #fff; color: var(--ink); }
+    .search-input:focus { outline: 2px solid var(--bronze); border-color: var(--bronze); }
+    .select-ctl { padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 500; }
+    .filter-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--ink-muted); padding-top: 8px; border-top: 1px solid #ece3d4; }
+
+    .group-block { margin-bottom: 24px; }
+    .group-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; background: var(--bg-dark); color: #f7efe2; border-radius: 9px; margin-bottom: 8px; border-left: 4px solid var(--bronze-light); }
+    .group-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .group-header span { font-size: 12px; color: #d5c6b0; }
+
+    .item-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 9px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(34,24,14,0.04); transition: border-color 0.14s ease, opacity 0.15s ease; }
+    .item-card:hover { border-color: var(--bronze); }
+    .item-card.status-done { background: #f5f9f4; border-color: #bfd9bc; opacity: 0.84; }
+    .item-card.status-done .item-title { text-decoration: line-through; color: var(--ink-muted); }
+    .item-card.status-wip { border-color: #5ca4d6; background: #f8fcff; box-shadow: 0 2px 10px rgba(29, 91, 134, 0.1); }
+    .item-card.status-deferred { background: #f4f1ec; border-color: #d6cec2; opacity: 0.68; }
+
+    .item-summary { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 10px; align-items: flex-start; padding: 12px 14px; cursor: pointer; }
+    .item-check { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--done); cursor: pointer; }
+    .item-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: var(--bg-card-alt); border: 1px solid var(--line); color: var(--ink-muted); white-space: nowrap; }
+    .item-title-wrap { min-width: 0; }
+    .item-title { font-weight: 700; font-size: 14.5px; color: var(--ink); margin-bottom: 5px; }
+    .item-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .b-p0 { background: var(--p0-bg); color: var(--p0); border: 1px solid #f0c2b8; }
+    .b-p1 { background: var(--p1-bg); color: var(--p1); border: 1px solid #ebd2a2; }
+    .b-p2 { background: var(--p2-bg); color: var(--p2); border: 1px solid #b6dac9; }
+    .b-missing { background: #f3e6e6; color: #8c2727; }
+    .b-partial { background: #efe8d8; color: #7a5210; }
+    .b-polish { background: #e3eef4; color: #1c536e; }
+    .b-stage { background: #eee8de; color: #4d4338; }
+    .b-size-small { background: #e8f3eb; color: #265c3a; border: 1px solid #c3dfc9; }
+    .b-size-medium { background: #faf1df; color: #855612; border: 1px solid #e6d1a5; }
+    .b-size-large { background: #f8e8e5; color: #963222; border: 1px solid #e8c2bb; }
+    .b-note-ind { background: #fff3cc; color: #7d5300; border: 1px solid #e5c66c; }
+    .b-ripple-ind { background: var(--ripple-bg); color: var(--ripple); border: 1px solid #c5d4f0; cursor: pointer; }
+    .b-sec { background: #ede7f5; color: #53367a; }
+
+    .track-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 21px; height: 21px; border-radius: 5px;
+      font-weight: 800; font-size: 11.5px; flex-shrink: 0; line-height: 1;
+    }
+    .dep-ready { background: #e5f4e6; color: #24632b; border: 1px solid #b8dfbc; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+    .dep-wait { background: #fdf0d8; color: #8c520a; border: 1px solid #e8c78a; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+    .dep-wait:hover { background: #fae1b5; }
+
+    .comment-preview { margin-top: 6px; font-size: 12.5px; color: #5c4314; background: #fff9e6; border-left: 3px solid #d6a95a; padding: 4px 9px; border-radius: 0 5px 5px 0; }
+    .status-select { font-size: 11.5px; font-weight: 700; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); cursor: pointer; }
+    .status-select.st-wip { background: var(--wip-bg); color: var(--wip); border-color: #8bc3ea; }
+    .status-select.st-done { background: var(--done-bg); color: var(--done); border-color: #9ed099; }
+    .status-select.st-deferred { background: var(--defer-bg); color: var(--defer); border-color: #c5bdb2; }
+    .expand-chevron { font-size: 12px; color: var(--ink-soft); padding: 4px 6px; user-select: none; }
+    .item-card.open .expand-chevron { transform: rotate(180deg); color: var(--bronze); }
+
+    .item-details { display: none; padding: 14px 16px 16px 48px; border-top: 1px dashed #e5dac8; }
+    .item-card.open .item-details { display: block; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 11px; margin-bottom: 11px; }
+    .detail-box { background: var(--bg-card-alt); border: 1px solid #e7decb; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+    .detail-box h4 { margin: 0 0 5px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--bronze); }
+    .detail-box p { margin: 0; color: var(--ink); }
+    .criteria-box { background: #f5f9f6; border: 1px solid #c9dfd0; border-radius: 8px; padding: 10px 13px; margin-bottom: 11px; }
+    .criteria-box h4 { margin: 0 0 6px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--p2); }
+    .criteria-box ul { margin: 0; padding-left: 18px; font-size: 13px; }
+
+    .rel-strip {
+      background: #f2f5fb; border: 1px solid #cdd9ef; border-radius: 8px;
+      padding: 10px 13px; margin-bottom: 11px; font-size: 12.5px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .rel-strip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rel-strip-head h4 { margin: 0; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ripple); }
+    .rel-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .rel-chip {
+      font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .rc-pre { background: #fbe9e5; color: #9c311d; border-color: #eab9ae; }
+    .rc-suc { background: #e5f4e6; color: #24632b; border-color: #b4dbb8; }
+    .rc-rip { background: #e9effa; color: #2f4d86; border-color: #bfd0ef; }
+
+    .note-box { background: #fffdf5; border: 1px solid #e0cb96; border-radius: 8px; padding: 10px 12px; }
+    .note-box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .note-box-head h4 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: #8c6014; }
+    .note-saved { font-size: 11px; color: var(--done); font-weight: 600; opacity: 0; transition: opacity 0.2s; }
+    .note-saved.show { opacity: 1; }
+    .note-textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid #dfd2b5; border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); line-height: 1.45; }
+    .note-textarea:focus { outline: 2px solid var(--bronze); border-color: var(--bronze); }
+
+    code.inline-code { background: rgba(168, 118, 44, 0.14); border: 1px solid rgba(168, 118, 44, 0.28); padding: 0 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; color: #4f3412; }
+
+    /* Tracks, Waves & Roadmap */
+    .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .track-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 15px; box-shadow: var(--shadow); }
+    .track-card h4 { margin: 0 0 6px; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .track-card p { margin: 0 0 6px; font-size: 12.5px; color: var(--ink-muted); }
+    .wave-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .wave-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 11px; padding: 15px 17px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
+    .wave-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .wave-head h4 { margin: 0; font-size: 15px; color: var(--ink); }
+    .wave-goal { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+    .wave-items { display: flex; flex-direction: column; gap: 6px; }
+    .wave-row { background: var(--bg-card-alt); border: 1px solid #e5dac8; border-radius: 7px; padding: 8px 10px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+
+    .rm-legend { background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow); font-size: 12.5px; }
+    .rm-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .rm-pill { appearance: none; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .rm-pill.active { background: var(--bg-dark); color: #fffaf0; border-color: var(--bg-dark); }
+
+    .milestone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; }
+    .ms-col { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .ms-head { padding: 15px 17px; color: #fff; }
+    .ms-p0 { background: linear-gradient(135deg, #8e2816, #b9442d); }
+    .ms-p1 { background: linear-gradient(135deg, #87500d, #b87720); }
+    .ms-p2 { background: linear-gradient(135deg, #1d4d3a, #327358); }
+    .ms-head h3 { margin: 0 0 4px; font-size: 18px; }
+    .ms-head p { margin: 0; font-size: 12.5px; opacity: 0.92; }
+    .ms-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .ms-item { padding: 9px 11px; border-radius: 7px; background: var(--bg-card-alt); border: 1px solid #e5dac8; font-size: 12.5px; display: flex; gap: 9px; align-items: flex-start; }
+    .ms-item.is-done { opacity: 0.58; text-decoration: line-through; }
+    .ms-item.is-blocked { background: #fbf8f1; border-style: dashed; border-color: #d8c7a6; }
+    .ms-item strong { color: var(--bronze); font-family: ui-monospace, monospace; font-size: 11.5px; }
+
+    /* Deep Dives & Benchmarks */
+    .deep-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .deep-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #ece2d1; padding-bottom: 10px; margin-bottom: 12px; }
+    .deep-head h3 { margin: 0; font-size: 20px; }
+    .verdict-text { font-size: 14px; color: var(--ink); background: var(--bg-card-alt); border-left: 4px solid var(--bronze); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 0 0 13px; }
+    .strengths-box { background: #f2f8f1; border: 1px solid #cce0ca; border-radius: 8px; padding: 11px 15px; margin-bottom: 15px; }
+    .strengths-box h4 { margin: 0 0 7px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--done); }
+    .strengths-box ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 13px; }
+    .shot-figure { margin: 0; background: #1a1613; border: 1px solid #3c3228; border-radius: 9px; overflow: hidden; cursor: zoom-in; }
+    .shot-figure img { width: 100%; height: 205px; object-fit: contain; background: #14110f; display: block; border-bottom: 1px solid #3c3228; }
+    .shot-figure figcaption { padding: 9px 11px; font-size: 12.5px; color: #e9dfd0; line-height: 1.45; }
+
+    .bench-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .bench-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .bench-head h3 { margin: 0; font-size: 18.5px; }
+    .bench-link { font-size: 12.5px; font-weight: 600; color: var(--sea); text-decoration: none; }
+    .compare-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .compare-side { background: #1b1713; border-radius: 9px; overflow: hidden; border: 1px solid #3a3027; }
+    .compare-label { padding: 7px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; display: flex; justify-content: space-between; }
+    .cl-heg { background: #3b1f18; color: #ffc7bb; }
+    .cl-aaa { background: #163747; color: #b8e4f7; }
+    .compare-side img { width: 100%; height: 265px; object-fit: contain; background: #14110f; display: block; cursor: zoom-in; }
+    .compare-note { padding: 10px 12px; font-size: 13px; color: #ede4d6; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 250;
+      background: #1d2b1f; color: #e7f6e6; border: 1px solid #569e50;
+      padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(12, 10, 8, 0.92); display: none; align-items: center; justify-content: center; padding: 28px; }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 1240px; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; border: 2px solid var(--bronze); }
+    .lightbox-cap { color: #f4ece0; font-size: 14px; text-align: center; max-width: 900px; }
+    .lightbox-close { position: fixed; top: 18px; right: 22px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 20px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+
+    @media (max-width: 860px) {
+      .graph-shell.has-inspector { grid-template-columns: 1fr; }
+      .graph-inspector { position: fixed; right: 0; top: 54px; bottom: 0; width: 340px; z-index: 60; box-shadow: -8px 0 30px rgba(0,0,0,0.3); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <div class="brand-compact">
+        <span class="diamond">◆</span> HEGEMONY
+        <span class="nav-stats" id="navStats">
+          <span class="mini-bar"><span class="mini-bar-fill" id="progressFill"></span></span>
+          <span id="navProgressText">0/86 Done · 0/23 P0 · 0 WIP</span>
+        </span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="graph" role="tab">Dependency Graph</button>
+        <button class="tab-btn" data-tab="checklist" role="tab">Checklist (<span id="tabCount">86</span>)</button>
+        <button class="tab-btn" data-tab="workflow" role="tab">Tracks &amp; Waves</button>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-accent btn-sm" id="btnCopyBrief">Copy Brief</button>
+        <button class="btn btn-dark btn-sm" id="btnResetLocal" style="display:none" title="Clear browser overrides and fall back to lemme/items/*.json">Reset Local</button>
+        <button class="btn btn-dark btn-sm" id="btnExportJson">Backup</button>
+        <button class="btn btn-dark btn-sm" id="btnImportJson">Restore</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none" />
+      </div>
+    </div>
+  </nav>
+
+  <main class="main graph-wide" id="mainShell">
+    <!-- TAB 1: INTERACTIVE ZOOMABLE DEPENDENCY GRAPH -->
+    <section id="tab-graph" class="tab-panel active">
+      <div class="graph-shell" id="graphShell">
+        <div class="graph-left">
+          <div class="graph-toolbar">
+            <div class="gt-group">
+              <input type="search" id="graphSearch" class="gt-search" placeholder="Find node (/ to focus)..." />
+              <button class="gt-pill active" data-gscope="p0">P0 (23)</button>
+              <button class="gt-pill" data-gscope="p0p1">P0+P1 (63)</button>
+              <button class="gt-pill" data-gscope="all">All (86)</button>
+            </div>
+            <div class="gt-group" id="graphTrackFilters">
+              <button class="gt-pill active" data-gtrack="all">All</button>
+              <button class="gt-pill" data-gtrack="track-audio">A</button>
+              <button class="gt-pill" data-gtrack="track-flow">B</button>
+              <button class="gt-pill" data-gtrack="track-art3d">C</button>
+              <button class="gt-pill" data-gtrack="track-gameplay">D</button>
+              <button class="gt-pill" data-gtrack="track-feel-ai">E</button>
+              <button class="gt-pill" id="toggleReadyOnly" title="Show only items with zero unfinished blockers">⚡ Ready</button>
+              <button class="gt-pill" id="toggleHideDone" title="Hide completed items">Hide Done</button>
+            </div>
+            <div class="gt-group">
+              <button class="gt-pill active-red" id="toggleHardEdges">━━▶ Hard</button>
+              <button class="gt-pill active-blue" id="toggleSoftEdges">╌╌▶ Ripples</button>
+              <button class="gt-pill" id="toggleIsolate" title="Isolate selected node &amp; connections (I)">Isolate</button>
+              <button class="gt-pill" id="zoomOut">−</button>
+              <span class="gt-zoom-val" id="zoomLabel">100%</span>
+              <button class="gt-pill" id="zoomIn">+</button>
+              <button class="gt-pill" id="zoomFit" title="Fit to viewport (F)">Fit</button>
+              <button class="gt-pill" id="clearGraphSel" title="Clear focus (Esc)">Clear</button>
+            </div>
+          </div>
+
+          <div class="graph-viewport" id="graphViewport">
+            <div class="graph-world" id="graphWorld">
+              <div class="graph-lanes-layer" id="graphLanes"></div>
+              <svg class="graph-svg" id="graphSvg"></svg>
+              <div class="graph-nodes-layer" id="graphNodes"></div>
+            </div>
+            <div class="graph-legend-float">
+              <span class="gl-item"><span class="gl-line-hard"></span> Hard Blocker</span>
+              <span class="gl-item"><span class="gl-line-soft"></span> Soft Ripple</span>
+              <span class="gl-item" style="color:#cbbca6">Hover for blast radius · Drag to pan · Scroll to zoom · Keys: / search · F fit · I isolate · Esc clear</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="graph-inspector" id="graphInspector" aria-label="Node Dependency Inspector"></aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="sprint-tray" id="sprintTray"></div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search items, files, or your comments..." />
+          <select id="filterTrack" class="select-ctl"><option value="all">All 5 Tracks (A–E)</option></select>
+          <select id="filterPillar" class="select-ctl"><option value="all">All 8 Pillars</option></select>
+          <select id="filterPriority" class="select-ctl">
+            <option value="all">All Priorities</option>
+            <option value="P0 - Launch Blocker">P0 - Launch Blocker</option>
+            <option value="P1 - High-Impact AAA Gap">P1 - High-Impact AAA Gap</option>
+            <option value="P2 - Polish & Delight">P2 - Polish &amp; Delight</option>
+          </select>
+          <select id="filterSize" class="select-ctl">
+            <option value="all">All Sizes</option>
+            <option value="Small">Small</option>
+            <option value="Medium">Medium</option>
+            <option value="Large">Large</option>
+          </select>
+          <select id="filterState" class="select-ctl">
+            <option value="all">All Current States</option>
+            <option value="missing">Missing</option>
+            <option value="partial">Partial</option>
+            <option value="needs_polish">Needs Polish</option>
+          </select>
+          <select id="filterStage" class="select-ctl"><option value="all">All Journey Stages</option></select>
+          <select id="filterWorkStatus" class="select-ctl">
+            <option value="all">All Workflow States</option>
+            <option value="ready">⚡ Parallel-Ready Now (Unblocked)</option>
+            <option value="blocked">⏳ Waiting on Prerequisite</option>
+            <option value="wip">In Progress Only</option>
+            <option value="todo">Todo Only</option>
+            <option value="done">Done Only</option>
+            <option value="deferred">Deferred Only</option>
+            <option value="has_note">With My Comments Only</option>
+          </select>
+          <select id="groupBy" class="select-ctl">
+            <option value="track">Group by: Track (A–E)</option>
+            <option value="priority">Group by: Priority</option>
+            <option value="pillar">Group by: Pillar</option>
+            <option value="journey_stage">Group by: Journey Stage</option>
+          </select>
+        </div>
+        <div class="filter-meta">
+          <span id="visibleCount">Showing 86 of 86 items</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="btnExpandAll">Expand All</button>
+            <button class="btn" id="btnCollapseAll">Collapse All</button>
+            <button class="btn" id="btnClearFilters">Clear Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="checklistContainer"></div>
+    </section>
+
+    <!-- TAB 3: TRACKS, WAVES & ROADMAP -->
+    <section id="tab-workflow" class="tab-panel">
+      <div class="section-title">
+        <span>5 Parallel Tracks (A–E)</span>
+        <small>Click any track to filter the checklist</small>
+      </div>
+      <div class="track-grid" id="trackGrid"></div>
+
+      <div class="section-title">
+        <span>Parallel Launch Waves (P0)</span>
+        <small>Click "Stage Wave" to mark a 3-item non-conflicting batch In Progress</small>
+      </div>
+      <div class="wave-grid" id="waveGrid"></div>
+
+      <div class="section-title">
+        <span>Milestones (P0 → P1 → P2)</span>
+        <small>Click any item to inspect notes or jump to its blast radius on the Graph</small>
+      </div>
+      <div class="rm-legend" id="rmLegend"></div>
+      <div class="milestone-grid" id="roadmapContainer"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = /*__LEMME_DATA__*/;
+    const STORE_STATUS = "hegemony_prelaunch_status_v2";
+    const STORE_NOTES = "hegemony_prelaunch_notes_v2";
+    const LEGACY_CHECKED = "hegemony_prelaunch_checked_v1";
+
+    let statusMap = {};
+    let notesMap = {};
+    try {
+      statusMap = JSON.parse(localStorage.getItem(STORE_STATUS) || "{}");
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_CHECKED) || "{}");
+      for (const [k, v] of Object.entries(legacy)) { if (v && !Object.prototype.hasOwnProperty.call(statusMap, k)) statusMap[k] = "done"; }
+    } catch { statusMap = {}; }
+    try { notesMap = JSON.parse(localStorage.getItem(STORE_NOTES) || "{}"); } catch { notesMap = {}; }
+
+    const TRACK_MAP = Object.fromEntries(DATA.tracks.map(t => [t.id, t]));
+    const ITEM_MAP = Object.fromEntries(DATA.items.map(i => [i.id, i]));
+
+    function getBaseStatus(id) { return (ITEM_MAP[id] && ITEM_MAP[id].status) || "todo"; }
+    function getBaseNote(id) { return (ITEM_MAP[id] && ITEM_MAP[id].notes) || ""; }
+    function hasStatusOverride(id) { return Object.prototype.hasOwnProperty.call(statusMap, id); }
+    function hasNoteOverride(id) { return Object.prototype.hasOwnProperty.call(notesMap, id); }
+    function hasLocalOverride(id) { return hasStatusOverride(id) || hasNoteOverride(id); }
+    function countLocalOverrides() {
+      return new Set([...Object.keys(statusMap), ...Object.keys(notesMap)]).size;
+    }
+
+    // Prune stale local overrides that now match the repo JSON baseline or removed IDs
+    (function pruneMatchingOverrides() {
+      let sChanged = false, nChanged = false;
+      for (const [id, val] of Object.entries(statusMap)) {
+        if (!ITEM_MAP[id] || val === getBaseStatus(id)) { delete statusMap[id]; sChanged = true; }
+      }
+      for (const [id, val] of Object.entries(notesMap)) {
+        if (!ITEM_MAP[id] || val === getBaseNote(id)) { delete notesMap[id]; nChanged = true; }
+      }
+      if (sChanged) { try { localStorage.setItem(STORE_STATUS, JSON.stringify(statusMap)); } catch {} }
+      if (nChanged) { try { localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap)); } catch {} }
+    })();
+
+    const state = {
+      activeTab: "graph",
+      search: "",
+      track: "all",
+      pillar: "all",
+      priority: "all",
+      size: "all",
+      current_state: "all",
+      stage: "all",
+      workStatus: "all",
+      groupBy: "track",
+      rmTrack: "all",
+      rmReadyOnly: false,
+      expanded: new Set(),
+      // Graph state
+      gScope: "p0",
+      gTrack: "all",
+      gReadyOnly: false,
+      gHideDone: false,
+      gShowHard: true,
+      gShowSoft: true,
+      gIsolate: false,
+      gSelected: null,
+      gHovered: null,
+      gSearch: "",
+      gPanX: 24,
+      gPanY: 16,
+      gZoom: 0.72,
+      gLayout: { nodes: {}, worldW: 2000, worldH: 1200 },
+    };
+
+    function getStatus(id) { return hasStatusOverride(id) ? statusMap[id] : getBaseStatus(id); }
+    function setStatus(id, val) {
+      if (val === getBaseStatus(id)) delete statusMap[id]; else statusMap[id] = val;
+      try { localStorage.setItem(STORE_STATUS, JSON.stringify(statusMap)); } catch {}
+    }
+    function getNote(id) { return hasNoteOverride(id) ? notesMap[id] : getBaseNote(id); }
+    function setNote(id, text) {
+      if (text === getBaseNote(id)) delete notesMap[id]; else notesMap[id] = text;
+      try { localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap)); } catch {}
+    }
+    function resetItemOverrides(id) {
+      delete statusMap[id];
+      delete notesMap[id];
+      try {
+        localStorage.setItem(STORE_STATUS, JSON.stringify(statusMap));
+        localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap));
+      } catch {}
+    }
+    function clearAllLocalOverrides() {
+      statusMap = {};
+      notesMap = {};
+      try {
+        localStorage.removeItem(STORE_STATUS);
+        localStorage.removeItem(STORE_NOTES);
+        localStorage.removeItem(LEGACY_CHECKED);
+      } catch {}
+    }
+    function openDeps(item) { return (item.depends_on || []).filter(d => getStatus(d) !== "done"); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function fmt(str) {
+      return esc(str)
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    }
+    function scoreClass(s) { return s < 4.5 ? "score-low" : s < 6.5 ? "score-mid" : "score-hi"; }
+    function scoreColor(s) { return s < 4.5 ? "#b23a24" : s < 6.5 ? "#c77d1e" : "#2e7356"; }
+    function priorityClass(p) { return p.startsWith("P0") ? "b-p0" : p.startsWith("P1") ? "b-p1" : "b-p2"; }
+    function sizeClass(s) { return s === "Small" ? "b-size-small" : s === "Medium" ? "b-size-medium" : "b-size-large"; }
+    function stateBadge(s) {
+      if (s === "missing") return '<span class="badge b-missing">Missing</span>';
+      if (s === "partial") return '<span class="badge b-partial">Partial</span>';
+      return '<span class="badge b-polish">Needs Polish</span>';
+    }
+    function depBadgeHtml(item) {
+      const pending = openDeps(item);
+      if (pending.length === 0) return `<span class="dep-ready" title="No unfinished hard blockers">⚡ Parallel-Ready</span>`;
+      return `<span class="dep-wait" onclick="event.stopPropagation(); focusOnGraph('${pending[0]}')" title="Wait until ${pending.join(", ")} is Done (click to inspect on map)">⏳ Wait: ${pending.join(", ")}</span>`;
+    }
+
+    // Lightbox
+    function openLightbox(src, caption) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxCap").textContent = caption;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+    document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+    document.getElementById("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeLightbox(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+
+    // Dropdowns
+    const trackSel = document.getElementById("filterTrack");
+    DATA.tracks.forEach(t => {
+      const count = DATA.items.filter(i => i.track_id === t.id).length;
+      const o = document.createElement("option");
+      o.value = t.id; o.textContent = `${t.short} (${count})`; trackSel.appendChild(o);
+    });
+    const pillarSel = document.getElementById("filterPillar");
+    DATA.pillars.forEach(p => {
+      const o = document.createElement("option");
+      o.value = p.slug; o.textContent = `${p.pillar} (${p.item_count})`; pillarSel.appendChild(o);
+    });
+    const stageSel = document.getElementById("filterStage");
+    DATA.journey_stats.forEach(s => {
+      const o = document.createElement("option");
+      o.value = s.stage; o.textContent = `${s.stage} (${s.total})`; stageSel.appendChild(o);
+    });
+
+    function updateHero() {
+      const total = DATA.items.length;
+      const doneAll = DATA.items.filter(i => getStatus(i.id) === "done").length;
+      const wipAll = DATA.items.filter(i => getStatus(i.id) === "wip").length;
+      const p0Items = DATA.items.filter(i => i.priority.startsWith("P0"));
+      const doneP0 = p0Items.filter(i => getStatus(i.id) === "done").length;
+      const pct = total ? Math.round((doneAll / total) * 100) : 0;
+
+      document.getElementById("tabCount").textContent = total;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("navProgressText").textContent = `${doneAll}/${total} Done · ${doneP0}/${p0Items.length} P0${wipAll ? ` · ${wipAll} WIP` : ""}`;
+      const resetBtn = document.getElementById("btnResetLocal");
+      if (resetBtn) {
+        const overrideCount = countLocalOverrides();
+        resetBtn.style.display = overrideCount > 0 ? "" : "none";
+        resetBtn.textContent = `Reset Local (${overrideCount})`;
+      }
+    }
+
+    /* ================= INTERACTIVE DEPENDENCY GRAPH ENGINE ================= */
+
+    function getGraphVisibleItems() {
+      let list = DATA.items.filter(it => {
+        if (state.gScope === "p0" && !it.priority.startsWith("P0")) return false;
+        if (state.gScope === "p0p1" && !(it.priority.startsWith("P0") || it.priority.startsWith("P1"))) return false;
+        if (state.gTrack !== "all" && it.track_id !== state.gTrack) return false;
+        if (state.gHideDone && getStatus(it.id) === "done") return false;
+        if (state.gReadyOnly && (getStatus(it.id) === "done" || openDeps(it).length > 0)) return false;
+        return true;
+      });
+      if (state.gIsolate && state.gSelected && ITEM_MAP[state.gSelected]) {
+        const rel = getNeighborhood(state.gSelected);
+        const keep = new Set([state.gSelected, ...rel.upstream, ...rel.downstream, ...rel.ripples]);
+        list = DATA.items.filter(it => keep.has(it.id));
+      }
+      return list;
+    }
+
+    function getNeighborhood(id) {
+      const upstream = new Set();
+      const downstream = new Set();
+      const ripples = new Set();
+      const it = ITEM_MAP[id];
+      if (!it) return { upstream, downstream, ripples };
+      // Walk transitive upstream hard blockers
+      const walkUp = (cur) => {
+        (ITEM_MAP[cur]?.depends_on || []).forEach(p => { if (!upstream.has(p)) { upstream.add(p); walkUp(p); } });
+      };
+      // Walk transitive downstream hard unlocks
+      const walkDown = (cur) => {
+        (ITEM_MAP[cur]?.unblocks || []).forEach(c => { if (!downstream.has(c)) { downstream.add(c); walkDown(c); } });
+      };
+      walkUp(id);
+      walkDown(id);
+      (it.touches || []).forEach(t => { if (!upstream.has(t.id) && !downstream.has(t.id)) ripples.add(t.id); });
+      return { upstream, downstream, ripples };
+    }
+
+    function applyGraphTransform() {
+      const world = document.getElementById("graphWorld");
+      world.style.transform = `translate(${state.gPanX}px, ${state.gPanY}px) scale(${state.gZoom})`;
+      document.getElementById("zoomLabel").textContent = Math.round(state.gZoom * 100) + "%";
+    }
+
+    function fitGraphToViewport() {
+      const vp = document.getElementById("graphViewport");
+      if (!vp || !vp.clientWidth) return;
+      const { worldW, worldH } = state.gLayout;
+      const pad = 36;
+      const zx = (vp.clientWidth - pad * 2) / worldW;
+      const zy = (vp.clientHeight - pad * 2) / worldH;
+      state.gZoom = Math.max(0.28, Math.min(1.05, Math.min(zx, zy)));
+      state.gPanX = Math.max(16, (vp.clientWidth - worldW * state.gZoom) / 2);
+      state.gPanY = Math.max(12, (vp.clientHeight - worldH * state.gZoom) / 2);
+      applyGraphTransform();
+    }
+
+    function centerOnNode(id, targetZoom = null) {
+      const pos = state.gLayout.nodes[id];
+      const vp = document.getElementById("graphViewport");
+      if (!pos || !vp) return;
+      if (targetZoom !== null) state.gZoom = targetZoom;
+      else if (state.gZoom < 0.72) state.gZoom = 0.85;
+      const cx = pos.x + pos.w / 2;
+      const cy = pos.y + pos.h / 2;
+      state.gPanX = vp.clientWidth / 2 - cx * state.gZoom;
+      state.gPanY = vp.clientHeight / 2 - cy * state.gZoom;
+      applyGraphTransform();
+    }
+
+    function renderGraph(autoFit = false) {
+      const items = getGraphVisibleItems();
+      const visibleSet = new Set(items.map(i => i.id));
+
+      const COL_META = [
+        { d: 0, title: "Stage 0 · Foundations", sub: "Zero hard blockers — start anytime" },
+        { d: 1, title: "Stage 1 · Direct Follow-Ons", sub: "Wait on 1 foundation item" },
+        { d: 2, title: "Stage 2 · Layered Systems", sub: "Builds on Stage 1 systems" },
+        { d: 3, title: "Stage 3 · Prestige & Late Polish", sub: "Final endgame & career layers" },
+      ];
+      const depthsPresent = [...new Set(items.map(i => i.topo_depth))].sort((a, b) => a - b);
+      if (!depthsPresent.length) depthsPresent.push(0);
+
+      const LEFT_LABEL_W = 212;
+      const NODE_W = 232;
+      const NODE_H = 88;
+      const SUB_GAP_X = 22;
+      const SUB_GAP_Y = 18;
+      const COL_GAP_X = 76;
+      const TOP_HEADER_H = 66;
+      const LANE_PAD_Y = 24;
+
+      // Determine sub-columns per depth column (2 sub-columns if any lane has >3 items in that depth, else 1)
+      const colWidths = {};
+      const colSubCols = {};
+      depthsPresent.forEach(d => {
+        let maxInCell = 0;
+        DATA.tracks.forEach(t => {
+          const c = items.filter(i => i.track_id === t.id && i.topo_depth === d).length;
+          if (c > maxInCell) maxInCell = c;
+        });
+        const sub = maxInCell >= 5 ? 3 : maxInCell >= 3 ? 2 : 1;
+        colSubCols[d] = sub;
+        colWidths[d] = sub * NODE_W + (sub - 1) * SUB_GAP_X;
+      });
+
+      const colX = {};
+      let curX = LEFT_LABEL_W;
+      depthsPresent.forEach(d => {
+        colX[d] = curX;
+        curX += colWidths[d] + COL_GAP_X;
+      });
+      const worldW = curX + 40;
+
+      // Layout swimlanes & nodes
+      const nodePos = {};
+      let lanesHtml = "";
+      let curY = TOP_HEADER_H;
+
+      // Column headers
+      depthsPresent.forEach(d => {
+        const meta = COL_META[d] || { title: `Stage ${d}`, sub: "" };
+        lanesHtml += `<div class="col-header-band" style="left:${colX[d]}px;width:${colWidths[d]}px">${meta.title}<span>${meta.sub}</span></div>`;
+      });
+
+      const activeTracks = DATA.tracks.filter(t => items.some(i => i.track_id === t.id));
+      activeTracks.forEach(t => {
+        let maxRows = 1;
+        depthsPresent.forEach(d => {
+          const cellItems = items.filter(i => i.track_id === t.id && i.topo_depth === d);
+          const sub = colSubCols[d];
+          const rows = Math.ceil(cellItems.length / sub);
+          if (rows > maxRows) maxRows = rows;
+        });
+        const laneH = Math.max(132, LANE_PAD_Y * 2 + maxRows * NODE_H + (maxRows - 1) * SUB_GAP_Y);
+
+        lanesHtml += `
+          <div class="swimlane-band" style="top:${curY}px;height:${laneH}px;width:${worldW}px;background:${t.bg}66">
+            <div class="swimlane-label" style="border-left:4px solid ${t.color}">
+              <div class="sl-code" style="color:${t.color}">${esc(t.code)}</div>
+              <div class="sl-name">${esc(t.name)}</div>
+            </div>
+          </div>
+        `;
+
+        depthsPresent.forEach(d => {
+          const cellItems = items
+            .filter(i => i.track_id === t.id && i.topo_depth === d)
+            .sort((a, b) => a.priority.localeCompare(b.priority) || a.id.localeCompare(b.id));
+          const sub = colSubCols[d];
+          cellItems.forEach((it, idx) => {
+            const colIdx = idx % sub;
+            const rowIdx = Math.floor(idx / sub);
+            const x = colX[d] + colIdx * (NODE_W + SUB_GAP_X);
+            const y = curY + LANE_PAD_Y + rowIdx * (NODE_H + SUB_GAP_Y);
+            nodePos[it.id] = { x, y, w: NODE_W, h: NODE_H };
+          });
+        });
+
+        curY += laneH;
+      });
+      const worldH = curY + 50;
+      state.gLayout = { nodes: nodePos, worldW, worldH };
+
+      const world = document.getElementById("graphWorld");
+      world.style.width = worldW + "px";
+      world.style.height = worldH + "px";
+      document.getElementById("graphLanes").innerHTML = lanesHtml;
+
+      // Render Nodes
+      const nodesEl = document.getElementById("graphNodes");
+      nodesEl.innerHTML = items.map(it => {
+        const p = nodePos[it.id];
+        const tr = TRACK_MAP[it.track_id];
+        const st = getStatus(it.id);
+        const blocked = st !== "done" && openDeps(it).length > 0;
+        const hasNote = getNote(it.id).trim().length > 0;
+        const pTag = it.priority.slice(0, 2);
+        const szLetter = it.effort[0];
+        return `
+          <div class="g-node st-${st} ${blocked ? 'is-blocked' : ''}" data-gid="${it.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;min-height:${p.h}px">
+            <span class="gn-role-tag" data-role-tag="${it.id}"></span>
+            <div class="gn-top">
+              <div class="gn-id-row">
+                <span class="track-letter" style="width:18px;height:18px;font-size:10.5px;background:${tr.color};color:#fff">${esc(it.track_letter)}</span>
+                <span class="gn-id">${it.id}</span>
+                ${st === "done" ? '<span style="color:var(--done);font-size:11px">✓</span>' : st === "wip" ? '<span style="color:var(--wip);font-size:11px">●</span>' : ""}
+                ${hasNote ? '<span title="Has comment" style="font-size:10px">📝</span>' : ""}
+              </div>
+              <div style="display:flex;gap:4px;align-items:center">
+                <span class="badge ${priorityClass(it.priority)}" style="font-size:9.5px;padding:1px 5px">${pTag}</span>
+                <span class="badge ${sizeClass(it.effort)}" style="font-size:9.5px;padding:1px 5px">${szLetter}</span>
+              </div>
+            </div>
+            <div class="gn-title">${esc(it.title)}</div>
+            <div class="gn-foot">
+              <span class="gn-rel-counts">
+                ${it.depends_on.length ? `<span style="color:#9c311d" title="Hard blockers">⛔${it.depends_on.length}</span>` : ""}
+                ${it.unblocks.length ? `<span style="color:#24632b" title="Unblocks">🔓${it.unblocks.length}</span>` : ""}
+                ${it.touches.length ? `<span style="color:#3b5998" title="Soft retroactive touches">🌊${it.touches.length}</span>` : ""}
+              </span>
+              <span style="color:${blocked ? '#9c5a0d' : '#26662c'}">${st === "done" ? "Done" : blocked ? "Wait" : "Ready"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render SVG Edges
+      const svg = document.getElementById("graphSvg");
+      svg.setAttribute("width", worldW);
+      svg.setAttribute("height", worldH);
+
+      let defs = `
+        <defs>
+          <marker id="arr-hard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b23a24"></path>
+          </marker>
+          <marker id="arr-hard-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9351a"></path>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b7a46"></path>
+          </marker>
+        </defs>
+      `;
+
+      let edgePaths = "";
+
+      // Soft Ripple edges first (behind hard blockers)
+      if (state.gShowSoft) {
+        DATA.soft_edges.forEach(e => {
+          if (!visibleSet.has(e.a) || !visibleSet.has(e.b)) return;
+          const pa = nodePos[e.a], pb = nodePos[e.b];
+          const x1 = pa.x + pa.w / 2, y1 = pa.y + pa.h / 2;
+          const x2 = pb.x + pb.w / 2, y2 = pb.y + pb.h / 2;
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const dx = x2 - x1, dy = y2 - y1;
+          const dist = Math.hypot(dx, dy) || 1;
+          const bow = Math.min(70, dist * 0.14);
+          const cx = mx - (dy / dist) * bow;
+          const cy = my + (dx / dist) * bow;
+          edgePaths += `<path class="g-edge g-edge-soft" data-a="${e.a}" data-b="${e.b}" d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#4668a6" stroke-width="1.6" stroke-dasharray="6 5" opacity="0.22" />`;
+        });
+      }
+
+      // Hard Blocker edges
+      if (state.gShowHard) {
+        items.forEach(tgt => {
+          (tgt.depends_on || []).forEach(srcId => {
+            if (!visibleSet.has(srcId)) return;
+            const ps = nodePos[srcId], pt = nodePos[tgt.id];
+            const x1 = ps.x + ps.w, y1 = ps.y + ps.h / 2;
+            const x2 = pt.x - 2, y2 = pt.y + pt.h / 2;
+            const span = Math.max(48, Math.abs(x2 - x1) * 0.45);
+            const d = `M ${x1} ${y1} C ${x1 + span} ${y1}, ${x2 - span} ${y2}, ${x2} ${y2}`;
+            edgePaths += `<path class="g-edge g-edge-hard" data-src="${srcId}" data-tgt="${tgt.id}" d="${d}" fill="none" stroke="#b23a24" stroke-width="2.1" opacity="0.55" marker-end="url(#arr-hard)" />`;
+          });
+        });
+      }
+
+      svg.innerHTML = defs + edgePaths;
+
+      // Wire node interactions
+      nodesEl.querySelectorAll(".g-node").forEach(el => {
+        const gid = el.dataset.gid;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.gSelected = state.gSelected === gid ? null : gid;
+          if (!state.gSelected) state.gIsolate = false;
+          updateGraphHighlights();
+          renderGraphInspector();
+        });
+        el.addEventListener("mouseenter", () => {
+          if (!state.gSelected) { state.gHovered = gid; updateGraphHighlights(); }
+        });
+        el.addEventListener("mouseleave", () => {
+          if (!state.gSelected) { state.gHovered = null; updateGraphHighlights(); }
+        });
+      });
+
+      updateGraphHighlights();
+      renderGraphInspector();
+      if (autoFit) fitGraphToViewport();
+      else applyGraphTransform();
+    }
+
+    function updateGraphHighlights() {
+      const focusId = state.gSelected || state.gHovered;
+      const nodes = document.querySelectorAll("#graphNodes .g-node");
+      const hardEdges = document.querySelectorAll("#graphSvg .g-edge-hard");
+      const softEdges = document.querySelectorAll("#graphSvg .g-edge-soft");
+
+      document.getElementById("toggleIsolate").classList.toggle("active", state.gIsolate);
+
+      if (!focusId) {
+        nodes.forEach(n => {
+          n.classList.remove("dimmed", "hl-selected", "hl-upstream", "hl-downstream", "hl-ripple");
+          const tag = n.querySelector(".gn-role-tag");
+          if (tag) tag.textContent = "";
+        });
+        hardEdges.forEach(e => { e.setAttribute("opacity", "0.52"); e.setAttribute("stroke-width", "2"); e.setAttribute("stroke", "#b23a24"); e.setAttribute("marker-end", "url(#arr-hard)"); });
+        softEdges.forEach(e => { e.setAttribute("opacity", "0.18"); e.setAttribute("stroke-width", "1.5"); });
+        return;
+      }
+
+      const rel = getNeighborhood(focusId);
+      nodes.forEach(n => {
+        const id = n.dataset.gid;
+        n.classList.remove("dimmed", "hl-selected", "hl-upstream", "hl-downstream", "hl-ripple");
+        const tag = n.querySelector(".gn-role-tag");
+        if (id === focusId) {
+          n.classList.add("hl-selected");
+          if (tag) tag.textContent = "Selected";
+        } else if (rel.upstream.has(id)) {
+          n.classList.add("hl-upstream");
+          if (tag) tag.textContent = "⛔ Precedes";
+        } else if (rel.downstream.has(id)) {
+          n.classList.add("hl-downstream");
+          if (tag) tag.textContent = "🔓 Succeeds";
+        } else if (rel.ripples.has(id)) {
+          n.classList.add("hl-ripple");
+          if (tag) tag.textContent = "🌊 May Touch";
+        } else {
+          n.classList.add("dimmed");
+          if (tag) tag.textContent = "";
+        }
+      });
+
+      const upAndSelf = new Set([focusId, ...rel.upstream]);
+      const downAndSelf = new Set([focusId, ...rel.downstream]);
+
+      hardEdges.forEach(e => {
+        const s = e.dataset.src, t = e.dataset.tgt;
+        if (upAndSelf.has(s) && upAndSelf.has(t)) {
+          e.setAttribute("opacity", "0.95"); e.setAttribute("stroke-width", "3.2");
+          e.setAttribute("stroke", "#c9351a"); e.setAttribute("marker-end", "url(#arr-hard-hi)");
+        } else if (downAndSelf.has(s) && downAndSelf.has(t)) {
+          e.setAttribute("opacity", "0.95"); e.setAttribute("stroke-width", "3.2");
+          e.setAttribute("stroke", "#2b7a46"); e.setAttribute("marker-end", "url(#arr-green)");
+        } else {
+          e.setAttribute("opacity", "0.06"); e.setAttribute("stroke-width", "1.5");
+        }
+      });
+
+      softEdges.forEach(e => {
+        const a = e.dataset.a, b = e.dataset.b;
+        if (a === focusId || b === focusId) {
+          e.setAttribute("opacity", "0.92"); e.setAttribute("stroke-width", "2.6");
+        } else {
+          e.setAttribute("opacity", "0.04"); e.setAttribute("stroke-width", "1.2");
+        }
+      });
+    }
+
+    function renderGraphInspector() {
+      const shell = document.getElementById("graphShell");
+      const panel = document.getElementById("graphInspector");
+      if (!state.gSelected || !ITEM_MAP[state.gSelected]) {
+        shell.classList.remove("has-inspector");
+        panel.innerHTML = "";
+        return;
+      }
+      shell.classList.add("has-inspector");
+      const it = ITEM_MAP[state.gSelected];
+      const tr = TRACK_MAP[it.track_id];
+      const st = getStatus(it.id);
+      const note = getNote(it.id);
+
+      const mkRow = (targetId, reason = "") => {
+        const t = ITEM_MAP[targetId];
+        if (!t) return "";
+        const tTr = TRACK_MAP[t.track_id];
+        const tSt = getStatus(targetId);
+        return `
+          <div class="insp-link-row" onclick="focusOnGraph('${targetId}')">
+            <div class="insp-link-top">
+              <span style="display:flex;align-items:center;gap:5px">
+                <span class="track-letter" style="width:17px;height:17px;font-size:10px;background:${tTr.color};color:#fff">${t.track_letter}</span>
+                <code>${t.id}</code>
+                <span class="badge ${priorityClass(t.priority)}" style="font-size:9.5px;padding:0 5px">${t.priority.slice(0,2)}</span>
+              </span>
+              <span style="font-size:10.5px;color:${tSt === 'done' ? 'var(--done)' : 'var(--ink-muted)'}">${tSt.toUpperCase()}</span>
+            </div>
+            <div style="margin-top:2px;font-weight:600;color:var(--ink)">${esc(t.title)}</div>
+            ${reason ? `<div class="insp-link-reason">↳ ${esc(reason)}</div>` : ""}
+          </div>
+        `;
+      };
+
+      panel.innerHTML = `
+        <div class="insp-head">
+          <div>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <span class="badge" style="background:${tr.color};color:#fff">[${it.track_letter}] ${esc(tr.name.split(",")[0])}</span>
+              <span class="badge ${priorityClass(it.priority)}">${it.priority.slice(0,2)}</span>
+              <span class="badge ${sizeClass(it.effort)}">${esc(it.effort)}</span>
+              ${depBadgeHtml(it)}
+            </div>
+            <h3 class="insp-title"><code>${it.id}</code> · ${esc(it.title)}</h3>
+            <div style="margin-top:4px;font-size:11px;color:var(--ink-soft)"><code class="inline-code">lemme/items/${it.id}.json</code>${hasLocalOverride(it.id) ? ` · <button class="btn btn-sm" style="padding:1px 6px;font-size:10px" onclick="resetItemToJson('${it.id}')">Reset to JSON</button>` : ""}</div>
+          </div>
+          <button class="btn btn-sm" onclick="clearGraphSelection()">✕</button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+          <div class="quick-st-group" role="group" aria-label="Status">
+            <button class="quick-st-btn ${st === "todo" ? "active-todo" : ""}" data-qst="todo">Todo</button>
+            <button class="quick-st-btn ${st === "wip" ? "active-wip" : ""}" data-qst="wip">WIP</button>
+            <button class="quick-st-btn ${st === "done" ? "active-done" : ""}" data-qst="done">Done</button>
+            <button class="quick-st-btn ${st === "deferred" ? "active-deferred" : ""}" data-qst="deferred">Defer</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="toggleIsolateSelected()">${state.gIsolate ? "Show Full" : "Isolate"}</button>
+            <button class="btn btn-sm" onclick="openItem('${it.id}')">Card →</button>
+          </div>
+        </div>
+
+        <div class="insp-sec" style="border-color:#c9dfd0;background:#f5f9f6">
+          <h4 style="color:var(--p2)"><span>✓ Done Looks Like</span><span>${it.acceptance_criteria.length}</span></h4>
+          <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.45">
+            ${it.acceptance_criteria.map(c => `<li style="margin-bottom:4px">${fmt(c)}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="insp-sec" style="border-color:#eab9ae;background:#fdf6f4">
+          <h4 style="color:#9c311d"><span>⛔ Preceding Blockers (Do First)</span><span>${it.depends_on.length}</span></h4>
+          <div class="insp-list">
+            ${it.depends_on.length ? it.depends_on.map(id => mkRow(id)).join("") : '<div style="font-size:12px;color:var(--ink-muted)">None — this item can start immediately.</div>'}
+          </div>
+        </div>
+
+        <div class="insp-sec" style="border-color:#b4dbb8;background:#f3faf4">
+          <h4 style="color:#24632b"><span>🔓 Succeeding Items (Unblocked By This)</span><span>${it.unblocks.length}</span></h4>
+          <div class="insp-list">
+            ${it.unblocks.length ? it.unblocks.map(id => mkRow(id)).join("") : '<div style="font-size:12px;color:var(--ink-muted)">No hard-blocked downstream items.</div>'}
+          </div>
+        </div>
+
+        <div class="insp-sec" style="border-color:#bfd0ef;background:#f3f6fc">
+          <h4 style="color:#2f4d86"><span>🌊 Soft Ripples (May Retroactively Touch)</span><span>${it.touches.length}</span></h4>
+          <div class="insp-list">
+            ${it.touches.length ? it.touches.map(t => mkRow(t.id, t.reason)).join("") : '<div style="font-size:12px;color:var(--ink-muted)">Cleanly isolated — no cross-item surface ripples.</div>'}
+          </div>
+        </div>
+
+        <div class="note-box">
+          <div class="note-box-head">
+            <h4>📝 Your Notes (${it.id})</h4>
+            <span class="note-saved" id="inspSaved">Saved</span>
+          </div>
+          <textarea class="note-textarea" id="inspNoteArea" placeholder="Jot design decisions, sequencing notes, or cut/keep thoughts...">${esc(note)}</textarea>
+        </div>
+      `;
+
+      panel.querySelectorAll("[data-qst]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setStatus(it.id, btn.dataset.qst);
+          refreshAll();
+        });
+      });
+      document.getElementById("inspNoteArea").addEventListener("input", (e) => {
+        setNote(it.id, e.target.value);
+        updateHero();
+        renderSprintTray();
+        const s = document.getElementById("inspSaved");
+        if (s) { s.classList.add("show"); clearTimeout(e.target._t); e.target._t = setTimeout(() => s.classList.remove("show"), 1100); }
+      });
+    }
+
+    window.clearGraphSelection = function() {
+      state.gSelected = null;
+      state.gIsolate = false;
+      renderGraph(false);
+    };
+    window.toggleIsolateSelected = function() {
+      if (!state.gSelected) return;
+      state.gIsolate = !state.gIsolate;
+      renderGraph(true);
+    };
+    window.focusOnGraph = function(id) {
+      const it = ITEM_MAP[id];
+      if (!it) return;
+      if (state.gScope === "p0" && !it.priority.startsWith("P0")) state.gScope = "all";
+      if (state.gScope === "p0p1" && it.priority.startsWith("P2")) state.gScope = "all";
+      if (state.gTrack !== "all" && it.track_id !== state.gTrack) state.gTrack = "all";
+      if (state.gReadyOnly && (getStatus(id) === "done" || openDeps(it).length > 0)) state.gReadyOnly = false;
+      if (state.gHideDone && getStatus(id) === "done") state.gHideDone = false;
+      document.querySelectorAll("[data-gscope]").forEach(b => b.classList.toggle("active", b.dataset.gscope === state.gScope));
+      document.querySelectorAll("[data-gtrack]").forEach(b => b.classList.toggle("active", b.dataset.gtrack === state.gTrack));
+      document.getElementById("toggleReadyOnly").classList.toggle("active-green", state.gReadyOnly);
+      document.getElementById("toggleHideDone").classList.toggle("active", state.gHideDone);
+      state.gSelected = id;
+      switchTab("graph");
+      renderGraph(false);
+      setTimeout(() => centerOnNode(id, 0.9), 30);
+    };
+
+    // Pan & Zoom handlers
+    (function initGraphPanZoom() {
+      const vp = document.getElementById("graphViewport");
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+
+      vp.addEventListener("pointerdown", e => {
+        if (e.target.closest(".g-node")) return;
+        dragging = true; moved = false;
+        sx = e.clientX; sy = e.clientY; ox = state.gPanX; oy = state.gPanY;
+        vp.classList.add("dragging");
+        vp.setPointerCapture(e.pointerId);
+      });
+      vp.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        state.gPanX = ox + dx;
+        state.gPanY = oy + dy;
+        applyGraphTransform();
+      });
+      vp.addEventListener("pointerup", e => {
+        if (!dragging) return;
+        dragging = false;
+        vp.classList.remove("dragging");
+        if (!moved && state.gSelected) {
+          state.gSelected = null;
+          if (state.gIsolate) { state.gIsolate = false; renderGraph(true); }
+          else { updateGraphHighlights(); renderGraphInspector(); }
+        }
+      });
+      vp.addEventListener("wheel", e => {
+        e.preventDefault();
+        const rect = vp.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const factor = Math.exp(-e.deltaY * 0.0014);
+        const nextZoom = Math.max(0.25, Math.min(1.75, state.gZoom * factor));
+        const ratio = nextZoom / state.gZoom;
+        state.gPanX = mx - (mx - state.gPanX) * ratio;
+        state.gPanY = my - (my - state.gPanY) * ratio;
+        state.gZoom = nextZoom;
+        applyGraphTransform();
+      }, { passive: false });
+    })();
+
+    // Graph Toolbar controls
+    document.querySelectorAll("[data-gscope]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.gScope = btn.dataset.gscope;
+        state.gIsolate = false;
+        document.querySelectorAll("[data-gscope]").forEach(b => b.classList.toggle("active", b === btn));
+        renderGraph(true);
+      });
+    });
+    document.querySelectorAll("[data-gtrack]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.gTrack = btn.dataset.gtrack;
+        state.gIsolate = false;
+        document.querySelectorAll("[data-gtrack]").forEach(b => b.classList.toggle("active", b === btn));
+        renderGraph(true);
+      });
+    });
+    document.getElementById("toggleReadyOnly").addEventListener("click", e => {
+      state.gReadyOnly = !state.gReadyOnly;
+      e.target.classList.toggle("active-green", state.gReadyOnly);
+      renderGraph(true);
+    });
+    document.getElementById("toggleHideDone").addEventListener("click", e => {
+      state.gHideDone = !state.gHideDone;
+      e.target.classList.toggle("active", state.gHideDone);
+      renderGraph(true);
+    });
+    document.getElementById("toggleHardEdges").addEventListener("click", e => {
+      state.gShowHard = !state.gShowHard;
+      e.target.classList.toggle("active-red", state.gShowHard);
+      renderGraph(false);
+    });
+    document.getElementById("toggleSoftEdges").addEventListener("click", e => {
+      state.gShowSoft = !state.gShowSoft;
+      e.target.classList.toggle("active-blue", state.gShowSoft);
+      renderGraph(false);
+    });
+    document.getElementById("toggleIsolate").addEventListener("click", () => {
+      if (!state.gSelected) { showToast("Click any card first to isolate its connected subgraph"); return; }
+      state.gIsolate = !state.gIsolate;
+      renderGraph(true);
+    });
+    document.getElementById("zoomIn").addEventListener("click", () => { state.gZoom = Math.min(1.75, state.gZoom * 1.18); applyGraphTransform(); });
+    document.getElementById("zoomOut").addEventListener("click", () => { state.gZoom = Math.max(0.25, state.gZoom / 1.18); applyGraphTransform(); });
+    document.getElementById("zoomFit").addEventListener("click", fitGraphToViewport);
+    document.getElementById("clearGraphSel").addEventListener("click", window.clearGraphSelection);
+    document.getElementById("graphSearch").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      state.gSearch = q;
+      const nodes = document.querySelectorAll("#graphNodes .g-node");
+      if (!q) {
+        nodes.forEach(n => { n.classList.remove("hl-search"); if (!state.gSelected) n.classList.remove("dimmed"); });
+        return;
+      }
+      nodes.forEach(n => {
+        const it = ITEM_MAP[n.dataset.gid];
+        const hit = it && (it.id + " " + it.title + " " + getNote(it.id)).toLowerCase().includes(q);
+        n.classList.toggle("hl-search", Boolean(hit));
+        n.classList.toggle("dimmed", !hit);
+      });
+    });
+    document.getElementById("graphSearch").addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return;
+      const hit = DATA.items.find(i => i.id.toLowerCase() === q) || DATA.items.find(i => (i.id + " " + i.title).toLowerCase().includes(q));
+      if (hit) focusOnGraph(hit.id);
+      else showToast(`No item found matching "${e.target.value}"`);
+    });
+    // Keyboard shortcuts when viewing the Graph
+    document.addEventListener("keydown", e => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (state.activeTab !== "graph") return;
+      if (e.key === "/") { e.preventDefault(); document.getElementById("graphSearch").focus(); }
+      else if (e.key === "f" || e.key === "F") { fitGraphToViewport(); }
+      else if (e.key === "i" || e.key === "I") { if (state.gSelected) toggleIsolateSelected(); }
+      else if (e.key === "Escape" && state.gSelected) { clearGraphSelection(); }
+    });
+
+    /* ================= CHECKLIST, WORKFLOW, DEEP-DIVES & BENCHMARKS ================= */
+
+    function renderSprintTray() {
+      const el = document.getElementById("sprintTray");
+      const wipItems = DATA.items.filter(i => getStatus(i.id) === "wip");
+      const trackCounts = {};
+      wipItems.forEach(i => { trackCounts[i.track_id] = (trackCounts[i.track_id] || 0) + 1; });
+      const conflicts = Object.entries(trackCounts).filter(([, c]) => c > 1).map(([tid]) => TRACK_MAP[tid].short);
+
+      // Also detect soft ripples between active WIP items!
+      const wipSet = new Set(wipItems.map(i => i.id));
+      const activeRipples = DATA.soft_edges.filter(e => wipSet.has(e.a) && wipSet.has(e.b));
+
+      let badgeHtml = `<span class="conflict-pill cf-empty">No items staged yet — set 2–3 items to "In Progress"</span>`;
+      if (wipItems.length > 0 && conflicts.length === 0 && activeRipples.length === 0) {
+        badgeHtml = `<span class="conflict-pill cf-ok">✓ ${wipItems.length} active · Zero track overlap or soft ripples</span>`;
+      } else if (wipItems.length > 0) {
+        const msgs = [];
+        if (conflicts.length) msgs.push(`Same track: ${conflicts.join(", ")}`);
+        if (activeRipples.length) msgs.push(`${activeRipples.length} soft ripple(s): ${activeRipples.map(r => r.a + "↔" + r.b).join(", ")}`);
+        badgeHtml = `<span class="conflict-pill cf-warn">⚠ ${esc(msgs.join(" · "))}</span>`;
+      }
+
+      if (!wipItems.length) {
+        el.innerHTML = `
+          <div class="sprint-head" style="margin-bottom:0">
+            <h3><span>⚡</span> Active Parallel Workspace</h3>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${badgeHtml}
+              <button class="btn btn-dark" onclick="stageWave(0)">Load Wave 1 (AUD-01 + FTUE-01 + WLD-02)</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="sprint-head">
+          <h3><span>⚡</span> Active Parallel Workspace (${wipItems.length} In Progress)</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${badgeHtml}
+            <button class="btn btn-accent" onclick="copyBrief()">Copy Active Brief</button>
+            <button class="btn btn-dark" onclick="filterToWip()">Focus Active</button>
+          </div>
+        </div>
+        <div class="sprint-slots">
+          ${wipItems.map(it => {
+            const tr = TRACK_MAP[it.track_id];
+            const note = getNote(it.id).trim();
+            return `
+              <div class="sprint-slot">
+                <div class="sprint-slot-top">
+                  <span class="badge" style="background:${tr.color};color:#fff">[${it.track_letter}] ${esc(tr.name.split(",")[0])}</span>
+                  <div style="display:flex;gap:5px">
+                    <button class="btn btn-dark btn-sm" onclick="focusOnGraph('${it.id}')">Map</button>
+                    <button class="btn btn-dark btn-sm" onclick="openItem('${it.id}')">Notes</button>
+                    <button class="btn btn-dark btn-sm" onclick="quickDone('${it.id}')">✓</button>
+                    <button class="btn btn-dark btn-sm" onclick="quickTodo('${it.id}')">×</button>
+                  </div>
+                </div>
+                <div class="sprint-slot-title"><code>${it.id}</code> · ${esc(it.title)}</div>
+                <div style="font-size:11.5px;color:#cbbda8">${esc(it.priority)} · ${esc(it.effort)}</div>
+                ${note ? `<div class="sprint-slot-note">📝 "${esc(note.slice(0, 120))}${note.length > 120 ? "…" : ""}"</div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    window.quickDone = function(id) { setStatus(id, "done"); refreshAll(); showToast(`Marked ${id} Done`); };
+    window.quickTodo = function(id) { setStatus(id, "todo"); refreshAll(); };
+    window.filterToWip = function() {
+      state.workStatus = "wip";
+      document.getElementById("filterWorkStatus").value = "wip";
+      switchTab("checklist");
+      renderChecklist();
+    };
+    window.openItem = function(id) {
+      state.expanded.add(id);
+      switchTab("checklist");
+      renderChecklist();
+      setTimeout(() => {
+        const card = document.querySelector(`.item-card[data-id="${id}"]`);
+        if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }, 60);
+    };
+
+    function renderPillarGrid() {
+      const el = document.getElementById("pillarGrid");
+      el.innerHTML = DATA.pillars.map(p => {
+        const pItems = DATA.items.filter(i => i.pillar_slug === p.slug);
+        const pDone = pItems.filter(i => getStatus(i.id) === "done").length;
+        return `
+          <div class="pillar-card ${state.pillar === p.slug ? 'selected' : ''}" data-slug="${p.slug}">
+            <div class="pillar-head">
+              <div class="pillar-name">${esc(p.pillar)}</div>
+              <div class="pillar-score ${scoreClass(p.score_out_of_10)}">${p.score_out_of_10.toFixed(1)}/10</div>
+            </div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${p.score_out_of_10 * 10}%;background:${scoreColor(p.score_out_of_10)}"></div></div>
+            <div class="pillar-counts">
+              <div class="mini-pills">
+                <span class="mini-pill mp-p0">P0: ${p.p0_count}</span>
+                <span class="mini-pill mp-p1">P1: ${p.p1_count}</span>
+                <span class="mini-pill mp-p2">P2: ${p.p2_count}</span>
+              </div>
+              <span>${pDone}/${p.item_count} done</span>
+            </div>
+          </div>`;
+      }).join("");
+      el.querySelectorAll(".pillar-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.pillar = state.pillar === card.dataset.slug ? "all" : card.dataset.slug;
+          pillarSel.value = state.pillar;
+          renderPillarGrid(); renderChecklist();
+        });
+      });
+    }
+
+    function renderJourneyBars() {
+      const el = document.getElementById("journeyBars");
+      const maxTotal = Math.max(...DATA.journey_stats.map(s => s.total), 1);
+      el.innerHTML = DATA.journey_stats.map(s => `
+        <div class="j-col" data-stage="${esc(s.stage)}" style="${state.stage === s.stage ? 'border:2px solid var(--bronze)' : ''}">
+          <div class="j-stage">${esc(s.stage)}</div>
+          <div class="j-stack"><div class="j-seg-p0" style="width:${(s.p0 / maxTotal) * 100}%"></div><div class="j-seg-p1" style="width:${(s.p1 / maxTotal) * 100}%"></div><div class="j-seg-p2" style="width:${(s.p2 / maxTotal) * 100}%"></div></div>
+          <div class="j-nums"><strong>${s.total}</strong> items · ${s.p0} P0 · ${s.p1} P1</div>
+        </div>`).join("");
+      el.querySelectorAll(".j-col").forEach(col => {
+        col.addEventListener("click", () => {
+          state.stage = state.stage === col.dataset.stage ? "all" : col.dataset.stage;
+          stageSel.value = state.stage;
+          renderJourneyBars(); renderChecklist();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return DATA.items.filter(item => {
+        const st = getStatus(item.id);
+        const note = getNote(item.id);
+        if (state.track !== "all" && item.track_id !== state.track) return false;
+        if (state.pillar !== "all" && item.pillar_slug !== state.pillar) return false;
+        if (state.priority !== "all" && item.priority !== state.priority) return false;
+        if (state.size !== "all" && item.effort !== state.size) return false;
+        if (state.current_state !== "all" && item.current_state !== state.current_state) return false;
+        if (state.stage !== "all" && item.journey_stage !== state.stage) return false;
+        if (state.workStatus === "has_note") { if (!note.trim()) return false; }
+        else if (state.workStatus === "ready") { if (st === "done" || st === "deferred" || openDeps(item).length > 0) return false; }
+        else if (state.workStatus === "blocked") { if (st === "done" || st === "deferred" || openDeps(item).length === 0) return false; }
+        else if (state.workStatus !== "all" && st !== state.workStatus) return false;
+        if (q) {
+          const hay = [
+            item.id, item.title, item.pillar, item.journey_stage, item.track_short, item.effort,
+            item.player_pain, item.current_evidence, item.aaa_benchmark, note,
+            ...(item.acceptance_criteria || []), ...(item.secondary_pillars || [])
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderChecklist() {
+      const items = getFilteredItems();
+      document.getElementById("visibleCount").textContent = `Showing ${items.length} of ${DATA.items.length} items`;
+      const container = document.getElementById("checklistContainer");
+      if (!items.length) {
+        container.innerHTML = `<div class="filter-panel" style="text-align:center;padding:34px;color:var(--ink-muted)">No checklist items match your current filters.</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      items.forEach(item => {
+        const key = state.groupBy === "pillar" ? item.pillar
+          : state.groupBy === "track" ? `${TRACK_MAP[item.track_id].code} · ${TRACK_MAP[item.track_id].name}`
+          : state.groupBy === "priority" ? item.priority : item.journey_stage;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+
+      let html = "";
+      for (const [gTitle, gItems] of groups.entries()) {
+        const gDone = gItems.filter(i => getStatus(i.id) === "done").length;
+        const gWip = gItems.filter(i => getStatus(i.id) === "wip").length;
+        html += `<div class="group-block"><div class="group-header"><h3>${esc(gTitle)}</h3><span>${gDone} / ${gItems.length} done${gWip ? ` · ${gWip} in progress` : ""}</span></div>`;
+
+        gItems.forEach(item => {
+          const st = getStatus(item.id);
+          const isOpen = state.expanded.has(item.id);
+          const note = getNote(item.id);
+          const hasNote = note.trim().length > 0;
+          const tr = TRACK_MAP[item.track_id];
+          const secTags = (item.secondary_pillars || []).map(sp => `<span class="badge b-sec">+ ${esc(sp)}</span>`).join("");
+
+          html += `
+            <article class="item-card status-${st} ${isOpen ? 'open' : ''}" data-id="${item.id}">
+              <div class="item-summary">
+                <input type="checkbox" class="item-check" data-check="${item.id}" ${st === "done" ? "checked" : ""} />
+                <span class="item-id">${item.id}</span>
+                <div class="item-title-wrap">
+                  <div class="item-title">${esc(item.title)}</div>
+                  <div class="item-badges">
+                    <span class="badge" style="background:${tr.color};color:#fff;font-weight:800">[${esc(item.track_letter)}] ${esc(tr.name.split(",")[0])}</span>
+                    ${depBadgeHtml(item)}
+                    ${item.touches.length ? `<span class="badge b-ripple-ind" onclick="event.stopPropagation(); focusOnGraph('${item.id}')" title="Click to inspect ${item.touches.length} cross-item soft touches on the map">🌊 ${item.touches.length} touch${item.touches.length === 1 ? "" : "es"}</span>` : ""}
+                    <span class="badge ${priorityClass(item.priority)}">${esc(item.priority)}</span>
+                    <span class="badge ${sizeClass(item.effort)}">${esc(item.effort)}</span>
+                    ${stateBadge(item.current_state)}
+                    <span class="badge b-stage">${esc(item.journey_stage)}</span>
+                    ${hasNote ? '<span class="badge b-note-ind">📝 Note</span>' : ""}
+                    ${secTags}
+                  </div>
+                  ${hasNote && !isOpen ? `<div class="comment-preview"><strong>Your note:</strong> ${esc(note.slice(0, 180))}${note.length > 180 ? "…" : ""}</div>` : ""}
+                </div>
+                <select class="status-select st-${st}" data-status="${item.id}">
+                  <option value="todo" ${st === "todo" ? "selected" : ""}>Todo</option>
+                  <option value="wip" ${st === "wip" ? "selected" : ""}>In Progress</option>
+                  <option value="done" ${st === "done" ? "selected" : ""}>Done</option>
+                  <option value="deferred" ${st === "deferred" ? "selected" : ""}>Deferred</option>
+                </select>
+                <span class="expand-chevron" aria-hidden="true">▼</span>
+              </div>
+              <div class="item-details">
+                <div class="rel-strip">
+                  <div class="rel-strip-head">
+                    <h4>Dependencies &amp; Retroactive Blast Radius</h4>
+                    <button class="btn btn-sm" onclick="focusOnGraph('${item.id}')">Inspect on Dependency Map →</button>
+                  </div>
+                  <div class="rel-chips">
+                    ${item.depends_on.map(d => `<span class="rel-chip rc-pre" onclick="focusOnGraph('${d}')">⛔ Precedes: ${d}</span>`).join("")}
+                    ${item.unblocks.map(u => `<span class="rel-chip rc-suc" onclick="focusOnGraph('${u}')">🔓 Unblocks: ${u}</span>`).join("")}
+                    ${item.touches.map(t => `<span class="rel-chip rc-rip" onclick="focusOnGraph('${t.id}')" title="${esc(t.reason)}">🌊 Touches: ${t.id}</span>`).join("")}
+                    ${(!item.depends_on.length && !item.unblocks.length && !item.touches.length) ? '<span style="color:var(--ink-muted)">Independent item — no hard blockers or soft ripples.</span>' : ""}
+                  </div>
+                </div>
+                <div class="detail-grid">
+                  <div class="detail-box"><h4>Player Pain (Player POV)</h4><p>${fmt(item.player_pain)}</p></div>
+                  <div class="detail-box"><h4>Verified Current-State Evidence</h4><p>${fmt(item.current_evidence)}</p></div>
+                  <div class="detail-box"><h4>Triple-A Benchmark</h4><p>${fmt(item.aaa_benchmark)}</p></div>
+                </div>
+                <div class="criteria-box">
+                  <h4>Launch Acceptance Criteria ("Done Looks Like...")</h4>
+                  <ul>${item.acceptance_criteria.map(c => `<li>${fmt(c)}</li>`).join("")}</ul>
+                </div>
+                <div class="note-box">
+                  <div class="note-box-head">
+                    <h4>📝 Your Notes, Decisions &amp; Direction (${item.id}) · <code class="inline-code">lemme/items/${item.id}.json</code></h4>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      ${hasLocalOverride(item.id) ? `<button class="btn btn-sm" onclick="event.stopPropagation(); resetItemToJson('${item.id}')">Reset to JSON</button>` : ""}
+                      <span class="note-saved" id="saved-${item.id}">Saved</span>
+                    </div>
+                  </div>
+                  <textarea class="note-textarea" data-note="${item.id}" placeholder="Jot down design decisions, scope tweaks, or cut/keep calls for ${item.id}...">${esc(note)}</textarea>
+                </div>
+              </div>
+            </article>`;
+        });
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+
+      container.querySelectorAll(".item-check").forEach(cb => {
+        cb.addEventListener("click", e => e.stopPropagation());
+        cb.addEventListener("change", () => { setStatus(cb.dataset.check, cb.checked ? "done" : "todo"); refreshAll(); });
+      });
+      container.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("click", e => e.stopPropagation());
+        sel.addEventListener("change", () => { setStatus(sel.dataset.status, sel.value); refreshAll(); });
+      });
+      container.querySelectorAll(".note-textarea").forEach(ta => {
+        ta.addEventListener("click", e => e.stopPropagation());
+        ta.addEventListener("input", () => {
+          const id = ta.dataset.note;
+          setNote(id, ta.value);
+          updateHero(); renderSprintTray();
+          const s = document.getElementById("saved-" + id);
+          if (s) { s.classList.add("show"); clearTimeout(ta._t); ta._t = setTimeout(() => s.classList.remove("show"), 1100); }
+        });
+      });
+      container.querySelectorAll(".item-summary").forEach(row => {
+        row.addEventListener("click", () => {
+          const id = row.closest(".item-card").dataset.id;
+          if (state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id);
+          renderChecklist();
+        });
+      });
+    }
+
+    function renderWorkflowTab() {
+      document.getElementById("trackGrid").innerHTML = DATA.tracks.map(t => {
+        const items = DATA.items.filter(i => i.track_id === t.id);
+        const p0 = items.filter(i => i.priority.startsWith("P0")).length;
+        const done = items.filter(i => getStatus(i.id) === "done").length;
+        return `
+          <div class="track-card" style="border-top:4px solid ${t.color}">
+            <h4><span>${esc(t.code)} · ${esc(t.name)}</span><span class="badge" style="background:${t.bg};color:${t.color}">${items.length}</span></h4>
+            <p><strong>Owns:</strong> ${esc(t.surface)}</p>
+            <p><strong>Parallelism:</strong> ${esc(t.pairs_with)}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12px">
+              <span>${p0} P0 · ${done}/${items.length} done</span>
+              <button class="btn btn-sm" onclick="jumpToTrack('${t.id}')">Filter Track →</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("waveGrid").innerHTML = DATA.parallel_waves.map((w, idx) => `
+        <div class="wave-card">
+          <div class="wave-head">
+            <div><h4>${esc(w.wave)}</h4><p class="wave-goal">${esc(w.goal)}</p></div>
+            <button class="btn btn-accent btn-sm" onclick="stageWave(${idx})">Stage Wave</button>
+          </div>
+          <div class="wave-items">
+            ${w.ids.map(id => {
+              const it = ITEM_MAP[id]; const tr = TRACK_MAP[it.track_id];
+              return `
+                <div class="wave-row">
+                  <div>
+                    <div style="margin-bottom:3px;display:flex;gap:4px;flex-wrap:wrap">
+                      <span class="badge" style="background:${tr.color};color:#fff">[${it.track_letter}]</span>
+                      ${depBadgeHtml(it)}
+                      <span class="badge ${sizeClass(it.effort)}">${esc(it.effort)}</span>
+                    </div>
+                    <strong>${it.id}</strong> · ${esc(it.title)}
+                  </div>
+                  <button class="btn btn-sm" onclick="focusOnGraph('${it.id}')">Map</button>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>`).join("");
+
+      document.getElementById("rmLegend").innerHTML = `
+        <div class="rm-filter-pills">
+          <button class="rm-pill ${state.rmTrack === 'all' ? 'active' : ''}" onclick="setRmTrack('all')">All Tracks</button>
+          ${DATA.tracks.map(t => `<button class="rm-pill ${state.rmTrack === t.id ? 'active' : ''}" onclick="setRmTrack('${t.id}')"><span class="track-letter" style="width:18px;height:18px;font-size:10.5px;background:${t.color};color:#fff">${t.code.split(" ").pop()}</span>${esc(t.name.split(",")[0])}</button>`).join("")}
+        </div>
+        <div class="rm-filter-pills">
+          <button class="rm-pill ${state.rmReadyOnly ? 'active' : ''}" onclick="toggleRmReady()">${state.rmReadyOnly ? "✓ Parallel-Ready Only" : "⚡ Parallel-Ready Only"}</button>
+          <button class="btn btn-sm" onclick="switchTab('graph')">Open Interactive Dependency Graph →</button>
+        </div>`;
+
+      const filterRm = list => list.filter(it => {
+        if (state.rmTrack !== "all" && it.track_id !== state.rmTrack) return false;
+        if (state.rmReadyOnly && (getStatus(it.id) === "done" || openDeps(it).length > 0)) return false;
+        return true;
+      });
+      const cols = [
+        { cls: "ms-p0", title: "Milestone 1 · Launch Gate (P0)", desc: "Non-negotiable blockers before 1.0.", items: filterRm(DATA.items.filter(i => i.priority.startsWith("P0"))) },
+        { cls: "ms-p1", title: "Milestone 2 · The AAA Leap (P1)", desc: "High-leverage upgrades to AAA standard.", items: filterRm(DATA.items.filter(i => i.priority.startsWith("P1"))) },
+        { cls: "ms-p2", title: "Milestone 3 · Polish & Delight (P2)", desc: "Long-tail replayability & craft.", items: filterRm(DATA.items.filter(i => i.priority.startsWith("P2"))) },
+      ];
+      const rm = document.getElementById("roadmapContainer");
+      rm.innerHTML = cols.map(c => {
+        const doneCount = c.items.filter(i => getStatus(i.id) === "done").length;
+        const readyCount = c.items.filter(i => getStatus(i.id) !== "done" && openDeps(i).length === 0).length;
+        return `
+          <div class="ms-col">
+            <div class="ms-head ${c.cls}">
+              <h3>${c.title}</h3><p>${c.desc}</p>
+              <div style="margin-top:7px;font-size:12px;font-weight:700">${doneCount} / ${c.items.length} Done · ${readyCount} ⚡ Ready Now</div>
+            </div>
+            <div class="ms-list">
+              ${c.items.map(it => {
+                const st = getStatus(it.id); const tr = TRACK_MAP[it.track_id];
+                const blocked = st !== "done" && openDeps(it).length > 0;
+                return `
+                  <div class="ms-item ${st === 'done' ? 'is-done' : ''} ${blocked ? 'is-blocked' : ''}">
+                    <input type="checkbox" class="item-check" style="width:16px;height:16px;margin-top:3px" data-rm="${it.id}" ${st === "done" ? "checked" : ""} />
+                    <span class="track-letter" style="background:${tr.color};color:#fff">${esc(it.track_letter)}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="cursor:pointer" onclick="openItem('${it.id}')"><strong>${it.id}</strong> · ${esc(it.title)} ${getNote(it.id).trim() ? "📝" : ""}</div>
+                      <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px">
+                        ${depBadgeHtml(it)}
+                        ${it.touches.length ? `<span class="badge b-ripple-ind" style="font-size:10px;padding:1px 6px" onclick="focusOnGraph('${it.id}')">🌊 ${it.touches.length}</span>` : ""}
+                        <span class="badge ${sizeClass(it.effort)}" style="font-size:10px;padding:1px 6px">${esc(it.effort)}</span>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+      rm.querySelectorAll("[data-rm]").forEach(cb => cb.addEventListener("change", () => { setStatus(cb.dataset.rm, cb.checked ? "done" : "todo"); refreshAll(); }));
+    }
+
+    window.setRmTrack = function(tid) { state.rmTrack = tid; renderWorkflowTab(); };
+    window.toggleRmReady = function() { state.rmReadyOnly = !state.rmReadyOnly; renderWorkflowTab(); };
+    window.stageWave = function(idx) {
+      const w = DATA.parallel_waves[idx]; if (!w) return;
+      w.ids.forEach(id => { if (getStatus(id) !== "done") setStatus(id, "wip"); });
+      refreshAll(); switchTab("checklist");
+      showToast(`Staged ${w.ids.join(", ")} as In Progress`);
+    };
+    window.jumpToTrack = function(tid) { state.track = tid; trackSel.value = tid; switchTab("checklist"); renderChecklist(); };
+    window.jumpToPillar = function(slug) { state.pillar = slug; pillarSel.value = slug; switchTab("checklist"); renderPillarGrid(); renderChecklist(); };
+
+    function renderDeepDives() {
+      const el = document.getElementById("deepDivesContainer");
+      el.innerHTML = DATA.pillars.map(p => `
+        <section class="deep-card">
+          <div class="deep-head">
+            <h3>${esc(p.pillar)}</h3>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="mini-pill mp-p0">P0: ${p.p0_count}</span><span class="mini-pill mp-p1">P1: ${p.p1_count}</span><span class="mini-pill mp-p2">P2: ${p.p2_count}</span>
+              <span class="pillar-score ${scoreClass(p.score_out_of_10)}">${p.score_out_of_10.toFixed(1)} / 10 AAA</span>
+              <button class="btn btn-sm" onclick="jumpToPillar('${p.slug}')">View ${p.item_count} Items →</button>
+            </div>
+          </div>
+          <p class="verdict-text">${fmt(p.executive_verdict)}</p>
+          <div class="strengths-box"><h4>What Hegemony Already Nails</h4><ul>${p.strengths.map(s => `<li>${fmt(s)}</li>`).join("")}</ul></div>
+          <div class="shot-grid">
+            ${p.screenshots.map(sh => `<figure class="shot-figure" data-src="${esc(sh.img)}" data-cap="${esc(sh.caption)}"><img src="${esc(sh.img)}" alt="${esc(sh.caption)}" loading="lazy" /><figcaption>${esc(sh.caption)}</figcaption></figure>`).join("")}
+          </div>
+        </section>`).join("");
+      el.querySelectorAll(".shot-figure").forEach(f => f.addEventListener("click", () => openLightbox(f.dataset.src, f.dataset.cap)));
+    }
+
+    function renderBenchmarks() {
+      const el = document.getElementById("benchmarksContainer");
+      el.innerHTML = DATA.benchmarks.map(b => `
+        <article class="bench-card">
+          <div class="bench-head">
+            <div>
+              <h3>${esc(b.focus)}</h3>
+              <div style="font-size:13px;color:var(--ink-muted)">Benchmark: <strong>${esc(b.game)}</strong> (${esc(b.studio)}) · Linked: ${b.linked_ids.map(id => `<code class="inline-code" style="cursor:pointer" onclick="focusOnGraph('${id}')">${id}</code>`).join(" ")}</div>
+            </div>
+            <a class="bench-link" href="${esc(b.source_url)}" target="_blank" rel="noopener">Official Steam Store Reference ↗</a>
+          </div>
+          <div class="compare-pair">
+            <div class="compare-side"><div class="compare-label cl-heg"><span>HEGEMONY · CURRENT LIVE STATE</span><span>Live Playtest</span></div><img src="${esc(b.hegemony_img)}" loading="lazy" data-cap="Hegemony Current State: ${esc(b.hegemony_gap)}" /><div class="compare-note">${esc(b.hegemony_gap)}</div></div>
+            <div class="compare-side"><div class="compare-label cl-aaa"><span>AAA BENCHMARK · ${esc(b.game.toUpperCase())}</span><span>Reference</span></div><img src="${esc(b.ref_img)}" loading="lazy" data-cap="${esc(b.game)}: ${esc(b.aaa_lesson)}" /><div class="compare-note">${esc(b.aaa_lesson)}</div></div>
+          </div>
+        </article>`).join("");
+      el.querySelectorAll(".compare-side img").forEach(img => img.addEventListener("click", () => openLightbox(img.src, img.dataset.cap)));
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+      document.getElementById("mainShell").classList.toggle("graph-wide", tabName === "graph");
+      if (tabName === "graph") {
+        setTimeout(() => { if (!state.gSelected) fitGraphToViewport(); else applyGraphTransform(); }, 30);
+      }
+    }
+    window.switchTab = switchTab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    function refreshAll() {
+      updateHero();
+      renderSprintTray();
+      renderChecklist();
+      renderWorkflowTab();
+      renderGraph(false);
+    }
+
+    // Filter events
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderChecklist(); });
+    trackSel.addEventListener("change", e => { state.track = e.target.value; renderChecklist(); });
+    pillarSel.addEventListener("change", e => { state.pillar = e.target.value; renderChecklist(); });
+    document.getElementById("filterPriority").addEventListener("change", e => { state.priority = e.target.value; renderChecklist(); });
+    document.getElementById("filterSize").addEventListener("change", e => { state.size = e.target.value; renderChecklist(); });
+    document.getElementById("filterState").addEventListener("change", e => { state.current_state = e.target.value; renderChecklist(); });
+    stageSel.addEventListener("change", e => { state.stage = e.target.value; renderChecklist(); });
+    document.getElementById("filterWorkStatus").addEventListener("change", e => { state.workStatus = e.target.value; renderChecklist(); });
+    document.getElementById("groupBy").addEventListener("change", e => { state.groupBy = e.target.value; renderChecklist(); });
+    document.getElementById("btnExpandAll").addEventListener("click", () => { getFilteredItems().forEach(i => state.expanded.add(i.id)); renderChecklist(); });
+    document.getElementById("btnCollapseAll").addEventListener("click", () => { state.expanded.clear(); renderChecklist(); });
+    document.getElementById("btnClearFilters").addEventListener("click", () => {
+      state.search = ""; state.track = "all"; state.pillar = "all"; state.priority = "all";
+      state.size = "all"; state.current_state = "all"; state.stage = "all"; state.workStatus = "all";
+      document.getElementById("searchInput").value = "";
+      trackSel.value = "all"; pillarSel.value = "all"; document.getElementById("filterPriority").value = "all";
+      document.getElementById("filterSize").value = "all"; document.getElementById("filterState").value = "all";
+      stageSel.value = "all"; document.getElementById("filterWorkStatus").value = "all";
+      renderChecklist();
+    });
+
+    // Backup / Restore & Brief Copy
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+    window.resetItemToJson = function(id) {
+      resetItemOverrides(id);
+      refreshAll();
+      showToast(`Reset ${id} to lemme/items/${id}.json`);
+    };
+    window.copyBrief = function() {
+      const wip = DATA.items.filter(i => getStatus(i.id) === "wip");
+      const commented = DATA.items.filter(i => getNote(i.id).trim().length > 0 && getStatus(i.id) !== "wip");
+      let out = `# Hegemony Pre-Launch — Active Sprint & Owner Notes\n\n`;
+      out += `> Planning index: \`lemme/index.json\` · Per-item specs & status: \`lemme/items/<ID>.json\` · Rebuild HTML: \`npm run checklist:build\`\n\n`;
+      if (wip.length) {
+        out += `## In Progress (${wip.length})\n`;
+        wip.forEach(it => {
+          out += `- **${it.id}** [[${it.track_letter}] | ${it.effort}] ${it.title} (\`lemme/items/${it.id}.json\`)\n`;
+          if (it.depends_on.length) out += `  - *Hard Blockers:* ${it.depends_on.join(", ")}\n`;
+          if (it.touches.length) out += `  - *May Touch:* ${it.touches.map(t => t.id).join(", ")}\n`;
+          const n = getNote(it.id).trim();
+          if (n) out += `  - **Owner Note:** ${n}\n`;
+        });
+        out += "\n";
+      }
+      if (commented.length) {
+        out += `## Commented Items (${commented.length})\n`;
+        commented.forEach(it => {
+          out += `- **${it.id}** [${getStatus(it.id).toUpperCase()} | [${it.track_letter}] | ${it.effort}] ${it.title} (\`lemme/items/${it.id}.json\`)\n  - **Owner Note:** ${getNote(it.id).trim()}\n`;
+        });
+      }
+      navigator.clipboard.writeText(out).then(() => showToast("Copied Sprint & Notes Brief!"), () => downloadFile("hegemony-sprint-brief.md", out, "text/markdown"));
+    };
+    document.getElementById("btnCopyBrief").addEventListener("click", window.copyBrief);
+    document.getElementById("btnResetLocal").addEventListener("click", () => {
+      clearAllLocalOverrides();
+      refreshAll();
+      showToast("Cleared local overrides — showing repo JSON state");
+    });
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      downloadFile("hegemony-checklist-workspace-backup.json", JSON.stringify({ version: 2, exported_at: new Date().toISOString(), statusMap, notesMap }, null, 2), "application/json");
+      showToast("Downloaded JSON backup");
+    });
+    const fileInput = document.getElementById("importFileInput");
+    document.getElementById("btnImportJson").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          statusMap = {};
+          notesMap = {};
+          if (parsed.statusMap) {
+            for (const [id, val] of Object.entries(parsed.statusMap)) {
+              if (ITEM_MAP[id] && val !== getBaseStatus(id)) statusMap[id] = val;
+            }
+          }
+          if (parsed.notesMap) {
+            for (const [id, val] of Object.entries(parsed.notesMap)) {
+              if (ITEM_MAP[id] && val !== getBaseNote(id)) notesMap[id] = val;
+            }
+          }
+          localStorage.setItem(STORE_STATUS, JSON.stringify(statusMap));
+          localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap));
+          refreshAll(); showToast("Restored statuses & comments!");
+        } catch { showToast("Invalid backup JSON"); }
+      };
+      r.readAsText(f); fileInput.value = "";
+    });
+
+    // Boot
+    updateHero();
+    renderSprintTray();
+    renderChecklist();
+    renderWorkflowTab();
+    renderGraph(true);
+  </script>
+</body>
+</html>

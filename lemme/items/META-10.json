@@ -1,0 +1,37 @@
+{
+  "id": "META-10",
+  "title": "Add Post-Game Superlative Awards & Unlockable Classical 'Deeds' (Achievements)",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "META-07"
+  ],
+  "touches": [],
+  "tags": [
+    "Post-Game & Meta",
+    "Missing"
+  ],
+  "summary": "Runners-up—especially friends in a 4-player hotseat session—get zero celebratory callouts for what their polis excelled at, and solo players have no playful meta-goals encouraging them to experiment with unconventional strategies.",
+  "details": {
+    "What exists today": "In 14_game_over_race.png and GameOverModal.tsx, non-winning seats (`DAMON`, `THERON`, `KYROS`) are reduced to bleak `no Titles held · 0` rows with zero acknowledgment of their empire's story or superlative achievements, and no achievement/deed system exists anywhere in the codebase.",
+    "How the best games do it": "Humankind (Deeds & post-game accolades), Wingspan Digital (end-game awards & achievements), and Dorfromantik (milestone quests that celebrate diverse playstyles)."
+  },
+  "acceptance": [
+    {
+      "text": "Award 1–2 playful, classical Greek superlative epithets per seat on the post-game summary (e.g., 'Lawgiver of the Agora' for most enacted laws, 'Merchant Prince' for most trades, 'Beloved Archon' for highest average happiness, 'Iron Hand' for most slaves without revolt) so even runners-up in hotseat have a fun moment of recognition.",
+      "done": false
+    },
+    {
+      "text": "Introduce a curated set of 20–30 local 'Deeds of the Hegemony' (achievements/trophies) spanning playful and high-skill goals (e.g., 'Free Polis: Win without ever owning a Slave', 'Demagogue: Author 4 standing Laws in one match', 'Comeback: Win an Age-End tiebreak', 'Master of the Sea: Beat 4 Hard bots on Archipelago').",
+      "done": false
+    },
+    {
+      "text": "Show subtle celebratory toast notifications when a Deed is unlocked and list earned/locked Deeds inside the Lobby Hall of Fame.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

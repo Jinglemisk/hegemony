@@ -1,0 +1,39 @@
+{
+  "id": "AUD-03",
+  "title": "Audio Settings, Layered Volume Mixer & Quick-Mute Controls",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Small",
+  "current_state": "missing",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-01"],
+  "unblocks": ["AUD-12"],
+  "touches": [
+    {
+      "id": "HUD-01",
+      "reason": "Audio volume/mute sliders mount inside the expanded In-Game Menu"
+    },
+    {
+      "id": "QOL-11",
+      "reason": "Audio mixer tabs consolidate into the Unified Settings Hub"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "As soon as any music or sound exists, players who want to listen to podcasts, play on calls, or dial back ambience versus SFX have no way to adjust levels or mute—especially jarring in a browser-based strategy game.",
+  "current_evidence": "src/components/frame/top/Menu.tsx exposes only Windows (Codex, Costs, Plates), View as, UI scale (UiScaleSlider), and Text size—zero audio controls. src/components/lobby/LobbyScreen.tsx (visible in lobby-v2.png and lobby1.png) has no settings or mute button anywhere on the pre-game screen.",
+  "aaa_benchmark": "Civilization VI/VII, Crusader Kings III, and Wingspan Digital (accessible, clearly categorized volume controls reachable from both the pre-game lobby and in-match menu, plus instant mute and background-tab silence for browser/desktop play).",
+  "acceptance_criteria": [
+    "Dedicated Audio section in Menu.tsx (styled consistently with UiScaleSlider) and a compact audio/mute control reachable directly from LobbyScreen.tsx so players can adjust or mute sound before launching a match.",
+    "Four independent volume sliders—Master, Music, Sound Effects (SFX), and Ambience—each showing clear percentage readouts, playing a gentle preview sample on release, and persisting across sessions like lobby and UI-scale settings.",
+    "One-click Mute All toggle in the HUD/Menu paired with a standard keyboard shortcut (e.g., M, ignored while typing in seat-name or seed inputs).",
+    "Automatic \"Mute when tab is in background\" toggle (default ON for browser sessions) so players alt-tabbing out of a match or waiting in hotseat/future online play are not distracted by looping ambience."
+  ]
+}

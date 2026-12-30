@@ -1,0 +1,39 @@
+{
+  "id": "HUD-10",
+  "title": "Refine Dock Breathing Room, Chronicle Concision, Seal Contrast & Lobby Seat Hierarchy",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "gameplay",
+  "group": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Needs polish"
+  ],
+  "summary": "Minor crowding at the bottom-right dock edge, mid-phrase Chronicle cutoffs, a dim top-left player seal, and low-contrast human-vs-bot seat indicators in the lobby dull the game's first and ongoing visual impression.",
+  "details": {
+    "What exists today": "Screenshots 01_lobby.png, 06_late_game_terrain.png, 10_trade_drawer.png, and settlement.webp; src/components/frame/dock/Dock.tsx (lines 163-250). The Dock's Dole exchange price sits tightly cramped against the bottom viewport border, Chronicle lines frequently truncate mid-clause ('Damon resolved Public Calm: finds no...' in 10_trade_drawer.png), the top-left owl seal is dark/low-contrast against the bronze disc, and lobby seat types use understated plain text without visual badge contrast.",
+    "How the best games do it": "Anno 1800, Humankind, and Old World give bottom-corner action docks generous breathing room, clearly distinguish human vs. AI lobby seats at a glance, and ensure single-line news tickers format cleanly without awkward mid-clause cutoffs."
+  },
+  "acceptance": [
+    {
+      "text": "Give the Dock's bottom action row (Trade, Buy a card, The Dole) cleaner vertical padding and clearer visual framing so multi-token exchange rates ('3 [influence] → 1 [food]') do not hug the bottom viewport edge.",
+      "done": false
+    },
+    {
+      "text": "Improve readability of the top-left player seal emblem (higher contrast/rim lighting) and show the active player's name/color tag clearly beside the seal or turn button for instant seat clarity (especially in hotseat).",
+      "done": false
+    },
+    {
+      "text": "Tighten Chronicle single-line summaries so common events fit cleanly in the Dock bar without awkward truncation ('Damon resolved Public Calm: finds no...'), reserving full verbose phrasing for the expanded Chronicle log.",
+      "done": false
+    },
+    {
+      "text": "Increase visual distinction in the Lobby (01_lobby.png) between the human seat ('At this screen') and bot seats ('Bot · Medium') via badge/pill styling and elevate map seed / reroll controls slightly from the bottom border.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

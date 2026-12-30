@@ -1,0 +1,40 @@
+{
+  "id": "QOL-10",
+  "title": "Dyslexia-Friendly Font Option & Complete Text Scaling on Top Bar & Cards",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-08",
+      "why": "Dyslexia font & full text scaling must pass typography/clipping checks"
+    }
+  ],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Partly there"
+  ],
+  "summary": "Players with dyslexia or low vision who select 'Large' or 'Largest' text still encounter ornate all-caps Cinzel headings across lists and rules, while key Top Bar resource numbers and card faces refuse to scale up alongside the rest of the interface.",
+  "details": {
+    "What exists today": "tokens.css (lines 39-41) sets Cinzel (all-caps high-contrast display serif) on panel titles, Outliner settlement lists (06_late_game_terrain.png), Victory cards (08b_codex_window.png), and Menu headers (08a_menu_popover.png), plus Alegreya serif on rules/card prose, with no sans-serif/dyslexia-friendly toggle. Additionally, tokens.css lines 44-49 explicitly freeze TopBar sizes (--t-bar-13: 13px, --t-bar-20: 20px) outside --text-scale, and lines 548-560 reset --text-scale: 1 inside .gc card faces, so selecting 'Largest' in Menu.tsx does not enlarge TopBar numbers or printed card text.",
+    "How the best games do it": "Crusader Kings III, Old World, Civilization VII, and Wingspan Digital offer a clean sans-serif / dyslexia-friendly font mode (reducing ornate serifs and all-caps) and ensure text scaling applies cleanly across primary resource readouts and card inspection views."
+  },
+  "acceptance": [
+    {
+      "text": "Add a 'Readable / Sans-Serif Font' toggle in Settings that swaps --f-name (Cinzel) and --f-body (Alegreya) to a high-legibility sans-serif typeface (e.g., Atkinson Hyperlegible or Alegreya Sans with generous letter/word spacing) and relaxes all-caps transforms on dense lists like the Outliner and Codex chapters.",
+      "done": false
+    },
+    {
+      "text": "Allow the TopBar resource/pop counts (--t-bar-13 / --t-bar-20) to scale at least moderately when Text Size is set to Large/Largest (or expand the bar slightly at higher text scales) instead of remaining locked at 13px/20px.",
+      "done": false
+    },
+    {
+      "text": "Provide a high-legibility expanded text view or scaled inspect card when viewing Development, Event, Year, or Law cards at Large/Largest text size, since .gc card faces currently clamp --text-scale back to 1.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

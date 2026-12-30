@@ -1,0 +1,40 @@
+{
+  "id": "LOOP-09",
+  "title": "Assembly Rises Recap Lacks Vote Attribution, Economic Diffs & Clean Typography Polish",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "gameplay",
+  "group": "Core Loop, Pacing & Strategic Drama",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "LOOP-02",
+      "why": "Assembly Rises recap diffs build on the same whole-table Law impact calculator"
+    }
+  ],
+  "tags": [
+    "Assembly & Trade",
+    "Needs polish"
+  ],
+  "summary": "After sitting through multiple Assembly ballots, the closing 'Assembly Rises' recap feels flat and hard to parse — showing bare 'FAILS 3-5' badges without who sided with whom, clipped header text, and dense symbol-only Law cards.",
+  "details": {
+    "What exists today": "Screenshot 12b_assembly_rises.png shows: (1) the header subtitle 'Next sitting [hourglass] 2' clipped along its baseline ('Next sittina'); (2) four recap rows all reading 'voted down / FAILS 3–5' with zero indication of who voted which way or who Grain Riot targeted; (3) the three Standing Law cards at the bottom displaying only icon equations ('[slave] = ANY TERRAIN BUT [build][port]' etc.) without readable English summaries. In AssemblySitting.tsx (Rises L1172-1242), neither vote splits nor economic deltas are surfaced in the closing summary.",
+    "How the best games do it": "Old World and Crusader Kings III (punchy council/event summaries with vote breakdowns, legible rule recaps, and explicit before-to-after empire deltas)."
+  },
+  "acceptance": [
+    {
+      "text": "Fix the clipped descender in the Assembly Rises header subtitle ('Next sitting 2' rendering as 'Next sittina' in 12b_assembly_rises.png).",
+      "done": false
+    },
+    {
+      "text": "Show compact seat vote badges (who voted Yea vs. Nay) and Directive targets on each recap row in The Assembly Rises, plus a brief empire-impact summary line whenever a Law or Directive passes.",
+      "done": false
+    },
+    {
+      "text": "Add a concise plain-English effect caption (or hover-free subtitle) on Standing Law stelae in Assembly Rises so players don't have to decode dense icon equations like '[citizen][gold] = 0 BUT [granary] DOES NOTHING' by memory.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

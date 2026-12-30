@@ -1,0 +1,37 @@
+{
+  "id": "FTUE-09",
+  "title": "Add Live Impact Previews & First-Time Briefings to Blocking Fate and Assembly Modals",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "gameplay",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [
+    "LOOP-02"
+  ],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Partly there"
+  ],
+  "summary": "When blocking Fate cards, Riot checks, or the Year II Assembly interrupt the turn, new players are forced to click confirm or spend scarce Influence without seeing the mechanical consequence on their realm or understanding the rules of the modal they were just pulled into.",
+  "details": {
+    "What exists today": "In 04_turn1_fresh.png (`PendingPlayerEventModal.tsx` + `src/game/data.ts` L408), Turn 1 opens with `Local Unrest`, whose entire rule text is '+1 [fire icon] / Place an Unrest token.' with zero explanation of what an Unrest token costs, how it persists, or what the player's resulting Happiness/Riot margin will be. In `GameCard.tsx` L117–125, the 4 corner marks rely solely on slow native HTML `title={mark.label}` attributes. And when the Assembly convenes in Year II (foreshadowed only by 'NEXT SITTING 1' in the Outliner and an Alarm disc), `AssemblySitting.tsx` drops new players straight into choosing between 4 politicians and secret proposals with no first-time primer.",
+    "How the best games do it": "Crusader Kings III and Old World (event modals preview exact resulting stat changes inline—e.g. 'Happiness: 0 → -1 (Riot at -3)'—and introduce major recurring mechanics like councils/parliaments with a brief first-time primer)."
+  },
+  "acceptance": [
+    {
+      "text": "Add a compact 'Impact Preview' strip inside PendingPlayerEventModal (and YearCardModal) translating abstract effects into the player's live state—e.g., for Local Unrest: 'Adds 1 Unrest token (-1 Happiness/turn until cleared) · Happiness: 0 → -1 (Riot at -3)'.",
+      "done": false
+    },
+    {
+      "text": "Replace raw browser `title` attributes on the 4 GameCard corner badges (`Corner` in `GameCard.tsx` L117) with Hegemony's styled `Tooltip` component (plus a brief 'Card Anatomy' key in the Codex) so Kind, Reach, Timing, and Duration icons are immediately legible.",
+      "done": false
+    },
+    {
+      "text": "Display a concise, dismissible 'Your First Assembly' briefing card (1–2 bullet points covering Draw/Propose, Laws vs Directives, and Open Voting) the very first time Year II's Assembly opens for a new player.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

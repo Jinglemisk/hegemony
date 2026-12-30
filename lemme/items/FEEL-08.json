@@ -1,0 +1,44 @@
+{
+  "id": "FEEL-08",
+  "title": "Map Input Polish: Drag-Pan Inertia, 3D Hex Hover Rim, Mode Crossfade & End-Turn Cueing",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "Game Feel, Juice & Motion",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "WLD-05",
+      "why": "3D hex hover rim & mode crossfade touch map mode border & plate shaders"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Needs polish"
+  ],
+  "summary": "While zooming feels smooth, dragging the map stops abruptly like dragging on sandpaper, hovering hexes gives no 3D surface highlight, map modes snap harshly, and the End Turn hourglass feels static even when you have nothing left to do or the turn clock is running out.",
+  "details": {
+    "What exists today": "In src/components/frame/map3d/runtime.ts, drag panning calls `holdGoal()` on every pointer move and halts dead on `pointerup` with zero glide velocity; `Marks` (`LivingMap.tsx:635-642`) contains `selected`, `focus`, `candidates`, `reach`, and `framed`, with no 3D `hovered` tile highlight; `setMode()` repaints all tiles and borders in 1 frame. In src/components/frame/EndTurn.tsx and src/styles/frame/endturn.css, the conic `--hold` ring lacks commit pop/anticipation, idle readiness cue, or animated low-timer urgency.",
+    "How the best games do it": "Civilization VI/VII and Imperator: Rome pair silky inertial drag panning with unmistakable hex hover highlights, smooth map-lens color blends, and a lively End Turn button that subtly beckons when your turn is ready to wrap up."
+  },
+  "acceptance": [
+    {
+      "text": "Add subtle velocity-damped release inertia (momentum glide) to mouse/touch drag panning in `runtime.ts` so releasing a pan feels as fluid as mouse-wheel zoom easing (disabled cleanly under reduced motion).",
+      "done": false
+    },
+    {
+      "text": "Add a subtle 3D hover rim/highlight mark in `scene.ts` (`Marks.hovered`) so moving the pointer across hexes gives immediate tactile board response before clicking.",
+      "done": false
+    },
+    {
+      "text": "Crossfade tile colour washes, tint, and realm borders over ~180–220ms when switching between Terrain, Political, Economy, and Trade modes instead of hard-snapping in 1 frame.",
+      "done": false
+    },
+    {
+      "text": "Polish `EndTurn`: add subtle scale press-in during the 620ms hold plus a crisp commit burst/hourglass flip at 100%, a gentle idle pulse when no legal/recommended actions remain, and an urgent pulse on `.endturn-clock[data-low]` during the final 15 seconds.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

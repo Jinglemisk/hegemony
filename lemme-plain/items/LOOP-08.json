@@ -1,0 +1,34 @@
+{
+  "id": "LOOP-08",
+  "title": "No Post-Ballot Political Horse-Trading, AI Vote-Lean Clarity, or Coherent Bot Motion Motives",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Large",
+  "current_state": "partial",
+  "journey_stage": "Assembly & Trade",
+  "pillar": "Core Loop, Pacing & Strategic Drama",
+  "pillar_slug": "core_loop_pacing",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": ["LOOP-02"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "META-04",
+      "reason": "AI vote rationales & tells power post-ballot Assembly horse-trading"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "The Assembly is Hegemony's signature political centerpiece, yet trading shuts down *before* you even see what's on the ballot, you can't cut vote-swapping deals or read rival voting leanings, and bots occasionally undermine the drama by proposing a repeal of their own Law only to vote Nay on it.",
+  "current_evidence": "Screenshot 12a_assembly_vote.png directly captures an immersion-breaking political moment: 'REPEAL LAND REFORM — Moved by Damon · authored by Damon, Year II', yet in the vote row Damon immediately voted 'Nay · 2' against his own repeal! In src/components/board/assembly/AssemblySitting.tsx (Trade L424-473, Vote L937-1068), resource trading closes permanently once every seat clicks Ready before the ballot is even read — meaning players cannot trade *after* seeing what is on the ballot, cannot bargain over votes, and early voters have zero visibility into how undecided AI seats lean.",
+  "aaa_benchmark": "Civilization VI World Congress, Imperator: Rome Senate, and Twilight Imperium (visible faction leanings/motives, vote-intent signaling, and quid-pro-quo political horse-trading).",
+  "acceptance_criteria": [
+    "Prevent contradictory AI Assembly behavior (such as a seat proposing to repeal its own Law and then voting Nay on its own motion) and show a crisp 1-line political motive tag on each seat's vote (e.g., 'Protects own Law', 'Hurts leader Nikos', 'Needs Voice title').",
+    "Display each AI seat's projected voting lean (Leans Yea / Undecided / Leans Nay) or lobbying sensitivity during the Ballot and Vote stages so early voters make informed tactical choices about when to buy +1 votes.",
+    "Extend the pre-ballot diplomacy window (or allow in-session vote-pledge trades) so players can offer resources/deals in exchange for a seat's Yea/Nay commitment on a specific ballot item."
+  ]
+}

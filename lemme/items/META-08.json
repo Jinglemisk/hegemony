@@ -1,0 +1,37 @@
+{
+  "id": "META-08",
+  "title": "Build a Local Hall of Fame, Match History & Personal Career Statistics",
+  "status": "todo",
+  "priority": "P2",
+  "size": "M",
+  "track": "flow",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [
+    "META-07"
+  ],
+  "touches": [],
+  "tags": [
+    "Post-Game & Meta",
+    "Missing"
+  ],
+  "summary": "Every hard-fought victory vanishes the second the player clicks 'New game', giving dedicated solo and hotseat players zero sense of personal legacy, mastery progression, or bragging-rights history.",
+  "details": {
+    "What exists today": "Auditing all localStorage keys across src/ confirms only lobby settings (`hegemony-lobby-v1`) and HUD layout preferences (UI scale, text size, map plates, outliner, menu windows) are stored. There is zero match history, career tracking, or Hall of Fame entry anywhere in LobbyScreen.tsx (01_lobby.png) or GameOverModal.tsx (14_game_over_race.png).",
+    "How the best games do it": "Civilization VI (Hall of Fame tracking wins by leader, map, and difficulty), Wingspan Digital (personal career stats & match log), and Dorfromantik (persistent personal bests)."
+  },
+  "acceptance": [
+    {
+      "text": "Automatically archive completed matches locally (date, result, human seat(s), polis/coin, board layout, difficulty, winning condition, final year, titles held, and reproducible map seed).",
+      "done": false
+    },
+    {
+      "text": "Add a 'Hall of Fame' modal/view accessible from the Lobby screen (01_lobby.png) displaying career stats (games played, win rate by difficulty and board type, fastest race win, favorite National Idea, most-won Title) and a scrollable past-matches ledger.",
+      "done": false
+    },
+    {
+      "text": "Allow clicking any archived match's seed in the Hall of Fame to launch a fresh rematch on that exact map seed directly from the Lobby.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

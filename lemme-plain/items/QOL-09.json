@@ -1,0 +1,34 @@
+{
+  "id": "QOL-09",
+  "title": "Configurable Tooltip Timing/Lock Mode & Keyboard Nested Tooltips",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": ["FTUE & Onboarding", "HUD & UI/UX"],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "HUD-04",
+      "reason": "Tooltip timing & keyboard lock directly affect how players read hand-size cards"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Fast strategy veterans find the fixed 400ms hover delay + 600ms lock wait sluggish when inspecting dozens of tiles and costs, slower readers struggle with the fixed 300ms grace window, and keyboard-only players cannot access Hegemony's excellent nested Codex tooltips at all.",
+  "current_evidence": "src/components/overlays/tipTiming.ts (lines 4-11) hardcodes TIP_OPEN_MS = 400, TIP_LOCK_MS = 600, and TIP_GRACE_MS = 300 with no settings controls in Menu.tsx. In TipCard.tsx (lines 96-113) and AnnotatedText.tsx (line 365), nested term chips inside tooltips render as non-focusable <span className='richToken' data-term=...> elements driven solely by mouseover/click, leaving keyboard-only players unable to enter nested tooltips or open Codex links from them.",
+  "aaa_benchmark": "Crusader Kings III and Victoria 3 pioneered customizable nested tooltips with player controls for Open Delay, Lock Delay, and Lock Mode (Timer Lock vs. Middle-Click / Key Action Lock), plus full keyboard navigation of nested links.",
+  "acceptance_criteria": [
+    "Expose Tooltip Open Delay (e.g., Instant 0ms / Quick 200ms / Standard 400ms / Slow 700ms) and Tooltip Lock Mode (Timer with configurable delay, Middle-Click / Key Lock, or Off) in Settings instead of hardcoded constants.",
+    "Make nested [data-term] items inside TipCard.tsx keyboard-accessible (e.g., pressing a lock key like Tab/F2/Space while a tooltip is open locks it and lets keyboard users Tab through underlined terms to inspect nested definitions or open Codex chapters).",
+    "Preserve Hegemony's existing touch-first tooltip behavior and ensure reduced-motion users can still clearly see when a tooltip is locked (static gilt border/icon indicator rather than relying solely on the fill bar animation)."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "META-06",
+  "title": "Elevate Seats with Optional Greek Polis Heritages, Mottos & Classical Ruler Portraits",
+  "status": "todo",
+  "priority": "P1",
+  "size": "L",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-05",
+      "why": "Optional Greek Polis heritages & portraits appear on the Rival Strip & Ledger"
+    },
+    {
+      "id": "FTUE-10",
+      "why": "Polis selection & heritage cards integrate into the Lobby table setup"
+    }
+  ],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Partly there"
+  ],
+  "summary": "Playing as and against four anonymous animal coins named Damon, Nikos, Theron, and Kyros squanders Ancient Greece's richest mythic fantasy—there is no feeling of leading Athens against Corinth or outmaneuvering rival Greek archons in the Agora.",
+  "details": {
+    "What exists today": "In 01_lobby.png, 03_idea_draft.png, 12a_assembly_vote.png, 14_game_over_race.png, src/lobby/lobby.ts (L30-49), and src/ui/playerGlazes.ts, every player and rival is represented solely by a small struck animal coin + ceramic glaze name ('Owl in Kyanos', 'Winged horse in Melas') and a bare first name ('DAMON', 'NIKOS', 'THERON', 'KYROS'). In stark contrast, Assembly politician cards in 12b_assembly_rises.png already feature painted classical Greek portraits (`DEMOSTHENES`), proving how powerfully human portraiture elevates the game's classical table presence.",
+    "How the best games do it": "Imperator: Rome, Old World, and Civilization VI: memorable ruler portraits/busts paired with iconic historical city-state crests, mottos, and flavor bios that anchor every diplomacy, assembly, and standings interaction."
+  },
+  "acceptance": [
+    {
+      "text": "Pair the 8 struck coin emblems (Owl, Winged Horse, Turtle, Lion, Wolf, Dolphin, Crab, Bee) with optional classical Greek Polis heritage presets—such as Athens (Owl), Corinth (Pegasus), Aegina (Turtle), Samos/Miletus (Lion), Argos (Wolf), Syracuse/Taras (Dolphin), Akragas (Crab), and Ephesos (Bee)—complete with a short historical motto/epithet while keeping custom naming intact.",
+      "done": false
+    },
+    {
+      "text": "Add stylized classical Greek archon/ruler portrait busts (matching the painted aesthetic already proven on Assembly politician cards like Demosthenes in 12b_assembly_rises.png) selectable per seat in the Lobby LookPicker, alongside the coin emblem for compact map markers.",
+      "done": false
+    },
+    {
+      "text": "Display ruler portraits and polis epithets on high-presence emotional surfaces: the Lobby table, Assembly vote cards (12a_assembly_vote.png), Trade offer headers, Turn Notice handoffs, and the Game Over celebration tablet (14_game_over_race.png).",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

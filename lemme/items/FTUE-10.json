@@ -1,0 +1,37 @@
+{
+  "id": "FTUE-10",
+  "title": "Polish Lobby for New Players: Beginner Preset, Bot Descriptions, Preview Legend, and Clean Online Stub",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [
+    "FTUE-01"
+  ],
+  "touches": [],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Needs polish"
+  ],
+  "summary": "New players configuring their first match have no signal on whether Medium bots or a 14-year 4-player Archipelago is appropriate for learning, see an unfinished 'Online' placeholder in the seat menu, and cannot inspect the intriguing board preview in front of them.",
+  "details": {
+    "What exists today": "In 01_lobby.png and src/components/lobby/LobbyScreen.tsx: defaultLobby seats 3 'Bot · Medium' opponents with no beginner preset or difficulty descriptions (`WhoPicker` L432–441 shows only 'Bot · Easy / Medium / Hard' with zero explanatory copy); `WhoPicker` L446 exposes a disabled 'Online — Comes with the game server.' item; and the central `LobbyMap` preview displays raw slot numbers, terrain icons, and unnamed luxury coins with no hover tips or legend.",
+    "How the best games do it": "Civilization VI/VII and Dorfromantik (explicit 'Recommended for First Game' badges, plain-language AI difficulty descriptions, and clean exclusion of unfinished multiplayer options from shipping menus)."
+  },
+  "acceptance": [
+    {
+      "text": "Highlight a 'Recommended for First Game' preset (or gentler default such as Easy bots, or a 1-click 'Beginner Table' preset) in `LobbyScreen.tsx`, and add concise 1-line descriptions beneath `Bot · Easy / Medium / Hard` in `WhoPicker` explaining how each AI level plays.",
+      "done": false
+    },
+    {
+      "text": "Add lightweight hover tooltips (or a compact map legend strip) on `LobbyMap` so players examining the preview board can see what terrain icons, tile slot counts, and coastal Luxury Goods represent before hitting 'Begin the game'.",
+      "done": false
+    },
+    {
+      "text": "Remove or cleanly tuck away the disabled 'Online · Comes with the game server' stub from `WhoPicker` (`LobbyScreen.tsx` L446) before launch so new players aren't greeted by an unfinished placeholder control.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

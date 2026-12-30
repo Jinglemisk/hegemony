@@ -1,0 +1,46 @@
+{
+  "id": "FEEL-05",
+  "title": "Camera Choreography for Dramatic Events, Turn Starts & Click-to-Focus Toasts",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "Game Feel, Juice & Motion",
+  "depends_on": [
+    "QOL-03"
+  ],
+  "touches": [
+    {
+      "id": "QOL-06",
+      "why": "Camera auto-focus choreography shares click-to-pan jump targets with Chronicle"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Partly there"
+  ],
+  "summary": "Dramatic events—a rival founding a colony beside your luxury, Raiders hitting your capital, or a rival claiming a third Title—happen silently wherever your camera happens not to be looking, and clicking a notification toast just deletes it instead of taking you to the scene.",
+  "details": {
+    "What exists today": "Grep across src/components/ confirms `runtime.current?.reveal(id)` (src/components/frame/map3d/runtime.ts) is only called on manual tile click (LivingMap.tsx:653) and keyboard arrow roving (LivingMap.tsx:729), and even then only moves if the tile is under chrome or within 12% of screen edges. In src/components/frame/Toasts.tsx, clicking a toast exclusively calls `onDismiss()`. Neither `ThreatAlarm` (MomentDiscs.tsx), bot turns, nor turn-start transitions ever choreograph the camera.",
+    "How the best games do it": "Old World and Civilization VI smoothly glide the camera to dramatic crises, rival raids, and turn-start focal points (respecting a player 'Auto-pan camera' setting), and clicking any notification banner glides straight to the relevant tile."
+  },
+  "acceptance": [
+    {
+      "text": "Clicking any location-bound Toast in `ToastLane` (e.g., Rival Riot, Hunger, Raiders/Agitators hit, Colony founded, Title threat) smoothly pans the camera to the affected settlement/capital instead of merely dismissing the banner.",
+      "done": false
+    },
+    {
+      "text": "Optionally glide the camera toward major off-screen crises or rival strikes targeting the player (e.g., Raiders/Agitators, Plague/Fire on a city, rival claiming a 3rd Title) with an 'Auto-Focus Events' toggle in settings.",
+      "done": false
+    },
+    {
+      "text": "On a human player's turn start (especially after rival turns or in hotseat handovers), gently frame the player's capital or primary urgent crisis tile if the camera drifted away.",
+      "done": false
+    },
+    {
+      "text": "Clicking a row in the 3-Title `ThreatAlarm` popover or a rival settlement in the Outliner smoothly centers and slightly frames the target tile rather than only nudging when strictly obscured by chrome.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

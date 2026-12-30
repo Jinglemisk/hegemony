@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "name": "Hegemony",
+  "description": "Player experience and polish before launch, from the audit of 20 December 2026.",
+  "tracks": [
+    {
+      "id": "audio",
+      "name": "Audio, Music & Soundscape",
+      "letter": "A",
+      "color": "#8e44ad"
+    },
+    {
+      "id": "flow",
+      "name": "Onboarding, Lobby, Save & Session Flow",
+      "letter": "B",
+      "color": "#0072ce"
+    },
+    {
+      "id": "art3d",
+      "name": "Art Direction, Cards & 3D World",
+      "letter": "C",
+      "color": "#1f8a4c"
+    },
+    {
+      "id": "gameplay",
+      "name": "Core Gameplay, Trade, Assembly & HUD UX",
+      "letter": "D",
+      "color": "#d98200"
+    },
+    {
+      "id": "feel-ai",
+      "name": "Game Feel, Controls, AI Tells & Meta",
+      "letter": "E",
+      "color": "#d6402b"
+    }
+  ],
+  "setup": "npm ci",
+  "preview": {
+    "command": "npm run dev"
+  },
+  "groups": [
+    {
+      "name": "FTUE, Onboarding & Learnability",
+      "summary": "Hegemony has an unusually strong *reference* foundation for a strategy game—an engine-sourced 15-chapter Codex with search, itemized hover ledgers on every top-bar stat, a live Catan-style Costs card, smart Alarms, map-first reach previews, and real accessibility controls (UI scale, text size, reduced motion). However, its **cold First-Time User Experience is currently a brick wall**: a brand-new player launches straight into an untitled, jargon-heavy 3-column lobby configurator with no tutorial or Quick Start; setup disables tile/luxury inspection and hides a hex behind the placement banner while demanding blind pop allocation; the National Idea draft presents cryptic icon-only algebra while unmounting the map you just settled; and Turn 1 unleashes the entire expert HUD plus an unexplained Unrest card with zero advisor guidance and Codex deep-links disabled across active modals. Fixing the P0 onboarding funnel and wiring up contextual learning will unlock the deep, elegant tabletop strategy game already built underneath.",
+      "score": 4.5
+    },
+    {
+      "name": "Audio Design, Music & Soundscape",
+      "summary": "Hegemony is currently 100% silent—there are zero audio assets, zero music, zero UI or world sound effects, zero audio controls in the Lobby or in-game Menu, and not a single mention of audio on docs/roadmap.md. That sensory vacuum stands in stark contrast to the game's museum-grade Ancient Greek visual craft (red-figure vase card art, marble-and-bronze Imperator chrome, rising 3D Aegean islands, cloud-drop opening shot, tumbling lacquer die, and live 3D town vignettes). The bright side is that Hegemony's UX architecture already contains unusually clean emotional and theatrical hooks (ceremonyMood's gift/wound/rite taxonomy, opening.ts flight cues, camera.ts T_CLOSE zoom bands, and centralized moment/alarm pipelines), meaning an authentic Aegean musical score, zoom-reactive Mediterranean soundscape, and crisp tabletop foley will immediately elevate the game from a silent prototype to a cohesive Triple-A strategy experience.",
+      "score": 0.5
+    },
+    {
+      "name": "Game Feel, Juice & Motion",
+      "summary": "Hegemony has unusually strong atmospheric foundations for a web strategy game—its volumetric cloud-dive opening, shader-driven island rise, breathing 3D Mediterranean diorama, press-and-hold End Turn ring, and tumbling lacquer die show genuine craft and principled reduced-motion care. However, the turn-to-turn tactile core currently feels too quiet and abrupt for a AAA release: bot turns resolve synchronously in a single 250ms blink (erasing the 24 custom 3D card scenes before players can spot them), top-bar resources and happiness snap silently with zero delta juice or floating world callouts, Assembly voting teleports across a half-empty canvas, and the Victory screen arrives with the same 220ms fade as a routine confirmation bar. Closing these pacing, feedback, and ceremony gaps will transform Hegemony from a handsome digital board into a vivid, tactile living world.",
+      "score": 5.8
+    },
+    {
+      "name": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "summary": "Hegemony already possesses unusually strong visual direction and accessibility bones—its Imperator-inspired classical marble/bronze shell, clean TopBar economy readout, tactile PlacePanel socket meters, UI/text scaling, and nested glossary tooltips put it well ahead of most strategy titles in pre-launch. However, from a real player's seat it currently falls short of AAA ergonomics in critical areas: the in-game Menu omits basic session exits, shortcuts, rules summary, and audio controls; HUD popovers float over blocking Fate ceremonies; the Assembly voting screen omits the very Law being voted on while leaving half the sheet blank; the Hand Tray and Cards Drawer look stark and wasteful; hand-size Law cards hide plain-English rules behind cryptic icon equations; and players lack a persistent turn-order strip or side-by-side Realms Ledger to read the table. Closing these P0/P1 information-architecture and ergonomics gaps will elevate the HUD from handsome prototype to ship-ready AAA strategy standard.",
+      "score": 6.2
+    },
+    {
+      "name": "3D World, Map Readability & Visual Craft",
+      "summary": "Hegemony already possesses a genuinely distinctive, handcrafted Mediterranean 3D foundation — its lobby-to-board volumetric cloud drop-in, inked low-poly dioramas, animated coastal surf shader, ceramic palette, and 24 miniature 3D card scenes punch well above typical digital board games. However, to clear a true Triple-A launch bar alongside Old World, Civilization VI/VII, Humankind, and Wingspan Digital, it must resolve three immediate readability and art-completeness blockers: overlapping/clipped Port chips and missing Export/Import hints in Trade mode, contradictory recycled Event/Year card paintings alongside bare icon-only Law/Directive/Dev/Riot card windows, and Economy mode's confusing `+2 / 3` fraction-like notation. Beyond those P0s, lifting solid owner paint off Terrain mode so biomes and land disasters actually read, improving overview settlement identity, decluttering card-scene medallions, and unlocking gameplay cloud shadows and Year-card weather lighting will transform the board from a handsome prototype into an unforgettable living Aegean world.",
+      "score": 6.8
+    },
+    {
+      "name": "Core Loop, Pacing & Strategic Drama",
+      "summary": "Hegemony's core loop has unusually strong tabletop bones: its 3-of-6 public title race with a 'hold until your next turn' win trigger creates genuine endgame suspense, the 6-card interactive Riot insurance table turns unrest into a memorable risk-management puzzle, and engine-backed SpendDetail previews give individual builds real clarity. What keeps it from a Triple-A launch bar is decision-moment blindness and pacing drift: players must compose trades without seeing rival inventories or AI willingness (and without knowing bots silently reject every standing deal and card trade), vote in the Assembly without seeing the motion's card text or whole-table economic impact, and play 6- or 18-year matches against unscaled 14-year victory thresholds while grinding through modal confirm dialogs on every routine click. Closing those three P0 clarity/pacing gaps and adding actionable crisis/threat shortcuts will elevate Hegemony from a clever prototype to a deeply gripping strategy loop.",
+      "score": 6.8
+    },
+    {
+      "name": "Quality of Life, Controls & Accessibility",
+      "summary": "Hegemony's foundational accessibility craft is remarkably strong for a pre-launch strategy title—outperforming many commercial releases on measured WCAG AA contrast, UI/Text scaling, focus trapping, Escape layering, reduced-motion discipline, touch-first nested tooltips, and genuine keyboard walking across a 3D hex board. However, from a real strategy player's launch perspective, three P0 quality-of-life omissions block release: there is zero in-match Save/Load/Auto-Save (refreshing wipes a 60-minute match), zero single-turn Undo for deterministic moves, and zero in-game way to Restart or Return to the Lobby. Closing those safety nets alongside critical P1 control/accessibility gaps—fixing stage-locked camera hotkeys (+/-/Q/E/Arrows), adding WASD/middle-drag/right-click cancel, giving non-capital tiles non-color CVD signifiers, adding click-to-pan Chronicle recaps, and offering a single-click End Turn alternative + pausable clock—will elevate Hegemony's feel to true AAA digital tabletop polish.",
+      "score": 6.2
+    },
+    {
+      "name": "AI Personality, Identity, Meta & Post-Game",
+      "summary": "Hegemony's classical presentation, live 3D seed lobby, color-safe Greek blazon/glaze craft, and fair non-cheating bot architecture form a rock-solid tabletop foundation, but its AI table presence, faction identity, hotseat guardrails, and post-game experience currently feel starkly utilitarian—closer to a polished playtest harness than a launch-ready AAA strategy game. Bots act as mute, identical, instantaneous black boxes; seats lack Greek polis heritage or ruler portraiture; solo players are hit by hotseat 'Pass the screen' prompts while real hotseat players can freely peek at rival hands via Menu -> 'View as'; and after an hour-long match, the game ends on a silent 4-row tablet that looks identical for victory or defeat, soft-traps players who click 'Inspect the board', and erases all match history on reload. Closing the P0 hotseat/endgame traps and investing in AI tells, paced bot turns, ruler/polis identity, and post-game graphs will transform Hegemony from an impressive rules engine into an unforgettable Greek political drama.",
+      "score": 4.2
+    }
+  ]
+}

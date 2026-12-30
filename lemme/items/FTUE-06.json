@@ -1,0 +1,40 @@
+{
+  "id": "FTUE-06",
+  "title": "Add a Visual '2-Minute Quick Start' Guide and Concept Diagrams to the Codex",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FTUE-05",
+      "why": "Visual 2-Minute Quick Start lives as Chapter 0 inside the upgraded Codex"
+    }
+  ],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Partly there"
+  ],
+  "summary": "A new player opening the Codex to get oriented is met with a 15-chapter text manual rather than a scannable visual quick-start cheat sheet, forcing them to read five separate prose chapters just to piece together the basic turn loop and pop economy.",
+  "details": {
+    "What exists today": "In 08b_codex_window.png, CodexTab.tsx, and all 1,429 lines of rulebook.tsx, the Codex opens to a 15-chapter prose index ('I HOW TO WIN' through 'XV THE ASSEMBLY'). While live engine-sourced numbers and search are strong, chapters consist of dense prose paragraphs and definition lists with zero diagrams, zero pop/yield cheat-sheet graphic, zero UI-anatomy guide, and no concise '2-Minute Quick Start' summary—while the useful visual price card (CostsTab.tsx) sits separately under MENU → Costs.",
+    "How the best games do it": "Wingspan Digital and Root Digital (illustrated 1-page 'How to Play / Turn Summary' visual cheat sheet), and Civilization VI/VII (visual concept diagrams and 'Quick Start' primer inside Civilopedia)."
+  },
+  "acceptance": [
+    {
+      "text": "Add a 'Quick Start (2-Minute Guide)' landing tab or Chapter 0 at the top of CodexTab.tsx summarizing: (1) How You Win (hold 3 of 6 Titles at turn start), (2) What a Turn Looks Like (visual flow strip), (3) Pop Class Triangle (Slave vs Freeman vs Citizen), and (4) Core UI Map (where to click).",
+      "done": false
+    },
+    {
+      "text": "Add clean visual diagrams inside key rulebook chapters: a Tile Slot diagram (showing Buildings vs Working Slaves vs Idle Slaves), the Pop Ladder diagram (costs + yields + upkeep per class), and a Happiness/Riot/Revolt threshold bar diagram.",
+      "done": false
+    },
+    {
+      "text": "Cross-link or embed the existing Catan-style `CostsTab.tsx` directly inside the Codex (e.g., as a 'Quick Reference / Costs' tab) so players consulting the rules see all prices and core loop diagrams in one unified help hub.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

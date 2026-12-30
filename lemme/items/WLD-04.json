@@ -1,0 +1,35 @@
+{
+  "id": "WLD-04",
+  "title": "Preserve Painterly Terrain & Year-Card Disaster Shaders Under Owner Paint in Terrain Overview",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Map & World",
+    "Needs polish"
+  ],
+  "summary": "By mid-to-late game, Terrain mode loses the lush Mediterranean island look as solid owner paint smothers the terrain art and completely hides Drought, Wildfire, and Silent Mines surface effects on owned hexes.",
+  "details": {
+    "What exists today": "Comparing `01_lobby.png` with `06_late_game_terrain.png` and `continental.webp` shows that once tiles are settled, `runtime.ts` (`wash()`) paints every owned hex 100% solid in its owner's glaze (including near-black `Melas` for Nikos), making Terrain mode look nearly identical to Political mode (`07b_mode_political.png`) and erasing the painted terrain art. Worse, in `src/components/frame/map3d/ground.ts`, `vec3 col = mix(hue, base, paint)` runs AFTER the Drought, Wildfire, and Silent Mines hue mutations — meaning at overview (`paint = 1.0`) every disaster's color effect is completely wiped out on owned tiles, confirmed in `06_late_game_terrain.png` where Silent Mines bars every stone icon yet owned mountains show no visible flood water.",
+    "How the best games do it": "Civilization VI/VII, Old World, and Humankind — default Terrain view showcases natural biomes, 3D landmarks, and environmental disasters while signaling ownership through crisp borders and banners, reserving full-hex flat color washes strictly for Political mode."
+  },
+  "acceptance": [
+    {
+      "text": "In Terrain mode overview, replace 100% solid owner hex fill (`overview = 1`) with crisp colored territory borders, subtle inner edge tinting, or seat-colored settlement banners/roofs so the hand-painted terrain art (`assets/ground/*.webp`), forests, and crags remain vibrant and readable throughout the late game.",
+      "done": false
+    },
+    {
+      "text": "Update the ground shader (`ground.ts`) so Year-card land disasters (Drought cracked mud, Wildfire ash, Silent Mines standing flood water) blend ON TOP OF or visibly through owner coloring rather than being discarded by `mix(hue, base, paint)` when `paint = 1.0`.",
+      "done": false
+    },
+    {
+      "text": "Keep full-hex seat color washes and greyed-out unheld land exclusive to Political mode so Terrain and Political modes deliver genuinely distinct visual value at overview zoom.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

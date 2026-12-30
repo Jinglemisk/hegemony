@@ -1,0 +1,28 @@
+{
+  "id": "HUD-09",
+  "title": "Eliminate Redundant Tooltip-Plus-Footer Duplication in Left Drawers",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [],
+  "topo_depth": 0,
+  "player_pain": "Hovering items in drawers pops up a tooltip directly over the adjacent card below while repeating word-for-word what is already visible on the card and in the drawer footer, adding visual clutter without new information.",
+  "current_evidence": "Screenshot 09b_victory_drawer.png, src/components/left/drawers/TableDrawers.tsx (TitleCard, lines 346-378), and src/components/left/Drawer.tsx (lines 142-150). Hovering 'POLIS BUILDER' simultaneously displays a floating tooltip directly covering 'CIVIC ELITE' ('Most Cities standing, at least 3. Held by Theron.') and prints the exact same sentence in the drawer's bottom foot-line.",
+  "aaa_benchmark": "Imperator: Rome and Crusader Kings III use either a clean contextual tooltip or a dedicated inspector footer—never both simultaneously repeating identical prose while covering neighboring list items.",
+  "acceptance_criteria": [
+    "Remove redundant floating tooltips from drawer cards/rows whose full description is already displayed verbatim in both the card body and the drawer's persistent dark foot-line (such as VictoryDrawer's TitleCard), or reserve the tooltip strictly for genuinely extra breakdown details anchored cleanly to the right of the drawer (side='right') so it never occludes the next card down.",
+    "Keep the drawer foot-line consistent across all drawers as a non-obstructive summary strip rather than duplicating tooltip text word-for-word."
+  ]
+}

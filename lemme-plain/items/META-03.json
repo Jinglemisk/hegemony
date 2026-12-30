@@ -1,0 +1,30 @@
+{
+  "id": "META-03",
+  "title": "Craft a Distinct Victory vs. Defeat Climax & Celebratory End-Game Ceremony",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "needs_polish",
+  "journey_stage": "Post-Game & Meta",
+  "pillar": "AI Personality, Identity, Meta & Post-Game",
+  "pillar_slug": "ai_identity_meta_postgame",
+  "secondary_pillars": ["Game Feel", "Audio"],
+  "track_id": "track-flow",
+  "track_code": "Track B",
+  "track_short": "B · FTUE & Session",
+  "track_letter": "B",
+  "depends_on": ["META-02"],
+  "unblocks": ["AUD-10", "META-07"],
+  "touches": [],
+  "topo_depth": 1,
+  "player_pain": "Finishing a 60-minute campaign delivers an abrupt, silent 4-row receipt that looks identical whether you triumphantly seize Hegemony or get crushed by a bot—robbing the game of its emotional payoff.",
+  "current_evidence": "In 14_game_over_race.png, GameOverModal.tsx (L48-100), and src/styles/ceremony.css (L815-905), Victory and Defeat render the exact same plain 600px cream parchment tablet (`ceremony=\"rite\"`). Even though the viewer (Damon) lost to bot Nikos in 14_game_over_race.png, there is no defeat framing, no celebratory flourish, no audio fanfare (grep across src/ confirms zero audio/SFX system), no camera focus on the winning realm, and the viewer's own row ('DAMON') has no visible 'You' badge (`<span className=\"visuallyHidden\">, you</span>` at GameOverModal.tsx:82).",
+  "aaa_benchmark": "Civilization VI (bespoke triumph/defeat framing, victory stinger, thematic laurel presentation), Old World (illustrated dynastic culmination), and Crusader Kings III (ceremonial legacy banner with strong emotional contrast between triumph and downfall).",
+  "acceptance_criteria": [
+    "Create visually and emotionally distinct Victory vs. Defeat ceremonies: a golden-laurel, warm sunlit triumph treatment with the player's polis emblem/glaze when you win, versus a solemn bronze/eclipse defeat treatment when a rival claims Hegemony.",
+    "Lead into the end tablet with a brief (skippable, reduced-motion-safe) camera pan to the winner's Metropolis/Acropolis on the 3D board and a ceremonial audio stinger (triumphant brass/lyre chord for Victory, sombre cadence for Defeat).",
+    "Highlight the exact winning feat above the standings (e.g., visual showcase of the 3 winning Title plaques or the dramatic Age-End tiebreak margin) rather than plain inline text.",
+    "Clearly badge the human player's row ('YOU') visually in the standings table instead of hiding it inside a visuallyHidden span."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "AUD-07",
+  "title": "Year Turn, Fate Reveal & Mood-Keyed Card Ceremony Audio",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "missing",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-01"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-06",
+      "reason": "Year/Fate card ceremony stingers sync with tabletop card flip timing"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Cards turn over every single turn and year in silence, robbing Fate draws and Year reveals of suspense and forcing players to parse text before feeling whether fate smiled or struck.",
+  "current_evidence": "ceremonyMood.ts already defines the three emotional tones (gift, wound, rite) driving visual framing across YearCardModal.tsx (1000ms FLIP_MS reveal), PendingPlayerEventModal.tsx (shown in game.png \"LOCAL UNREST\" and late-game.png \"TIMBER\"), and DevCardModal.tsx—yet none of these ceremonies emit a single sound on deal, flip, or commit.",
+  "aaa_benchmark": "Wingspan Digital (delightful, thematic card reveal flourishes), Crusader Kings III (immediately readable good-vs-bad event audio cues), and Root Digital (crisp deck-draw tactile cadence).",
+  "acceptance_criteria": [
+    "Year turn ritual in YearCardModal.tsx: solemn seasonal bronze/lyre strike when the face-down Roman-numeral card arrives, brief breath of anticipation during the 1000ms flip delay (FLIP_MS), crisp parchment snap as the card turns face-up, and a tone-matched stinger driven by ceremonyMood (gift = radiant lyre flourish for Festival Games; wound = ominous aulos/low drum for Plague, Drought, Wildfire, Silent Mines; rite = measured civic chord).",
+    "Fate card ceremony in PendingPlayerEventModal.tsx: parchment draw + flip paired with mood-keyed audio so positive cards (\"TIMBER\", late-game.png) immediately feel relieving while negative blows (\"LOCAL UNREST\", game.png) register emotionally before the player finishes reading.",
+    "Distinct commit confirmation cues on DrawnCommit (\"Take the Wood\", \"Place the Unrest\", \"Settle the Freemen\", \"Convene the Assembly\") and a subdued discard rustle when choosing \"Decline\".",
+    "Development card buy/play reveals in DevCardModal.tsx carrying a distinct merchant-scroll flair so bought cards sound clearly different from random Fate draws."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "FEEL-04",
+  "title": "Center-Stage Riot Roll Suspense, Modifier Deflection & Crisis Impact Weight",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "Game Feel, Juice & Motion",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "LOOP-06",
+      "why": "Riot roll animation & deflection polish touches the Riot sheet card layout"
+    }
+  ],
+  "tags": [
+    "Crisis & Endgame",
+    "Partly there"
+  ],
+  "summary": "Rolling on the Riot table is one of the highest-tension moments in a match, yet the die rolls tiny in the bottom-right corner away from the six outcome cards, insurance modifiers never visibly deflect the roll, and the table snaps away after 0.7 seconds before the near-miss even sinks in.",
+  "details": {
+    "What exists today": "Screenshot 13a_riot_sheet.png and src/styles/ceremony.css show `.riotSheet .lacquerDie` shrunk to 56×56px in the far bottom-right footer (`.sheetFoot`). In src/components/board/modals/RiotModal.tsx, toggling insurance snaps `.riotSeal` in 1 frame, the 6 cards sit frozen during the 800ms roll, the final modified card snaps an `.is-picked` border with no modifier step-up animation, and at `TUMBLE_MS + HOLD_MS` (1700ms) the entire table hard-cuts to `LossSpread`. src/components/board/modals/RevoltModal.tsx and HungerModal.tsx enter with the generic 220ms `ch-settle` used by normal modals.",
+    "How the best games do it": "Armello, Root Digital, and Darkest Dungeon stage high-stakes rolls front-and-center with anticipation sweeps, explicit modifier deflection animations that celebrate player preparation, and visceral crisis impact beats before transitioning to loss ledgers."
+  },
+  "acceptance": [
+    {
+      "text": "Stage the rolling `LacquerDie` prominently in the focal area (e.g., centered over the table/footer bridge at full 84px ceremony size) rather than tucked into the small bottom-right footer slot.",
+      "done": false
+    },
+    {
+      "text": "Animate insurance seals (`riotSeal`) stamping onto protected cards with a brief scale/settle impact when toggled on, and cleanly lifting off when toggled off.",
+      "done": false
+    },
+    {
+      "text": "As the die tumbles, sweep a subtle tension highlight across unsealed cards; once the raw die lands, show the raw face first and visibly step the highlight rightward `+1` per insurance seal across the table (`roll + modifier → modified`) so players feel their Bread Dole or Concession physically saving them from disaster.",
+      "done": false
+    },
+    {
+      "text": "Give the landed Riot outcome a deliberate beat with either a slightly longer settle + click-to-continue or smooth crossfade into `LossSpread` instead of an abrupt 700ms hard cut, and differentiate Revolt/Hunger crises with distinct crimson vignette pulse / heavier entrance weight.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

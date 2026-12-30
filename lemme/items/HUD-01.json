@@ -1,0 +1,40 @@
+{
+  "id": "HUD-01",
+  "title": "Complete the In-Game Menu with Session Controls, Shortcuts, Match Summary & Preferences",
+  "status": "todo",
+  "priority": "P0",
+  "size": "M",
+  "track": "flow",
+  "group": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Missing",
+    "QoL & Controls"
+  ],
+  "summary": "A player mid-match cannot start a new game, return to the lobby, resign, check the match rules or map seed, adjust audio, or look up keyboard shortcuts—the in-game Menu feels like a developer utility drawer rather than a complete game menu.",
+  "details": {
+    "What exists today": "src/components/frame/top/Menu.tsx (lines 125-224) and screenshot 08a_menu_popover.png show MenuCard containing only 3 movable windows (Codex, Costs, Plates), View as (all 4 seats), UI scale slider, and Text size buttons. There is no way to quit to lobby, start a new match (other than reloading the page or reaching GameOverModal), inspect match rules/seed, view keyboard controls, adjust audio, or save/load.",
+    "How the best games do it": "Civilization VI/VII, Old World, Crusader Kings III, and Wingspan Digital all expose Escape/Menu access to Resume, Save/Load, Match Rules/Seed, Controls & Hotkeys, Audio/Gameplay Settings, and Return to Lobby / Resign / New Game in a single clear hierarchy."
+  },
+  "acceptance": [
+    {
+      "text": "Add session management actions to Menu.tsx: New Game / Restart Match (with confirmation), Return to Lobby, Resign / Surrender, and Save / Load Match entry points.",
+      "done": false
+    },
+    {
+      "text": "Add a Controls & Shortcuts reference sheet documenting all keyboard bindings (H for Hand, 1-4 for Map Modes, Escape layer order, camera pan/zoom, and drawer hotkeys).",
+      "done": false
+    },
+    {
+      "text": "Add a Match Summary / Rules view displaying active ruleset preset, seed, year limit, victory titles required, and seat/bot setup.",
+      "done": false
+    },
+    {
+      "text": "Add Audio & Gameplay Preferences (volume/mute toggles, tooltip delay/lock mode, confirmation preferences) and hide or collapse the hotseat 'View as' seat switcher during solo vs. bots matches.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,39 @@
+{
+  "id": "HUD-08",
+  "title": "Fix Copy, Pluralization, Engine Jargon, Flex-Gap, Clipping & Duplicate Outliner Rows",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "gameplay",
+  "group": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Global / Cross-Cutting",
+    "Needs polish"
+  ],
+  "summary": "Grammar slips, leaked developer jargon, awkward text gaps on the Victory screen, clipped header descenders, and duplicate Outliner rows undermine the otherwise refined classical craftsmanship.",
+  "details": {
+    "What exists today": "Verified across five screenshots and files: (1) 09a_realm_drawer.png & RealmDrawer.tsx line 133: '1 Cities left'; (2) 14_game_over_race.png & GameOverModal.tsx line 93 + ceremony.css line 856: 'no   [icon] Titles   held'; (3) 04_turn1_fresh.png, 08a_menu_popover.png & src/game/events.ts line 34: 'Damon received Player Event card Local...'; (4) 12b_assembly_rises.png & AssemblySitting.tsx line 142 + sitting.css lines 50, 85: 'Next sittin [hourglass] 2' descender clipped; (5) 12a_assembly_vote.png & Outliner.tsx lines 397-406: two identical 'CORAL — Free' rows under TRADE.",
+    "How the best games do it": "Dorfromantik, Wingspan Digital, and Civilization VI maintain spotless in-world terminology, strict pluralization, zero clipped labels, and disambiguated outliner entries across every screen."
+  },
+  "acceptance": [
+    {
+      "text": "Fix pluralization in RealmDrawer.tsx ('1 City left' / '1 Colony left' instead of '1 Cities left' / '1 Colonies left') and wrap 'no titles held' in a single inline span in GameOverModal.tsx so .ageTitles flexbox gap does not split it into 'no   [laurel] Titles   held'.",
+      "done": false
+    },
+    {
+      "text": "Replace internal developer phrasing 'Player Event card' in src/game/events.ts (line 34) with in-world terminology ('Fate card', e.g., 'Damon drew Fate: Local Unrest').",
+      "done": false
+    },
+    {
+      "text": "Fix vertical descender clipping of 'Next sittin' in AssemblySitting's Rises header (sitting.css .sit-sub max-height / line-height with inline Turns hourglass chip).",
+      "done": false
+    },
+    {
+      "text": "Disambiguate duplicate 'CORAL — Free' rows in Outliner.tsx (lines 397-406) by deduplicating per luxury asset or appending the claiming settlement name (e.g., 'CORAL (Dion) — Free').",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

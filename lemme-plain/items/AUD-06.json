@@ -1,0 +1,35 @@
+{
+  "id": "AUD-06",
+  "title": "Lobby Island-Rise & Opening Cloud-Drop Cinematic Audio Choreography",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "missing",
+  "journey_stage": "First 5 Minutes (FTUE)",
+  "pillar": "Audio Design, Music & Soundscape",
+  "pillar_slug": "audio_soundscape",
+  "secondary_pillars": [],
+  "track_id": "track-audio",
+  "track_code": "Track A",
+  "track_short": "A · Audio & Music",
+  "track_letter": "A",
+  "depends_on": ["AUD-01"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FTUE-01",
+      "reason": "Lobby island-rise & cloud-drop audio choreographs with Title/Lobby entry"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Hegemony's signature first-5-minute magic moment—the dramatic 3D dive through clouds onto a freshly raised Aegean archipelago—loses half its cinematic goosebumps without a matching musical swell and rushing-wind transition.",
+  "current_evidence": "opening.ts already choreographs exact theatrical timing—SINK (0.3s), RAISE (1.4s), CLOSE (1.15s), HIDE (0.2s), FALL (2.0s)—with explicit lifecycle hooks (onCovered, onSighted, onLanded) and skip/reduced-motion handling. LobbyScreen.tsx (lobby-v2.png, lobby1.png) lets players deal new seeds, swap Greek coins/glazes, and launch via \"Begin the game\", all currently accompanied by total silence.",
+  "aaa_benchmark": "Civilization VI (unforgettable dawn/map-reveal orchestral swell entering a campaign), Humankind (tactile map-generation feedback), and Anno 1800 (cinematic arrival transition from lobby into playable world).",
+  "acceptance_criteria": [
+    "Tactile water-and-stone audio feedback in LobbyScreen.tsx whenever the 3D islands sink (0.3s) and rise (1.4s) after clicking \"Deal again\" or switching between Archipelago, Continental, and Fixed board layouts.",
+    "Choreographed audio arc for the 3.35-second cloud-drop opening shot in opening.ts: bold bronze/horn initiation on clicking \"Begin the game\", rushing high-altitude wind as clouds close (CLOSE 1.15s) and cover the sea (onCovered), a swelling Aegean lyre-and-strings bloom as the archipelago breaks through the clouds (onSighted), and a grounded harmonic landing cadence as the HUD panels arrive (onLanded).",
+    "Graceful audio compression when the player skips the shot (SKIP_RATE) or uses prefers-reduced-motion (240ms fade cut), delivering a crisp, respectful arrival chord without abrupt clipping.",
+    "Warm, low-key lobby table foley for clicking seat coins/glazes (metallic coin strike), shuffling turn order (token clatter), and toggling rule plaques."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "WLD-06",
+  "title": "De-Clutter Floating 3D Card Scene Medallions & Upgrade Weak or Missing Card Scenes",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FEEL-07",
+      "why": "De-cluttered 3D card scenes share tile-space budgets with 3D map reactions"
+    }
+  ],
+  "tags": [
+    "Core Turn Loop",
+    "Partly there"
+  ],
+  "summary": "When multiple cards are active, floating circular pins clutter the map like noisy UI stickers; meanwhile Strike is nearly invisible in 3D, Settlers/Captives get lost in the wheat, and several Development cards or bot-played cards produce zero visible board storytelling.",
+  "details": {
+    "What exists today": "In `15_all_3d_card_scenes.png`, dozens of `.lm-marks` circular orange-bordered pins sprout around tiles and open water, crowding hex borders and colliding with `Fine Linen` and tile badges. `docs/plans/map-second-pass.md` explicitly admits: 'a strike is hard to notice, and settlers and captives are small among the grain', 'Informer and the cards a seat plays on itself have none', and 'a bot's one-off scenes are over before a frame shows them'. Confirmed in `src/components/frame/map3d/cardScenes.ts` and `sceneLayout.ts`, where `strike` has no `TOWN_SCENES` prop and `Informer` / self-targeted Dev cards have no entries.",
+    "How the best games do it": "Anno 1800, Civilization VI, and Dorfromantik — active world events read cleanly through unmistakable diegetic animations and grouped iconic alerts rather than scattered floating pins, and every played card produces visible tabletop feedback."
+  },
+  "acceptance": [
+    {
+      "text": "Consolidate co-located or city-wide scene medallions into a single compact stacked badge with count/multi-icon pill (or sleek hex-rim indicator) so multi-event boards never devolve into scattered orange pins overlapping hexes and luxury labels as seen in `15_all_3d_card_scenes.png`.",
+      "done": false
+    },
+    {
+      "text": "Upgrade weak 3D card scenes noted in `docs/plans/map-second-pass.md`: give `Strike` an unmistakable visual prop (e.g., barred city gate / red protest banner / halted carts with crossed-tools icon), and scale/stage `Free Settlers` and `Captured Laborers` along cleared coastal roads or landing skiffs so they read clearly instead of vanishing inside tall wheat.",
+      "done": false
+    },
+    {
+      "text": "Add bespoke 3D scenes or animated visual beats for currently unrepresented cards (`Informer` and self-played Development cards like `Foraging` or `Public Works`) and insert brief readable pacing pauses during bot turns so players actually witness bots' one-off card scenes unfold on the board.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

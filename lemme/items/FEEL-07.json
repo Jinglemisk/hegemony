@@ -1,0 +1,39 @@
+{
+  "id": "FEEL-07",
+  "title": "Differentiated 3D Map Reactions (Construction Rise, Departing Ships & Growth vs. Loss Feedback)",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "art3d",
+  "group": "Game Feel, Juice & Motion",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Map & World",
+    "Partly there"
+  ],
+  "summary": "Founding a settlement, raising a Temple, sending pops to sea, and losing citizens to Hunger all feel visually uneven on the 3D board: trees and town soil snap abruptly in 1 frame, ships teleport into the middle of the sea, and positive growth emits the exact same gold ring as catastrophic pop loss.",
+  "details": {
+    "What exists today": "src/components/frame/map3d/reactions.ts (`changed()`) collapses pop growth, promotions, pop losses, and building destruction into one undifferentiated `marked` set, which src/components/frame/map3d/scene.ts renders as the exact same gold outline ring (`pulses`). Newly constructed models (`ARRIVING`) only scale uniformly `0.4 → 1.0`, transfer ships start mid-curve (`u = 0.5 - 0.5 * Math.cos(w)` with seeded `phase`), and docs/plans/map-second-pass.md explicitly records that cleared trees, worn town ground/lanes, and departing ships still snap in 1 frame while Strike, settlers, and captives are hard to notice.",
+    "How the best games do it": "Civilization VI/VII (distinct embarkation/marching, construction rise with dust, catastrophe embers), Dorfromantik (springy placement pop-in with tree-clearing puffs), and Anno 1800 (clear visual contrast between building/growth celebrations and disasters)."
+  },
+  "acceptance": [
+    {
+      "text": "Split `reactions.ts` and `scene.ts` tile pulses by sentiment: warm olive/gold upward shimmer for pop growth, promotions, and construction vs. oxblood/ash pulse and brief smoke puff for pop losses, demotions, and razed buildings.",
+      "done": false
+    },
+    {
+      "text": "Upgrade construction and town founding reactions in `scene.ts`: rise buildings vertically out of the ground with a subtle overshoot settle and small dust/leaf puff as trees clear and worn ground fades in, instead of 1-frame ground/tree snapping and flat 0.4→1.0 scaling.",
+      "done": false
+    },
+    {
+      "text": "Start newly dispatched transfer ships from their origin tile's coast (progress `u = 0`) instead of popping into existence mid-voyage via a random seeded phase, and animate land pop transfers/growth figures fading/stepping smoothly rather than snapping in 1 frame.",
+      "done": false
+    },
+    {
+      "text": "Strengthen weak 3D card scenes flagged internally (e.g., clearer visual signifier for General Strike over affected cities, slightly higher contrast/marker clarity for Free Settlers and Captured Laborers amidst grain fields).",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

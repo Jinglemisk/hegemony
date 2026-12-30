@@ -1,0 +1,48 @@
+{
+  "id": "FTUE-08",
+  "title": "Improve Navigation & Core-Action Affordances (Sidebar Labels, Map Mode Header, Clickable Calm)",
+  "status": "todo",
+  "priority": "P1",
+  "size": "S",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "HUD-06",
+      "why": "Navigation affordances & Sidebar labels overlap directly — bundle or align!"
+    },
+    {
+      "id": "HUD-07",
+      "why": "Clickable Calm affordance lives on the TopBar Happiness gauge"
+    }
+  ],
+  "tags": [
+    "Core Turn Loop",
+    "Needs polish"
+  ],
+  "summary": "Essential controls look either cryptic or non-interactive: novices hover-hunt 6 unlabeled sidebar buttons to find how to win, mistake the 4 map-mode icons for actions, and never discover that clicking the Happiness gauge is how you buy Civic Calm to stop a riot.",
+  "details": {
+    "What exists today": "In 02b_setup_capital_ftue.png and 04_turn1_fresh.png: (1) Sidebar.tsx renders 6 icon-only buttons with zero visible labels; players must hover each icon one by one to find Victory or Agora. (2) Dock.tsx renders 4 icon-only map mode squares directly above 'Trade / Buy a card / The Dole', and `MapLegend` returns null in default Terrain mode so there is no visible label explaining what the 4 icons are. (3) TopBar.tsx L290 hides Civic Calm inside clicking `MoodCell`, which visually resembles the passive Resource/Pop stat cells beside it—only revealing 'Click for Calm' at the bottom of a long hover tooltip. (4) Core actions (Grow, Build, Upgrade, Promote) are invisible until the player discovers clicking a settlement tile opens PlacePanel.tsx.",
+    "How the best games do it": "Imperator: Rome, Anno 1800, and Old World (scannable icon+label or expandable navigation rails, clear interactive styling on clickable top-bar meters, and obvious map-mode indicators)."
+  },
+  "acceptance": [
+    {
+      "text": "Add compact text micro-labels (or a hover-expandable label rail / first-session label option) beneath the 6 left-sidebar icons (`Realm`, `Ideas`, `Agora`, `Trade`, `Victory`, `Cards`) in `Sidebar.tsx`, and show live badges/counters on key icons (e.g., Titles held count on Victory, Standing Laws count on Agora, Held Cards count on Cards).",
+      "done": false
+    },
+    {
+      "text": "Visually distinguish the 4 Map Mode buttons in `Dock.tsx` from the action buttons below them by adding a small 'MAP MODE · TERRAIN' header/active label (even in default Terrain mode) so new players understand what those four square icons switch.",
+      "done": false
+    },
+    {
+      "text": "Give the Top Bar's Happiness cell (`MoodCell` in `TopBar.tsx`) a clear interactive button affordance (subtle bronze frame/caret or inline 'Calm' indicator when negative) so players immediately realize it is clickable to open the Happiness & Civic Calm card rather than a passive stat readout.",
+      "done": false
+    },
+    {
+      "text": "Add a subtle first-turn visual pulse or hint on the player's Metropolis hex (or Outliner settlement row) signaling 'Click a settlement to Grow, Build, or Promote'.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

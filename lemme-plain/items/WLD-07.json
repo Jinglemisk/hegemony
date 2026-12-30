@@ -1,0 +1,34 @@
+{
+  "id": "WLD-07",
+  "title": "Bring Drifting Cloud Shadows & Year-Card Atmospheric Lighting Moods Into Gameplay",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Crisis & Endgame",
+  "pillar": "3D World, Map Readability & Visual Craft",
+  "pillar_slug": "world_visual_craft",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "AUD-05",
+      "reason": "Zoom-reactive Aegean soundscape pairs with gameplay cloud/weather atmosphere"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Once the impressive cloud-drop opening ends, the 3D world freezes into a single unchanging midday light regardless of whether a Plague, Wildfire, Drought, or Festival grips the Aegean, missing a huge opportunity for dramatic emotional atmosphere.",
+  "current_evidence": "`src/components/frame/map3d/clouds.ts` and `opening.ts` already render soft drifting cloud shadows over the lobby sea (`IDLE_SHADE`, `IDLE_SHADOW`), yet `runtime.ts:734` calls `scene.render()` with no clouds argument once gameplay starts. Furthermore, `scene.ts` and `palette.ts` lock `LIGHT.sky`, `LIGHT.ground`, and `LIT_TOP` to static constants for the entire match — `06_late_game_terrain.png` (during Year IX Silent Mines) has the exact same flat sunlit illumination as the lobby in `01_lobby.png`.",
+  "aaa_benchmark": "Humankind, Old World, Civilization VI: Gathering Storm, and Anno 1800 — gentle passing cloud shadows keep the world feeling alive every turn, while global crises visibly transform sunlight temperature, sky haze, and atmospheric mood.",
+  "acceptance_criteria": [
+    "Bring the already-built drifting cloud-shadow pass (`clouds.ts` subtle `shade`/`shadow` layer currently used only in `opening.ts` lobby idle) into active gameplay turns (respecting `prefers-reduced-motion`) so sunlit patches glide gently across the sea and islands.",
+    "Introduce distinct global lighting, sun-angle/color, and subtle atmospheric tint shifts tied to the active Year card: scorching ochre glare for Drought, smoky amber haze and drifting ash for Wildfire, overcast cool-green pallor for Plague, moody storm-darkened waters for Piracy/Blockade, and warm golden-hour radiance for Festival.",
+    "Ensure all weather/lighting moods preserve minimum XAG 4.5:1 label readability and seat-color distinguishability across every map mode."
+  ]
+}

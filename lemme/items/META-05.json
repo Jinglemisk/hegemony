@@ -1,0 +1,40 @@
+{
+  "id": "META-05",
+  "title": "Add Transparent Bot Difficulty Descriptions (Easy / Medium / Hard Profiles) in Lobby",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "feel-ai",
+  "group": "AI Personality, Identity, Meta & Post-Game",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "FTUE-10",
+      "why": "Bot difficulty descriptions & archetypes live in the polished Lobby panel"
+    }
+  ],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Partly there"
+  ],
+  "summary": "Players choosing Easy, Medium, or Hard bots in the lobby have no idea how difficulty actually works—whether bots cheat on resources or how far ahead the outcome-driven bot plans—making difficulty selection pure guesswork.",
+  "details": {
+    "What exists today": "In 01_lobby.png and LobbyScreen.tsx (L521-536), `Bot · Easy`, `Bot · Medium`, and `Bot · Hard` render with zero explanatory subtitle (unlike 'At this screen' right above them, which includes explanatory copy). Meanwhile, docs/roadmap.md (L10) and docs/plans/outcome-driven-ai.md (L22) confirm 'One new bot, with no personalities', leaving every bot at the table playing identically even though `slaver`, `civic`, and `trader` profiles already exist inside src/sim/profile.ts (L300-327).",
+    "How the best games do it": "Civilization VI (Leader Agendas + clear difficulty tooltips), Humankind (distinct AI Personas with trait summaries), and Anno 1800 (character-driven AI difficulty tiers with explicit behavioral descriptions in lobby setup)."
+  },
+  "acceptance": [
+    {
+      "text": "Add clear 1-line player-facing descriptions under Bot · Easy, Bot · Medium, and Bot · Hard in WhoPicker (LobbyScreen.tsx) explaining the three profiles of Hegemony's single outcome-driven bot (planning horizon, tactical sharpness, and an explicit note that no bot ever cheats on resources).",
+      "done": false
+    },
+    {
+      "text": "Keep gameplay strictly to the one outcome-driven bot decided in docs/plans/outcome-driven-ai.md (no gameplay-altering personality handicaps; slaver/civic/trader remain frozen sim baselines only).",
+      "done": false
+    },
+    {
+      "text": "Surface each bot seat's difficulty profile cleanly on its in-game tooltip so players can read table strength at a glance.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,35 @@
+{
+  "id": "QOL-05",
+  "title": "Colorblind (CVD) Map Territory Clarity & Non-Color Status Signifiers",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Map & World",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": ["WLD-10"],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "AUD-12",
+      "reason": "Audio-to-visual accessibility cues share non-color visual signifier patterns"
+    }
+  ],
+  "topo_depth": 1,
+  "player_pain": "Colorblind players (roughly 8% of male strategy players) struggle to tell who owns non-capital tiles at a glance in overview mode—especially blue Kyanos vs. purple Porphyra and red Kinnabari vs. green Prasinos—and must decode several positive/negative shifts and the compact happiness gauge primarily by red vs. green color.",
+  "current_evidence": "While playerGlazes.ts (lines 15-17) pairs seat colors with SeatCoin animal emblems in UI lists and capital plates, ResBadge.tsx (line 52) explicitly states 'Who holds the tile is its paint (the runtime's).' Visually confirmed in 06_late_game_terrain.png: non-capital settled hexes show ONLY solid glaze paint + resource number with zero owner blazon, coin, or pattern—making Kyanos (#2f5d9e) vs. Porphyra (#7c4d79) and Kinnabari (#a83226) vs. Prasinos (#2e6a4a) vulnerable to colorblind confusion. Meanwhile Delta (parts.tsx:148-164), SceneMarks (.is-up/.is-down in LivingMap.tsx:472), and the 48x8px mood-meter bands (TopBar.tsx:349, visible top-right in 06_late_game_terrain.png) rely on green/red tinting without redundant shapes, and src/styles/ has zero prefers-contrast or forced-colors rules.",
+  "aaa_benchmark": "Crusader Kings III, Civilization VI/VII, Humankind, and Anno 1800 offer colorblind-safe faction palettes or optional territory patterns/emblems on every owned hex, plus redundant iconography/shapes on every positive/negative status indicator and meter.",
+  "acceptance_criteria": [
+    "Add an optional 'Territory Emblems / Patterns' toggle (and/or CVD-safe glaze presets for Protanopia, Deuteranopia, and Tritanopia) in Settings/Plates so every owned tile on the overview and Political maps displays a subtle owner blazon/coin pip or distinct border pattern—not color paint alone.",
+    "Audit and add non-color shape/icon cues to all red/green judgment indicators: add up/down/good/bad glyphs alongside color on Delta ('x -> y' in parts.tsx), distinct shapes/icons for positive vs. negative SceneMarks (LivingMap.tsx) and Alarm discs (Alarms.tsx), and labeled tick markers/icons on the TopBar mood-meter (TopBar.tsx) so Riot and Revolt thresholds never depend on band color alone.",
+    "Test all 5 seat glazes (Kyanos, Melas, Porphyra, Kinnabari, Prasinos) under simulated Protanopia, Deuteranopia, Tritanopia, and grayscale to verify clear separation both against each other and against the Aegean sea/terrain palette.",
+    "Add CSS support for @media (prefers-contrast: more) and forced-colors so OS-level high-contrast users retain crisp borders, selection frames, and focus rings."
+  ]
+}

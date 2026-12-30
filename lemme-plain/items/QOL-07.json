@@ -1,0 +1,34 @@
+{
+  "id": "QOL-07",
+  "title": "Motor-Accessible Single-Click End Turn, Pausable Turn Clock & AI Pace Control",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "needs_polish",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Quality of Life, Controls & Accessibility",
+  "pillar_slug": "qol_controls_accessibility",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-01",
+      "reason": "Bot playback pacing directly wires into the AI Pace Speed control"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players with hand tremor, arthritis, switch/voice controls, or simple wrist fatigue are forced into a mandatory 620ms press-and-hold every single turn; meanwhile, timed matches cannot be paused even to read the Codex or take a break, and bot turns run at an unadjustable 250ms tick.",
+  "current_evidence": "EndTurn.tsx (lines 18, 166-180) hardcodes HOLD_MS = 620 and explicitly requires holding pointerdown or holding Enter/Space for 620ms with zero single-click setting (even under prefers-reduced-motion). LobbyScreen.tsx (01_lobby.png) offers 1 / 2 / 5 minute turn timers, and turnClock.ts (lines 10-29) runs an unpausable real-time Date.now() countdown that triggers forceEndTurn in controller.ts (lines 413-420) even if the player is reading the Codex. Bot pacing is hardcoded to BOT_TICK_MS = 250 in controller.ts (line 293) with no user speed or pause control.",
+  "aaa_benchmark": "Old World, Civilization VI/VII, Wingspan Digital, and Root Digital support single-click End Turn (with optional confirmation), pausable turn clocks (auto-pausing in reference menus in solo/hotseat), and adjustable AI turn speed (Instant / Normal / Slow / Step).",
+  "acceptance_criteria": [
+    "Add an 'End Turn Input' accessibility setting allowing players to choose between 'Press and Hold (0.6s)' (default) and 'Single Click (with optional confirmation)' so motor-impaired, switch, and voice-control players are never gated by a sustained press.",
+    "Add a Pause / Resume control on the turn timer (and auto-pause the clock in solo/hotseat when the Codex, Costs, Menu, or Settings are open) so checking a rule never causes forceEndTurn() to forfeit a player's turn.",
+    "Add a Bot Turn Speed setting (Fast / Normal / Step-by-Step) and a Pause Bots toggle so players can either zip through AI turns or watch each rival's actions unfold at a readable pace."
+  ]
+}

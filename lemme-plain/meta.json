@@ -1,0 +1,603 @@
+{
+  "game": "Hegemony",
+  "audit_date": "2026-12-20",
+  "overall_score": 5.1,
+  "totals": {
+    "pillars": 8,
+    "items": 86,
+    "p0": 23,
+    "p1": 40,
+    "p2": 23,
+    "missing": 25,
+    "partial": 38,
+    "needs_polish": 23
+  },
+  "pillars": [
+    {
+      "slug": "ftue_onboarding",
+      "prefix": "FTUE",
+      "pillar": "FTUE, Onboarding & Learnability",
+      "score_out_of_10": 4.5,
+      "executive_verdict": "Hegemony has an unusually strong *reference* foundation for a strategy game—an engine-sourced 15-chapter Codex with search, itemized hover ledgers on every top-bar stat, a live Catan-style Costs card, smart Alarms, map-first reach previews, and real accessibility controls (UI scale, text size, reduced motion). However, its **cold First-Time User Experience is currently a brick wall**: a brand-new player launches straight into an untitled, jargon-heavy 3-column lobby configurator with no tutorial or Quick Start; setup disables tile/luxury inspection and hides a hex behind the placement banner while demanding blind pop allocation; the National Idea draft presents cryptic icon-only algebra while unmounting the map you just settled; and Turn 1 unleashes the entire expert HUD plus an unexplained Unrest card with zero advisor guidance and Codex deep-links disabled across active modals. Fixing the P0 onboarding funnel and wiring up contextual learning will unlock the deep, elegant tabletop strategy game already built underneath.",
+      "strengths": [
+        "Live engine-sourced 15-chapter Codex (`CodexTab.tsx`, `rulebook.tsx`) ordered in logical learning sequence with instant keyword search, sticky scroll-spy sub-navigation, and a global `?` shortcut—guaranteeing rule numbers never drift from custom lobby rulesets.",
+        "Itemized hover breakdowns across `TopBar.tsx` (resource income ledgers, pop locations, housing capacity, happiness/riot/revolt thresholds, and next-year card preview) plus a movable Catan-style live price reference (`CostsTab.tsx`) that highlights Law/Idea price shifts.",
+        "Clean map-first spatial selection (`mapSelection.ts`, `LivingMap.tsx`) with glowing legal colony targets and live hover reach previews (`reachFrom`) during setup and expansion, plus a polished 3D cloud-reveal opening from the lobby (`App.tsx`) that guards against accidental hover tooltips.",
+        "Foundational `CodexLinkProvider` + `AnnotatedText` vocabulary system that already pairs inline resource/pop/building icons with colored signed deltas, alongside built-in UI Scale (80–130%) and Text Size (`Standard`/`Large`/`Largest`) controls in `Menu.tsx`."
+      ],
+      "item_count": 11,
+      "p0_count": 4,
+      "p1_count": 5,
+      "p2_count": 2
+    },
+    {
+      "slug": "audio_soundscape",
+      "prefix": "AUD",
+      "pillar": "Audio Design, Music & Soundscape",
+      "score_out_of_10": 0.5,
+      "executive_verdict": "Hegemony is currently 100% silent—there are zero audio assets, zero music, zero UI or world sound effects, zero audio controls in the Lobby or in-game Menu, and not a single mention of audio on docs/roadmap.md. That sensory vacuum stands in stark contrast to the game's museum-grade Ancient Greek visual craft (red-figure vase card art, marble-and-bronze Imperator chrome, rising 3D Aegean islands, cloud-drop opening shot, tumbling lacquer die, and live 3D town vignettes). The bright side is that Hegemony's UX architecture already contains unusually clean emotional and theatrical hooks (ceremonyMood's gift/wound/rite taxonomy, opening.ts flight cues, camera.ts T_CLOSE zoom bands, and centralized moment/alarm pipelines), meaning an authentic Aegean musical score, zoom-reactive Mediterranean soundscape, and crisp tabletop foley will immediately elevate the game from a silent prototype to a cohesive Triple-A strategy experience.",
+      "strengths": [
+        "Unified emotional ceremony language already exists: ceremonyMood.ts maps every card and event into gift, wound, or rite, providing a ready-made dramatic grammar for mood-keyed stingers and adaptive music.",
+        "Deliberate physical timing and theatrical choreography are already built into signature player moments—the 3.35-second cloud-drop opening (opening.ts with onCovered/onSighted/onLanded cues), the 1000ms Year card flip (YearCardModal.tsx), the 1000ms lacquer die tumble + 700ms hold (LacquerDie.tsx, RiotModal.tsx), and the 620ms press-and-hold End Turn commit (EndTurn.tsx)—giving audio crisp natural sync points.",
+        "Rich 3D living-world hierarchy with an explicit overview-vs-close zoom threshold (camera.ts T_CLOSE) and distinct world entities (gulls, sailing ships, ports, wheat fields, cypresses, Oracle pilgrims, torches, pyres, mobs in scene.ts and cardScenes.ts) ready to drive a zoom-reactive Aegean soundscape.",
+        "Strong visual-first accessibility and event signaling (Alarms.tsx, ToastLane with aria-live=\"polite\", and prefers-reduced-motion compliance across opening.ts, YearCardModal.tsx, and LacquerDie.tsx) ensure future audio will reinforce rather than gate critical gameplay information."
+      ],
+      "item_count": 12,
+      "p0_count": 4,
+      "p1_count": 6,
+      "p2_count": 2
+    },
+    {
+      "slug": "game_feel_juice",
+      "prefix": "FEEL",
+      "pillar": "Game Feel, Juice & Motion",
+      "score_out_of_10": 5.8,
+      "executive_verdict": "Hegemony has unusually strong atmospheric foundations for a web strategy game—its volumetric cloud-dive opening, shader-driven island rise, breathing 3D Mediterranean diorama, press-and-hold End Turn ring, and tumbling lacquer die show genuine craft and principled reduced-motion care. However, the turn-to-turn tactile core currently feels too quiet and abrupt for a AAA release: bot turns resolve synchronously in a single 250ms blink (erasing the 24 custom 3D card scenes before players can spot them), top-bar resources and happiness snap silently with zero delta juice or floating world callouts, Assembly voting teleports across a half-empty canvas, and the Victory screen arrives with the same 220ms fade as a routine confirmation bar. Closing these pacing, feedback, and ceremony gaps will transform Hegemony from a handsome digital board into a vivid, tactile living world.",
+      "strengths": [
+        "Cinematic 3D Opening & Island Rise (src/components/frame/map3d/opening.ts, rise.ts, 02a_opening_clouds.png): Lobby islands sink and rise hex-column-by-column out of the sea, and clicking Begin dives through volumetric clouds into the live board with skippable acceleration (SKIP_RATE = 6) and staggered HUD panel arrival (opening.css).",
+        "Breathing 3D World & Card Scenes (src/components/frame/map3d/life.ts, scene.ts, cardScenes.ts): Swaying grain fields, bobbing luxury rafts, circling gulls, strolling pops with step-bob, stooping slaves, Oracle pilgrims with rising vapour, hearth/riot plumes, spinning laurels, and 24 bespoke 3D card scenes with floating wobbling marks give the board remarkable ambient charm.",
+        "Deliberate Tactile Signature Micro-Interactions: 620ms rAF-driven press-and-hold End Turn conic ring (EndTurn.tsx), honest frame-1 scrambled LacquerDie with 1000ms bounce tumble and blur (LacquerDie.tsx, ceremony.css), incoming Trade offer shake (offerNudge in trade.css), bouncing alarm drops (ch-drop in top.css), panel unroll clips (chrome.css), Chronicle line slide-in (dock.css), and breathing gold tile selection ring (scene.ts).",
+        "Diff-Driven 3D Map Reaction Architecture (reactions.ts, scene.ts): State-diffed 300ms colour wipes, owner ring/border draw-on, barren-terrain transitions, and building scale-ins establish a clean foundation that never desyncs from rules state.",
+        "Best-in-Class Reduced-Motion Fidelity (tokens.css, opening.ts, LacquerDie.tsx, cards.css): Prefers-reduced-motion cleanly zeros motion tokens, switches the cloud dive to a calm sea fade, and settles dice/cards honestly on frame 1 rather than leaving broken partial states."
+      ],
+      "item_count": 9,
+      "p0_count": 2,
+      "p1_count": 5,
+      "p2_count": 2
+    },
+    {
+      "slug": "hud_ui_ux",
+      "prefix": "HUD",
+      "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+      "score_out_of_10": 6.2,
+      "executive_verdict": "Hegemony already possesses unusually strong visual direction and accessibility bones—its Imperator-inspired classical marble/bronze shell, clean TopBar economy readout, tactile PlacePanel socket meters, UI/text scaling, and nested glossary tooltips put it well ahead of most strategy titles in pre-launch. However, from a real player's seat it currently falls short of AAA ergonomics in critical areas: the in-game Menu omits basic session exits, shortcuts, rules summary, and audio controls; HUD popovers float over blocking Fate ceremonies; the Assembly voting screen omits the very Law being voted on while leaving half the sheet blank; the Hand Tray and Cards Drawer look stark and wasteful; hand-size Law cards hide plain-English rules behind cryptic icon equations; and players lack a persistent turn-order strip or side-by-side Realms Ledger to read the table. Closing these P0/P1 information-architecture and ergonomics gaps will elevate the HUD from handsome prototype to ship-ready AAA strategy standard.",
+      "strengths": [
+        "Cohesive Imperator-inspired classical marble, dark bronze glaze, and meander-trimmed frame that keeps the 3D Aegean archipelago as the visual hero across Lobby, Map, and Ceremony states.",
+        "Strong TopBar information architecture (TopBar.tsx): clean grouping of Goods, Influence, People, Room, and Mood with signed per-turn deltas, red shortage highlights, and itemized hover income ledgers.",
+        "Handsomely crafted PlacePanel (settlement.webp) with tactile People and Slot socket meters, clear per-class economy rows, inline promote/demote knobs, and confirm-before-spend previews (SpendDetail).",
+        "Thoughtful accessibility and ergonomics foundations already implemented: 80-130% UI scale slider, 3-tier Text Size (Standard/Large/Largest), two-tone focus rings, Escape layer stack, customizable/tuckable Outliner, and movable cascade-positioned Codex (with search), Costs, and Plates windows.",
+        "CK3-inspired nested glossary term tooltips (TipCard.tsx) with visual lock progress bar and Codex deep-linking, plus consistent inline icon-annotated prose (AnnotatedText)."
+      ],
+      "item_count": 10,
+      "p0_count": 2,
+      "p1_count": 5,
+      "p2_count": 3
+    },
+    {
+      "slug": "world_visual_craft",
+      "prefix": "WLD",
+      "pillar": "3D World, Map Readability & Visual Craft",
+      "score_out_of_10": 6.8,
+      "executive_verdict": "Hegemony already possesses a genuinely distinctive, handcrafted Mediterranean 3D foundation — its lobby-to-board volumetric cloud drop-in, inked low-poly dioramas, animated coastal surf shader, ceramic palette, and 24 miniature 3D card scenes punch well above typical digital board games. However, to clear a true Triple-A launch bar alongside Old World, Civilization VI/VII, Humankind, and Wingspan Digital, it must resolve three immediate readability and art-completeness blockers: overlapping/clipped Port chips and missing Export/Import hints in Trade mode, contradictory recycled Event/Year card paintings alongside bare icon-only Law/Directive/Dev/Riot card windows, and Economy mode's confusing `+2 / 3` fraction-like notation. Beyond those P0s, lifting solid owner paint off Terrain mode so biomes and land disasters actually read, improving overview settlement identity, decluttering card-scene medallions, and unlocking gameplay cloud shadows and Year-card weather lighting will transform the board from a handsome prototype into an unforgettable living Aegean world.",
+      "strengths": [
+        "Cohesive fired-clay and inked low-poly 3D aesthetic (`models.ts`, `palette.ts`, `close-in.webp`) with view-space vase-black keylines, swaying wheat fields, a tall Delphi Oracle tholos with rising vapour and pilgrims, and distinct close-in models for Capital, City, Colony, and all 6 buildings.",
+        "Seamless 3D lobby-to-gameplay continuity (`01_lobby.png`, `opening.ts`, `clouds.ts`, `rise.ts`): the lobby showcases the actual live 3D board you will play on, sinking and raising islands on 'Deal again' before diving through volumetric clouds directly into Turn 1.",
+        "Rich animated Mediterranean sea shader (`sea.ts`) featuring coast-distance-field depth shelves, dual-drift swell noise, island water shadows, animated surf/foam bands, and subtle open-water sun glints across arbitrary Archipelago coastlines.",
+        "Thoughtful readability & accessibility primitives (`plates.ts`, `ResBadge.tsx`, `LivingMap.tsx`): customizable Plates display (Dark / Ivory / Dots, Small / Large, Fade / Keep), Alt-key badge peek, two-tone ochre+ink keyboard focus rings, breathing white-gold selection frames, and live colony sea-reach wash while hovering placement candidates.",
+        "Ambitious miniature 3D world storytelling (`cardScenes.ts`, `sceneLayout.ts`): 24 distinct card vignettes (resource carts, circling pirates and warships, funeral pyres, mob torches, festival garlands, scurrying rats, doves/crows) plus custom Drought, Wildfire, and Silent Mines ground shaders and 300ms board-change reactions."
+      ],
+      "item_count": 11,
+      "p0_count": 3,
+      "p1_count": 5,
+      "p2_count": 3
+    },
+    {
+      "slug": "core_loop_pacing",
+      "prefix": "LOOP",
+      "pillar": "Core Loop, Pacing & Strategic Drama",
+      "score_out_of_10": 6.8,
+      "executive_verdict": "Hegemony's core loop has unusually strong tabletop bones: its 3-of-6 public title race with a 'hold until your next turn' win trigger creates genuine endgame suspense, the 6-card interactive Riot insurance table turns unrest into a memorable risk-management puzzle, and engine-backed SpendDetail previews give individual builds real clarity. What keeps it from a Triple-A launch bar is decision-moment blindness and pacing drift: players must compose trades without seeing rival inventories or AI willingness (and without knowing bots silently reject every standing deal and card trade), vote in the Assembly without seeing the motion's card text or whole-table economic impact, and play 6- or 18-year matches against unscaled 14-year victory thresholds while grinding through modal confirm dialogs on every routine click. Closing those three P0 clarity/pacing gaps and adding actionable crisis/threat shortcuts will elevate Hegemony from a clever prototype to a deeply gripping strategy loop.",
+      "strengths": [
+        "High-drama 'hold 3 titles until your next turn starts' victory rule paired with ThreatAlarm and OneTitleShortDisc early warnings (src/game/victory.ts, MomentDiscs.tsx, 13d_victory_threat.png) creates authentic tabletop kingmaking tension.",
+        "Deliberate 620ms press-and-hold End Turn seal with an integrated pre-riot/revolt EndTurnConfirm popover offering a one-click 'Calm, then end' rescue before committing (src/components/frame/EndTurn.tsx).",
+        "Memorable, tactile Riot risk-management sheet (RiotModal.tsx, 13a_riot_sheet.png) where toggling Bread Dole, Concession, or Patronage visually seals the lowest die faces in real time and previews worst-case roll reach.",
+        "Engine-backed SpendDetail and previewDirective calculators (confirmPreview.ts, AssemblySitting.tsx) accurately preview exact resource, vote, room, income, and Riot-threshold consequences before irreversible spends.",
+        "Clean Paradox-inspired Alarms bar (alarms.ts, Alarms.tsx) surfacing threats, open offers, standing deal shortfalls, unrest, hunger, upcoming Assembly sittings, and free coastal luxuries in priority order."
+      ],
+      "item_count": 11,
+      "p0_count": 3,
+      "p1_count": 5,
+      "p2_count": 3
+    },
+    {
+      "slug": "qol_controls_accessibility",
+      "prefix": "QOL",
+      "pillar": "Quality of Life, Controls & Accessibility",
+      "score_out_of_10": 6.2,
+      "executive_verdict": "Hegemony's foundational accessibility craft is remarkably strong for a pre-launch strategy title—outperforming many commercial releases on measured WCAG AA contrast, UI/Text scaling, focus trapping, Escape layering, reduced-motion discipline, touch-first nested tooltips, and genuine keyboard walking across a 3D hex board. However, from a real strategy player's launch perspective, three P0 quality-of-life omissions block release: there is zero in-match Save/Load/Auto-Save (refreshing wipes a 60-minute match), zero single-turn Undo for deterministic moves, and zero in-game way to Restart or Return to the Lobby. Closing those safety nets alongside critical P1 control/accessibility gaps—fixing stage-locked camera hotkeys (+/-/Q/E/Arrows), adding WASD/middle-drag/right-click cancel, giving non-capital tiles non-color CVD signifiers, adding click-to-pan Chronicle recaps, and offering a single-click End Turn alternative + pausable clock—will elevate Hegemony's feel to true AAA digital tabletop polish.",
+      "strengths": [
+        "Measured WCAG AA contrast & scaling foundations: tokens.css calibrates every ink token (--ink, --ink-72, --clay-ink, --pos-ink, --neg-ink) to >=4.5:1 even on marble veins and hatched plaques, paired with a smooth 80-130% UI Scale slider (committing on release) and Standard/Large/Largest Text Size selector in Menu.tsx (08a_menu_popover.png) with automatic Large fallback on smaller screens (textScale.ts).",
+        "Best-in-class keyboard focus management & Escape hierarchy: two-tone focus rings (--focus-ink + --focus-halo), strict modal Tab trapping (trapTab + inertAround in focus.ts), reliable focus restoration (useReturnFocus), ranked Escape layering (escapeStack.ts), and aria-disabled controls that stay focusable with explanatory tooltips (Dock.tsx).",
+        "Genuine 3D hex map accessibility & reduced-motion discipline: every tile in LivingMap.tsx is a real perspective-clipped <button> with per-mode descriptive aria-labels, roving tabindex, spatial arrow-key tile walking (rove + reveal in runtime.ts), screen-reader mode announcements, and comprehensive prefers-reduced-motion support across both CSS transitions and WebGL ambient animation/camera easing.",
+        "CK3-inspired nested tooltips with touch-first ergonomics: Tooltip.tsx and TipCard.tsx deliver hover-locking tooltips with recursive Codex term previews, one-click deep-linking to rulebook chapters, and first-tap-to-preview / second-tap-to-activate touch handling.",
+        "Strong tactical organization & crisis safeguards: customizable/tuckable Outliner with 'Needs you' sorting (Outliner.tsx, 06_late_game_terrain.png), movable cascading Codex/Costs/Plates windows (MenuWindows.tsx, 08b_codex_window.png), customizable tile badges with Alt-peek (plates.ts), SpendDetail confirmation previews (Confirm.tsx), and EndTurn's one-stop Riot/Revolt 'Calm, then end' safeguard (EndTurn.tsx)."
+      ],
+      "item_count": 11,
+      "p0_count": 2,
+      "p1_count": 5,
+      "p2_count": 4
+    },
+    {
+      "slug": "ai_identity_meta_postgame",
+      "prefix": "META",
+      "pillar": "AI Personality, Identity, Meta & Post-Game",
+      "score_out_of_10": 4.2,
+      "executive_verdict": "Hegemony's classical presentation, live 3D seed lobby, color-safe Greek blazon/glaze craft, and fair non-cheating bot architecture form a rock-solid tabletop foundation, but its AI table presence, faction identity, hotseat guardrails, and post-game experience currently feel starkly utilitarian—closer to a polished playtest harness than a launch-ready AAA strategy game. Bots act as mute, identical, instantaneous black boxes; seats lack Greek polis heritage or ruler portraiture; solo players are hit by hotseat 'Pass the screen' prompts while real hotseat players can freely peek at rival hands via Menu -> 'View as'; and after an hour-long match, the game ends on a silent 4-row tablet that looks identical for victory or defeat, soft-traps players who click 'Inspect the board', and erases all match history on reload. Closing the P0 hotseat/endgame traps and investing in AI tells, paced bot turns, ruler/polis identity, and post-game graphs will transform Hegemony from an impressive rules engine into an unforgettable Greek political drama.",
+      "strengths": [
+        "Tactile, museum-grade Lobby (01_lobby.png) with live 3D seed map previews, 2–5 seat scaling, shuffleable seat order, and 8 classical Greek coin emblems paired with 5 fired-clay ceramic glazes plus unique auto-assigned Greek blazon letters so identity never relies on hue alone (LobbyScreen.tsx, lobby.ts, playerGlazes.ts).",
+        "Strong authentic Greek worldbuilding foundations: settlements automatically receive real ancient Greek polis names (Argos, Rhodos, Kydonia, Sikyon, Abdera, Gortyn), Year/Event/Development cards carry sharp classical flavor prose (data.ts), and Assembly politician cards already showcase painted classical portraits (Demosthenes in 12b_assembly_rises.png).",
+        "Principled, fair AI design (outcome-driven-ai.md, profile.ts): bots read strictly from player-safe views without resource cheating, difficulty scales honestly through planning horizon, and strategic archetype profiles (slaver, civic, trader) already exist as a foundation.",
+        "Thoughtful hotseat groundwork: per-seat log cursors (useMomentToasts in moments.tsx) let returning hotseat players catch up on rival actions, and trading hidden held cards already includes a dedicated pass-the-screen handover modal (CardPick.tsx).",
+        "Crisp victory tiebreak storytelling (tiebreakLine in GameOverModal.tsx) clearly explains multi-step Age-End tiebreaks (Titles -> Realm Count -> Pops -> Seat Order), and 'Inspect the board' demonstrates awareness that players want to admire the final map."
+      ],
+      "item_count": 11,
+      "p0_count": 3,
+      "p1_count": 4,
+      "p2_count": 4
+    }
+  ],
+  "tracks": [
+    {
+      "id": "track-audio",
+      "code": "Track A",
+      "name": "Audio, Music & Soundscape",
+      "short": "A · Audio & Music",
+      "color": "#7b3f8c",
+      "bg": "#f3e9f7",
+      "surface": "New sound engine, Aegean music stems, ambient soundscape, UI/ceremony foley & mixer",
+      "pairs_with": "Net-new parallel track — zero overlap with Roadmap Paths 1-4. Safe to run alongside ANY other track (zero UI/map file contention)."
+    },
+    {
+      "id": "track-flow",
+      "code": "Track B",
+      "name": "Onboarding, Lobby, Save & Session Flow",
+      "short": "B · FTUE & Session",
+      "color": "#1c536e",
+      "bg": "#e4eff4",
+      "surface": "Title screen, Tutorial, Lobby, Codex/Rulebook, Menu, Save/Load, Hotseat & Post-Game",
+      "pairs_with": "Net-new parallel track — pairs alongside Roadmap Paths 1-5. Pairs cleanly with Track A (Audio), Track C (Art/3D), and Track D (Core Loop)."
+    },
+    {
+      "id": "track-art3d",
+      "code": "Track C",
+      "name": "Art Direction, Cards & 3D World",
+      "short": "C · Art & 3D World",
+      "color": "#29614a",
+      "bg": "#e5f2ec",
+      "surface": "Bespoke card art, Three.js shaders/weather/clouds, map labels/badges, 3D models & CVD palette",
+      "pairs_with": "Extends Roadmap Path 4 (docs/plans/map-second-pass.md). Pairs cleanly with Track A (Audio), Track B (FTUE/Session), and Track D (Gameplay UX)."
+    },
+    {
+      "id": "track-gameplay",
+      "code": "Track D",
+      "name": "Core Gameplay, Trade, Assembly & HUD UX",
+      "short": "D · Gameplay & HUD",
+      "color": "#a85a1c",
+      "bg": "#fbf0e4",
+      "surface": "Trade composer, Assembly vote screen, Hand/Cards UI, Undo, Riot/Hunger & End-Turn UX",
+      "pairs_with": "Intersects Roadmap Paths 1 & 2; rules/command items (LOOP-03, QOL-02) require owner decision & three-axis parity. Pairs cleanly with Track A (Audio), Track C (Art/3D), and non-overlapping Track B items."
+    },
+    {
+      "id": "track-feel-ai",
+      "code": "Track E",
+      "name": "Game Feel, Controls, AI Tells & Meta",
+      "short": "E · Feel, Controls & AI",
+      "color": "#8f2d3b",
+      "bg": "#f9e7ea",
+      "surface": "Bot turn pacing & tells, delta juice, camera controls/hotkeys, Chronicle, Polis identity & Hall of Fame (presentation only; one outcome-driven bot per Path 1)",
+      "pairs_with": "Layers on Roadmap Path 1 (docs/plans/outcome-driven-ai.md) — keeps one outcome-driven bot (no gameplay-altering AI personalities). Pairs cleanly with Track A (Audio), Track B (FTUE/Session), and Track C (Art/3D)."
+    }
+  ],
+  "parallel_waves": [
+    {
+      "wave": "Wave 1 · Foundation Kickoff (Non-Conflicting P0)",
+      "goal": "Kick off the 3 biggest long-pole foundations simultaneously without touching overlapping files.",
+      "ids": ["AUD-01", "FTUE-01", "WLD-02"]
+    },
+    {
+      "wave": "Wave 2 · Critical Player Safety Nets & Live Bugs (P0)",
+      "goal": "Eliminate match-wiping & game-trapping issues while building core UI foley.",
+      "ids": ["AUD-02", "QOL-01", "LOOP-01"]
+    },
+    {
+      "wave": "Wave 3 · Turn-to-Turn Clarity & Pacing (P0)",
+      "goal": "Make every core turn, Assembly vote, and bot turn readable and forgiving.",
+      "ids": ["QOL-02", "LOOP-02", "FEEL-01"]
+    },
+    {
+      "wave": "Wave 4 · Cold FTUE, Audio Mixer & Map Readability (P0)",
+      "goal": "Fix first-5-minute friction, Trade/Economy map readability, and ship audio controls.",
+      "ids": ["AUD-03", "FTUE-03", "WLD-01"]
+    },
+    {
+      "wave": "Wave 5 · Hotseat, Endgame & Delta Juice (P0)",
+      "goal": "Close solo/hotseat privacy bugs, fix Post-Game soft-trap, and add tactile resource/crisis feedback.",
+      "ids": ["AUD-04", "META-01", "FEEL-02"]
+    },
+    {
+      "wave": "Wave 6 · Finish P0 Launch Gate (P0)",
+      "goal": "Wrap remaining Launch Gate items: Menu exits, Economy labels, Idea Draft clarity & Endgame climax.",
+      "ids": ["HUD-01", "WLD-03", "META-03"]
+    }
+  ],
+  "journey_stats": [
+    {
+      "stage": "Pre-Game & Lobby",
+      "total": 8,
+      "p0": 2,
+      "p1": 2,
+      "p2": 4
+    },
+    {
+      "stage": "First 5 Minutes (FTUE)",
+      "total": 5,
+      "p0": 3,
+      "p1": 1,
+      "p2": 1
+    },
+    {
+      "stage": "Core Turn Loop",
+      "total": 23,
+      "p0": 5,
+      "p1": 13,
+      "p2": 5
+    },
+    {
+      "stage": "Map & World",
+      "total": 14,
+      "p0": 2,
+      "p1": 8,
+      "p2": 4
+    },
+    {
+      "stage": "Assembly & Trade",
+      "total": 9,
+      "p0": 2,
+      "p1": 6,
+      "p2": 1
+    },
+    {
+      "stage": "Crisis & Endgame",
+      "total": 6,
+      "p0": 2,
+      "p1": 4,
+      "p2": 0
+    },
+    {
+      "stage": "Post-Game & Meta",
+      "total": 6,
+      "p0": 2,
+      "p1": 2,
+      "p2": 2
+    },
+    {
+      "stage": "Global / Cross-Cutting",
+      "total": 15,
+      "p0": 5,
+      "p1": 4,
+      "p2": 6
+    }
+  ],
+  "soft_edges": [
+    {
+      "a": "AUD-03",
+      "b": "HUD-01",
+      "reason": "Audio volume/mute sliders mount inside the expanded In-Game Menu"
+    },
+    {
+      "a": "AUD-03",
+      "b": "QOL-11",
+      "reason": "Audio mixer tabs consolidate into the Unified Settings Hub"
+    },
+    {
+      "a": "AUD-04",
+      "b": "FEEL-04",
+      "reason": "Riot die tumble foley & stingers must sync with Riot roll animation beats"
+    },
+    {
+      "a": "AUD-05",
+      "b": "WLD-07",
+      "reason": "Zoom-reactive Aegean soundscape pairs with gameplay cloud/weather atmosphere"
+    },
+    {
+      "a": "AUD-06",
+      "b": "FTUE-01",
+      "reason": "Lobby island-rise & cloud-drop audio choreographs with Title/Lobby entry"
+    },
+    {
+      "a": "AUD-07",
+      "b": "FEEL-06",
+      "reason": "Year/Fate card ceremony stingers sync with tabletop card flip timing"
+    },
+    {
+      "a": "AUD-08",
+      "b": "FEEL-03",
+      "reason": "Assembly acoustics & gavel cues sync with sequential vote choreography"
+    },
+    {
+      "a": "AUD-09",
+      "b": "FEEL-09",
+      "reason": "Trade bell & victory-threat horn pair with alarm/toast lifecycle visuals"
+    },
+    {
+      "a": "AUD-11",
+      "b": "FEEL-07",
+      "reason": "Diegetic 3D world foley triggers off 3D building/ship/event map reactions"
+    },
+    {
+      "a": "AUD-12",
+      "b": "QOL-05",
+      "reason": "Audio-to-visual accessibility cues share non-color visual signifier patterns"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "HUD-05",
+      "reason": "Paced bot turns drive active-turn highlighting on the persistent Rival Strip"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "QOL-07",
+      "reason": "Bot playback pacing directly wires into the AI Pace Speed control"
+    },
+    {
+      "a": "FEEL-01",
+      "b": "LOOP-01",
+      "reason": "Bot pacing cadence affects how quickly AI trade responses appear"
+    },
+    {
+      "a": "FEEL-02",
+      "b": "HUD-07",
+      "reason": "TopBar resource roll-ups & floating callouts touch TopBar & PlacePanel chrome"
+    },
+    {
+      "a": "FEEL-02",
+      "b": "LOOP-06",
+      "reason": "Happiness delta callouts align with the live Happiness Forecast breakdown"
+    },
+    {
+      "a": "FEEL-04",
+      "b": "LOOP-06",
+      "reason": "Riot roll animation & deflection polish touches the Riot sheet card layout"
+    },
+    {
+      "a": "FEEL-05",
+      "b": "QOL-06",
+      "reason": "Camera auto-focus choreography shares click-to-pan jump targets with Chronicle"
+    },
+    {
+      "a": "FEEL-06",
+      "b": "HUD-03",
+      "reason": "Card draw/play physics directly reshape the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "a": "FEEL-06",
+      "b": "WLD-02",
+      "reason": "Card flip/ceremony presentation showcases the new bespoke card artwork"
+    },
+    {
+      "a": "FEEL-08",
+      "b": "WLD-05",
+      "reason": "3D hex hover rim & mode crossfade touch map mode border & plate shaders"
+    },
+    {
+      "a": "FEEL-09",
+      "b": "LOOP-04",
+      "reason": "Urgent alarm pulse rhythm pairs with upgraded End-Turn/Starvation alarms"
+    },
+    {
+      "a": "FEEL-09",
+      "b": "LOOP-11",
+      "reason": "Confirm-bar pacing rhythm interacts with Undo-backed fast action bypass"
+    },
+    {
+      "a": "QOL-03",
+      "b": "HUD-06",
+      "reason": "Global camera & core shortcuts determine hotkey badges on Sidebar & Map Modes"
+    },
+    {
+      "a": "QOL-04",
+      "b": "HUD-01",
+      "reason": "Discoverable Controls & Hotkeys panel opens directly from the In-Game Menu"
+    },
+    {
+      "a": "QOL-04",
+      "b": "FTUE-08",
+      "reason": "Hotkey cheatsheet reinforces navigation affordances & sidebar labels"
+    },
+    {
+      "a": "QOL-09",
+      "b": "HUD-04",
+      "reason": "Tooltip timing & keyboard lock directly affect how players read hand-size cards"
+    },
+    {
+      "a": "QOL-10",
+      "b": "HUD-08",
+      "reason": "Dyslexia font & full text scaling must pass typography/clipping checks"
+    },
+    {
+      "a": "META-04",
+      "b": "LOOP-01",
+      "reason": "AI trade rationales surface inside the Trade Composer willingness feedback"
+    },
+    {
+      "a": "META-04",
+      "b": "LOOP-08",
+      "reason": "AI vote rationales & tells power post-ballot Assembly horse-trading"
+    },
+    {
+      "a": "META-05",
+      "b": "FTUE-10",
+      "reason": "Bot difficulty descriptions & archetypes live in the polished Lobby panel"
+    },
+    {
+      "a": "META-06",
+      "b": "HUD-05",
+      "reason": "Optional Greek Polis heritages & portraits appear on the Rival Strip & Ledger"
+    },
+    {
+      "a": "META-06",
+      "b": "FTUE-10",
+      "reason": "Polis selection & heritage cards integrate into the Lobby table setup"
+    },
+    {
+      "a": "META-11",
+      "b": "WLD-02",
+      "reason": "National Idea flavor & draft polish pairs with unified Idea card art"
+    },
+    {
+      "a": "WLD-01",
+      "b": "LOOP-01",
+      "reason": "Trade mode export/import map hints feed directly into Trade Composer decisions"
+    },
+    {
+      "a": "WLD-02",
+      "b": "HUD-03",
+      "reason": "Bespoke Dev card paintings fill the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "a": "WLD-02",
+      "b": "HUD-04",
+      "reason": "Updated card art frames must reserve clean room for plain-English card text"
+    },
+    {
+      "a": "WLD-02",
+      "b": "FTUE-04",
+      "reason": "National Idea card layout balances vase art with readable plain-English rules"
+    },
+    {
+      "a": "WLD-03",
+      "b": "FTUE-03",
+      "reason": "Clearer Economy slot notation aligns with Setup placement yield readouts"
+    },
+    {
+      "a": "WLD-05",
+      "b": "FTUE-03",
+      "reason": "Coastal reach & settlement identity upgrades improve Setup tile readability"
+    },
+    {
+      "a": "WLD-06",
+      "b": "FEEL-07",
+      "reason": "De-cluttered 3D card scenes share tile-space budgets with 3D map reactions"
+    },
+    {
+      "a": "WLD-08",
+      "b": "WLD-01",
+      "reason": "Maritime trade route ribbons & ship wakes coordinate with Trade mode Port chips"
+    },
+    {
+      "a": "WLD-09",
+      "b": "WLD-11",
+      "reason": "Upgraded 3D building/settlement models share transition smoothing on build"
+    },
+    {
+      "a": "WLD-10",
+      "b": "WLD-04",
+      "reason": "Finalized 5th seat glaze & lifted Melas legibility interact with Terrain paint"
+    },
+    {
+      "a": "FTUE-01",
+      "b": "QOL-01",
+      "reason": "Title Screen 'Continue / Load Game' button hooks directly into Auto-Save slots"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "FTUE-03",
+      "reason": "First-turn onboarding flows directly out of the transparent Setup placement step"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "HUD-06",
+      "reason": "Progressive onboarding highlights labeled Sidebar buttons & notification pips"
+    },
+    {
+      "a": "FTUE-02",
+      "b": "LOOP-04",
+      "reason": "First-turn guidance aligns with End-Turn warnings & unspent-action cues"
+    },
+    {
+      "a": "FTUE-05",
+      "b": "FTUE-07",
+      "reason": "Codex deep-links & rulebook fixes rely on standardized cross-surface terminology"
+    },
+    {
+      "a": "FTUE-06",
+      "b": "FTUE-05",
+      "reason": "Visual 2-Minute Quick Start lives as Chapter 0 inside the upgraded Codex"
+    },
+    {
+      "a": "FTUE-07",
+      "b": "HUD-08",
+      "reason": "Standardized terminology ('Fate' vs 'Player Event') fixes Chronicle/UI copy"
+    },
+    {
+      "a": "FTUE-08",
+      "b": "HUD-06",
+      "reason": "Navigation affordances & Sidebar labels overlap directly — bundle or align!"
+    },
+    {
+      "a": "FTUE-08",
+      "b": "HUD-07",
+      "reason": "Clickable Calm affordance lives on the TopBar Happiness gauge"
+    },
+    {
+      "a": "HUD-02",
+      "b": "FTUE-09",
+      "reason": "Modal scrim hygiene governs blocking Fate & Assembly ceremony overlays"
+    },
+    {
+      "a": "LOOP-03",
+      "b": "FTUE-10",
+      "reason": "Scaled victory thresholds for 6/12/14/18-year games reflect in Lobby rules copy"
+    },
+    {
+      "a": "LOOP-05",
+      "b": "HUD-05",
+      "reason": "Victory threat counterplay links naturally to the side-by-side Realms Ledger"
+    },
+    {
+      "a": "LOOP-09",
+      "b": "LOOP-02",
+      "reason": "Assembly Rises recap diffs build on the same whole-table Law impact calculator"
+    },
+    {
+      "a": "LOOP-10",
+      "b": "HUD-05",
+      "reason": "Age-end tiebreak score & standing-deal breakdown surface in Realms Ledger"
+    },
+    {
+      "a": "META-01",
+      "b": "HUD-01",
+      "reason": "Separating Hotseat 'View As' privacy controls touches In-Game Menu layout"
+    },
+    {
+      "a": "META-02",
+      "b": "HUD-01",
+      "reason": "Post-Game Return-to-Lobby / Rematch flow shares session exit controls with Menu"
+    },
+    {
+      "a": "META-07",
+      "b": "LOOP-10",
+      "reason": "Post-Game year-by-year economy graphs reuse turn snapshot & tiebreak data"
+    }
+  ]
+}

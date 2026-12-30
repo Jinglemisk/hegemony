@@ -1,0 +1,43 @@
+{
+  "id": "FEEL-01",
+  "title": "Step-by-Step Bot Turn Pacing, Visible Rival Beats & Speed Controls",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Game Feel, Juice & Motion",
+  "pillar_slug": "game_feel_juice",
+  "secondary_pillars": ["AI & Table Presence", "QoL & Controls"],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": [],
+  "unblocks": ["QOL-06", "META-04"],
+  "touches": [
+    {
+      "id": "HUD-05",
+      "reason": "Paced bot turns drive active-turn highlighting on the persistent Rival Strip"
+    },
+    {
+      "id": "QOL-07",
+      "reason": "Bot playback pacing directly wires into the AI Pace Speed control"
+    },
+    {
+      "id": "LOOP-01",
+      "reason": "Bot pacing cadence affects how quickly AI trade responses appear"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Against AI opponents, three rival turns explode across the Mediterranean in under a second. Players miss who founded a colony on their border, who raided whom, and why tiles or titles suddenly changed, making the world feel like a spreadsheet refresh rather than rival city-states acting in real time.",
+  "current_evidence": "src/client/controller.ts (`BOT_TICK_MS = 250` in `useBotTable`) calls `playTurn()` from src/sim/runner.ts, which executes up to `MAX_ACTIONS_PER_TURN = 30` actions—colonies, buildings, promotions, Fate cards, dev card raids, and riots—in a single synchronous `while` loop per tick. Because src/components/frame/map3d/cardScenes.ts only renders Fate/dev card scenes while `moment.turn === G.turn`, bot scenes vanish in a single frame. Even docs/plans/map-second-pass.md explicitly notes the missing pause between bot actions, and screenshot 06_late_game_terrain.png shows only the final truncated Chronicle line ('Damon resolved Rats: no change.').",
+  "aaa_benchmark": "Civilization VI/VII, Old World, and Root Digital step rival AI turns visibly with readable pacing (450–800ms per meaningful action), lingering briefly on major beats (foundings, raids, riots, title grabs) while offering a Fast/Instant AI toggle or Spacebar speed-up for veterans.",
+  "acceptance_criteria": [
+    "Bot seats execute visible actions one beat at a time (e.g., 450–700ms per action, longer for raids, colonies, or title grabs) rather than resolving an entire turn in one frame.",
+    "Each bot's 3D card scenes (Fate cards, Raiders, Agitators) and map reactions remain visible long enough for the human player to read what happened before the next turn begins.",
+    "A non-intrusive AI-turn banner or active-seat pill names the currently acting rival and their latest deed in real time.",
+    "Players have a one-click or hotkey (e.g., hold Space) speed-up / 'Fast AI Turns' setting so veterans can accelerate bot turns on demand."
+  ]
+}

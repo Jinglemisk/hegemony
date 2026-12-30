@@ -1,0 +1,51 @@
+{
+  "id": "WLD-02",
+  "title": "Complete Bespoke Card Artwork, Remove Contradictory Recycled Paintings & Unify Deck Art Direction",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Large",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "3D World, Map Readability & Visual Craft",
+  "pillar_slug": "world_visual_craft",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-06",
+      "reason": "Card flip/ceremony presentation showcases the new bespoke card artwork"
+    },
+    {
+      "id": "META-11",
+      "reason": "National Idea flavor & draft polish pairs with unified Idea card art"
+    },
+    {
+      "id": "HUD-03",
+      "reason": "Bespoke Dev card paintings fill the redesigned Hand Tray & Cards Drawer"
+    },
+    {
+      "id": "HUD-04",
+      "reason": "Updated card art frames must reserve clean room for plain-English card text"
+    },
+    {
+      "id": "FTUE-04",
+      "reason": "National Idea card layout balances vase art with readable plain-English rules"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Drawing a disaster like Rats or Fire shows a cheerful painting of full granaries or timber windfalls, while Laws, Directives, Development cards, and Riots look unfinished with bare floating icons in empty grey boxes instead of cohesive Greek artwork.",
+  "current_evidence": "`src/components/board/events.ts` maps negative cards onto positive/unrelated paintings (`player-rats` → `player-good-stores.webp`, `player-bandits` → `player-merchant-profit.webp`, `player-fire` → `player-timber-windfall.webp`, `year-piracy` → `season-open-markets.webp`, `year-wildfire` → `season-timber-levies.webp`, `year-ostracism` → `season-skilled-artisans.webp`, `year-blockade` → `season-scarce-labor.webp`, `year-silent-mines` → `season-quarry-contracts.webp`, `year-plague` → `season-civic-anxiety.webp`). In `cards.webp` and `src/ui/cardFace.ts`, `FORAGING` (Development), `SACRED FIELDS` (Law), and `THE STREETS BURN` (Directive) show only a single floating icon in a blank grey rectangle, contrasting starkly with the crosshatched meander-framed engravings of `PLAGUE` and `SHIPMENT`. Meanwhile `ideas.webp` uses flat orange-terracotta borderless illustrations that clash stylistically with `cards.webp`, and `src/ui/cardFace.ts` notes 5 corner marks still borrow stand-in icons.",
+  "aaa_benchmark": "Wingspan Digital, Root Digital, and Old World — every card deck shares a cohesive artistic voice, illustrations directly reinforce card mechanics, and no card window falls back to placeholder iconography.",
+  "acceptance_criteria": [
+    "Commission bespoke black-figure/Mediterranean etching artwork for the 3 negative Fate cards (`Rats`, `Bandits`, `Fire`) and 6 Year cards (`Wildfire`, `Silent Mines`, `Piracy`, `Ostracism`, `Blockade`, `Plague`) currently reusing unrelated or positive paintings.",
+    "Replace the bare icon-on-grey-box windows on Laws, Directives, Development cards, and Riot/Revolt cards with illustrated vignettes (or bespoke framed classical relief/vase scenes) that match the visual weight of Year and Fate cards.",
+    "Unify the visual framing and line-art/palette treatment between National Idea cards (`assets/idea-cards/`) and Year/Fate cards (`assets/event-cards/`) so all decks feel part of one cohesive illustrated tabletop edition.",
+    "Draw dedicated final icons for the 5 placeholder card-corner marks documented in `src/ui/cardFace.ts` (Fate kind, Rival reach, Every realm reach, At once timing, For good duration)."
+  ]
+}

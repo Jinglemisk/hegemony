@@ -1,0 +1,43 @@
+{
+  "id": "FEEL-09",
+  "title": "Notification Lifecycles, Urgent Alarm Pulses, Turn-Start Beat & Confirm Flow Rhythm",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Global / Cross-Cutting",
+  "pillar": "Game Feel, Juice & Motion",
+  "pillar_slug": "game_feel_juice",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "AUD-09",
+      "reason": "Trade bell & victory-threat horn pair with alarm/toast lifecycle visuals"
+    },
+    {
+      "id": "LOOP-04",
+      "reason": "Urgent alarm pulse rhythm pairs with upgraded End-Turn/Starvation alarms"
+    },
+    {
+      "id": "LOOP-11",
+      "reason": "Confirm-bar pacing rhythm interacts with Undo-backed fast action bypass"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Rival notifications can vanish mid-read while you hover them, critical 3-Title or Hunger alarms sit as motionless as passive reminders, single-player turns resume without a clear beat, and every routine purchase halts flow behind a centered full-scrim 'Are you sure?' dialog.",
+  "current_evidence": "src/components/frame/Toasts.tsx and src/components/frame/moments.tsx (`TOAST_MS = 4000`) unmount toasts abruptly with no exit animation, never pause the timer on hover, display no queue count, and style Title Steals identically to routine trades. src/styles/frame/top.css gives `.alarm-disc` a nice `ch-drop` entry, but `.is-loud` only applies a static `box-shadow: var(--alarm-loud)` with zero breathing pulse. `TurnNotice.tsx` only appears in hotseat, leaving single-player turn handovers unannounced. `ConfirmHost` (src/components/chrome/Confirm.tsx) is invoked by 13 components for every single routine spend (including Dole, Buy a Card, `+1 vote`, Grow, Promote) and unmounts in 1 frame.",
+  "aaa_benchmark": "Crusader Kings III, Old World, and Civilization VI give notifications smooth entry/exit lifetimes with hover-to-pause, animate urgent alert badges with a restrained breathing pulse, and reserve modal confirmation dialogs for irreversible high-stakes actions rather than every routine spend.",
+  "acceptance_criteria": [
+    "Upgrade `ToastLane` (`Toasts.tsx` / `moments.tsx`): pause the 4s auto-dismiss timer on hover/focus, add a smooth fade/slide exit transition (200ms), show a compact queue pill (`+2`) when multiple rival events stack, and visually elevate major milestones (Title Taken, Victory Threat) with gilded styling over routine trades.",
+    "Give urgent `.alarm-disc.is-loud` discs (Riot imminent, Hunger shortfall, 3-Title Victory Threat in `top.css`) a restrained slow breathing ember glow so life-or-death warnings visibly separate from passive informational alarms.",
+    "Add a brief, non-blocking 'Your Turn · Year X' crest banner (or top-bar income flourish) in single-player vs. bots so players feel a clear rhythmic handover back to their control after rival turns finish.",
+    "Reduce confirmation fatigue on `ConfirmHost` (`Confirm.tsx`): add a smooth exit settle (120ms) and offer either an optional 'Skip confirmations for routine spends' preference (keeping confirms for irreversible high-stakes moves like Riot rolls, Repeals, and Colony founding) or lightweight inline hold/confirm on frequent actions like The Dole and `+1 vote`."
+  ]
+}

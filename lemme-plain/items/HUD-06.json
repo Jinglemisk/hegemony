@@ -1,0 +1,42 @@
+{
+  "id": "HUD-06",
+  "title": "Add Labels, Hotkey Badges & Actionable Notification Pips to Sidebar and Map Modes",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Small",
+  "current_state": "partial",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "QOL-03",
+      "reason": "Global camera & core shortcuts determine hotkey badges on Sidebar & Map Modes"
+    },
+    {
+      "id": "FTUE-02",
+      "reason": "Progressive onboarding highlights labeled Sidebar buttons & notification pips"
+    },
+    {
+      "id": "FTUE-08",
+      "reason": "Navigation affordances & Sidebar labels overlap directly — bundle or align!"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players must hover 400ms over six unlabelled, occasionally ambiguous sidebar icons to learn what each drawer does, and receive zero visual nudge on the rail when a trade offer awaits, a National Idea is affordable, or cards sit playable in hand.",
+  "current_evidence": "src/components/left/Sidebar.tsx (lines 6-67), src/components/frame/dock/Dock.tsx (lines 69-91), and screenshots 06_late_game_terrain.png, 09a_realm_drawer.png, 10_trade_drawer.png, and 11_cards_drawer.png. All 6 Sidebar buttons are monochrome icon-only tiles with no visible labels, no keyboard shortcuts, and zero notification/count badges. Similarly, the 4 Dock map-mode buttons have keyboard bindings (1-4) in code but render as unlabelled icons with no visible shortcut badges.",
+  "aaa_benchmark": "Imperator: Rome, Humankind, and Civilization VI pair left-rail navigation icons with subtle hotkey badges, unmistakable silhouettes, and live counter pills for actionable items (open trade offers, affordable techs/ideas, playable cards, active threats).",
+  "acceptance_criteria": [
+    "Add compact labels (or an expandable rail / clear micro-captions) and dedicated keyboard shortcuts (e.g., F1-F6 or R/I/A/T/V/C) with visible keycap badges on Sidebar buttons and visible 1-4 keycap badges on Dock map-mode buttons.",
+    "Add live actionable indicator badges to Sidebar buttons: incoming trade offer/deal count on Trade, affordable-Idea dot on Ideas, held/playable card count on Cards, Assembly-imminent indicator on Agora, and active victory-threat pip on Victory.",
+    "Clarify ambiguous iconography so Ideas, Agora, and Cards read unmistakably at a glance and unify the Cards icon between Sidebar (events/venture) and Dock 'Buy a card' (events/convoy)."
+  ]
+}

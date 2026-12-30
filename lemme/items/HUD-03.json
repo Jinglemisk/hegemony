@@ -1,0 +1,40 @@
+{
+  "id": "HUD-03",
+  "title": "Redesign Hand Tray & Cards Drawer to Remove Blank Card Stubs and Empty Space",
+  "status": "todo",
+  "priority": "P1",
+  "size": "M",
+  "track": "gameplay",
+  "group": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Needs polish",
+    "Core Loop"
+  ],
+  "summary": "The bottom-center Hand Tray obstructs the map with a large empty dashed box when empty and looks broken/unfinished as a blank white card stub when holding cards, while the Cards drawer wastes most of its vertical height without telling the player what is left in the deck.",
+  "details": {
+    "What exists today": "Screenshots 11_cards_drawer.png, 06_late_game_terrain.png, 09a_realm_drawer.png, and settlement.webp; src/components/frame/hand/HandTray.tsx (lines 39-124), src/styles/frame/hand.css (lines 143-204), and src/components/left/drawers/CardsDrawer.tsx (lines 1-102). With 0 cards, HandTray permanently reserves 480x72px over the archipelago ('No cards held · Buy one in the dock'). With 1 card held (11_cards_drawer.png), the plate is a mostly blank white rectangle with small 'HELD / Caravan' text at the top and no art or effect cue, while CardsDrawer leaves roughly 60% of its 320px full-height pane completely empty with no deck composition or remaining count.",
+    "How the best games do it": "Wingspan Digital, Root Digital, and Civilization VII present held cards as compact, visually rich fanned mini-cards with clear art, cost/effect cues, and direct click-to-play, while collapsing gracefully when the hand is empty so the board breathes."
+  },
+  "acceptance": [
+    {
+      "text": "Collapse the HandTray into a sleek, compact pill (or integrate a small hand badge into the Dock) when 0 cards are held instead of occupying a 480x72px empty dashed box over the bottom map, and make clicking it offer a direct Buy a Card prompt when affordable.",
+      "done": false
+    },
+    {
+      "text": "Redesign .hand-plate when cards are held so each card peeks with recognizable art/iconography, deck color band, a concise scannable effect badge, and a clear playable vs. blocked state—eliminating the stark blank white rectangle seen in 11_cards_drawer.png.",
+      "done": false
+    },
+    {
+      "text": "Allow clicking a playable card in the HandTray to open its play/confirm flow directly (with an optional expand-all button) rather than always detouring through the 1016x560 HandModal.",
+      "done": false
+    },
+    {
+      "text": "Populate CardsDrawer with high-value deck intelligence—remaining draw pile count, discard pile count, card-category breakdown (Yield / Held / Rival), and progress toward the luxury-good free card—eliminating the 60% blank marble void.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

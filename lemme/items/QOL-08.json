@@ -1,0 +1,37 @@
+{
+  "id": "QOL-08",
+  "title": "Edge-Scrolling Toggle, Panel Exclusion Zones & Camera Sensitivity",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "feel-ai",
+  "group": "Quality of Life, Controls & Accessibility",
+  "depends_on": [
+    "QOL-03"
+  ],
+  "touches": [],
+  "tags": [
+    "Map & World",
+    "Needs polish"
+  ],
+  "summary": "In windowed browsers or multi-monitor setups—or simply when reaching for the Outliner scrollbar on the right edge—the camera unexpectedly whips away at 900 px/s because edge-scrolling is permanently forced on and its UI exclusion attribute was never wired up.",
+  "details": {
+    "What exists today": "src/components/frame/map3d/runtime.ts (lines 52-53, 811-827) runs mouse edge-scrolling unconditionally whenever the cursor comes within EDGE_PX = 8 px of any viewport edge at EDGE_SPEED = 900 px/s, with zero setting to disable or adjust it. Line 818 explicitly checks for (e.target as Element).closest?.('[data-no-edge-pan]'), but grep confirms data-no-edge-pan is never placed on a single element anywhere in src/ (including Outliner.tsx, Sidebar.tsx, and Dock.tsx).",
+    "How the best games do it": "Imperator: Rome, Crusader Kings III, Civilization VI/VII, and Anno 1800 always provide an Edge-Scrolling On/Off toggle (often defaulting Off in windowed/web play), adjustable pan/zoom speed, and strict exclusion zones over side panels and scrollbars."
+  },
+  "acceptance": [
+    {
+      "text": "Add an 'Edge Scrolling' toggle (plus pan speed slider) in Settings/Controls, defaulting thoughtfully for windowed browser play (Off by default or clearly toggleable).",
+      "done": false
+    },
+    {
+      "text": "Apply the existing data-no-edge-pan attribute to the Outliner, Sidebar, LeftShell drawers, TopBar, Dock, and MovableWindows so moving the cursor toward scrollbars or edge chrome never unintentionally pans the island.",
+      "done": false
+    },
+    {
+      "text": "Provide a zoom-sensitivity / invert-wheel option and ensure trackpad pinch/two-finger scroll feels balanced alongside mouse scroll wheels.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

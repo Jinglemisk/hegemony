@@ -1,0 +1,40 @@
+{
+  "id": "WLD-01",
+  "title": "Resolve Trade Mode Port Chip Collisions & Missing Overview Export/Import Hints",
+  "status": "done",
+  "priority": "P0",
+  "size": "S",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "LOOP-01",
+      "why": "Trade mode export/import map hints feed directly into Trade Composer decisions"
+    }
+  ],
+  "tags": [
+    "Map & World",
+    "Partly there"
+  ],
+  "summary": "In Trade mode, Port labels cover up adjacent tile resource numbers or get clipped behind them, and the promised capital export/import hints are completely absent at overview zoom, making the Trade map mode unreliable for planning deals.",
+  "details": {
+    "What exists today": "In `07d_mode_trade.png`, the dark `Port · Incense` chip sits directly on top of tile badges `4` and `3` on the southeast island, while `Port · Coral` on the western island is sliced in half behind tile badge `6`. In `src/components/frame/map3d/runtime.ts` (`settleLabels`), `floaters` only runs `freeSpot` collision avoidance on `.lm-marks, .lm-chip[data-alpha='event']`, omitting `.lm-chip[data-alpha='port']` completely. Additionally, in `07d_mode_trade.png` none of the four capitals (`RHODOS`, `KORONE`, `SIKYON`, `KYDONIA`) show Export/Import hints because `HINT_ROOM = [94, 98]` in `camera.ts` hides them at standard overview zoom despite the Trade legend explicitly promising 'by each Capital what it exports and imports'.",
+    "How the best games do it": "Civilization VI Trade Routes lens and Anno 1800 shipping overview — zero label overlap across all zoom levels, and clear export/import surplus indicators legible at the default strategic camera."
+  },
+  "acceptance": [
+    {
+      "text": "Include Port chips (`.lm-chip[data-alpha='port']`) in `settleLabels`'s collision-avoidance pass so Port labels never overlap tile resource badges, luxury icons, or settlement plates, and never clip behind a neighboring tile badge.",
+      "done": true
+    },
+    {
+      "text": "Ensure Trade mode's capital Export/Import hints (`↑ / ↓` resource icons) remain visible at the default 1440×900 and 1920×1080 overview zoom (either via compact icon-only badges or lowered hex-width threshold) so the board matches the Trade mode legend promise.",
+      "done": true
+    },
+    {
+      "text": "Verify zero overlapping badges across Archipelago, Continental, and Fixed maps in Trade mode at 1280×800, 1440×900, and 1920×1080 viewports.",
+      "done": true
+    }
+  ],
+  "notes": ""
+}

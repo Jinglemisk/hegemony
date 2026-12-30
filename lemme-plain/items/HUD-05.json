@@ -1,0 +1,46 @@
+{
+  "id": "HUD-05",
+  "title": "Add a Persistent Turn-Order / Rival Strip & Side-by-Side Realms Comparison Ledger",
+  "status": "todo",
+  "notes": "",
+  "priority": "P1 - High-Impact AAA Gap",
+  "effort": "Medium",
+  "current_state": "partial",
+  "journey_stage": "Map & World",
+  "pillar": "HUD, Visual Hierarchy & UI/UX Ergonomics",
+  "pillar_slug": "hud_ui_ux",
+  "secondary_pillars": [],
+  "track_id": "track-gameplay",
+  "track_code": "Track D",
+  "track_short": "D · Gameplay & HUD",
+  "track_letter": "D",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "FEEL-01",
+      "reason": "Paced bot turns drive active-turn highlighting on the persistent Rival Strip"
+    },
+    {
+      "id": "META-06",
+      "reason": "Optional Greek Polis heritages & portraits appear on the Rival Strip & Ledger"
+    },
+    {
+      "id": "LOOP-05",
+      "reason": "Victory threat counterplay links naturally to the side-by-side Realms Ledger"
+    },
+    {
+      "id": "LOOP-10",
+      "reason": "Age-end tiebreak score & standing-deal breakdown surface in Realms Ledger"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Players cannot tell turn order at a glance or compare all rivals' economies, ideas, luxuries, happiness, and vote weights side by side without clicking through individual enemy cities across the map one by one.",
+  "current_evidence": "Screenshots 06_late_game_terrain.png, 09b_victory_drawer.png, and 13d_victory_threat.png; src/components/left/PlacePops.tsx (SeatCard, lines 272-335) and src/components/left/PlacePanel.tsx (line 169). VictoryDrawer only displays the 6 title metric numbers, AgoraDrawer only compares orator stelae, and SeatCard (the only place showing a rival's pops, happiness, gold, ideas, votes, and cards) is only reachable by clicking a rival's map settlement and then clicking their small coin in PlacePanel's header. There is no persistent turn-order bar or all-realms comparative table anywhere in the HUD.",
+  "aaa_benchmark": "Civilization VI/VII's HUD Yield Ribbon, Old World's rival header bar, and Imperator: Rome / CK3's Empire Ledger give players both an always-visible rival/turn-order strip and a one-click side-by-side comparative table of all empires.",
+  "acceptance_criteria": [
+    "Add a compact, persistent Turn-Order & Rival Strip (e.g., along the top-right under the TopBar or left of the Outliner) showing all seats in turn order, the currently active seat, each seat's Victory Title count, and 1-click access to their SeatCard or Trade composer.",
+    "Add a Comparative Realms Ledger (as a tab in the Realm/Victory drawer or a movable Menu window alongside Codex and Costs) presenting all 4-5 realms side by side: cities/colonies, pop breakdown, gold, happiness, luxury goods, National Ideas, Assembly votes, Laws authored, and held cards.",
+    "Provide a direct 1-click path to inspect any rival's SeatCard from the Victory drawer, Trade drawer, and Turn-Order strip instead of burying SeatCard behind clicking a rival's map tile and then their header coin."
+  ]
+}

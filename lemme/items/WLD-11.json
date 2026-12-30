@@ -1,0 +1,31 @@
+{
+  "id": "WLD-11",
+  "title": "Eliminate One-Frame Board Pop-Ins for Cleared Trees, Town Roads & Launching Ships",
+  "status": "todo",
+  "priority": "P2",
+  "size": "S",
+  "track": "art3d",
+  "group": "3D World, Map Readability & Visual Craft",
+  "depends_on": [],
+  "touches": [],
+  "tags": [
+    "Core Turn Loop",
+    "Needs polish"
+  ],
+  "summary": "While foundings and border wipes animate smoothly, trees abruptly pop out of existence, dirt roads snap into place, and ships teleport onto the sea in a single frame, slightly breaking the handcrafted tabletop illusion.",
+  "details": {
+    "What exists today": "`docs/plans/map-second-pass.md` ('Not built') explicitly documents: 'Some changes still appear in one frame: trees cleared for a town, its worn ground and lanes, a ship setting out. Building, pop and loss reactions have not been watched on screen.' Verified in `scene.ts` (`setLayout`), where `ground.geometry`, `lanes.geometry`, and `ships` swap immediately outside the `arriving` reaction set.",
+    "How the best games do it": "Dorfromantik, Old World, and Civilization VI — every board mutation feels physically grounded with soft fade/scale transitions rather than abrupt one-frame pop-in."
+  },
+  "acceptance": [
+    {
+      "text": "Smooth out the remaining instant one-frame board mutations documented in `docs/plans/map-second-pass.md`: ease out cleared trees when founding/building, fade in newly worn town soil and dirt lanes over 300ms, and animate transfer ships pushing off smoothly from the coastline with a gentle water ripple.",
+      "done": false
+    },
+    {
+      "text": "Visually audit and tune the existing 300ms building, pop-growth, and loss reaction pulses (`reactions.ts`) on screen so positive constructions feel celebratory and pop/building losses register unmistakably.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

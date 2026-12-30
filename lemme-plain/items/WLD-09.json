@@ -1,0 +1,34 @@
+{
+  "id": "WLD-09",
+  "title": "Sharpen 3D Building Silhouettes, Dynamic Settlement Growth Stages & Close-In Keyline Polish",
+  "status": "todo",
+  "notes": "",
+  "priority": "P2 - Polish & Delight",
+  "effort": "Large",
+  "current_state": "needs_polish",
+  "journey_stage": "Map & World",
+  "pillar": "3D World, Map Readability & Visual Craft",
+  "pillar_slug": "world_visual_craft",
+  "secondary_pillars": [],
+  "track_id": "track-art3d",
+  "track_code": "Track C",
+  "track_short": "C · Art & 3D World",
+  "track_letter": "C",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "WLD-11",
+      "reason": "Upgraded 3D building/settlement models share transition smoothing on build"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "Buildings are invisible until zooming in closely and several share near-identical stoa silhouettes, while thriving 7-pop cities look structurally identical to newly founded 1-pop towns, weakening the visual reward of empire building.",
+  "current_evidence": "In `close-in.webp` and `models.ts`, 7-pop `RHODOS` uses one static `capital` mesh regardless of population growth, while 1-pop `GORTYN` already sits behind a full octagonal fortress wall; `marketplace` and `forum` in `models.ts` are both narrow rectangular colonnaded stoas with clay roofs that read almost identically without hovering their stem icons; `camera.ts` (`detail: close`) hides all 5 land buildings completely in overview; and `close-in.webp` displays jagged black outline seams along the acropolis temple and stepped base.",
+  "aaa_benchmark": "Humankind, Old World, and Dorfromantik — every building type is identifiable from its distinct architectural silhouette without needing floating UI labels, and cities visibly sprawl and mature as population grows.",
+  "acceptance_criteria": [
+    "Redesign `marketplace`, `forum`, and `estate` 3D silhouettes in `models.ts` to read apart at a glance (e.g., vibrant striped awnings/stalls for Marketplace, semicircular stone amphitheatre/bema steps for Forum, walled cypress-courtyard villa for Estate) and introduce subtle high-contrast landmark cues visible at mid-zoom before `T_CLOSE`.",
+    "Add dynamic visual settlement growth tiers tied to population and built slots (e.g., sprouting outer cluster houses, paved agora plazas, or fortified gatehouses as a settlement grows from 1–2 pops to 6–8 pops) so a bustling 7-pop metropolis visibly towers over a 1-pop starter town.",
+    "Soften the back-face keyline thickness/taper on dense stepped geometry (like the acropolis temple in `close-in.webp`) to eliminate jagged dark seam artifacts at close-in angles."
+  ]
+}

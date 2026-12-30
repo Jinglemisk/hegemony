@@ -1,0 +1,40 @@
+{
+  "id": "FTUE-01",
+  "title": "Add a Branded Title Screen, Guided Tutorial Mode, and Quick-Start Path",
+  "status": "todo",
+  "priority": "P0",
+  "size": "L",
+  "track": "flow",
+  "group": "FTUE, Onboarding & Learnability",
+  "depends_on": [],
+  "touches": [
+    {
+      "id": "QOL-01",
+      "why": "Title Screen 'Continue / Load Game' button hooks directly into Auto-Save slots"
+    }
+  ],
+  "tags": [
+    "Pre-Game & Lobby",
+    "Missing"
+  ],
+  "summary": "A brand-new player launching Hegemony for the first time doesn't even see the game's title, has no idea what kind of game they are about to play, and is immediately confronted with a wall of rules-tuning switches ('snake order', 'Victory cards', 'Base income', 'Luxury goods: 7, evenly') before knowing a single rule.",
+  "details": {
+    "What exists today": "src/App.tsx starts directly at stage 'lobby' rendering LobbyScreen. In 01_lobby.png and src/components/lobby/LobbyScreen.tsx, the game title 'HEGEMONY' appears nowhere on screen, there is no Main Menu, no Tutorial/Learn to Play option, no Quick Start button, and no pre-game Codex link; players immediately face a dense 3-column configurator with 'Seats', 'Archipelago / Continental / Fixed', 'Start: Standard / Fast Start / Deathmatch', 'Victory cards: 2 3 4', 'Luxury goods: 7, evenly', 'Base income: none', and 'Seed'.",
+    "How the best games do it": "Civilization VI/VII, Old World, Root Digital, and Wingspan Digital open on a branded Title / Main Menu that separates 'Learn to Play (Interactive Tutorial)', 'Quick Start (Recommended First Match)', and 'Custom Game', keeping advanced map/rule sliders tucked behind Custom Game."
+  },
+  "acceptance": [
+    {
+      "text": "Launch into a branded HEGEMONY Title Screen featuring clear primary entry paths: 'Learn to Play (Guided Tutorial)', 'Quick Start (First Game)', 'Custom Game (Current Lobby)', and 'Codex / Rules'.",
+      "done": false
+    },
+    {
+      "text": "Provide an interactive, scripted 2-to-3-year Tutorial scenario on a fixed small island teaching metropolis placement, pop yields, growing/building, claiming a luxury with a Port, resolving a Fate card, and voting in a first Assembly.",
+      "done": false
+    },
+    {
+      "text": "Ensure 'Quick Start' drops new players into a curated beginner-friendly preset (e.g., 3 seats, Easy bots, Fixed/Standard board) in a single click without confronting 15+ rule toggles first.",
+      "done": false
+    }
+  ],
+  "notes": ""
+}

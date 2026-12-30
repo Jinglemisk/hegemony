@@ -1,0 +1,39 @@
+{
+  "id": "FEEL-02",
+  "title": "Resource, Pop & Happiness Delta Juice (Counter Roll-Ups & Floating World Callouts)",
+  "status": "todo",
+  "notes": "",
+  "priority": "P0 - Launch Blocker",
+  "effort": "Medium",
+  "current_state": "missing",
+  "journey_stage": "Core Turn Loop",
+  "pillar": "Game Feel, Juice & Motion",
+  "pillar_slug": "game_feel_juice",
+  "secondary_pillars": [],
+  "track_id": "track-feel-ai",
+  "track_code": "Track E",
+  "track_short": "E · Feel, Controls & AI",
+  "track_letter": "E",
+  "depends_on": [],
+  "unblocks": [],
+  "touches": [
+    {
+      "id": "HUD-07",
+      "reason": "TopBar resource roll-ups & floating callouts touch TopBar & PlacePanel chrome"
+    },
+    {
+      "id": "LOOP-06",
+      "reason": "Happiness delta callouts align with the live Happiness Forecast breakdown"
+    }
+  ],
+  "topo_depth": 0,
+  "player_pain": "When your turn begins and income arrives, or when you spend Wood and Stone to raise a Temple, promote a Citizen, buy the Dole, or lose Food to Rats, every number in the top bar silently teleports in 1 frame. Actions feel weightless and players constantly double-check whether their click even took effect.",
+  "current_evidence": "src/components/frame/TopBar.tsx (`ResourceCell`, `PopCell`, `RoomCell`, `MoodCell`) and src/styles/frame/bar.css render static numbers (`{value}`, `{total}`, `{formatSignedNumber(display.value)}`) with zero transitions, roll-up animations, or delta popups; `.mood-meter::after` snaps instantly. On the map, src/components/frame/map3d/scene.ts only emits an identical gold outline ring (`pulses`) with no floating yield/pop callouts. Screenshot 06_late_game_terrain.png confirms the top bar sits completely static with no active change indicators.",
+  "aaa_benchmark": "Civilization VI/VII (floating yield callouts rising from tiles + pulsing resource counters), Anno 1800 (smooth counter roll-ups and spend pops), and Old World (green/red top-bar wash pulses + rising map feedback on every order).",
+  "acceptance_criteria": [
+    "Every resource, population, and happiness change animates in TopBar with a brief roll-up/count tick (200–350ms) and a subtle directional glow (olive pulse on gain, clay flash on spend/loss), plus a small floating `+N` / `−N` delta badge near the changed cell.",
+    "The happiness meter tick (`.mood-meter::after`) eases smoothly along the bar when happiness shifts and pulses when crossing into Riot or Revolt thresholds.",
+    "Direct map actions (Grow, Promote, Demote, Build, Found Colony, Fate/Dev card hits, turn-start harvest) spawn crisp, short-lived world-space floating callouts (`+1 Citizen`, `+4 Wood`, `−2 Food`, `Temple Erected`) that rise and fade above the affected tile.",
+    "Under `prefers-reduced-motion: reduce`, counters update cleanly with an instant non-moving highlight tint instead of kinetic bounce or roll-up."
+  ]
+}
