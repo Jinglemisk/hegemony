@@ -86,4 +86,6 @@ cards on each side, and the giving seat's places name the cards it picks.
 - Knip rejects unused files, exports, types, dependencies, and unlisted binaries.
 - Prettier gates source and living documentation; `docs/reports/` keeps its own formatting.
 - CI runs typecheck, documentation checks, lint, formatting, dead-code analysis, the bounded
-  Vitest suite once, production build, and one deterministic Chromium smoke journey.
+  Vitest suite once, and the production build. It runs no browser: `src/journeys.test.tsx`
+  plays whole journeys through the app without the map, and whoever changes a screen checks
+  it in a real one.

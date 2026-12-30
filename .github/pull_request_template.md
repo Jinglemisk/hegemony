@@ -43,7 +43,7 @@ Classify applicable items in the PR summary; use `N/A` with a reason where they 
 - [ ] `npm run check`
 - [ ] `npm run lint`
 - [ ] `npm run test:affected` (or axis suite: `test:ui`, `test:engine`, `test:sim`; `test:run` when touching shared/engine paths)
-- [ ] `npm run test:browser` (when frontend or engine UI flows changed)
+- [ ] Changed screens checked by hand in a real browser (CI runs no browser)
 - [ ] `npm run build` (when build/frontend bundle paths changed)
 
 <!-- List any check that was not run and explain why. -->

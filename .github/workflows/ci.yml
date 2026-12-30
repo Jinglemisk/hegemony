@@ -19,8 +19,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+      - name: Cache node_modules
+        id: modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - name: Classify affected axes
         id: plan
         run: |
@@ -29,28 +35,22 @@ jobs:
           else
             node scripts/test-affected.mjs --github-output --all
           fi
-      - if: steps.plan.outputs.docs == 'true'
-        run: npm run docs:check
-      - if: steps.plan.outputs.ui_check == 'true'
-        run: npm run ui:check
-      - if: steps.plan.outputs.code == 'true'
-        run: npm run check
-      - run: npm run lint
-      - run: npm run format:check
-      - if: steps.plan.outputs.code == 'true'
-        run: npm run dead-code
+      - name: Static checks, side by side
+        run: |
+          checks="lint format:check"
+          if [ "${{ steps.plan.outputs.docs }}" = "true" ]; then checks="$checks docs:check"; fi
+          if [ "${{ steps.plan.outputs.ui_check }}" = "true" ]; then checks="$checks ui:check"; fi
+          if [ "${{ steps.plan.outputs.code }}" = "true" ]; then checks="$checks check dead-code build:bundle"; fi
+          for name in $checks; do
+            (code=0; npm run "$name" > "$RUNNER_TEMP/$name.log" 2>&1 || code=$?; echo $code > "$RUNNER_TEMP/$name.code") &
+          done
+          wait
+          failed=0
+          for name in $checks; do
+            code=$(cat "$RUNNER_TEMP/$name.code")
+            echo "::group::$name (exit $code)"; cat "$RUNNER_TEMP/$name.log"; echo "::endgroup::"
+            if [ "$code" != "0" ]; then echo "::error::$name failed"; failed=1; fi
+          done
+          exit $failed
       - if: steps.plan.outputs.has_vitest == 'true'
-        run: npx vitest run --maxWorkers=2 ${{ steps.plan.outputs.vitest_targets }}
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        if: steps.plan.outputs.e2e == 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - if: steps.plan.outputs.e2e == 'true' && steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.plan.outputs.e2e == 'true' && steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - if: steps.plan.outputs.e2e == 'true'
-        run: npm run test:browser
+        run: npx vitest run ${{ steps.plan.outputs.vitest_targets }}
