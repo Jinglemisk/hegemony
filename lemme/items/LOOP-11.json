@@ -6,9 +6,7 @@
   "size": "S",
   "track": "gameplay",
   "group": "Core Loop, Pacing & Strategic Drama",
-  "depends_on": [
-    "QOL-02"
-  ],
+  "depends_on": [],
   "touches": [],
   "tags": [
     "Core Turn Loop",
@@ -29,5 +27,5 @@
       "done": false
     }
   ],
-  "notes": ""
+  "notes": "Owner, 2026-12-31: no undo in the game, so build the preference to skip confirm dialogs on routine safe spends, not the undo step."
 }
