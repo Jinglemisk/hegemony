@@ -27,6 +27,29 @@ export function playCeremonyStinger(
     drumThump(ctx, bus, 108, 66, now, 0.55, 0.42);
     pluckTone(ctx, bus, 164.81, now + 0.04, 1.6, 0.3);
     pluckTone(ctx, bus, 174.61, now + 0.2, 1.7, 0.22);
+  } else if (tone === "triumph") {
+    // A tympanon roll of three under a climbing lyre, home on a strummed D major chord as
+    // the camera reaches the winner's city.
+    drumThump(ctx, bus, 124, 82, now, 0.4, 0.26);
+    drumThump(ctx, bus, 124, 82, now + 0.5, 0.4, 0.26);
+    [293.66, 369.99, 440.0, 587.33, 739.99].forEach((freq, i) =>
+      pluckTone(ctx, bus, freq, now + 0.03 + i * 0.25, 1.4, 0.24),
+    );
+    drumThump(ctx, bus, 118, 73, now + 1.5, 0.9, 0.4);
+    [146.83, 293.66, 440.0, 587.33, 739.99, 880.0].forEach((freq, i) =>
+      pluckTone(ctx, bus, freq, now + 1.5 + i * 0.035, 3.2, 0.2),
+    );
+  } else if (tone === "defeat") {
+    // A slow Phrygian fall on the low kithara (A3 - G3 - F3 - E3), a skin struck once under
+    // the first note and once under the last, which is left bare: a fifth, no third.
+    drumThump(ctx, bus, 96, 58, now, 0.8, 0.36);
+    [220.0, 196.0, 174.61].forEach((freq, i) =>
+      pluckTone(ctx, bus, freq, now + 0.04 + i * 0.55, 1.7, 0.28),
+    );
+    drumThump(ctx, bus, 88, 50, now + 1.75, 1.2, 0.4);
+    [82.41, 164.81, 246.94].forEach((freq, i) =>
+      pluckTone(ctx, bus, freq, now + 1.78 + i * 0.07, 3.4, 0.27),
+    );
   } else {
     // Dignified ceremonial open fifth (A3 - E4 - A4) for Assembly verdicts & Year turns
     drumThump(ctx, bus, 118, 78, now, 0.35, 0.22);

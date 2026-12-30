@@ -3,12 +3,13 @@ import {
   memo,
   useEffect,
   useEffectEvent,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import type { HegemonyState, MaterialResource, PlayerId } from "../../../game/types";
 import type { LeanSide } from "../../../game/trade";
 import { RESOURCE_LABELS, formatSignedNumber } from "../../../ui/formatters";
@@ -46,7 +47,11 @@ import "../../../styles/frame/map3d.css";
  * mode's labels are drawn at once; the zoom bands and the mode fade each kind in or out.
  */
 
+/** What the shell asks of the map by hand: the move to the winner's Metropolis. */
+export type MapHandle = Pick<Runtime, "approach">;
+
 type BoardProps = {
+  ref?: Ref<MapHandle>;
   G: HegemonyState;
   mode: MapMode;
   /** How the resource badges are drawn: the player's choice. */
@@ -557,6 +562,7 @@ function LivingMap({
   G,
   mode,
   plates,
+  ref,
   selectedTileId,
   framedSeat = null,
   highlightTileIds,
@@ -639,6 +645,12 @@ function LivingMap({
       runtime.current = null;
     };
   }, [shape]);
+
+  useImperativeHandle(
+    ref,
+    () => ({ approach: (id, done) => runtime.current?.approach(id, done) ?? null }),
+    [],
+  );
 
   // The heavy work (the fit, the shaders) waits for the passive pass; see `start`.
   useEffect(() => runtime.current?.start(), [shape]);

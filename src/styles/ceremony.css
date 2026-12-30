@@ -849,6 +849,33 @@
   letter-spacing: 0.28em;
 }
 
+/* Whose ending it is. A triumph: the head in the winner's own glaze over warm gold light.
+   A defeat: the head in plain bronze and the stone left cool, so the screen is quieter
+   before a word is read. */
+.ageEnd.is-triumph .ageTopBand {
+  background: var(--owner);
+}
+
+.ageEnd.is-triumph .ageTopKicker {
+  color: var(--glaze-ink);
+}
+
+.ageEnd.is-triumph .ageBody {
+  background: radial-gradient(
+    ellipse 85% 66% at 50% 0,
+    color-mix(in srgb, var(--bz-hi) 72%, transparent),
+    transparent
+  );
+}
+
+.ageEnd.is-defeat .ageTopBand {
+  background: var(--back);
+}
+
+.ageEnd.is-defeat .ageBody {
+  background: linear-gradient(var(--bz-dk-12), transparent 62%);
+}
+
 .ageBody {
   display: flex;
   flex-direction: column;
@@ -887,7 +914,8 @@
 }
 
 .ageHero {
-  width: min(100%, 444px);
+  /* Gives up the height the words need as the Text size grows. */
+  width: calc(342px - (var(--text-scale) - 1) * 480px);
   margin: 0 auto;
   border-radius: var(--r-panel);
   overflow: hidden;
@@ -919,6 +947,113 @@
   gap: var(--s-2);
   margin: 0;
   color: var(--ink);
+}
+
+/* The winner's coin in a wreath: the triumph's own mark. */
+.ageCrest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--s-16);
+  height: var(--s-16);
+  background: url("../../assets/icons/painted/victory/laurel.webp") center / contain no-repeat;
+}
+
+.ageVictor {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+/* What won the race: a row of titles, each on its disc, set apart by hairlines. */
+.ageFeats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s-2) 0;
+  margin: 0;
+  padding: var(--s-2) 0;
+  border-block: var(--rule) solid var(--bz-dk-30);
+  list-style: none;
+}
+
+.ageFeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.ageFeat + .ageFeat {
+  border-left: var(--rule) solid var(--bz-dk-30);
+}
+
+.ageFeatDisc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--s-12);
+  height: var(--s-12);
+  border-radius: var(--r-round);
+  background: var(--medallion);
+  box-shadow: var(--medallion-rim);
+}
+
+.ageFeatWords {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.ageFeatWords .caption {
+  color: var(--ink-72);
+}
+
+.ageFeatValue {
+  color: var(--clay-ink);
+  font-weight: 700;
+}
+
+.is-defeat .ageFeatValue {
+  color: var(--bz-lo);
+}
+
+/* What won the age: the deciding number, the first two seats side against side. */
+.ageMargin {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+  border-block: var(--rule) solid var(--bz-dk-30);
+}
+
+.ageMargin p {
+  margin: 0;
+}
+
+.ageDuel {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.ageDuelNum {
+  color: var(--clay-ink);
+}
+
+.is-defeat .ageDuelNum {
+  color: var(--bz-lo);
+}
+
+.ageDuelNum.is-second {
+  color: var(--ink-72);
+}
+
+.ageDuelOn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
 }
 
 .ageEnd .tabletVoice {
@@ -1115,15 +1250,6 @@
   color: var(--ink);
 }
 
-.ageTiebreak {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  margin: 0;
-}
-
 .tabletFoot.ageActs {
   display: grid;
   flex: none;
@@ -1165,6 +1291,18 @@
 .ageSeatCrowned .ageRank,
 .ageSeatCrowned .ageCards {
   color: var(--clay-deep);
+}
+
+.is-defeat .ageSeatCrowned {
+  background: var(--bz-dk-12);
+  box-shadow:
+    inset 0 4px 0 var(--bz-lo),
+    var(--socket-rim);
+}
+
+.is-defeat .ageSeatCrowned .ageRank,
+.is-defeat .ageSeatCrowned .ageCards {
+  color: var(--bz-lo);
 }
 
 .tabletFoot {

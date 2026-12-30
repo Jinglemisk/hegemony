@@ -11,6 +11,7 @@ import {
   clampTarget,
   inFront,
   project,
+  smooth,
   stepCamera,
   unproject,
   viewOf,
@@ -63,6 +64,10 @@ const EDGE_SPEED = 900;
 /** How far south of its tile's centre a plate stands close in, in world units: the middle
  *  of the lane the layout keeps clear for it (`labelClear`). */
 const PLATE_LANE = 0.5;
+/** The move to the winner's Metropolis as the game ends: its seconds, and how close it
+ *  comes, as a multiple of the opening view's zoom. */
+const APPROACH_S = 1.8;
+const APPROACH_ZOOM = 2.8;
 type Point2 = { x: number; y: number };
 /** A hex's drawn width, flat side to flat side, in world units; and the distance from a
  *  tile's centre to its neighbour's. */
@@ -735,6 +740,8 @@ export function createRuntime({
   let raf = 0;
   let last = 0;
   let moving = false;
+  /** The move to the winner's Metropolis, while it runs: how far in it is, in seconds. */
+  let approach: { from: Cam; to: Cam; at: number; done: () => void } | null = null;
   /** Whether this placing may choose the floating labels' spots: the first one, and the
    *  one `REST_MS` after the camera stops. */
   let rested = true;
@@ -790,6 +797,7 @@ export function createRuntime({
     // Nothing but the sea and its life is moving: wait for the next 30th of a second.
     const still =
       !camDirty &&
+      !approach &&
       !gesture &&
       !reaction &&
       !edge.x &&
@@ -815,7 +823,26 @@ export function createRuntime({
       const step = EDGE_SPEED * Math.min(0.05, dt);
       nudge(edge.x * step, edge.y * step);
     }
-    moving = stepCamera(cam, goal, frame, shape.reach, rate);
+    let arrived: (() => void) | null = null;
+    if (approach) {
+      const { from, to } = approach;
+      approach.at += dt;
+      const k = smooth(0, 1, approach.at / APPROACH_S);
+      const ease = (a: number, b: number) => a + (b - a) * k;
+      Object.assign(goal, {
+        tx: ease(from.tx, to.tx),
+        ty: ease(from.ty, to.ty),
+        z: Math.exp(ease(Math.log(from.z), Math.log(to.z))),
+        rot: ease(from.rot, to.rot),
+        anchor: null,
+      });
+      if (k === 1) {
+        arrived = approach.done;
+        approach = null;
+      }
+    }
+    // The approach eases by itself, so the camera takes each of its steps whole.
+    moving = stepCamera(cam, goal, frame, shape.reach, approach || arrived ? 1 : rate);
     if (pose() !== before) camDirty = true;
     const v = viewOf(cam, frame);
     if (camDirty) {
@@ -851,7 +878,8 @@ export function createRuntime({
     }
     scene.render();
     if (stage.dataset.ready === undefined) stage.dataset.ready = "";
-    if (moving || live || reaction || edge.x || edge.y) kick();
+    arrived?.();
+    if (moving || approach || live || reaction || edge.x || edge.y) kick();
     else last = 0;
   }
 
@@ -1187,6 +1215,29 @@ export function createRuntime({
           });
         });
       });
+    },
+    /**
+     * The game's end: move in on a tile, then call `done`. Returns what stops it, leaving
+     * the camera at the tile; or null where nothing would move (the map not drawn yet,
+     * reduced motion, no GPU, a hidden page), and `done` is never called.
+     */
+    approach(id: string, done: () => void) {
+      const cell = shape.cells[cellIndex.get(id) ?? -1];
+      if (!cell || !ready || held || !frame.W || !ambient()) return null;
+      const to: Cam = { tx: cell.x, ty: cell.y, z: APPROACH_ZOOM * frame.zFit, rot: 0 };
+      clampTarget(to, shape.reach);
+      const flight = { from: { ...cam }, to, at: 0, done };
+      approach = flight;
+      onViewChange();
+      kick();
+      return () => {
+        if (approach !== flight) return;
+        approach = null;
+        Object.assign(cam, to);
+        holdGoal();
+        camDirty = true;
+        kick();
+      };
     },
     /** Back to the opening view: the compass, 0 and Home. */
     reset,

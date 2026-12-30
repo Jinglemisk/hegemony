@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act } from "react";
+import { act, useImperativeHandle, type Ref } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
@@ -17,8 +17,18 @@ import { forceEndTurn } from "../sim/runner";
 import { buildNewGame } from "../sim/setup";
 import { HegemonyBoard } from "./HegemonyBoard";
 
-// The map draws with WebGL, which jsdom lacks; this test exercises the dialogs.
-vi.mock("./frame/map3d/LivingMap", () => ({ default: () => null }));
+// The map draws with WebGL, which jsdom lacks; this test exercises the dialogs. Its one
+// call from the shell, the move to the winner, finds a map not drawn yet unless a test
+// says otherwise.
+const map = vi.hoisted(() => ({
+  approach: (_tileId: string, _done: () => void): (() => void) | null => null,
+}));
+vi.mock("./frame/map3d/LivingMap", () => ({
+  default: function LivingMap({ ref }: { ref?: Ref<typeof map> }) {
+    useImperativeHandle(ref, () => ({ approach: (id, done) => map.approach(id, done) }));
+    return null;
+  },
+}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -313,4 +323,60 @@ it("shows a persistent post-game action bar after Inspect the board and reopens 
 
   act(() => button("Replay Seed").click());
   expect(onReplaySeed).toHaveBeenCalledTimes(1);
+});
+
+it("holds the results for the move to the winner, which a key skips and a reopening does not repeat", async () => {
+  const G = structuredClone(
+    buildNewGame({
+      seed: 42,
+      mode: "standard",
+      boardLayout: "scenario",
+      opening: "fixed",
+      seatRngs: createSeatRngs(deriveBotSeed(42)),
+    }),
+  );
+  G.pendingPlayerEvent = null;
+  const stop = vi.fn();
+  const approach = vi.spyOn(map, "approach").mockReturnValue(stop);
+  const render = () =>
+    root.render(
+      <HegemonyBoard
+        G={projectForPlayer(G.definition, structuredClone(G), "0").state}
+        ctx={{ phase: G.phase, currentPlayer: G.currentPlayer, turn: G.turn }}
+        moves={createCommandMoves(() => {})}
+        events={createCommandEvents(() => {})}
+        playerID="0"
+        onPlayerIDChange={() => {}}
+        isActive={false}
+        hotseat
+        humans={["0"]}
+      />,
+    );
+  // The map loads on its own; the game ends once it stands.
+  await act(async () => render());
+  G.phase = "gameOver";
+  G.winner = "1";
+  G.gameOverReason = "victoryRace";
+  act(render);
+
+  const title = () => container.querySelector("#game-over-title")?.textContent;
+  expect(approach).toHaveBeenCalledWith(G.players["1"].settlements[0], expect.any(Function));
+  expect(title()).toBeUndefined();
+
+  act(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", repeat: true })));
+  expect(title()).toBeUndefined();
+  act(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: " " })));
+  expect(title()).toBe("You have lost");
+  expect(stop).toHaveBeenCalled();
+
+  const press = (name: string) =>
+    act(() =>
+      [...container.querySelectorAll("button")]
+        .find((b) => b.textContent?.trim() === name)!
+        .click(),
+    );
+  press("Inspect the board");
+  press("View Results");
+  expect(title()).toBe("You have lost");
+  expect(approach).toHaveBeenCalledTimes(1);
 });

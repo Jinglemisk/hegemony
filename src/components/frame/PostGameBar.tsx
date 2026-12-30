@@ -1,5 +1,6 @@
 import type { HegemonyState, PlayerId } from "../../game/types";
 import { toRoman } from "../../ui/formatters";
+import { endingFor } from "../board/modals/ending";
 import { Panel } from "../chrome/Panel";
 import { Lacquer, Plaque } from "../chrome/controls";
 import { SeatCoin } from "../chrome/SeatCoin";
@@ -13,13 +14,13 @@ import { Tip, TipBody } from "./parts";
  */
 export function PostGameBar({
   G,
-  viewerId,
+  humans,
   onViewResults,
   onRematch,
   onReturnToLobby,
 }: {
   G: HegemonyState;
-  viewerId: PlayerId;
+  humans: readonly PlayerId[];
   onViewResults: () => void;
   onRematch?: () => void;
   onReturnToLobby?: () => void;
@@ -28,7 +29,7 @@ export function PostGameBar({
   if (!winner) return null;
 
   const winnerName = G.players[winner].name;
-  const you = winner === viewerId;
+  const you = endingFor(winner, humans).you === winner;
 
   return (
     <aside

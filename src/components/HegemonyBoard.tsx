@@ -12,6 +12,7 @@ import type { CSSProperties, ComponentProps } from "react";
 import { useOptionalMusic } from "../audio/context";
 import { deriveGameplayAudio } from "../audio/mood";
 import { privateMoment } from "../client/controller";
+import { isCapital } from "../game/core/query";
 import { seatsOf } from "../game/seats";
 import type { BotTurnState, GameEvents, GameMoves, LocalContext } from "../client/controller";
 import {
@@ -67,6 +68,7 @@ import { useMomentToasts, useOwnMoment } from "./frame/moments";
 import { Prose } from "./AnnotatedText";
 import { TurnNotice } from "./frame/TurnNotice";
 import { useTurnClock } from "./frame/turnClock";
+import type { MapHandle } from "./frame/map3d/LivingMap";
 import { Alarms } from "./frame/Alarms";
 import { dealEndTurnReason } from "../game/deals";
 import { EndTurn } from "./frame/EndTurn";
@@ -123,6 +125,9 @@ type BoardProps = {
   /** Report when a human ceremony modal is open so bots wait before acting behind it. */
   onBotsPaused?: (paused: boolean) => void;
 };
+
+/** The longest the results wait for the camera's move to the winner (it takes 1.8 s). */
+const APPROACH_LIMIT_MS = 3000;
 
 type SetupPlacement = "capital" | "city" | "colony";
 
@@ -186,7 +191,8 @@ type Moment =
   | { kind: "revolt"; entry: ComponentProps<typeof RevoltModal>["entry"] }
   /** `reveal`: the card turning at the year; without it, the face from its alarm. */
   | { kind: "yearCard"; reveal: boolean }
-  | { kind: "gameOver" }
+  /** `approach`: the camera is on its way to the winner's Metropolis; the results wait. */
+  | { kind: "gameOver"; approach: boolean }
   | { kind: "turnNotice"; begins: string }
   /** `asked`: from End turn, before the turn is committed. */
   | { kind: "hunger"; unfed: number; asked: boolean }
@@ -249,6 +255,7 @@ export function HegemonyBoard({
   // mid-year starts on it read. `moment`: the private moment last begun (see
   // `privateMoment`); a new one waits behind the turn notice, and a game opened
   // mid-turn starts begun. `gameOver`: the end was put aside to inspect the board.
+  // `approach`: the camera has made its move to the winner, which it makes once.
   const [seen, setSeen] = useState(() => ({
     year:
       (G.phase !== "gameplay" && G.phase !== "gameOver") || dev.draftSummary
@@ -258,6 +265,7 @@ export function HegemonyBoard({
           : G.year,
     moment: dev.turnNotice || dev.viewer ? null : privateMoment(G, humans),
     gameOver: false,
+    approach: false,
   }));
   // The draft is read back once its last pick lands, until the opener turns the year.
   const [seenPhase, setSeenPhase] = useState(ctx.phase);
@@ -351,7 +359,8 @@ export function HegemonyBoard({
     if (revolt.entry) return { kind: "revolt", entry: revolt.entry };
     if (hotseat && G.activeYearCard && G.year > seen.year)
       return { kind: "yearCard", reveal: true };
-    if (ctx.phase === "gameOver" && !seen.gameOver) return { kind: "gameOver" };
+    if (ctx.phase === "gameOver" && !seen.gameOver)
+      return { kind: "gameOver", approach: !seen.approach };
     const begins = privateMoment(G, humans);
     if (hotseat && begins !== null && begins !== seen.moment) return { kind: "turnNotice", begins };
     if (decision?.source === "hungerDecision")
@@ -363,6 +372,36 @@ export function HegemonyBoard({
     if (held === "yearFace") return { kind: "yearCard", reveal: false };
     return null;
   })();
+  const map = useRef<MapHandle>(null);
+  const approaching = moment?.kind === "gameOver" && moment.approach;
+  const approachWinner = useEffectEvent((done: () => void) => {
+    const { winner } = G;
+    const home = winner && G.players[winner].settlements.find((id) => isCapital(G, winner, id));
+    return (home && map.current?.approach(home, done)) || null;
+  });
+  useEffect(() => {
+    if (!approaching) return;
+    const arrive = () => setSeen((current) => ({ ...current, approach: true }));
+    const stop = approachWinner(arrive);
+    if (!stop) return arrive();
+    // Any press or key skips it, and reaches nothing under it. End turn's key may still
+    // be held down from the turn that ended the game: its repeats are not a skip.
+    const skip = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!(event as KeyboardEvent).repeat) arrive();
+    };
+    window.addEventListener("pointerdown", skip, { capture: true });
+    window.addEventListener("keydown", skip, { capture: true });
+    // The results never wait on the map's drawing: a hidden page or a lost GPU stops it.
+    const late = window.setTimeout(arrive, APPROACH_LIMIT_MS);
+    return () => {
+      stop();
+      window.clearTimeout(late);
+      window.removeEventListener("pointerdown", skip, { capture: true });
+      window.removeEventListener("keydown", skip, { capture: true });
+    };
+  }, [approaching]);
   // A person's turn is timed from when it begins: in hotseat once its seat has taken
   // the screen at the turn notice. Assembly proposals are not timed.
   const timedTurn = privateMoment(G, humans);
@@ -385,6 +424,7 @@ export function HegemonyBoard({
         inLobby: false,
         G,
         viewerId,
+        humans,
         phase: ctx.phase,
         momentKind,
         assemblyStage,
@@ -397,6 +437,7 @@ export function HegemonyBoard({
     opening,
     G,
     viewerId,
+    humans,
     ctx.phase,
     momentKind,
     assemblyStage,
@@ -773,12 +814,12 @@ export function HegemonyBoard({
                       {ctx.phase === "gameOver" && seen.gameOver ? (
                         <PostGameBar
                           G={G}
+                          humans={humans}
                           onRematch={onRematch}
                           onReturnToLobby={onReturnToLobby}
                           onViewResults={() =>
                             setSeen((current) => ({ ...current, gameOver: false }))
                           }
-                          viewerId={viewerId}
                         />
                       ) : null}
                       {showBotBanner && botTurn ? (
@@ -867,6 +908,7 @@ export function HegemonyBoard({
                     onViewChange={() => setMapSelectionTarget(null)}
                     placementActive={Boolean(mapSelection.selection) || ctx.phase === "setupColony"}
                     reachFrom={reachFrom}
+                    ref={map}
                     selectedTileId={selectedTileId}
                   />
                 </Suspense>
@@ -1067,9 +1109,10 @@ export function HegemonyBoard({
                         <YearCardModal onClose={() => setHeld(null)} reveal={false} />
                       );
                     case "gameOver":
-                      return (
+                      return moment.approach ? null : (
                         <GameOverModal
                           G={G}
+                          humans={humans}
                           matchSeed={matchSeed}
                           onInspectBoard={() =>
                             setSeen((current) => ({ ...current, gameOver: true }))
@@ -1077,7 +1120,6 @@ export function HegemonyBoard({
                           onRematch={onRematch}
                           onReplaySeed={onReplaySeed}
                           onReturnToLobby={onReturnToLobby}
-                          viewerId={viewerId}
                         />
                       );
                     case "turnNotice":

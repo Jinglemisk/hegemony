@@ -623,6 +623,14 @@
   font-size: var(--t-14);
   line-height: var(--lh-20);
 }
+.ageFeatValue {
+  font-size: var(--t-16);
+  line-height: var(--lh-20);
+}
+.ageDuelNum {
+  font-size: var(--t-28);
+  line-height: 1.15;
+}
 .postgame-winner {
   font-size: var(--t-16);
   line-height: var(--lh-20);

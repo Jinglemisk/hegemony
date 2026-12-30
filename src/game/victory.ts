@@ -288,15 +288,33 @@ export function titleChanges(G: HegemonyState, before: TitleHolders): TitleChang
     });
 }
 
+/** A title in a seat's hands, with the nearest challenger. */
+export interface HeldTitle {
+  card: VictoryCardDefinition;
+  value: number;
+  runnerUp: { seat: PlayerId; value: number } | null;
+}
+
+/** Each title `seat` holds: what won the game for its winner, once it is over. */
+export function titlesHeld(
+  G: HegemonyState,
+  seat: PlayerId,
+  standings = victoryStandings(G),
+): HeldTitle[] {
+  return standings
+    .filter((standing) => standing.holder === seat)
+    .map((standing) => ({
+      card: standing.card,
+      value: standing.values[seat],
+      runnerUp: runnerUp(standing, seat),
+    }));
+}
+
 /** A seat holding enough titles to win at the start of its next turn, unless the
- *  table breaks one first: each title it holds with the nearest challenger. */
+ *  table breaks one first. */
 export interface VictoryThreat {
   seat: PlayerId;
-  titles: Array<{
-    card: VictoryCardDefinition;
-    value: number;
-    runnerUp: { seat: PlayerId; value: number } | null;
-  }>;
+  titles: HeldTitle[];
 }
 
 export function victoryThreats(G: HegemonyState): VictoryThreat[] {
@@ -313,19 +331,8 @@ function seatsHolding(G: HegemonyState, holds: (count: number) => boolean): Vict
   if (G.phase !== "gameplay") return [];
   const standings = victoryStandings(G);
   return seatsOf(G).flatMap((seat) => {
-    const held = standings.filter((standing) => standing.holder === seat);
-    return holds(held.length)
-      ? [
-          {
-            seat,
-            titles: held.map((standing) => ({
-              card: standing.card,
-              value: standing.values[seat],
-              runnerUp: runnerUp(standing, seat),
-            })),
-          },
-        ]
-      : [];
+    const titles = titlesHeld(G, seat, standings);
+    return holds(titles.length) ? [{ seat, titles }] : [];
   });
 }
 

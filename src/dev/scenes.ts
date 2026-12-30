@@ -36,8 +36,10 @@ import lateGameJson from "./late-game.json?raw";
  * lost), `?dev=riot-cards` (a riot rolled on
  * two pops, the seat holding two development cards), `?dev=revolt` (the revolt card),
  * `?dev=rival-unrest` (a rival's riot and another's revolt, toasted), `?dev=threat` (a rival
- * holding three titles, with the title toasts), `?dev=race` and `?dev=age-end` (the two
- * tablets), `?dev=turn-notice` (the turn notice), `?dev=alarms` (a rival one title short,
+ * holding three titles, with the title toasts), the game's end as each table sees it:
+ * `?dev=race` and `?dev=age-end` (people at every seat), `?dev=victory` and `?dev=defeat`
+ * (one person against bots, on the Year 9 board; the camera's move wants a drawn map, so
+ * see it by ending the turn under `?dev=threat`), `?dev=turn-notice` (the turn notice), `?dev=alarms` (a rival one title short,
  * and the seat with gold and stone for a Port), `?dev=assembly-ballot`, `-vote` and
  * `-rises` (the fourth sitting's ballot), `?dev=trade` (the seat holding wood to offer,
  * each rival holding stone), `?dev=trade-cards` (every seat holding a Caravan and a
@@ -72,6 +74,8 @@ export type DevShell = {
   /** Toast title changes since this state, with the threat panel open. */
   titlesFrom?: HegemonyState;
   viewer?: PlayerId | null;
+  /** The seats people play here, the bots taking the rest. */
+  humans?: PlayerId[];
 };
 
 export type DevScene = { G: HegemonyState; shell?: DevShell };
@@ -186,8 +190,17 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
     G: endCurrentTurn(threaten(G, nextSeat(G, G.currentPlayer))),
     shell: { viewer: G.currentPlayer },
   }),
+  victory: (G) => {
+    const end = wonByNextSeat(G);
+    return { G: end, shell: { viewer: end.winner, humans: [end.winner!] } };
+  },
+  defeat: (G) => {
+    const end = wonByNextSeat(G);
+    const loser = nextSeat(end, end.winner!);
+    return { G: end, shell: { viewer: loser, humans: [loser] } };
+  },
   "age-end": (G) => {
-    let last = produce(G, (draft) => {
+    let last = produce(storedLateGame(G) ?? G, (draft) => {
       draft.year = lastYear(draft);
     });
     for (let guard = 0; last.phase === "gameplay" && guard < 8; guard++)
@@ -295,6 +308,12 @@ export const DEV_SCENES: Record<string, (G: HegemonyState) => DevScene> = {
   deals: (G) => ({ G: standingDeals(G) }),
   "deal-short": (G) => ({ G: shortPayment(standingDeals(G)) }),
 };
+
+/** The race won on the Year 9 board, by the seat after the one playing. */
+function wonByNextSeat(G: HegemonyState): HegemonyState {
+  const board = clearFate(storedLateGame(G) ?? G);
+  return endCurrentTurn(threaten(board, nextSeat(board, board.currentPlayer)));
+}
 
 /** On the Year 9 board, Damon's two standing deals: 3 stone a year to Nikos for 2 food
  *  a year, and Theron's Pearls on loan for 2 influence a year. Made by real offers. */

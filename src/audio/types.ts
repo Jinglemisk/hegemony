@@ -67,7 +67,7 @@ export type MusicSettings = {
 export type PlaybackPhase =
   "stopped" | "waiting-gesture" | "loading" | "playing" | "paused" | "resting";
 
-export type StingerTone = "gift" | "wound" | "rite";
+export type StingerTone = "gift" | "wound" | "rite" | "triumph" | "defeat";
 
 export type GameplayAudioContext = {
   mood: MusicMood;
