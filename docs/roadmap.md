@@ -41,10 +41,10 @@ In the owner's order.
      net-new parallel tracks with minimal file overlap against Paths 1–4.
    - **Track C (3D readability & card art)** extends **Path 4**
      ([3D map, second pass](plans/map-second-pass.md)).
-   - **Track D (Trade/Assembly/Idea UX, Undo)** intersects **Paths 1 & 2**; any item that
-     changes rules or adds a `GameCommand` (e.g. `LOOP-03` length-scaled victory minimums or
-     `QOL-02` deterministic Undo) follows the v1 freeze, owner-decision and three-axis parity
-     contracts below before implementation.
+   - **Track D (Trade/Assembly/Idea UX)** intersects **Paths 1 & 2**; any item that
+     changes rules or adds a `GameCommand` (e.g. `LOOP-03` length-scaled victory minimums)
+     follows the v1 freeze, owner-decision and three-axis parity contracts below before
+     implementation. There is no undo: every move stays final (owner, 2026-12-31).
    - **Track E (Bot turn pacing, delta juice, controls, polis identity)** layers on top of
      **Path 1** ([improving the bots](plans/outcome-driven-ai.md)) and preserves its standing
      ruling: **one outcome-driven bot, no gameplay-altering AI personalities** — identity items

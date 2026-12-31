@@ -1,7 +1,7 @@
 {
   "id": "QOL-02",
   "title": "Single-Turn Undo / Rewind for Deterministic Actions",
-  "status": "todo",
+  "status": "deferred",
   "priority": "P0",
   "size": "M",
   "track": "gameplay",
@@ -39,5 +39,5 @@
       "done": false
     }
   ],
-  "notes": ""
+  "notes": "Owner, 2026-12-31: no undo. Every move stays final."
 }
