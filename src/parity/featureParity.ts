@@ -240,9 +240,9 @@ export const PARITY_BEHAVIOR_FIXTURES = {
     implementation: "src/game/trade.test.ts",
     evidence: "never lets a card be played on the turn it was received",
   },
-  botDeclinesCardAsk: {
-    implementation: "src/sim/tradePolicy.test.ts",
-    evidence: "declines an offer that asks it for a held card, whatever else it pays",
+  botWeighsCards: {
+    implementation: "src/sim/dealPolicy.test.ts",
+    evidence: "gives the card it values least",
   },
   cardTradeTelemetry: {
     implementation: "src/sim/telemetry.test.ts",
@@ -924,13 +924,13 @@ export const FEATURE_PARITY = {
     ids: ["cardCount", "giverPick", "pickRedaction"],
     engine: { implementation: "src/game/trade.ts", evidence: "heldPick" },
     frontend: { implementation: "src/components/frame/trade/CardPick.tsx", evidence: "CardPick" },
-    simulation: { implementation: "src/sim/policies.ts", evidence: "A bot gives no held card" },
+    simulation: { implementation: "src/sim/policies.ts", evidence: "cardsToGive" },
     telemetry: { implementation: "src/sim/telemetry.ts", evidence: "deck.traded" },
     behaviorFixtures: [
       "cardTradeRedaction",
       "cardTradePick",
       "cardTradeTurn",
-      "botDeclinesCardAsk",
+      "botWeighsCards",
       "cardTradeTelemetry",
     ],
   },

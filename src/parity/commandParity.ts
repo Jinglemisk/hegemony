@@ -264,22 +264,21 @@ export const COMMAND_PARITY = {
     ),
     simulation: simulated("master-rule", "withdrawAnswered"),
   },
-  // Bots make no deals: they decline every offer and take no counter that would leave one
-  // (docs/reference/ai.md, Trade). A seat that comes to hold a deal keeps it on a short
-  // payment and never ends it.
+  // Bots propose no deals but take, keep and end them by worth (docs/reference/ai.md,
+  // Trade).
   dealEnd: {
     frontend: interactive(
       "src/components/frame/trade/DealCard.tsx",
       "src/components/left/drawers/TradeDrawer.tsx",
     ),
-    simulation: simulated("master-rule", "answerOffer and takeCounter refuse deal terms"),
+    simulation: simulated("master-rule", "endDealByRule"),
   },
   dealShortfall: {
     frontend: interactive(
       "src/components/frame/trade/DealCard.tsx",
       "src/components/left/drawers/TradeDrawer.tsx",
     ),
-    simulation: simulated("master-rule", "profilePolicy keeps the deal"),
+    simulation: simulated("master-rule", "answerShort"),
   },
   endTurn: {
     frontend: interactive("src/components/frame/EndTurn.tsx"),

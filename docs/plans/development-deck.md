@@ -66,8 +66,8 @@ already near +3 and should not pay a realm to empty its slave stack. The figures
 
 **Bots.**
 
-- Card trading: bots put no card in a trade, decline an offer that asks them for one, and
-  count a card they would receive as worth nothing.
+- Card trading: bots answer a trade with cards in it but propose none. They do not weigh what
+  a rival card they sell may do to them.
 - The forecast charges a riot's pops at the pop's weight and does not yet price a held card
   standing in for one.
 - A card's value is its flat material value at the seat's weights, not a forecast of when it

@@ -75,6 +75,7 @@ describe("the bots' profiles", () => {
         ],
         counterStep: 1,
         offers: 1,
+        partnerEnds: 0.75,
       },
       ideas: {
         doleUsesAYear: 2,

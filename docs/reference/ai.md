@@ -436,19 +436,52 @@ it pays.
   best turn beats the best turn without it by the margin goes to every rival that could
   pay and gains no title from it. The search takes the Dole, so a deal worse than the
   Dole's food never wins. A bot offers stocks only, never pops or goods; it answers any
-  offer, pops and goods included.
+  offer, pops, goods, cards and standing deals included.
 - **Offering in a sitting.** A seat short of the influence for the draw or repeal it
   wants, or of the gold or influence for the votes its own proposal needs, offers for
   it in the preparation, then presses Ready.
 - **Pacing.** One offer a turn and one a sitting, read off the engine's count
   (`offersMade`), so a bot never repeats a declined offer in the same window.
-- **Cards.** A bot puts no held card in a trade: it declines an offer that asks it for
-  one and takes no counter that does. A card it would receive counts for nothing in the
-  deal's worth, since `tradeForEval` leaves cards where they are.
-- **Deals.** A bot declines any offer with a yearly line or a loan and takes no counter
-  with one, so no bot makes a standing deal. A seat that comes to hold one keeps it when
-  its partner pays short, since a short payment unanswered blocks the end of the turn.
-  Valuing, offering and ending deals wait for the bot work.
+- **Cards.** A bot proposes no trade with a held card in it, and answers one. Asked for
+  cards it gives those it values least, at what its hand counts them at. A card it would
+  receive counts as an unseen one, so the answer never depends on which card it is. A
+  hand's cards wait a year, so a bot that looks one year ahead counts its hand for
+  nothing; a trade counts it over two years, or Easy would give its cards away.
+- **Deals.** A bot proposes no standing deal, and answers one. See below.
+
+### Standing deals
+
+`tradeForEval` leaves the deal a trade would make, and the forecast plays it out year by
+year (`dealForecast.ts`): the engine's own settlement, in the table's order of play, with
+loans going back and deals running out when they should. The forecast's own year stands
+still, so without this a deal made this year never settled in it and one running out never
+closed. Paying a line leaves less for the Dole and for calm, so a promise that starves the
+realm shows as pops lost.
+
+- **What the partner can pay** is what the table sees: its stocks and its printed income,
+  unspent. The first payment that falls short, on either side, ends the deal in the
+  forecast, as the seat across would cancel.
+- **The partner may leave.** Either seat may end a deal for nothing, so the score moves
+  three quarters of the way (`trade.partnerEnds`) to the future where the partner ends it
+  at its next turn, when that future is worse. So a bot pays at once at most about a third
+  of what a promise would be worth kept. When the future is better it does not count: a
+  partner keeps a deal that costs the bot. A partner that already has a deal with the bot
+  running out this year is taken to end the next one too; otherwise a person could sell
+  one promise many times in a turn.
+- **Loans.** A standing loan moves the good's level and luxury weight to the borrower for
+  as long as the forecast sees it stand. A one-turn loan, or one on a deal running out,
+  moves neither: it counts only at the turn ends it covers, where it can hold off a riot
+  or draw a free card. So a bot rents a good for a turn only when that turn needs it.
+- **Titles.** The title guard reads the loan and the first exchange, and the next year's
+  exchange as well, so gold paid each year does not walk a partner into Treasurer.
+- **No deal it would leave.** A bot refuses a deal it would be better off ending at its next
+  turn, however much is paid at once. Nothing on the state records what was paid for a
+  promise, so once paid it would see only the cost and end the deal.
+- **Ending.** Before anything else on its turn, a bot ends a deal when that is worth the trade margin over
+  keeping it, or when the deal is what gives its partner a title. Taking a deal needs it to
+  be no worse than ending, and ending it needs the margin, so a deal just taken is not
+  dropped for a point's drift.
+- **Short payments.** A bot keeps the deal or cancels it, whichever scores higher.
 
 The runner routes by who may act, as a server will: a seat an open offer names answers
 before the turn goes on, a bot before any person, and an answer does not count toward
@@ -485,13 +518,18 @@ Search cannot plan a sequence across turns, model general rival replies, or plan
 multi-hop routes. Saving is a value on the stocks and not a plan: a seat that makes
 none of a material asks for it in trade but does not save toward buying it, and does
 not found a forest colony in order to cut wood later. Bots model no rival when they
-price a deal, and bargain no further than one counter. The forecast buys food and calm and loses pops to riots, and
+price a deal, and bargain no further than one counter. A counter moves a one-off stock and
+never a yearly line. A bot does not see that a good it lends for a turn may count toward
+the borrower's free card and so not toward its own that year, nor that a rival card it sells
+may be played on it. It cannot take a payment now for a yearly cost, since it would end the
+deal. Easy looks one year ahead, so it weighs a standing loan against one year of its price. The forecast buys food and calm and loses pops to riots, and
 nothing else: it does not grow slaves or raise a building in a later year. The
 risk of standing near the riot line and future Idea opportunities are heuristics.
 Card values are the deck plan's material values at the seat's weights, not a forecast
 of when a card is best played. Focused tests cover build preferences, food rescue,
 bank-to-Port sequences in the economy before trade, wood for food between two bots, a
-refused deal worth less than none, a refused deal that hands Treasurer, cards bought,
+refused deal worth less than none, a refused deal that hands Treasurer, yearly deals, loans
+and cards taken, refused, kept and ended, cards bought,
 played and aimed at the leader, title decisions, Idea picks/purchases, private-information invariance, seat
 routing and telemetry denominators.
 

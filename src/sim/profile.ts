@@ -142,6 +142,10 @@ export type MasterProfile = {
     counterStep: number;
     /** Offers a turn, and a sitting. */
     offers: number;
+    /** The chance a partner ends a standing deal at its next turn. Either seat may, at
+     *  no cost, so a seat that pays at once for a promise can lose it all: at 0.75 it
+     *  pays at most about a third of what the promise would be worth kept. */
+    partnerEnds: number;
   };
   /** What a seat's Ideas are estimated to pay once it acts on them. */
   ideas: {
@@ -224,6 +228,7 @@ const MASTER: MasterProfile = {
     ],
     counterStep: 1,
     offers: 1,
+    partnerEnds: 0.75,
   },
   ideas: {
     doleUsesAYear: 2,
