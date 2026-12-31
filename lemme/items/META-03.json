@@ -1,7 +1,7 @@
 {
   "id": "META-03",
   "title": "Craft a Distinct Victory vs. Defeat Climax & Celebratory End-Game Ceremony",
-  "status": "todo",
+  "status": "done",
   "priority": "P0",
   "size": "M",
   "track": "flow",
@@ -24,20 +24,20 @@
   "acceptance": [
     {
       "text": "Create visually and emotionally distinct Victory vs. Defeat ceremonies: a golden-laurel, warm sunlit triumph treatment with the player's polis emblem/glaze when you win, versus a solemn bronze/eclipse defeat treatment when a rival claims Hegemony.",
-      "done": false
+      "done": true
     },
     {
       "text": "Lead into the end tablet with a brief (skippable, reduced-motion-safe) camera pan to the winner's Metropolis/Acropolis on the 3D board and a ceremonial audio stinger (triumphant brass/lyre chord for Victory, sombre cadence for Defeat).",
-      "done": false
+      "done": true
     },
     {
       "text": "Highlight the exact winning feat above the standings (e.g., visual showcase of the 3 winning Title plaques or the dramatic Age-End tiebreak margin) rather than plain inline text.",
-      "done": false
+      "done": true
     },
     {
       "text": "Clearly badge the human player's row ('YOU') visually in the standings table instead of hiding it inside a visuallyHidden span.",
-      "done": false
+      "done": true
     }
   ],
-  "notes": ""
+  "notes": "2026-12-31: the You tag and the coronation painting shipped with META-02 (#225). Owner: wrap up the rest: a distinct defeat (look and sound), showing off the winning titles, and the short camera move to the winner's Metropolis."
 }

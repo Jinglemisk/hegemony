@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../game/state";
+import type { PlayerId } from "../game/types";
 import {
   BUILTIN_TRACKS,
   buildBuiltinCatalog,
@@ -191,6 +192,7 @@ describe("gameplay mood and ceremony ducking derivation", () => {
         inLobby: true,
         G: null,
         viewerId: null,
+        humans: [],
         phase: null,
         momentKind: null,
         assemblyStage: null,
@@ -202,6 +204,7 @@ describe("gameplay mood and ceremony ducking derivation", () => {
       inLobby: false,
       G,
       viewerId: "0",
+      humans: ["0"],
       phase: "gameplay",
       momentKind: null,
       assemblyStage: null,
@@ -214,6 +217,7 @@ describe("gameplay mood and ceremony ducking derivation", () => {
       inLobby: false,
       G,
       viewerId: "0",
+      humans: ["0"],
       phase: "gameplay",
       momentKind: "assembly",
       assemblyStage: "vote",
@@ -226,6 +230,7 @@ describe("gameplay mood and ceremony ducking derivation", () => {
       inLobby: false,
       G,
       viewerId: "0",
+      humans: ["0"],
       phase: "gameplay",
       momentKind: "assembly",
       assemblyStage: "result",
@@ -240,6 +245,7 @@ describe("gameplay mood and ceremony ducking derivation", () => {
       inLobby: false,
       G,
       viewerId: "0",
+      humans: ["0"],
       phase: "gameplay",
       momentKind: "riot",
       assemblyStage: null,
@@ -249,17 +255,22 @@ describe("gameplay mood and ceremony ducking derivation", () => {
     expect(riot.ducked).toBe(true);
     expect(riot.stingerTone).toBe("wound");
 
-    const over = deriveGameplayAudio({
-      inLobby: false,
-      G,
-      viewerId: "0",
-      phase: "gameOver",
-      momentKind: "gameOver",
-      assemblyStage: null,
-      activeModalKind: null,
-    });
-    expect(over.mood).toBe("threat");
-    expect(over.ducked).toBe(true);
+    // The end sounds as it reads: a bot's win is the people's defeat, a person's a triumph.
+    G.phase = "gameOver";
+    const over = (winner: PlayerId, humans: PlayerId[]) =>
+      deriveGameplayAudio({
+        inLobby: false,
+        G: { ...G, winner },
+        viewerId: "0",
+        humans,
+        phase: "gameOver",
+        momentKind: "gameOver",
+        assemblyStage: null,
+        activeModalKind: null,
+      });
+    expect(over("0", ["0"])).toMatchObject({ mood: "peace", ducked: true, stingerTone: "triumph" });
+    expect(over("1", ["0"])).toMatchObject({ mood: "threat", ducked: true, stingerTone: "defeat" });
+    expect(over("1", ["0", "1"]).stingerTone).toBe("triumph");
   });
 });
 

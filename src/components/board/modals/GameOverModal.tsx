@@ -4,35 +4,48 @@ import { playerStandings } from "../../../game/score";
 import {
   ageEndRanking,
   realmCount,
+  titlesHeld,
   victoryCardsHeld,
   victoryMetricValue,
   victoryStandings,
 } from "../../../game/victory";
+import type { HeldTitle } from "../../../game/victory";
 import type { HegemonyState, PlayerId } from "../../../game/types";
 import { formatSignedNumber, numberWord, toRoman } from "../../../ui/formatters";
+import { titleValue } from "../../../ui/frameFormat";
 import { TIEBREAK_RASTERS } from "../../../ui/iconRegistry";
+import { glazeOf } from "../../../ui/playerGlazes";
 import { Prose } from "../../AnnotatedText";
 import { Plaque } from "../../chrome/controls";
 import { SeatCoin } from "../../chrome/SeatCoin";
 import { Ico, Tip, TipBody } from "../../frame/parts";
 import { Tooltip } from "../../overlays/Tooltip";
+import { endingFor } from "./ending";
 import { ModalShell } from "./ModalShell";
 
-const HEGEMON_VICTORY_ART = new URL(
-  "../../../../assets/chrome/hegemon-victory.webp",
-  import.meta.url,
-).href;
+const ART = {
+  triumph: {
+    src: new URL("../../../../assets/chrome/hegemon-victory.webp", import.meta.url).href,
+    alt: "Classical Greek illustration of the Hegemon crowned with laurel beneath an Ionic temple overlooking the Aegean islands",
+  },
+  defeat: {
+    src: new URL("../../../../assets/chrome/hegemon-defeat.webp", import.meta.url).href,
+    alt: "Classical Greek illustration of a statesman seated on a step with his head bowed, a laurel wreath laid beside him",
+  },
+};
 
 /**
  * The end of the game: someone opened their turn holding enough titles (the race),
- * or the year deck ran out and the tally resolved (the age). Led by the Hegemon
- * coronation artwork and proclamation over a horizontal row of player cards; toggling
- * "More details" smoothly collapses the artwork while extending each player column
- * vertically into a full side-by-side post-game ledger.
+ * or the year deck ran out and the tally resolved (the age). Its treatment follows whose
+ * ending it is (`endingFor`): a triumph in gold with the winner's coin and glaze, or a
+ * defeat in bronze that says who won. The painting and proclamation lead, then what won
+ * it, over a horizontal row of player cards; toggling "More details" collapses the
+ * painting and the winning feat while extending each player column vertically into a full
+ * side-by-side post-game ledger.
  */
 export function GameOverModal({
   G,
-  viewerId,
+  humans,
   matchSeed,
   onInspectBoard,
   onRematch,
@@ -40,7 +53,7 @@ export function GameOverModal({
   onReturnToLobby,
 }: {
   G: HegemonyState;
-  viewerId: PlayerId;
+  humans: readonly PlayerId[];
   matchSeed?: number;
   onInspectBoard: () => void;
   onRematch?: () => void;
@@ -66,20 +79,24 @@ export function GameOverModal({
           victoryCardsHeld(G, b) - victoryCardsHeld(G, a) ||
           realmCount(G, b) - realmCount(G, a),
       );
-  const you = winner === viewerId;
+  const { mood, you } = endingFor(winner, humans);
+  const lost = mood === "defeat";
+  const art = ART[mood];
   const name = (seat: PlayerId) => G.players[seat].name;
+  const rules = `${winner === you ? "You rule" : `${name(winner)} rules`} the Hegemony`;
   const toWin = numberWord(G.ruleset.victory.cardsToWin);
 
   return (
     <ModalShell
       backdropClassName="tabletScrim"
       ceremony="rite"
-      className={`ceremonyTablet ageEnd${detailed ? " is-detailed" : ""}`}
+      className={`ceremonyTablet ageEnd is-${mood}${detailed ? " is-detailed" : ""}`}
       labelledBy="game-over-title"
     >
-      <div className="ageTopBand">
+      <div className="ageTopBand" style={{ "--owner": glazeOf(winner) } as CSSProperties}>
         <span className="ageTopKicker label">
-          {raced ? "The race is won" : "The age has ended"} · Year {toRoman(G.year)}
+          {raced ? `The race is ${lost ? "lost" : "won"}` : "The age has ended"} · Year{" "}
+          {toRoman(G.year)}
         </span>
       </div>
 
@@ -87,30 +104,47 @@ export function GameOverModal({
         <div aria-hidden={detailed} className="ageHeroStage">
           <div className="ageHeroClip">
             <figure className="ageHero">
-              <img
-                alt="Classical Greek illustration of the Hegemon crowned with laurel beneath an Ionic temple overlooking the Aegean islands"
-                className="ageHeroArt"
-                height={1024}
-                src={HEGEMON_VICTORY_ART}
-                width={1536}
-              />
+              <img alt={art.alt} className="ageHeroArt" height={1024} src={art.src} width={1536} />
             </figure>
           </div>
         </div>
 
         <header className="ageProclamation">
           <h2 className="display display-xl ageHeadline" id="game-over-title">
-            <SeatCoin seat={winner} size={32} />
-            <span>{name(winner)} rules the Hegemony</span>
+            {lost ? null : (
+              <span className="ageCrest">
+                <SeatCoin seat={winner} size={36} />
+              </span>
+            )}
+            <span>{lost ? `You have ${you ? "" : "all "}lost` : rules}</span>
           </h2>
+          {lost ? (
+            <p className="title ageVictor">
+              <SeatCoin seat={winner} size={32} />
+              {rules}
+            </p>
+          ) : null}
           <p className="tabletVoice body-em">
             <Prose links={false}>
               {raced
-                ? `${you ? "You opened your" : `${name(winner)} opened their`} turn holding ${toWin} titles.`
+                ? `${winner === you ? "You opened your" : `${name(winner)} opened their`} turn holding ${toWin} titles.`
                 : "The last year has passed. Most titles wins."}
             </Prose>
           </p>
         </header>
+
+        <div aria-hidden={detailed} className="ageHeroStage">
+          <div className="ageHeroClip">
+            {tally ? (
+              <DecidingMargin name={name} tally={tally} you={you} />
+            ) : (
+              <WinningTitles
+                name={(seat) => (seat === you ? "you" : name(seat))}
+                titles={titlesHeld(G, winner)}
+              />
+            )}
+          </div>
+        </div>
 
         <div className="ageStandingsBar">
           <span className="label ageStandingsHeading">Final Standings</span>
@@ -141,14 +175,13 @@ export function GameOverModal({
             const laws = victoryMetricValue(G, id, "voice");
             const luxuries = G.board.luxuries.filter((asset) => asset.owner === id).length;
             const ideas = G.players[id].nationalIdeas.length;
-            const isViewer = id === viewerId;
 
             return (
               <li className={id === winner ? "ageSeat ageSeatCrowned" : "ageSeat"} key={id}>
                 <div className="ageSeatSummary">
                   <div className="ageSeatTop">
                     <span className="ageRank num stat">#{index + 1}</span>
-                    {isViewer ? <span className="ageYouTag">You</span> : null}
+                    {id === you ? <span className="ageYouTag">You</span> : null}
                   </div>
                   <div className="ageSeatIdentity">
                     <SeatCoin seat={id} size={32} />
@@ -263,13 +296,6 @@ export function GameOverModal({
             );
           })}
         </ol>
-
-        {tally && tally.decidedBy !== "titles" ? (
-          <p className="ageTiebreak body">
-            <Ico path={TIEBREAK_RASTERS[tally.decidedBy]} size="ui" />
-            {tiebreakLine(tally, viewerId, name)}
-          </p>
-        ) : null}
       </div>
 
       <footer className="tabletFoot ageActs">
@@ -340,19 +366,89 @@ export function GameOverModal({
   );
 }
 
+/** What won the race: each title the winner holds, its number and the nearest rival's. */
+function WinningTitles({
+  titles,
+  name,
+}: {
+  titles: HeldTitle[];
+  name: (seat: PlayerId) => string;
+}) {
+  return (
+    <ul aria-label="The winning titles" className="ageFeats">
+      {titles.map(({ card, value, runnerUp }) => (
+        <li className="ageFeat" key={card.id}>
+          <span className="ageFeatDisc">
+            <Ico path={`victory/${card.id}`} size="tile" />
+          </span>
+          <span className="ageFeatWords">
+            <b className="title">{card.shortName ?? card.name}</b>
+            <span className="ageFeatValue">{titleValue(card.metric, value)}</span>
+            {runnerUp ? (
+              <span className="caption">
+                next best {name(runnerUp.seat)} {runnerUp.value}
+              </span>
+            ) : null}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const DECIDED_ON = {
+  titles: "Titles",
+  realm: "Realm count",
+  pops: "Pops",
+  seat: "Seat order",
+} as const;
+
+/** What won the age: the number that set the first two seats apart, side against side. */
+function DecidingMargin({
+  tally,
+  you,
+  name,
+}: {
+  tally: ReturnType<typeof ageEndRanking>;
+  you: PlayerId | null;
+  name: (seat: PlayerId) => string;
+}) {
+  const { decidedBy } = tally;
+  const [first, second] = tally.rows;
+  return (
+    <div className="ageMargin">
+      <div aria-hidden="true" className="ageDuel">
+        <SeatCoin seat={first.seat} size={40} />
+        {decidedBy === "seat" ? null : <b className="ageDuelNum">{first[decidedBy]}</b>}
+        <span className="ageDuelOn label">
+          <Ico
+            path={decidedBy === "titles" ? "victory/laurel" : TIEBREAK_RASTERS[decidedBy]}
+            size="ui"
+          />
+          {DECIDED_ON[decidedBy]}
+        </span>
+        {decidedBy === "seat" ? null : <b className="ageDuelNum is-second">{second[decidedBy]}</b>}
+        <SeatCoin seat={second.seat} size={40} />
+      </div>
+      <p className="body">{decidingLine(tally, you, name)}</p>
+    </div>
+  );
+}
+
 /** "Tied on two titles. You win on the realm count: 14 to Damon's 11." */
-function tiebreakLine(
+function decidingLine(
   tally: ReturnType<typeof ageEndRanking>,
-  viewerId: PlayerId,
+  you: PlayerId | null,
   name: (seat: PlayerId) => string,
 ): string {
   const [first, second] = tally.rows;
-  const winner = first.seat === viewerId ? "You win" : `${name(first.seat)} wins`;
-  const rival = second.seat === viewerId ? "your" : `${name(second.seat)}’s`;
-  const tied = first.titles
-    ? `Tied on ${numberWord(first.titles)} ${first.titles === 1 ? "title" : "titles"}`
-    : "Tied with no titles";
+  const winner = first.seat === you ? "You win" : `${name(first.seat)} wins`;
+  const rival = second.seat === you ? "your" : `${name(second.seat)}’s`;
+  const count = (n: number) => `${numberWord(n)} ${n === 1 ? "title" : "titles"}`;
+  const tied = first.titles ? `Tied on ${count(first.titles)}` : "Tied with no titles";
   switch (tally.decidedBy) {
+    case "titles":
+      return `${winner} with ${count(first.titles)} to ${rival} ${second.titles ? numberWord(second.titles) : "none"}.`;
     case "realm":
       return `${tied}. ${winner} on the realm count: ${first.realm} to ${rival} ${second.realm}.`;
     case "pops":

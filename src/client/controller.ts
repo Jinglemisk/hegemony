@@ -218,7 +218,11 @@ function parseBotLevel(raw: string | null | undefined): BotLevel {
   return raw && (BOT_LEVELS as readonly string[]).includes(raw) ? (raw as BotLevel) : "master";
 }
 
-function readTable(match: readonly PlayerId[], recipe?: MatchRecipe): Table {
+function readTable(
+  match: readonly PlayerId[],
+  recipe?: MatchRecipe,
+  scene?: readonly PlayerId[],
+): Table {
   if (recipe) {
     const humans = match.filter((id) => recipe.table[id].bot === null);
     const botSeats = match.filter((id) => !humans.includes(id));
@@ -239,6 +243,8 @@ function readTable(match: readonly PlayerId[], recipe?: MatchRecipe): Table {
     };
   }
   const seats = import.meta.env.DEV ? loadSeats() : null;
+  // A dev scene may seat its own people.
+  if (seats && scene) for (const id of match) seats[id] = scene.includes(id) ? "human" : "master";
   const humans = match.filter((id) => !seats || seats[id] === "human");
   const botSeats = match.filter((id) => seats && !humans.includes(id));
   return {
@@ -530,7 +536,7 @@ export function useHegemonyGame(recipe?: MatchRecipe, opening = false, botsPause
   const [start, setStart] = useState(create);
   const [G, setG] = useState<HegemonyState>(start.G);
   const match = seatsOf(start.G);
-  const [table, setTable] = useState(() => readTable(match, recipe));
+  const [table, setTable] = useState(() => readTable(match, recipe, start.shell.humans));
   useEffect(() => {
     // The lobby's table is fixed for the match; the TUNE panel reseats a quick start.
     if (recipe) return;

@@ -4,6 +4,7 @@ import { victoryThreats } from "../game/victory";
 import { presentEventEffects, presentYearCard } from "../ui/effects";
 import { hungerShortfall } from "../ui/frameSelectors";
 import { ceremonyMood } from "../components/board/modals/ceremonyMood";
+import { endingFor } from "../components/board/modals/ending";
 import type { GameplayAudioContext, MusicMood, StingerTone } from "./types";
 
 export type GameplayMoodInput = {
@@ -11,6 +12,8 @@ export type GameplayMoodInput = {
   inLobby: boolean;
   G: HegemonyState | null;
   viewerId: PlayerId | null;
+  /** The seats people play: whether the game's end is theirs or a bot's. */
+  humans: readonly PlayerId[];
   phase: string | null;
   /** Active forced moment kind from HegemonyBoard, if any. */
   momentKind:
@@ -41,6 +44,7 @@ export function deriveGameplayAudio(input: GameplayMoodInput): GameplayAudioCont
     inLobby,
     G,
     viewerId,
+    humans,
     phase,
     momentKind,
     assemblyStage,
@@ -58,9 +62,10 @@ export function deriveGameplayAudio(input: GameplayMoodInput): GameplayAudioCont
     };
   }
 
-  const mood = deriveMood(G, viewerId, phase, momentKind);
+  const mood = deriveMood(G, viewerId, humans, phase, momentKind);
   const ceremony = deriveCeremonyDucking(
     G,
+    humans,
     momentKind,
     assemblyStage,
     assemblyResultIndex ?? 0,
@@ -76,9 +81,14 @@ export function deriveGameplayAudio(input: GameplayMoodInput): GameplayAudioCont
 function deriveMood(
   G: HegemonyState,
   viewerId: PlayerId,
+  humans: readonly PlayerId[],
   phase: string | null,
   momentKind: GameplayMoodInput["momentKind"],
 ): MusicMood {
+  // 0. The race is over: a triumph lets the tension go; a defeat keeps the music it fell to.
+  if (G.phase === "gameOver" && G.winner && endingFor(G.winner, humans).mood === "triumph")
+    return "peace";
+
   // 1. Victory-threat urgency takes highest priority (a rival stands poised to win).
   if (phase === "gameOver" || G.phase === "gameOver" || victoryThreats(G).length > 0) {
     return "threat";
@@ -115,6 +125,7 @@ function deriveMood(
 
 function deriveCeremonyDucking(
   G: HegemonyState,
+  humans: readonly PlayerId[],
   momentKind: GameplayMoodInput["momentKind"],
   assemblyStage: GameplayMoodInput["assemblyStage"],
   assemblyResultIndex: number,
@@ -167,12 +178,14 @@ function deriveCeremonyDucking(
       stingerTone: "wound",
     };
   }
-  if (momentKind === "gameOver") {
+  if (momentKind === "gameOver" && G.winner) {
+    const { mood } = endingFor(G.winner, humans);
     return {
       ducked: true,
-      duckReason: "Victory",
-      stingerKey: `gameover:${G.year}`,
-      stingerTone: "rite",
+      duckReason: mood === "triumph" ? "Victory" : "Defeat",
+      // Two games may well end in one year: the log's length tells a rematch's end apart.
+      stingerKey: `gameover:${G.turn}:${G.log.length}`,
+      stingerTone: mood,
     };
   }
   if (momentKind === "assembly" && (assemblyStage === "result" || assemblyStage === "rises")) {

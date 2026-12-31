@@ -2,7 +2,7 @@
 
 Status: living reference for the implemented frontend.
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-31.
 
 This contract defines how the frontend explains gameplay mechanics without creating a
 second rules engine. Engine selectors, action statuses, and content manifests are the
@@ -158,6 +158,17 @@ their moments, so nothing on them is recomputed after the turn has passed. End
 turn's confirm at the riot and revolt lines reads `turnEndUnrest`, which tries calm through
 the real action on a draft. Bots never wait on any of these: against bots the year card,
 the cover and the seat's own cards do not show.
+
+The game's end is told as a triumph or a defeat (`endingFor`), and its sheet, its cadence
+and its music all read that one answer. It is a defeat only when a bot beat every person at
+the table. A person's win on a shared screen is a triumph for its named winner, because the
+screen cannot tell one of them alone that they lost; a table of bots celebrates its winner.
+"You" is said only to a lone person. A triumph is gold, with the winner's glaze and wreathed
+coin; a defeat is bronze, with its own painting, light like every other. Over the standings
+stands what won it: the winner's titles against the next best, or the number that decided
+the age. Before the sheet, the camera moves in on the winner's Metropolis for 1.8 seconds.
+Any press or key skips it, it plays once, and it does not play where the map is not drawn
+yet or nothing may move.
 
 The riot is one sheet of one size from insurance to result (`RiotModal`, RIOT-1). Its table
 is six small cards, one per face of the die, each holding a three-line name and one effect
